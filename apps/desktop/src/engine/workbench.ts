@@ -1,7 +1,10 @@
 import { createHash, randomUUID } from "node:crypto";
+import type { ApprovalScope, EditApproval, EditDecision } from "../../../../packages/contracts/approval.js";
+import { sameApprovalScope } from "../../../../packages/contracts/approval.js";
 import type { DesktopRequest, DesktopState, WorkspaceGrant } from "../../../../packages/contracts/desktop.js";
 import { initialState } from "../../../../packages/contracts/desktop.js";
 import { PiWorkspace, type PiSession } from "../../../../packages/pi-adapter/session.js";
+import { EditApprovals } from "../../../../packages/policy/edit-approvals.js";
 
 type ScopedRequest = Extract<DesktopRequest, { sessionId: string; generation: number }>;
 
@@ -14,14 +17,22 @@ export class WorkbenchEngine {
   private generation = 0;
   private closed = false;
   private needsReload = false;
+  private readonly approvals: EditApprovals;
   private readonly requests = new Map<string, { digest: string; result: Promise<void> }>();
 
   constructor(
     private readonly dataDir: string,
     private readonly endpoint: string,
     private readonly publish: (state: DesktopState) => void,
+    presentEdit?: (approval: EditApproval) => void,
   ) {
     this.state = initialState(Boolean(endpoint));
+    this.approvals = new EditApprovals(
+      presentEdit ??
+        (() => {
+          throw new Error("There is no approval presenter.");
+        }),
+    );
   }
 
   snapshot(): DesktopState {
@@ -79,18 +90,38 @@ export class WorkbenchEngine {
     return this.session;
   }
 
-  private async replaceSession(workspace: PiWorkspace, id?: string): Promise<void> {
-    const next = await workspace.open(id);
+  private async replaceSession(workspace: PiWorkspace, id?: string, fileEdits = false): Promise<void> {
+    const next = await workspace.open(id, fileEdits);
     this.session?.dispose();
     this.session = next;
     this.needsReload = false;
     this.generation += 1;
     this.update({
-      session: { id: next.id, generation: this.generation, messages: next.messages() },
+      session: { id: next.id, generation: this.generation, messages: next.messages(), fileEdits },
       streamingText: "",
       lastRun: null,
       error: null,
     });
+  }
+
+  private approvalScope(): ApprovalScope {
+    const { workspace, session, runId, status } = this.state;
+    if (
+      !workspace ||
+      !session?.fileEdits ||
+      !runId ||
+      status !== "running" ||
+      this.closed ||
+      this.running?.abort.signal.aborted
+    ) {
+      throw new Error("Edit approval is invalid or already consumed.");
+    }
+    return { workspaceId: workspace.id, sessionId: session.id, generation: session.generation, runId };
+  }
+
+  decideEdit(decision: EditDecision): DesktopState {
+    this.approvals.decide(decision, this.approvalScope());
+    return this.state;
   }
 
   private send(request: Extract<DesktopRequest, { action: "send" }>): DesktopState {
@@ -104,27 +135,49 @@ export class WorkbenchEngine {
     };
     this.running = run;
     this.update({ status: "running", runId: run.id, lastRun: null, error: null, streamingText: "" });
-    run.done = this.finishTurn(session, request.text, run);
+    run.done = this.finishTurn(session, request.text, run, {
+      workspaceId: request.workspaceId,
+      sessionId: request.sessionId,
+      generation: request.generation,
+      runId: run.id,
+    });
     return this.state;
   }
 
-  private async finishTurn(session: PiSession, text: string, run: NonNullable<WorkbenchEngine["running"]>) {
+  private async finishTurn(
+    session: PiSession,
+    text: string,
+    run: NonNullable<WorkbenchEngine["running"]>,
+    scope: ApprovalScope,
+  ) {
     let lastRun: DesktopState["lastRun"] = "failed";
     let error: string | null = null;
     let savedSessions = this.state.savedSessions;
     try {
-      lastRun = await session.run(text, run.abort.signal, (event) => {
-        const view = this.state.session;
-        if (this.running !== run || !view) return;
-        if (event.type === "delta" && !run.abort.signal.aborted) {
-          this.update({ streamingText: event.text });
-        } else if (event.type === "messageEnd") {
-          this.update({
-            session: { ...view, messages: [...view.messages, event.message] },
-            streamingText: "",
-          });
-        }
-      });
+      lastRun = await session.run(
+        text,
+        run.abort.signal,
+        (event) => {
+          const view = this.state.session;
+          if (this.running !== run || !view) return;
+          if (event.type === "delta" && !run.abort.signal.aborted) {
+            this.update({ streamingText: event.text });
+          } else if (event.type === "messageEnd") {
+            this.update({
+              session: { ...view, messages: [...view.messages, event.message] },
+              streamingText: "",
+            });
+          }
+        },
+        {
+          signal: run.abort.signal,
+          approve: (proposal, signal) => this.approvals.wait(scope, proposal, signal),
+          assertCurrent: () => {
+            if (!sameApprovalScope(scope, this.approvalScope()))
+              throw new Error("Edit approval scope changed.");
+          },
+        },
+      );
       if (this.workspace) savedSessions = await this.workspace.savedSessions();
     } catch (cause) {
       lastRun = run.abort.signal.aborted ? "cancelled" : "failed";
@@ -149,9 +202,12 @@ export class WorkbenchEngine {
       case "snapshot":
         return this.state;
       case "pickWorkspace":
-        throw new Error("Only the main process may pick a workspace.");
+      case "compatibilityProbe":
+        throw new Error("This operation requires the main process.");
       case "newSession":
-        return this.exclusive(() => this.replaceSession(this.requireWorkspace(request.workspaceId)));
+        return this.exclusive(() =>
+          this.replaceSession(this.requireWorkspace(request.workspaceId), undefined, request.fileEdits),
+        );
       case "restoreSession":
         return this.exclusive(() =>
           this.replaceSession(this.requireWorkspace(request.workspaceId), request.sessionId),

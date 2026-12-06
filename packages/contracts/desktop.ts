@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { type EditApproval, editDecision } from "./approval.js";
 
 const meta = { v: z.literal(1), requestId: z.uuid() };
 const workspace = { workspaceId: z.uuid() };
@@ -7,7 +8,13 @@ const session = { ...workspace, sessionId: z.uuid(), generation: z.int().positiv
 export const desktopRequest = z.discriminatedUnion("action", [
   z.strictObject({ ...meta, action: z.literal("snapshot") }),
   z.strictObject({ ...meta, action: z.literal("pickWorkspace") }),
-  z.strictObject({ ...meta, ...workspace, action: z.literal("newSession") }),
+  z.strictObject({
+    ...meta,
+    ...workspace,
+    action: z.literal("newSession"),
+    fileEdits: z.boolean().optional(),
+  }),
+  z.strictObject({ ...meta, ...workspace, action: z.literal("compatibilityProbe") }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("restoreSession"), sessionId: z.uuid() }),
   z.strictObject({ ...meta, ...session, action: z.literal("reloadResources") }),
   z.strictObject({
@@ -33,6 +40,7 @@ export const workspaceGrant = z.strictObject({
 export const engineRequest = z.discriminatedUnion("kind", [
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("bindWorkspace"), grant: workspaceGrant }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("command"), command: desktopRequest }),
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("editDecision"), decision: editDecision }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("close") }),
 ]);
 
@@ -50,12 +58,13 @@ export interface DesktopState {
   modelConfigured: boolean;
   workspace: WorkspaceGrant | null;
   savedSessions: { id: string; label: string }[];
-  session: { id: string; generation: number; messages: ChatMessage[] } | null;
+  session: { id: string; generation: number; messages: ChatMessage[]; fileEdits: boolean } | null;
   streamingText: string;
   status: "idle" | "running" | "stopping";
   runId: string | null;
   lastRun: "completed" | "cancelled" | "failed" | null;
   error: string | null;
+  controlledShell: "disabled";
 }
 
 export function initialState(modelConfigured: boolean): DesktopState {
@@ -70,13 +79,21 @@ export function initialState(modelConfigured: boolean): DesktopState {
     runId: null,
     lastRun: null,
     error: null,
+    controlledShell: "disabled",
   };
 }
 
-export type DesktopReply = { ok: true; state: DesktopState } | { ok: false; error: string };
+export type CompatibilityProbe =
+  | { mode: "compatibility"; status: "denied" }
+  | { mode: "compatibility"; status: "completed"; piVersion: string };
+
+export type DesktopReply =
+  | { ok: true; state: DesktopState; compatibility?: CompatibilityProbe }
+  | { ok: false; error: string };
 export type EngineMessage =
   | { v: 1; kind: "hello" }
   | { v: 1; kind: "state"; state: DesktopState }
+  | { v: 1; kind: "editApproval"; approval: EditApproval }
   | { v: 1; kind: "reply"; id: string; reply: DesktopReply };
 
 export interface DesktopBridge {

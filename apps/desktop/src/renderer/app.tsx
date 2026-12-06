@@ -1,6 +1,11 @@
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import type { DesktopAction, DesktopBridge, DesktopState } from "../../../../packages/contracts/desktop.js";
+import type {
+  CompatibilityProbe,
+  DesktopAction,
+  DesktopBridge,
+  DesktopState,
+} from "../../../../packages/contracts/desktop.js";
 import "./style.css";
 
 declare global {
@@ -15,6 +20,11 @@ const copy = zh
       workspace: "工作区",
       choose: "打开工作区",
       newSession: "新建会话",
+      newEdit: "新建受控编辑会话",
+      shellDisabled: "受控 Shell 已关闭",
+      compat: "兼容模式版本探测",
+      compatDenied: "兼容模式探测已拒绝",
+      compatVersion: "兼容模式 · Pi",
       restore: "恢复",
       saved: "已保存会话",
       reload: "重载资源",
@@ -36,6 +46,11 @@ const copy = zh
       workspace: "Workspace",
       choose: "Open workspace",
       newSession: "New session",
+      newEdit: "New controlled-edit session",
+      shellDisabled: "Controlled Shell is disabled",
+      compat: "Compatibility version probe",
+      compatDenied: "Compatibility probe denied",
+      compatVersion: "Compatibility mode · Pi",
       restore: "Restore",
       saved: "Saved sessions",
       reload: "Reload resources",
@@ -61,6 +76,7 @@ function App() {
   const [text, setText] = useState("");
   const [error, setError] = useState("");
   const [waiting, setWaiting] = useState(false);
+  const [compat, setCompat] = useState<CompatibilityProbe>();
 
   const apply = useCallback((next: DesktopState) => {
     setState((current) => (!current || next.revision > current.revision ? next : current));
@@ -80,11 +96,14 @@ function App() {
 
   async function invoke(action: DesktopAction) {
     setError("");
+    if (action.action === "pickWorkspace") setCompat(undefined);
     setWaiting(true);
     try {
       const reply = await window.hadis.invoke(action);
-      if (reply.ok) apply(reply.state);
-      else setError(reply.error);
+      if (reply.ok) {
+        apply(reply.state);
+        if (reply.compatibility) setCompat(reply.compatibility);
+      } else setError(reply.error);
       return reply.ok;
     } catch (reason) {
       setError(String(reason));
@@ -151,6 +170,16 @@ function App() {
             >
               {copy.newSession}
             </button>
+            <button
+              data-testid="new-edit"
+              type="button"
+              disabled={!canRun || !workspace.readFiles}
+              onClick={() => {
+                void invoke({ action: "newSession", workspaceId: workspace.id, fileEdits: true });
+              }}
+            >
+              {copy.newEdit}
+            </button>
             <label htmlFor="saved">{copy.saved}</label>
             <select
               id="saved"
@@ -176,6 +205,26 @@ function App() {
             >
               {copy.restore}
             </button>
+            <button
+              data-testid="compatibility"
+              type="button"
+              disabled={!idle}
+              onClick={() => {
+                void invoke({ action: "compatibilityProbe", workspaceId: workspace.id });
+              }}
+            >
+              {copy.compat}
+            </button>
+            {compat && (
+              <output data-testid="compatibility-result">
+                {compat.status === "completed"
+                  ? [copy.compatVersion, compat.piVersion].join(" ")
+                  : copy.compatDenied}
+              </output>
+            )}
+            {state.controlledShell === "disabled" && (
+              <small data-testid="shell-status">{copy.shellDisabled}</small>
+            )}
           </div>
         )}
       </aside>

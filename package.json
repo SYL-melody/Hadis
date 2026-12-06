@@ -12,7 +12,7 @@
   "scripts": {
     "build": "tsc && vite build",
     "start": "electron .",
-    "lint": "biome lint apps packages/contracts packages/pi-adapter packages/policy tests vite.config.ts playwright.config.mjs",
+    "lint": "biome lint apps packages/contracts packages/pi-adapter packages/policy packages/runner tests vite.config.ts playwright.config.mjs",
     "typecheck": "tsc --noEmit",
     "test:unit": "tsc && node --test dist/tests/unit/*.test.js",
     "test:contracts": "tsc && node --test dist/tests/contracts/*.test.js",

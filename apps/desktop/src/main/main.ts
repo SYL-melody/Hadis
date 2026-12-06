@@ -14,6 +14,7 @@ import {
   type MessagePortMain,
 } from "electron";
 import { type DesktopReply, desktopRequest } from "../../../../packages/contracts/desktop.js";
+import { probeCompatibility } from "../../../../packages/pi-adapter/compatibility-probe.js";
 import { EngineClient } from "./engine-client.js";
 
 const renderer = join(import.meta.dirname, "../renderer/index.html");
@@ -57,13 +58,10 @@ async function runApp() {
   window.webContents.session.setPermissionCheckHandler(() => false);
 
   let stream: MessagePortMain | undefined;
-  const engine = new EngineClient(await realpath(dataDir), process.env.HADIS_MODEL_URL ?? "", (state) => {
-    stream?.postMessage(state);
-  });
   let choosing = false;
   const zh = app.getLocale().toLowerCase().startsWith("zh");
 
-  async function ask(message: string, detail: string): Promise<boolean> {
+  async function ask(message: string, detail: string, signal?: AbortSignal): Promise<boolean> {
     const result = await dialog.showMessageBox(window, {
       type: "question",
       message,
@@ -71,9 +69,24 @@ async function runApp() {
       buttons: zh ? ["允许", "拒绝"] : ["Allow", "Deny"],
       defaultId: 1,
       cancelId: 1,
+      signal,
     });
     return result.response === 0;
   }
+
+  const engine = new EngineClient(
+    await realpath(dataDir),
+    process.env.HADIS_MODEL_URL ?? "",
+    (state) => stream?.postMessage(state),
+    (approval, signal) => {
+      const detail = [
+        JSON.stringify(approval.path),
+        (zh ? "原内容 " : "Before ") + JSON.stringify(approval.before),
+        (zh ? "改后内容 " : "After ") + JSON.stringify(approval.after),
+      ].join("\n\n");
+      return ask(zh ? "仅批准此文件编辑一次？" : "Allow this file edit once?", detail, signal);
+    },
+  );
 
   async function pickWorkspace(): Promise<DesktopReply> {
     if (engine.state.status !== "idle")
@@ -106,6 +119,41 @@ async function runApp() {
     }
   }
 
+  async function compatibility(workspaceId: string): Promise<DesktopReply> {
+    const workspace = engine.state.workspace;
+    if (!workspace || workspaceId !== workspace.id)
+      return { ok: false, error: "Workspace ownership changed." };
+    const assertCurrent = () => {
+      if (
+        window.isDestroyed() ||
+        engine.state.workspace?.id !== workspace.id ||
+        engine.state.status !== "idle"
+      ) {
+        throw new Error("The compatibility workspace is no longer active.");
+      }
+    };
+    choosing = true;
+    try {
+      const result = await probeCompatibility({
+        workspace: workspace.root,
+        dataDirectory: dataDir,
+        execPath: process.execPath,
+        electron: true,
+        assertCurrent,
+        confirm: () =>
+          ask(
+            zh ? "以兼容模式运行 Pi 版本探测？" : "Run the Pi version probe in compatibility mode?",
+            zh
+              ? "此次运行使用本机账户权限，命令为 Pi --version。"
+              : "This invocation runs with your local account permissions. The command is Pi --version.",
+          ),
+      });
+      return { ok: true, state: engine.state, compatibility: result };
+    } finally {
+      choosing = false;
+    }
+  }
+
   ipcMain.handle("hadis:command", async (event, input): Promise<DesktopReply> => {
     if (!trustedFrame(event, window)) return { ok: false, error: "Unrecognized Hadis window." };
     const request = desktopRequest.safeParse(input);
@@ -114,6 +162,7 @@ async function runApp() {
     if (choosing) return { ok: false, error: "A workspace selection is already in progress." };
     try {
       if (request.data.action === "pickWorkspace") return await pickWorkspace();
+      if (request.data.action === "compatibilityProbe") return await compatibility(request.data.workspaceId);
       return await engine.send({ kind: "command", command: request.data });
     } catch (cause) {
       return {

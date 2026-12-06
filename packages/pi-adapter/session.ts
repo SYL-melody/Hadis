@@ -9,7 +9,10 @@ import {
   SettingsManager,
 } from "@earendil-works/pi-coding-agent";
 import type { ChatMessage, WorkspaceGrant } from "../contracts/desktop.js";
+import type { FileEditAccess } from "../policy/workspace-edit.js";
 import { isWithin, readAuthorizedFile, resolveAuthorizedFile } from "../policy/workspace-read.js";
+import { checkShellIsolation, unmediatedTools } from "../runner/controlled-shell.js";
+import { controlledEdit } from "./controlled-edit.js";
 import { createLocalModel } from "./local-model.js";
 import { authorizedRead, workspaceResourceLoader } from "./workspace-resources.js";
 
@@ -42,6 +45,7 @@ export interface PiSession {
     text: string,
     signal: AbortSignal,
     notify: (event: TurnEvent) => void,
+    access?: FileEditAccess,
   ): Promise<"completed" | "cancelled">;
   reload(): Promise<void>;
   dispose(): void;
@@ -154,9 +158,13 @@ export class PiWorkspace {
     return SessionManager.open(file, this.sessionDir, this.grant.root);
   }
 
-  async open(sessionId?: string): Promise<PiSession> {
+  async open(sessionId?: string, fileEdits = false): Promise<PiSession> {
     if (!this.endpoint)
       throw new Error("Set HADIS_MODEL_URL to a local test model endpoint and restart Hadis.");
+    if (fileEdits && !this.grant.readFiles)
+      throw new Error("Authorize workspace reads before proposing file edits.");
+    const isolation = await checkShellIsolation();
+    if (isolation.status !== "disabled") throw new Error("This build has no controlled Shell executor.");
     const sessionManager = await this.sessionManager(sessionId);
     const settingsManager = SettingsManager.inMemory(
       {
@@ -166,9 +174,10 @@ export class PiWorkspace {
       },
       { projectTrusted: false },
     );
-    const resources = await workspaceResourceLoader(this.grant, this.agentDir, settingsManager);
+    const resources = await workspaceResourceLoader(this.grant, this.agentDir, settingsManager, fileEdits);
     const { runtime, model } = await createLocalModel(this.endpoint);
     const read = this.grant.readFiles;
+    let turnAccess: FileEditAccess | undefined;
     const { session } = await createAgentSession({
       cwd: this.grant.root,
       agentDir: this.agentDir,
@@ -176,8 +185,16 @@ export class PiWorkspace {
       modelRuntime: runtime,
       model,
       thinkingLevel: "off",
-      tools: read ? ["read"] : [],
-      customTools: read ? [authorizedRead(this.grant)] : [],
+      tools: [...(read ? ["read"] : []), ...(fileEdits ? ["edit", "codemode"] : [])],
+      customTools: [
+        ...(read ? [authorizedRead(this.grant)] : []),
+        ...(fileEdits ? [controlledEdit(this.grant.root, () => turnAccess)] : []),
+      ],
+      excludeTools: [
+        ...unmediatedTools,
+        ...(!fileEdits ? ["edit", "codemode"] : []),
+        ...(!read ? ["read"] : []),
+      ],
       noTools: "all",
       sessionManager,
       settingsManager,
@@ -192,7 +209,14 @@ export class PiWorkspace {
     return {
       id: sessionManager.getSessionId(),
       messages: () => session.messages.flatMap((message) => chatMessage(message, ids) ?? []),
-      run: (text, signal, notify) => runTurn(session, ids, text, signal, notify),
+      async run(text, signal, notify, access) {
+        turnAccess = fileEdits ? access : undefined;
+        try {
+          return await runTurn(session, ids, text, signal, notify);
+        } finally {
+          turnAccess = undefined;
+        }
+      },
       reload: () => resources.reloadWith(() => session.reload()),
       dispose: () => session.dispose(),
     };

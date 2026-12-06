@@ -2,6 +2,11 @@ import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { utilityProcess } from "electron";
 import {
+  EDIT_APPROVAL_TTL_MS,
+  type EditApproval,
+  editApproval,
+} from "../../../../packages/contracts/approval.js";
+import {
   type DesktopReply,
   type DesktopState,
   type EngineMessage,
@@ -16,6 +21,8 @@ export class EngineClient {
   private readonly ready: Promise<boolean>;
   private readonly pending = new Map<string, (reply: DesktopReply) => void>();
   private available = true;
+  private reviews = Promise.resolve();
+  private currentReview?: { approval: EditApproval; cancel: AbortController };
   private unavailableReason = "The Hadis Engine stopped. Restart Hadis to restore a saved session.";
   state: DesktopState;
 
@@ -23,6 +30,7 @@ export class EngineClient {
     dataDir: string,
     endpoint: string,
     private readonly publish: (state: DesktopState) => void,
+    private readonly presentEdit: (approval: EditApproval, signal: AbortSignal) => Promise<boolean>,
   ) {
     this.state = initialState(Boolean(endpoint));
     const env: Record<string, string> = {};
@@ -62,7 +70,14 @@ export class EngineClient {
       if (message.kind === "state") {
         if (message.state.revision <= this.state.revision) return;
         this.state = message.state;
+        if (this.currentReview && !this.ownsApproval(this.currentReview.approval)) {
+          this.currentReview.cancel.abort();
+        }
         this.publish(this.state);
+      } else if (message.kind === "editApproval") {
+        const parsed = editApproval.safeParse(message.approval);
+        if (!parsed.success) return;
+        this.reviews = this.reviews.then(() => this.review(parsed.data));
       } else if (message.kind === "reply") {
         const resolve = this.pending.get(message.id);
         this.pending.delete(message.id);
@@ -73,6 +88,7 @@ export class EngineClient {
       clearTimeout(handshakeTimeout);
       handshake.resolve(false);
       this.available = false;
+      this.currentReview?.cancel.abort();
       const error = this.unavailableReason;
       for (const resolve of this.pending.values()) resolve({ ok: false, error });
       this.pending.clear();
@@ -90,6 +106,34 @@ export class EngineClient {
     });
   }
 
+  private ownsApproval(approval: EditApproval): boolean {
+    const { scope } = approval;
+    const { workspace, session, runId, status } = this.state;
+    return (
+      this.available &&
+      status === "running" &&
+      runId === scope.runId &&
+      workspace?.id === scope.workspaceId &&
+      session?.id === scope.sessionId &&
+      session?.generation === scope.generation &&
+      session.fileEdits &&
+      Date.now() < approval.expiresAt
+    );
+  }
+
+  private async review(approval: EditApproval): Promise<void> {
+    if (!this.ownsApproval(approval)) return;
+    const cancel = new AbortController();
+    this.currentReview = { approval, cancel };
+    const remaining = Math.min(EDIT_APPROVAL_TTL_MS, Math.max(0, approval.expiresAt - Date.now()));
+    const signal = AbortSignal.any([cancel.signal, AbortSignal.timeout(remaining)]);
+    const allow = await this.presentEdit(approval, signal).catch(() => false);
+    this.currentReview = undefined;
+    if (signal.aborted || !this.ownsApproval(approval)) return;
+    const { id, challenge, scope, effectDigest } = approval;
+    await this.send({ kind: "editDecision", decision: { id, challenge, scope, effectDigest, allow } });
+  }
+
   async send(command: Command): Promise<DesktopReply> {
     if (!(await this.ready) || !this.available) return { ok: false, error: this.unavailableReason };
     const id = randomUUID();
@@ -105,6 +149,7 @@ export class EngineClient {
   }
 
   async close(): Promise<void> {
+    this.currentReview?.cancel.abort();
     const forceStop = setTimeout(() => this.process.kill(), 2500);
     try {
       await this.send({ kind: "close" });

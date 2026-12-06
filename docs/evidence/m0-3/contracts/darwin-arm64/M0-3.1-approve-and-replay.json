@@ -1,0 +1,34 @@
+{
+  "case": "M0-3.1-approve-and-replay",
+  "layer": "contracts",
+  "result": "passed",
+  "environment": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "release": "24.6.0",
+    "node": "24.23.0"
+  },
+  "observations": {
+    "preview": {
+      "operation": "file.edit",
+      "path": "sample.txt",
+      "sourceId": "call_33915141eea54b8e8ebbac036039a145",
+      "beforeSha256": "39547f077fe2d6a8b99af1b8cc78376ba46873d3154b595c9b24cd20755e2b38",
+      "afterSha256": "1c3e8e9830d7ef77e63af48c2ad9840f0828154ebaacd0ecbe93e9fb2c2b4e3a",
+      "effectDigest": "7045f804fe88c46a98a4c57c35f92e3b5e0235a32492f9fcd5bdc8654edc5bc5"
+    },
+    "returned": {
+      "declared": [
+        "read",
+        "edit",
+        "codemode"
+      ],
+      "callId": "call_33915141eea54b8e8ebbac036039a145",
+      "result": "Successfully replaced 1 block(s) in sample.txt."
+    },
+    "decision": "allow-once",
+    "replay": "rejected",
+    "changedDigestDecision": "rejected",
+    "finalSha256": "1c3e8e9830d7ef77e63af48c2ad9840f0828154ebaacd0ecbe93e9fb2c2b4e3a"
+  }
+}

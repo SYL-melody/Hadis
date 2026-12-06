@@ -1,0 +1,33 @@
+{
+  "case": "M0-3.3-stale",
+  "layer": "contracts",
+  "result": "passed",
+  "environment": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "release": "24.6.0",
+    "node": "24.23.0"
+  },
+  "observations": {
+    "preview": {
+      "operation": "file.edit",
+      "path": "sample.txt",
+      "sourceId": "call_10e31ae3d4694c7bbc65e9f8364d00c2",
+      "beforeSha256": "39547f077fe2d6a8b99af1b8cc78376ba46873d3154b595c9b24cd20755e2b38",
+      "afterSha256": "1c3e8e9830d7ef77e63af48c2ad9840f0828154ebaacd0ecbe93e9fb2c2b4e3a",
+      "effectDigest": "83e29ae10335d944dbd8609db5d6c88ec0b0a03865df4cae260bd395537df417"
+    },
+    "returned": {
+      "declared": [
+        "read",
+        "edit",
+        "codemode"
+      ],
+      "callId": "call_10e31ae3d4694c7bbc65e9f8364d00c2",
+      "result": "Edit rejected: the approved file or directory version has changed."
+    },
+    "effect": "stale",
+    "externalSha256": "057bdf6e44acd94e7f6b60e03e404080dcf61e5cb9e52a9ec249a3fc3b370acf",
+    "finalSha256": "057bdf6e44acd94e7f6b60e03e404080dcf61e5cb9e52a9ec249a3fc3b370acf"
+  }
+}

@@ -100,31 +100,33 @@ export async function startFakeProvider() {
     });
   }
 
+  function planTool(
+    name: string,
+    input: object,
+    response = "Hadis processed the fixture.",
+    gate?: Promise<void>,
+  ) {
+    const id = ["call", randomUUID().replaceAll("-", "")].join("_");
+    const position = requests.length;
+    steps.push((res) => {
+      writeChunk(res, {
+        tool_calls: [
+          { index: 0, id, type: "function", function: { name, arguments: JSON.stringify(input) } },
+        ],
+      });
+      complete(res, "tool_calls");
+    });
+    planText(response, gate);
+    return { id, position, response };
+  }
+
   return {
     endpoint: ["http://127.0.0.1:", address.port, "/v1"].join(""),
     requests,
     planText,
+    planTool,
     planRead(path: string, response = "Hadis verified the fixture.", gate?: Promise<void>) {
-      const id = `call_${randomUUID().replaceAll("-", "")}`;
-      const position = requests.length;
-      steps.push((res) => {
-        writeChunk(res, {
-          tool_calls: [
-            {
-              index: 0,
-              id,
-              type: "function",
-              function: {
-                name: "read",
-                arguments: JSON.stringify({ path }),
-              },
-            },
-          ],
-        });
-        complete(res, "tool_calls");
-      });
-      planText(response, gate);
-      return { id, path, position, response };
+      return { ...planTool("read", { path }, response, gate), path };
     },
     assertDrained() {
       assert.deepEqual(errors, []);

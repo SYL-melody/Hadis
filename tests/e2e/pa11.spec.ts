@@ -1,6 +1,8 @@
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { _electron as electron, type ElectronApplication, expect, type Page, test } from "@playwright/test";
 import { startFakeProvider, type FakeProvider } from "../support/fake-provider.js";
+import { saveM03Evidence } from "../support/m03-evidence.js";
 import { assertPersisted, assertRoundAndSave, createFixture, type Fixture } from "../support/pa11.js";
 
 async function launch(fixture: Fixture, provider: FakeProvider) {
@@ -201,5 +203,60 @@ test("Desktop Stop waits for cancellation and accepts a fresh turn", async () =>
     await completed(window, "Fresh response after stop");
     await expect(window.getByText("LATE_CHUNK", { exact: false })).toHaveCount(0);
     provider.assertDrained();
+  });
+});
+
+test("M0-3 desktop confirms the Pi edit and starts a separately labelled compatibility probe", async () => {
+  await desktopCase(async (fixture, provider, open) => {
+    const { app, window, runtime } = await open();
+    const before = "M0-3 GUI fixture before";
+    const after = "M0-3 GUI fixture after";
+    const file = join(fixture.workspace, "sample.txt");
+    await writeFile(file, before);
+    await app.evaluate(
+      ({ dialog }, expected) => {
+        dialog.showMessageBox = async (...args: unknown[]) => {
+          const options = args.at(-1) as Electron.MessageBoxOptions;
+          const preview = options.detail ?? "";
+          const reviewedEdit =
+            preview.includes("sample.txt") &&
+            preview.includes(expected.before) &&
+            preview.includes(expected.after);
+          const reviewedCompatibility = preview.includes("Pi --version");
+          return { response: reviewedEdit || reviewedCompatibility ? 0 : 1, checkboxChecked: false };
+        };
+      },
+      { before, after },
+    );
+    await expect(window.getByTestId("shell-status")).toBeVisible();
+    await window.getByTestId("new-edit").click();
+    const round = provider.planTool(
+      "edit",
+      { path: "sample.txt", edits: [{ oldText: before, newText: after }] },
+      "Reviewed edit complete",
+    );
+    await send(window, "Propose the synthetic sample edit.");
+    await completed(window, round.response);
+    const actual = await readFile(file, "utf8");
+    expect(actual).toBe(after);
+    const wire = provider.requests.at(-1)?.messages.at(-1);
+    expect(wire?.tool_call_id).toBe(round.id);
+    expect(wire?.content).toEqual(expect.stringMatching(/Successfully replaced/));
+    provider.assertDrained();
+    await window.getByTestId("compatibility").click();
+    const compatibility = window.getByTestId("compatibility-result");
+    await expect(compatibility).toContainText("1.8.0");
+    await expect(window.getByTestId("shell-status")).toBeVisible();
+    await saveM03Evidence("e2e", "M0-3-desktop", {
+      runtime,
+      previewDecision: "approved-once",
+      path: "sample.txt",
+      before,
+      after: actual,
+      callId: wire?.tool_call_id,
+      modelResult: wire?.content,
+      compatibility: await compatibility.textContent(),
+      controlledShell: "disabled",
+    });
   });
 });

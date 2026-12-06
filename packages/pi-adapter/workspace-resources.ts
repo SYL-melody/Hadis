@@ -1,5 +1,6 @@
 import { relative } from "node:path";
 import {
+  createCodemodeExtension,
   createReadToolDefinition,
   DefaultResourceLoader,
   type ReadOperations,
@@ -40,6 +41,7 @@ export async function workspaceResourceLoader(
   grant: WorkspaceGrant,
   agentDir: string,
   settingsManager: SettingsManager,
+  enableCodemode: boolean,
 ) {
   let instructions = await loadAuthorizedInstructions(grant);
   const loader = new DefaultResourceLoader({
@@ -51,6 +53,10 @@ export async function workspaceResourceLoader(
     noPromptTemplates: true,
     noThemes: true,
     noContextFiles: true,
+    extensionFactories: enableCodemode
+      ? [{ name: "codemode", builtin: true, factory: createCodemodeExtension({ mode: "on", models: false }) }]
+      : [],
+    additionalExtensionPaths: enableCodemode ? ["builtin:codemode"] : [],
     // Disable filesystem discovery for project prompt inputs. The approved files are read above.
     systemPrompt: "",
     appendSystemPrompt: [],
