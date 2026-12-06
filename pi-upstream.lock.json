@@ -1,0 +1,57 @@
+{
+  "name": "@earendil-works/pi-coding-agent",
+  "version": "1.8.0",
+  "repository": "https://github.com/earendil-works/pi",
+  "packageDirectory": "packages/coding-agent",
+  "tag": "v1.8.0",
+  "commit": "867444aa64f64a5dd69efe74a620530fa5fd37ea",
+  "nodeEngine": ">=22.19.0",
+  "dist": {
+    "tarball": "https://registry.npmjs.org/@earendil-works/pi-coding-agent/-/pi-coding-agent-1.8.0.tgz",
+    "integrity": "sha512-0ZsEDc+/Gl/ag6TNpPGecIWfC0DGsaVJonAT/8erGfBbSBwd8y/MQHZ+27uKT6SdWRsNjORQgcOz+dBILLep5g=="
+  },
+  "schemas": {
+    "keybindings.schema.json": "46d494b2493cd9fcf957d352aac653fe6f04121254f34033a5664e7c8f9928aa",
+    "mcp.schema.json": "c6f662f5d81c251fcd6d34ded709f6ee723325c5f06df27eb0d41c814966f2e2",
+    "models.schema.json": "efc75d98adbcf641219b90dc63940b9e793b6432d13a043302eeb85d5a875032",
+    "settings.schema.json": "febfb4246c9adfb60795b32a0645c15aae1bf5a26bc5340c80c468e4a7057089",
+    "theme.schema.json": "f526a690b63c6303296f683c9df6077ddc290ee9acb1bc27eedef169c0caad59"
+  },
+  "toolchain": {
+    "npm": "11.21.3",
+    "standaloneNode": {
+      "version": "24.23.0",
+      "modules": "137",
+      "napi": "10",
+      "archives": {
+        "darwin-arm64": {
+          "file": "node-v24.23.0-darwin-arm64.tar.gz",
+          "sha256": "fceeebf57c1f4f18aa6aa92114e60e3a55fa8a31210fffac52a2886b24a957c6"
+        },
+        "darwin-x64": {
+          "file": "node-v24.23.0-darwin-x64.tar.gz",
+          "sha256": "fea7684ed898b204119a840a8283e7062eb61c5a185c1965996d2ebfc36ef666"
+        },
+        "win32-x64": {
+          "file": "node-v24.23.0-win-x64.zip",
+          "sha256": "7f8cb5585b380e593928948c25f94dedea987f5f5a8d51fbbf3b2a1511cc8772"
+        }
+      }
+    },
+    "electron": {
+      "version": "45.6.1",
+      "nodeEngine": ">= 22.12.0",
+      "node": "24.23.0",
+      "modules": "150",
+      "napi": "10",
+      "dist": {
+        "tarball": "https://registry.npmjs.org/electron/-/electron-45.6.1.tgz",
+        "integrity": "sha512-HgOQLBBGC7adDbgrU/d75XczdR/MFledQootE+nLeXieizOCKaY32LmSb5yzz8MD7R4ILv8FF4ygkl8YmXk8Lw=="
+      }
+    },
+    "minimumOs": {
+      "darwin": "13.5",
+      "win32": "10"
+    }
+  }
+}
