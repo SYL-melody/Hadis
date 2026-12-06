@@ -3,19 +3,38 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "main": "dist/apps/desktop/src/main/main.js",
   "packageManager": "npm@11.21.3",
   "engines": {
     "node": "24.23.0",
     "npm": "11.21.3"
   },
   "scripts": {
+    "build": "tsc && vite build",
+    "start": "electron .",
+    "lint": "biome lint apps packages/contracts packages/pi-adapter packages/policy tests vite.config.ts playwright.config.mjs",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "tsc && node --test dist/tests/unit/*.test.js",
+    "test:contracts": "tsc && node --test dist/tests/contracts/*.test.js",
+    "test:e2e": "npm run build && playwright test",
     "check:upstream": "node scripts/check-baseline.mjs upstream",
     "check:config": "node scripts/check-baseline.mjs config"
   },
   "dependencies": {
-    "@earendil-works/pi-coding-agent": "1.8.0"
+    "@earendil-works/pi-ai": "1.8.0",
+    "@earendil-works/pi-coding-agent": "1.8.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "electron": "45.6.1"
+    "@biomejs/biome": "2.6.10",
+    "@playwright/test": "1.65.2",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "electron": "45.6.1",
+    "typescript": "5.9.3",
+    "vite": "8.4.1"
   }
 }

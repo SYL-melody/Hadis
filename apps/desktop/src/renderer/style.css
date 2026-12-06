@@ -1,0 +1,156 @@
+:root {
+  color-scheme: light;
+  font:
+    15px / 1.55 system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  color: #242927;
+  background: #f5f4ef;
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+button,
+select,
+textarea {
+  font: inherit;
+}
+button,
+select {
+  border: 1px solid #bfc7be;
+  border-radius: 8px;
+  background: #fafbf8;
+  color: #24342e;
+  padding: 8px 12px;
+}
+button:disabled,
+select:disabled {
+  opacity: 0.48;
+}
+.workbench {
+  display: grid;
+  grid-template-columns: 225px minmax(0, 1fr);
+  height: 100vh;
+}
+.workspace-pane {
+  background: #e8ece4;
+  padding: 28px 20px;
+  border-right: 1px solid #d0d7cd;
+  overflow: auto;
+}
+.workspace-pane h1 {
+  margin: 0 0 24px;
+  font-size: 27px;
+  letter-spacing: -0.04em;
+}
+.workspace-pane button,
+.workspace-pane select {
+  width: 100%;
+}
+button:not(:disabled) {
+  cursor: pointer;
+}
+button:not(:disabled):hover {
+  background: #e5ede5;
+}
+:is(button, select, textarea):focus-visible {
+  outline: 2px solid #146955;
+  outline-offset: 3px;
+}
+.workspace-path {
+  color: #415749;
+  overflow-wrap: anywhere;
+  margin: 12px 0 24px;
+  font-size: 12px;
+}
+.session-actions {
+  display: grid;
+  gap: 8px;
+}
+.session-actions label {
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.conversation {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.conversation-header {
+  min-height: 64px;
+  padding: 10px 26px;
+  border-bottom: 1px solid #daded6;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+.conversation-header span {
+  color: #486054;
+  font-weight: 600;
+}
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 26px;
+}
+.empty,
+.startup {
+  color: #536059;
+  padding: 24px;
+}
+.message {
+  padding: 12px 16px;
+  border-radius: 10px;
+  margin: 10px 0;
+}
+.message.user {
+  background: #e6eee7;
+}
+.message.assistant {
+  background: #fffefb;
+}
+.message p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 3px 0 0;
+}
+.composer {
+  display: flex;
+  gap: 10px;
+  align-items: end;
+  padding: 12px 26px 24px;
+}
+.composer textarea {
+  resize: vertical;
+  min-height: 66px;
+  max-height: 240px;
+  flex: 1;
+  border: 1px solid #bfc7be;
+  border-radius: 10px;
+  background: #fffefb;
+  padding: 10px 12px;
+  color: #242927;
+}
+.composer button.primary {
+  background: #235947;
+  border-color: #235947;
+  color: #fff;
+  padding: 9px 16px;
+}
+.composer button.primary:not(:disabled):hover {
+  background: #164634;
+}
+.error {
+  margin: 0 26px;
+  padding: 6px 0;
+  color: #8b2f22;
+}

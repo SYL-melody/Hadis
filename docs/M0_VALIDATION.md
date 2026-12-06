@@ -12,16 +12,16 @@
 
 | 记录 | 当前值 |
 |---|---|
-| 工作项与负责人 | M0-1，Codex 本地实施，维护者已复核 macOS arm64 预检 |
+| 工作项与负责人 | M0-2，Codex 本地实施 |
 | 关联 Issue／PR | 待分配 |
-| 本项范围和验收入口 | F41／H03／H07，关联 P08／P12 的配置基线。[PRD 的 M0-1](PRD.md#m0-exit) · [上游升级规则](ARCHITECTURE.md#升级一批一审) · [配置映射](CONFIG_MAPPING.md) |
+| 本项范围和验收入口 | F05／F06／F09／F10／F28／F31／F43／H08，关联 P02／P03 与 P-A11.1–P-A11.7。[PRD 的 M0-2](PRD.md#m0-exit) · [P-A11 接收端契约](ARCHITECTURE.md#assistant-identity) |
 | 分支、工作树或 Cloud 任务 | `codex/m0-1-dependency-toolchain`，本地工作树 `5463/Hadis` |
-| `HEAD` 与工作树状态 | `8b1030a69a4f254eb79032efa3b8ed514aa994de86e75fbd3c38b30a691b2fff`。开工时为分离 HEAD，工作树干净。由此提交创建本地开发分支。未提交改动包括 `package.json`、`package-lock.json`、`pi-upstream.lock.json`、`.node-version`、`.gitignore`、`.gitattributes`、`scripts/check-baseline.mjs`、`packages/config/schemas/` 和本页 |
-| 已完成的工作与决定 | 开工时三份清单及备用的 `npm-shrinkwrap.json` 均不存在。为本项选定 Pi SDK 和 Electron 两项直接依赖，锁定开发与独立 CLI 使用的 Node.js、npm 和目标 OS。建立五份 schema 快照及两个漂移检查 |
-| 最近的检查与证据 | `npm ci`、`npm run check:upstream`、`npm run check:config` 在 macOS 15.6 arm64 通过本地预检。实测独立 Node 与 Electron 的 Node ABI。[检查证据](#检查证据与交接演练) |
-| 剩余事项和阻塞 | 最新候选 CI 证据待补。macOS x64、Windows x64 与最低 OS 实机运行未验证，当前环境只有 macOS 15.6 arm64。安装态及原生模块加载在 M0-5 验证 |
-| 下一步 | 将已复核的 M0-1 候选独立提交，再从 [启动提示词](M0_CODEX_PROMPT.md) 的 M0-2 开始最小 SDK 链路与 P-A11 验收 |
-| 更新人及更新时间 | Codex，2026-12-06（Asia/Shanghai） |
+| `HEAD` 与工作树状态 | `2b8cade674c17ff90b584cf9189ff5d9bd5476c65adaee017afbe7960bad50b0` 为独立的 M0-1 提交。启动 M0-2 时工作树干净。当前 M0-2 改动在 `apps/desktop/`、`packages/contracts/`、`packages/pi-adapter/`、`packages/policy/`、`tests/`、清单和构建配置、`.github/workflows/pa11.yml`、本页及 `docs/evidence/m0-2/`，均为本地未提交改动 |
+| 已完成的工作与决定 | 维护者已复核 M0-1 macOS arm64 预检，其他环境按原证据记录。M0-2 实现 Electron／React／TypeScript／Vite 原型、受校验的 IPC、独立 Pi Engine、JSONL v3 恢复、资源重载、流式收尾与取消。模型接入限于通过启动环境指定的本机 HTTP 测试端点 |
+| 最近的检查与证据 | macOS 15.6 arm64 上 `test:contracts` 9 项通过，覆盖 P-A11.1 至 P-A11.7。`test:e2e` 4 项通过，覆盖桌面 P-A11.1 至 P-A11.3 及停止后重新发送。[逐项接收端证据](#pa11-evidence) |
+| 剩余事项和阻塞 | Windows x64 桌面三项未验证，当前主机为 macOS arm64，本地没有 Windows x64 测试环境。最新候选 CI 证据待补。`check:traceability` 入口归 M0-6 |
+| 下一步 | 在 Windows x64 对本轮候选运行桌面测试，记录实际 SHA、环境和 P-A11.1 至 P-A11.3 的接收端证据，再完成 M0-2 验收。复验步骤见本页「Windows x64 补测」 |
+| 更新人及更新时间 | Codex，2026-12-07（Asia/Shanghai） |
 
 ## 六项退出条件进度
 
@@ -30,7 +30,7 @@
 | 工作项 | 应记录的证据 | 实现进度 | 验证结果 |
 |---|---|---|---|
 | M0-1 上游与工具链 | 锁文件、五份 schema、`npm ci`、`check:upstream`、`check:config` 及目标运行时 | 已实现 | macOS arm64 本地预检通过，维护者已复核。其他环境见下表 |
-| M0-2 桌面链路与 H08／P-A11 | 流式、取消收敛、JSONL 恢复。P-A11 的合约用例及桌面实测逐项留证。桌面报告覆盖 macOS 至少一种目标架构和 Windows x64 | 待办 | 未验证 |
+| M0-2 桌面链路与 H08／P-A11 | 流式、取消收敛、JSONL 恢复。P-A11 的合约用例及桌面实测逐项留证。桌面报告覆盖 macOS 至少一种目标架构和 Windows x64 | 已实现 | macOS 本地预检通过，Windows x64 待补测 |
 | M0-3 文件、Shell、Codemode | 文件写入及拒绝、失效审批、越界、间接调用。受控 Shell 自检或安全关闭和兼容入口 | 待办 | 未验证 |
 | M0-4 原生 MCP 与凭据 | 本地服务和合成 OAuth、工具发现、取消、加密、刷新互斥和目标系统安全存储 | 待办 | 未验证 |
 | M0-5 CLI/PTY 与独立安装 | `package:smoke` 在 macOS arm64、macOS x64、Windows x64 的实测、安装包 SHA-256 与内置运行时 | 待办 | 未验证 |
@@ -74,19 +74,36 @@ M0-1 在锁文件就绪后跑 `npm ci`，完成上游和配置基线检查。M0 
 | `test:e2e` | 在 macOS 至少一种目标架构及 Windows x64，各从桌面入口跑 P-A11.1 至 P-A11.3 |
 | `package:smoke` | 在 macOS arm64、macOS x64、Windows x64 各安装冒烟一次，使用无全局 Node.js 的环境 |
 
+<a id="pa11-evidence"></a>
+
 ## H08／P-A11 证据
 
 正向用例链接接收端的两份请求和权限结果。两份生效系统提示各含一次 Hadis 身份，均有获准的 `AGENTS.md` 和 `.pi/APPEND_SYSTEM.md` 标记。首份请求声明 Pi `read`，获准读取真实文件的结果随同一调用 ID 进入下一次请求。披露和读取的拒绝证据各记一行。逐个填写下表，必跑格有对应候选的实测证据才记「通过」。[接收端契约](ARCHITECTURE.md#assistant-identity) · [P-A11 必跑场景](ARCHITECTURE.md#p-a11-cases)
 
-| 用例 ID | 场景 | 合约结果及证据 | macOS 桌面结果及证据 | Windows x64 桌面结果及证据 |
+| 用例 ID | 场景 | 合约结果及证据（macOS 15.6 arm64） | macOS 15.6 arm64 桌面结果及证据 | Windows x64 桌面结果及证据 |
 |---|---|---|---|---|
-| P-A11.1 | 新建会话 | 未验证 | 未验证 | 未验证 |
-| P-A11.2 | 从应用保存的 JSONL v3 恢复 | 未验证 | 未验证 | 未验证 |
-| P-A11.3 | 修改两份指令文件并重载，新标记替换旧标记 | 未验证 | 未验证 | 未验证 |
-| P-A11.4 | 恢复尚无 Hadis 身份的 v3 会话副本 | 未验证 | 仅合约 | 仅合约 |
-| P-A11.5 | 启用自定义 `.pi/SYSTEM.md` | 未验证 | 仅合约 | 仅合约 |
-| P-A11.6 | 拒绝发送未授权的项目指令 | 未验证 | 仅合约 | 仅合约 |
-| P-A11.7 | 拒绝 Pi `read` 的未授权文件读取 | 未验证 | 仅合约 | 仅合约 |
+| P-A11.1 | 新建会话 | 通过。[两个请求、流式与落盘](evidence/m0-2/contracts/darwin-arm64/P-A11.1.json) | 通过。[两个请求、流式与落盘](evidence/m0-2/e2e/darwin-arm64/P-A11.1.json) | 未验证。[补测](#windows-x64-补测) |
+| P-A11.2 | 从应用保存的 JSONL v3 恢复 | 通过。[持久会话与恢复请求](evidence/m0-2/contracts/darwin-arm64/P-A11.2.json) | 通过。[重启桌面后的恢复请求](evidence/m0-2/e2e/darwin-arm64/P-A11.2.json) | 未验证。[补测](#windows-x64-补测) |
+| P-A11.3 | 修改两份指令文件并重载，新标记替换旧标记 | 通过。[重载前](evidence/m0-2/contracts/darwin-arm64/P-A11.3-before.json) · [重载后](evidence/m0-2/contracts/darwin-arm64/P-A11.3.json) | 通过。[重载前](evidence/m0-2/e2e/darwin-arm64/P-A11.3-before.json) · [重载后](evidence/m0-2/e2e/darwin-arm64/P-A11.3.json) | 未验证。[补测](#windows-x64-补测) |
+| P-A11.4 | 恢复尚无 Hadis 身份的 v3 会话副本 | 通过。[旧会话信息与两个请求](evidence/m0-2/contracts/darwin-arm64/P-A11.4.json) | 仅合约 | 仅合约 |
+| P-A11.5 | 启用自定义 `.pi/SYSTEM.md` | 通过。[两个请求中的自定义前言](evidence/m0-2/contracts/darwin-arm64/P-A11.5.json) | 仅合约 | 仅合约 |
+| P-A11.6 | 拒绝发送未授权的项目指令 | 通过。[披露拒绝及两个生效 system 字段](evidence/m0-2/contracts/darwin-arm64/P-A11.6.json) | 仅合约 | 仅合约 |
+| P-A11.7 | 拒绝 Pi `read` 的未授权文件读取 | 通过。[读取拒绝、调用 ID 与回传结果](evidence/m0-2/contracts/darwin-arm64/P-A11.7.json) | 仅合约 | 仅合约 |
+
+本地证据来自 `2b8cade` 上的 M0-2 工作树。每份 JSON 保留接收端实际解析的两次 `system`、首次 `read` 工具声明、发出的调用 ID、回传内容和授权结果。证据中的路径已替换为占位符，标记及工具结果来自合成临时文件。桌面记录还核对了独立的 Electron Engine 进程。
+
+### Windows x64 补测
+
+当前工作树所在主机为 macOS 15.6 arm64。Windows 桌面结果需在 Windows x64 上对同一候选实测。使用锁定的 Node.js 24.23.0 和 npm 11.21.3，在 Windows x64 测试机按下列顺序运行。测试自动启动回环模型及独立临时工作区和应用数据目录，并从桌面依次覆盖新建、恢复和重载。
+
+```text
+node -p "process.platform + ' ' + process.arch"
+npm ci
+node node_modules/electron/install.js
+npm run test:e2e
+```
+
+首条命令应输出 `win32 x64`。复核 `test-results/pa11/e2e/win32-x64/` 下的 `P-A11.1.json`、`P-A11.2.json`、`P-A11.3.json` 和重载前证据。也可在候选上运行 [P-A11 平台矩阵](../.github/workflows/pa11.yml) 的 `windows-2025` 作业并下载 `pa11-win32-x64-<被测 SHA>`。把实际 SHA、Windows 版本和证据逐格补入上表。
 
 ## 检查证据与交接演练
 
@@ -108,9 +125,17 @@ M0-1 在锁文件就绪后跑 `npm ci`，完成上游和配置基线检查。M0 
 | M0-1 SDK 加载 | `node --input-type=module -e` 与 `ELECTRON_RUN_AS_NODE=1 ./node_modules/.bin/electron --input-type=module -e` 导入 `@earendil-works/pi-coding-agent` | `8b1030a + 本地改动` | macOS 15.6 arm64 | 通过，两者输出 `typeof createAgentSession === 'function'` 的结果。默认沙箱内 Electron 另输出 `task_name_for_pid: (os/kern) failure (5)`，退出码 `0` | [Pi SDK 入口](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/index.ts) |
 | M0-1 交付核对 | `node --check scripts/check-baseline.mjs`、`git diff --check`、`git status --short --branch --untracked-files=all` | `8b1030a + 本地改动` | macOS 15.6 arm64 | 通过。脚本语法和差异空白检查退出 `0`，Git 状态与当前工作项一致 | 本页「当前工作项」 |
 | M0-1 额外运行环境 | 使用锁定版本复验安装及 ABI | `8b1030a + 本地改动` | macOS 13.5、macOS x64、Windows x64 | 未验证。当前仅有 macOS 15.6 arm64 环境 | 本页「M0-1 工具链与配置基线」 |
-| M0 后续工作项 | `lint`、`typecheck`、`test:unit`、`test:contracts`、`test:e2e`、`check:traceability`、`package:smoke` | 待候选 | 依 M0 必跑检查 | 未验证。入口、原型与测试环境随对应工作项落地 | [M0 必跑检查](#m0-required-checks) |
+| M0-2 重装与构建 | `npm ci --offline --no-audit`、`node node_modules/electron/install.js`、`npm run build` | `2b8cade + M0-2 本地改动` | macOS 15.6 arm64 | 通过。使用 npm 和 Electron 本地缓存安装 157 个包，构建成功。安装显示 `node-domexception` 弃用，以及 `fsevents`、`protobufjs` 的 `allowScripts` 提示 | [npm 锁](../package-lock.json) 的 SHA-256 为 `50b45a70ca9d91bbed9d7a7ed9c28ff9d33459efc076091e5911ba46a7bc7f45` |
+| M0-2 日常与基线检查 | `npm run lint`、`npm run typecheck`、`npm run test:unit`、`npm run check:upstream`、`npm run check:config`、`git diff --check` | `2b8cade + M0-2 本地改动` | macOS 15.6 arm64 | 通过。单元测试 3 项通过，含越界和符号链接读取、IPC 参数与本地模型端点检查。Pi 包及五份 schema 仍符合锁定基线 | [单元测试](../tests/unit/boundaries.test.ts) · [基线脚本](../scripts/check-baseline.mjs) |
+| M0-2 合约测试 | `npm run test:contracts` | `2b8cade + M0-2 本地改动` | macOS 15.6 arm64，Node 24.23.0、npm 11.21.3 | 通过，9 项通过，0 失败。七个 P-A11 场景外，实测取消后收敛与拒收迟到输出，以及工作区、会话代次和请求 ID 校验 | [合约用例](../tests/contracts/pa11.test.ts) · [合约接收端证据](evidence/m0-2/contracts/darwin-arm64/) |
+| M0-2 桌面端到端 | `npm run test:e2e` | `2b8cade + M0-2 本地改动` | macOS 15.6 arm64，Electron 45.6.1、内置 Node 24.23.0、Playwright 1.65.2 | 通过，4 项通过，0 失败。三项 P-A11 和桌面停止后重发均通过。恢复场景关闭后重启真实 Electron 应用 | [桌面用例](../tests/e2e/pa11.spec.ts) · [桌面接收端证据](evidence/m0-2/e2e/darwin-arm64/) |
+| M0-2 Windows 桌面 | `npm run test:e2e` 或 P-A11 矩阵 `windows-2025` 作业 | 待测候选 | Windows x64 | 未验证。当前仅可在 macOS arm64 执行本地桌面测试 | [Windows x64 补测](#windows-x64-补测) |
+| M0-6 追踪检查 | `npm run check:traceability` | `2b8cade + M0-2 本地改动` | macOS 15.6 arm64 | 未验证。命令返回 `Missing script: "check:traceability"`，完整追踪入口归 M0-6 | [M0 必跑检查](#m0-required-checks) |
+| M0-5 安装态冒烟 | `npm run package:smoke` | 待测候选 | macOS arm64、macOS x64、Windows x64 | 未验证。测试安装包和三个目标环境随 M0-5 落地 | [M0 必跑检查](#m0-required-checks) |
 
 `npm ci` 同时报告 2 项低严重度审计结果、`node-domexception@1.0.0` 弃用通知和 `protobufjs@7.6.6` 的 `allowScripts` 提示。
+
+M0-2 初次合约运行在默认沙箱遇到 `listen EPERM`。获得本机回环监听授权后完成合约复测。首次桌面运行在 Chromium 调试握手前超时，将 ESM 入口的初始化调整为先完成模块求值，再等待 Electron `ready`，随后全套桌面用例通过。[桌面应用入口](../apps/desktop/src/main/main.ts)
 
 **新会话接续演练**　未验证。记录新会话读到的工作项、Git 状态、已验证和未验证项、下一步，以及与记录核对的结果。
 

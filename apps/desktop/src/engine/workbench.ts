@@ -1,0 +1,199 @@
+import { createHash, randomUUID } from "node:crypto";
+import type { DesktopRequest, DesktopState, WorkspaceGrant } from "../../../../packages/contracts/desktop.js";
+import { initialState } from "../../../../packages/contracts/desktop.js";
+import { PiWorkspace, type PiSession } from "../../../../packages/pi-adapter/session.js";
+
+type ScopedRequest = Extract<DesktopRequest, { sessionId: string; generation: number }>;
+
+export class WorkbenchEngine {
+  private state: DesktopState;
+  private workspace?: PiWorkspace;
+  private session?: PiSession;
+  private operation?: Promise<unknown>;
+  private running?: { id: string; abort: AbortController; done?: Promise<void> };
+  private generation = 0;
+  private closed = false;
+  private needsReload = false;
+  private readonly requests = new Map<string, { digest: string; result: Promise<void> }>();
+
+  constructor(
+    private readonly dataDir: string,
+    private readonly endpoint: string,
+    private readonly publish: (state: DesktopState) => void,
+  ) {
+    this.state = initialState(Boolean(endpoint));
+  }
+
+  snapshot(): DesktopState {
+    return this.state;
+  }
+
+  private update(change: Partial<DesktopState>): void {
+    this.state = { ...this.state, ...change, revision: this.state.revision + 1 };
+    this.publish(this.state);
+  }
+
+  private requireIdle(): void {
+    if (this.closed) throw new Error("The engine is closed.");
+    if (this.operation || this.running) throw new Error("Wait for the current operation to finish.");
+  }
+
+  private async exclusive(action: () => Promise<void>): Promise<DesktopState> {
+    this.requireIdle();
+    const operation = action();
+    this.operation = operation;
+    try {
+      await operation;
+      return this.state;
+    } finally {
+      this.operation = undefined;
+    }
+  }
+
+  bindWorkspace(grant: WorkspaceGrant): Promise<DesktopState> {
+    return this.exclusive(async () => {
+      const next = await PiWorkspace.bind(grant, this.dataDir, this.endpoint);
+      const savedSessions = await next.savedSessions();
+      this.session?.dispose();
+      this.session = undefined;
+      this.workspace = next;
+      this.requests.clear();
+      this.update({ workspace: grant, savedSessions, session: null, lastRun: null, error: null });
+    });
+  }
+
+  private requireWorkspace(id: string): PiWorkspace {
+    if (!this.workspace || this.workspace.grant.id !== id) throw new Error("Workspace ownership changed.");
+    return this.workspace;
+  }
+
+  private requireSession(request: ScopedRequest): PiSession {
+    this.requireWorkspace(request.workspaceId);
+    if (
+      !this.session ||
+      this.session.id !== request.sessionId ||
+      this.state.session?.generation !== request.generation
+    ) {
+      throw new Error("The requested session is no longer active.");
+    }
+    return this.session;
+  }
+
+  private async replaceSession(workspace: PiWorkspace, id?: string): Promise<void> {
+    const next = await workspace.open(id);
+    this.session?.dispose();
+    this.session = next;
+    this.needsReload = false;
+    this.generation += 1;
+    this.update({
+      session: { id: next.id, generation: this.generation, messages: next.messages() },
+      streamingText: "",
+      lastRun: null,
+      error: null,
+    });
+  }
+
+  private send(request: Extract<DesktopRequest, { action: "send" }>): DesktopState {
+    this.requireIdle();
+    const session = this.requireSession(request);
+    if (this.needsReload) throw new Error("Reload the workspace resources before sending another message.");
+    const run = {
+      id: randomUUID(),
+      abort: new AbortController(),
+      done: undefined as Promise<void> | undefined,
+    };
+    this.running = run;
+    this.update({ status: "running", runId: run.id, lastRun: null, error: null, streamingText: "" });
+    run.done = this.finishTurn(session, request.text, run);
+    return this.state;
+  }
+
+  private async finishTurn(session: PiSession, text: string, run: NonNullable<WorkbenchEngine["running"]>) {
+    let lastRun: DesktopState["lastRun"] = "failed";
+    let error: string | null = null;
+    let savedSessions = this.state.savedSessions;
+    try {
+      lastRun = await session.run(text, run.abort.signal, (event) => {
+        const view = this.state.session;
+        if (this.running !== run || !view) return;
+        if (event.type === "delta" && !run.abort.signal.aborted) {
+          this.update({ streamingText: event.text });
+        } else if (event.type === "messageEnd") {
+          this.update({
+            session: { ...view, messages: [...view.messages, event.message] },
+            streamingText: "",
+          });
+        }
+      });
+      if (this.workspace) savedSessions = await this.workspace.savedSessions();
+    } catch (cause) {
+      lastRun = run.abort.signal.aborted ? "cancelled" : "failed";
+      if (lastRun === "failed") error = cause instanceof Error ? cause.message : "The turn failed.";
+    } finally {
+      const view = this.state.session;
+      this.running = undefined;
+      this.update({
+        session: view && { ...view, messages: session.messages() },
+        status: "idle",
+        runId: null,
+        streamingText: "",
+        lastRun,
+        error,
+        savedSessions,
+      });
+    }
+  }
+
+  private async perform(request: DesktopRequest): Promise<DesktopState> {
+    switch (request.action) {
+      case "snapshot":
+        return this.state;
+      case "pickWorkspace":
+        throw new Error("Only the main process may pick a workspace.");
+      case "newSession":
+        return this.exclusive(() => this.replaceSession(this.requireWorkspace(request.workspaceId)));
+      case "restoreSession":
+        return this.exclusive(() =>
+          this.replaceSession(this.requireWorkspace(request.workspaceId), request.sessionId),
+        );
+      case "reloadResources":
+        return this.exclusive(async () => {
+          const session = this.requireSession(request);
+          this.needsReload = true;
+          await session.reload();
+          this.needsReload = false;
+        });
+      case "send":
+        return this.send(request);
+      case "stop": {
+        this.requireSession(request);
+        if (this.running?.id !== request.runId) throw new Error("The requested run is no longer active.");
+        this.running.abort.abort();
+        this.update({ status: "stopping", streamingText: "" });
+        return this.state;
+      }
+    }
+  }
+
+  command(request: DesktopRequest): Promise<DesktopState> {
+    if (request.action === "snapshot") return Promise.resolve(this.state);
+    const digest = createHash("sha256").update(JSON.stringify(request)).digest("hex");
+    const cached = this.requests.get(request.requestId);
+    if (cached) {
+      if (cached.digest !== digest) return Promise.reject(new Error("Request ID already used."));
+      return cached.result.then(() => this.state);
+    }
+    const result = this.perform(request).then(() => undefined);
+    this.requests.set(request.requestId, { digest, result });
+    return result.then(() => this.state);
+  }
+
+  async close(): Promise<void> {
+    this.closed = true;
+    this.running?.abort.abort();
+    await this.running?.done;
+    await this.operation?.catch(() => undefined);
+    this.session?.dispose();
+    this.session = undefined;
+  }
+}

@@ -1,0 +1,166 @@
+import { randomUUID } from "node:crypto";
+import { mkdirSync } from "node:fs";
+import { mkdir, realpath } from "node:fs/promises";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import {
+  app,
+  BrowserWindow,
+  dialog,
+  ipcMain,
+  type IpcMainEvent,
+  type IpcMainInvokeEvent,
+  MessageChannelMain,
+  type MessagePortMain,
+} from "electron";
+import { type DesktopReply, desktopRequest } from "../../../../packages/contracts/desktop.js";
+import { EngineClient } from "./engine-client.js";
+
+const renderer = join(import.meta.dirname, "../renderer/index.html");
+const rendererUrl = pathToFileURL(renderer).href;
+const alternateData = process.env.HADIS_DATA_DIR;
+if (alternateData) {
+  const isolated = resolve(alternateData);
+  mkdirSync(isolated, { recursive: true, mode: 0o700 });
+  app.setPath("userData", isolated);
+}
+
+function trustedFrame(event: IpcMainEvent | IpcMainInvokeEvent, window: BrowserWindow): boolean {
+  if (window.isDestroyed()) return false;
+  return (
+    event.sender === window.webContents &&
+    event.senderFrame === window.webContents.mainFrame &&
+    event.senderFrame?.url === rendererUrl
+  );
+}
+
+async function runApp() {
+  await app.whenReady();
+  const dataDir = join(app.getPath("userData"), "m0-2");
+  await mkdir(dataDir, { recursive: true, mode: 0o700 });
+  const window = new BrowserWindow({
+    width: 1040,
+    height: 760,
+    minWidth: 680,
+    minHeight: 560,
+    backgroundColor: "#f5f4ef",
+    webPreferences: {
+      preload: join(import.meta.dirname, "../preload/preload.cjs"),
+      sandbox: true,
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  });
+  window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  window.webContents.on("will-navigate", (event) => event.preventDefault());
+  window.webContents.session.setPermissionRequestHandler((_contents, _permission, decide) => decide(false));
+  window.webContents.session.setPermissionCheckHandler(() => false);
+
+  let stream: MessagePortMain | undefined;
+  const engine = new EngineClient(await realpath(dataDir), process.env.HADIS_MODEL_URL ?? "", (state) => {
+    stream?.postMessage(state);
+  });
+  let choosing = false;
+  const zh = app.getLocale().toLowerCase().startsWith("zh");
+
+  async function ask(message: string, detail: string): Promise<boolean> {
+    const result = await dialog.showMessageBox(window, {
+      type: "question",
+      message,
+      detail,
+      buttons: zh ? ["允许", "拒绝"] : ["Allow", "Deny"],
+      defaultId: 1,
+      cancelId: 1,
+    });
+    return result.response === 0;
+  }
+
+  async function pickWorkspace(): Promise<DesktopReply> {
+    if (engine.state.status !== "idle")
+      return { ok: false, error: "Stop the current run before switching workspaces." };
+    choosing = true;
+    try {
+      const selected = await dialog.showOpenDialog(window, {
+        title: zh ? "选择 Hadis 工作区" : "Choose a Hadis workspace",
+        properties: ["openDirectory"],
+      });
+      if (selected.canceled || selected.filePaths.length !== 1) return { ok: true, state: engine.state };
+      const root = await realpath(selected.filePaths[0]);
+      const discloseInstructions = await ask(
+        zh ? "允许将工作区指令发送给本地测试模型？" : "Send workspace instructions to the local test model?",
+        root,
+      );
+      const readFiles = await ask(
+        zh
+          ? "允许 Pi 的 read 工具读取此工作区内的文件？"
+          : "Allow the Pi read tool to read files inside this workspace?",
+        root,
+      );
+      if (window.isDestroyed()) return { ok: false, error: "The workspace window has closed." };
+      return await engine.send({
+        kind: "bindWorkspace",
+        grant: { id: randomUUID(), root, discloseInstructions, readFiles },
+      });
+    } finally {
+      choosing = false;
+    }
+  }
+
+  ipcMain.handle("hadis:command", async (event, input): Promise<DesktopReply> => {
+    if (!trustedFrame(event, window)) return { ok: false, error: "Unrecognized Hadis window." };
+    const request = desktopRequest.safeParse(input);
+    if (!request.success) return { ok: false, error: "Invalid Hadis request." };
+    if (request.data.action === "snapshot") return { ok: true, state: engine.state };
+    if (choosing) return { ok: false, error: "A workspace selection is already in progress." };
+    try {
+      if (request.data.action === "pickWorkspace") return await pickWorkspace();
+      return await engine.send({ kind: "command", command: request.data });
+    } catch (cause) {
+      return {
+        ok: false,
+        error: cause instanceof Error ? cause.message.slice(0, 512) : "The operation failed.",
+      };
+    }
+  });
+
+  ipcMain.on("hadis:subscribe", (event) => {
+    if (!trustedFrame(event, window)) return;
+    const { port1, port2 } = new MessageChannelMain();
+    stream?.close();
+    stream = port1;
+    port1.on("close", () => {
+      if (stream === port1) stream = undefined;
+    });
+    port1.start();
+    event.senderFrame?.postMessage("hadis:state-port", null, [port2]);
+    port1.postMessage(engine.state);
+  });
+  window.once("closed", () => {
+    stream?.close();
+  });
+
+  let closing = false;
+  let engineClosed = false;
+  app.on("before-quit", (event) => {
+    if (engineClosed) return;
+    event.preventDefault();
+    if (closing) return;
+    closing = true;
+    void engine.close().finally(() => {
+      engineClosed = true;
+      app.quit();
+    });
+  });
+  app.on("window-all-closed", () => app.quit());
+  await window.loadFile(renderer);
+}
+
+if (app.requestSingleInstanceLock()) {
+  // Finish evaluating the ESM entry before waiting for Electron's ready event.
+  void runApp().catch((error: unknown) => {
+    console.error("Hadis could not start", error);
+    app.exit(1);
+  });
+} else {
+  app.quit();
+}

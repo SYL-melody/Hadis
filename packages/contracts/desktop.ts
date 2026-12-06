@@ -1,0 +1,85 @@
+import { z } from "zod";
+
+const meta = { v: z.literal(1), requestId: z.uuid() };
+const workspace = { workspaceId: z.uuid() };
+const session = { ...workspace, sessionId: z.uuid(), generation: z.int().positive() };
+
+export const desktopRequest = z.discriminatedUnion("action", [
+  z.strictObject({ ...meta, action: z.literal("snapshot") }),
+  z.strictObject({ ...meta, action: z.literal("pickWorkspace") }),
+  z.strictObject({ ...meta, ...workspace, action: z.literal("newSession") }),
+  z.strictObject({ ...meta, ...workspace, action: z.literal("restoreSession"), sessionId: z.uuid() }),
+  z.strictObject({ ...meta, ...session, action: z.literal("reloadResources") }),
+  z.strictObject({
+    ...meta,
+    ...session,
+    action: z.literal("send"),
+    text: z.string().trim().min(1).max(32_768),
+  }),
+  z.strictObject({ ...meta, ...session, action: z.literal("stop"), runId: z.uuid() }),
+]);
+
+export type DesktopRequest = z.infer<typeof desktopRequest>;
+type WithoutMeta<T> = T extends { v: 1; requestId: string } ? Omit<T, "v" | "requestId"> : never;
+export type DesktopAction = WithoutMeta<DesktopRequest>;
+
+export const workspaceGrant = z.strictObject({
+  id: z.uuid(),
+  root: z.string().min(1),
+  discloseInstructions: z.boolean(),
+  readFiles: z.boolean(),
+});
+
+export const engineRequest = z.discriminatedUnion("kind", [
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("bindWorkspace"), grant: workspaceGrant }),
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("command"), command: desktopRequest }),
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("close") }),
+]);
+
+export type WorkspaceGrant = z.infer<typeof workspaceGrant>;
+export type EngineRequest = z.infer<typeof engineRequest>;
+
+export interface ChatMessage {
+  id: string;
+  role: "user" | "assistant";
+  text: string;
+}
+
+export interface DesktopState {
+  revision: number;
+  modelConfigured: boolean;
+  workspace: WorkspaceGrant | null;
+  savedSessions: { id: string; label: string }[];
+  session: { id: string; generation: number; messages: ChatMessage[] } | null;
+  streamingText: string;
+  status: "idle" | "running" | "stopping";
+  runId: string | null;
+  lastRun: "completed" | "cancelled" | "failed" | null;
+  error: string | null;
+}
+
+export function initialState(modelConfigured: boolean): DesktopState {
+  return {
+    revision: 0,
+    modelConfigured,
+    workspace: null,
+    savedSessions: [],
+    session: null,
+    streamingText: "",
+    status: "idle",
+    runId: null,
+    lastRun: null,
+    error: null,
+  };
+}
+
+export type DesktopReply = { ok: true; state: DesktopState } | { ok: false; error: string };
+export type EngineMessage =
+  | { v: 1; kind: "hello" }
+  | { v: 1; kind: "state"; state: DesktopState }
+  | { v: 1; kind: "reply"; id: string; reply: DesktopReply };
+
+export interface DesktopBridge {
+  invoke(action: DesktopAction): Promise<DesktopReply>;
+  subscribe(listener: (state: DesktopState) => void): () => void;
+}
