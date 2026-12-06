@@ -15,7 +15,9 @@ import {
 } from "electron";
 import { type DesktopReply, desktopRequest } from "../../../../packages/contracts/desktop.js";
 import { localMcpEndpoint } from "../../../../packages/contracts/mcp.js";
+import { terminalCommand } from "../../../../packages/contracts/terminal.js";
 import { probeCompatibility } from "../../../../packages/pi-adapter/compatibility-probe.js";
+import { startCompatibilityPty } from "../../../../packages/runner/compatibility-pty.js";
 import { EngineClient } from "./engine-client.js";
 import { configureMcpFixture } from "./mcp-fixture.js";
 import { systemMcpKeySealer } from "./mcp-platform-storage.js";
@@ -73,7 +75,13 @@ async function runApp() {
   let stream: MessagePortMain | undefined;
   let choosing = false;
   let closing = false;
+  let activeTerminal: Awaited<ReturnType<typeof startCompatibilityPty>> | undefined;
   const zh = app.getLocale().toLowerCase().startsWith("zh");
+  const piHost = {
+    execPath: process.execPath,
+    electron: true,
+    resourcesDirectory: app.isPackaged ? process.resourcesPath : undefined,
+  };
 
   async function ask(message: string, detail: string, signal?: AbortSignal): Promise<boolean> {
     const result = await dialog.showMessageBox(window, {
@@ -179,10 +187,9 @@ async function runApp() {
     choosing = true;
     try {
       const result = await probeCompatibility({
+        ...piHost,
         workspace: workspace.root,
         dataDirectory: dataDir,
-        execPath: process.execPath,
-        electron: true,
         assertCurrent,
         confirm: () =>
           ask(
@@ -198,15 +205,76 @@ async function runApp() {
     }
   }
 
+  async function openCompatibilityTerminal(workspaceId: string): Promise<DesktopReply> {
+    const workspace = engine.state.workspace;
+    if (process.platform !== "darwin" || !workspace || workspace.id !== workspaceId) {
+      return { ok: false, error: "The Pi compatibility terminal is unavailable for this workspace." };
+    }
+    const assertCurrent = () => {
+      if (closing || window.isDestroyed() || engine.state.workspace?.id !== workspaceId ||
+          engine.state.status !== "idle" || activeTerminal) {
+        throw new Error("The compatibility workspace is no longer active.");
+      }
+    };
+    assertCurrent();
+    choosing = true;
+    try {
+      const allowed = await ask(
+        zh ? "以 Pi 兼容模式打开终端？" : "Open a terminal in Pi compatibility mode?",
+        `${workspace.root}\n\n${zh
+          ? "Pi 以本机账户权限运行，可访问此目录及账户可访问的文件并执行本机命令。此次使用独立的临时 Pi 配置。"
+          : "Pi runs with your local account permissions. It can access files available to that account and run local commands. This session uses a separate, temporary Pi profile."}`,
+      );
+      if (!allowed) return { ok: true, state: engine.state };
+      const { port1, port2 } = new MessageChannelMain();
+      try {
+        const terminal = await startCompatibilityPty({
+          ...piHost,
+          workspace: workspace.root,
+          dataDir,
+          modelEndpoint: process.env.HADIS_MODEL_URL ?? "",
+          assertCurrent,
+          publish: (event) => port1.postMessage(event),
+        });
+        activeTerminal = terminal;
+        void terminal.done.then(() => {
+          if (activeTerminal === terminal) activeTerminal = undefined;
+        });
+        port1.on("message", ({ data }) => {
+          if (activeTerminal !== terminal || engine.state.workspace?.id !== workspaceId || closing || window.isDestroyed()) return;
+          const parsed = terminalCommand.safeParse(data);
+          if (!parsed.success) return;
+          const command = parsed.data;
+          if (command.action === "input") terminal.write(command.text);
+          if (command.action === "resize") terminal.resize(command.cols, command.rows);
+          if (command.action === "close") void terminal.close();
+        });
+        port1.on("close", () => void terminal.close());
+        port1.start();
+        window.webContents.mainFrame.postMessage("hadis:compatibility-terminal", workspaceId, [port2]);
+        return { ok: true, state: engine.state };
+      } catch (error) {
+        port1.close();
+        port2.close();
+        await activeTerminal?.close();
+        throw error;
+      }
+    } finally {
+      choosing = false;
+    }
+  }
+
   ipcMain.handle("hadis:command", async (event, input): Promise<DesktopReply> => {
     if (!trustedFrame(event, window)) return { ok: false, error: "Unrecognized Hadis window." };
     const request = desktopRequest.safeParse(input);
     if (!request.success) return { ok: false, error: "Invalid Hadis request." };
     if (request.data.action === "snapshot") return { ok: true, state: engine.state };
     if (choosing) return { ok: false, error: "A workspace selection is already in progress." };
+    if (activeTerminal) return { ok: false, error: "Close the Pi compatibility terminal before continuing in Hadis." };
     try {
       if (request.data.action === "pickWorkspace") return await pickWorkspace();
       if (request.data.action === "compatibilityProbe") return await compatibility(request.data.workspaceId);
+      if (request.data.action === "openCompatibilityTerminal") return await openCompatibilityTerminal(request.data.workspaceId);
       if (request.data.action === "configureMcp") return await connectMcp(request.data.workspaceId);
       return await engine.send({ kind: "command", command: request.data });
     } catch (cause) {
@@ -239,7 +307,7 @@ async function runApp() {
     event.preventDefault();
     if (closing) return;
     closing = true;
-    void engine.close().finally(() => {
+    void Promise.allSettled([engine.close(), activeTerminal?.close()]).finally(() => {
       engineClosed = true;
       app.quit();
     });

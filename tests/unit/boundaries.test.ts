@@ -4,6 +4,7 @@ import { mkdir, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
 import { desktopRequest } from "../../packages/contracts/desktop.js";
+import { terminalCommand } from "../../packages/contracts/terminal.js";
 import { localModelEndpoint } from "../../packages/pi-adapter/local-model.js";
 import { readAuthorizedFile, workspacePath } from "../../packages/policy/workspace-read.js";
 import { createFixture, MARKERS } from "../support/pa11.js";
@@ -65,4 +66,14 @@ test("a local model endpoint is bound to numeric loopback and an explicit port",
   ]) {
     assert.throws(() => localModelEndpoint(url), /loopback model endpoint/);
   }
+});
+
+test("compatibility terminal IPC accepts a workspace and bounded terminal commands", () => {
+  const start = { v: 1, requestId: randomUUID(), workspaceId: randomUUID(), action: "openCompatibilityTerminal" };
+  assert.ok(desktopRequest.safeParse(start).success);
+  assert.ok(!desktopRequest.safeParse({ ...start, executable: "/bin/sh" }).success);
+  assert.ok(terminalCommand.safeParse({ action: "input", text: "hello\r" }).success);
+  assert.ok(terminalCommand.safeParse({ action: "resize", cols: 90, rows: 30 }).success);
+  assert.ok(!terminalCommand.safeParse({ action: "resize", cols: 65535, rows: 0 }).success);
+  assert.ok(!terminalCommand.safeParse({ action: "input", text: "a".repeat(65_537) }).success);
 });

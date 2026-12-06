@@ -20,6 +20,8 @@
     "test:contracts": "npm run compile && node --test dist/tests/contracts/*.test.js",
     "test:e2e": "npm run build && playwright test",
     "test:mcp-platform": "npm run compile && node --test dist/tests/platform/mcp-storage.test.js",
+    "package:mac": "npm run build && node scripts/package-macos.mjs",
+    "package:smoke": "npm run compile && node --test dist/tests/package/macos-smoke.test.js",
     "check:upstream": "node scripts/check-baseline.mjs upstream",
     "check:config": "node scripts/check-baseline.mjs config"
   },
@@ -27,6 +29,9 @@
     "@earendil-works/pi-ai": "1.8.0",
     "@earendil-works/pi-coding-agent": "1.8.0",
     "@earendil-works/pi-mcp": "1.8.0",
+    "@xterm/addon-fit": "0.11.0",
+    "@xterm/xterm": "6.0.0",
+    "node-pty": "1.1.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zod": "4.6.7"
@@ -38,6 +43,7 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "electron": "45.6.1",
+    "electron-builder": "26.18.0",
     "typescript": "5.9.3",
     "vite": "8.4.1"
   }

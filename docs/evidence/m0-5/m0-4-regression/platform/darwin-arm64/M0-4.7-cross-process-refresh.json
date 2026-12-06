@@ -1,0 +1,56 @@
+{
+  "case": "M0-4.7-cross-process-refresh",
+  "layer": "platform",
+  "result": "passed",
+  "environment": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "release": "24.6.0",
+    "node": "24.23.0"
+  },
+  "observations": {
+    "refreshers": [
+      {
+        "pid": 45439,
+        "callId": "call_be55e0ab76e146b691e2431f13c345c3",
+        "result": "FIRST_ENGINE"
+      },
+      {
+        "pid": 45440,
+        "callId": "call_6b06ae39ad9343b3a37bbd236208d2a9",
+        "result": "SECOND_ENGINE"
+      }
+    ],
+    "counts": {
+      "authorizeCount": 1,
+      "exchanges": 1,
+      "refreshes": 1,
+      "maxRefreshActive": 1,
+      "rejected": 2
+    },
+    "calls": [
+      {
+        "id": 3,
+        "name": "echo",
+        "tokenGeneration": 2
+      },
+      {
+        "id": 3,
+        "name": "echo",
+        "tokenGeneration": 2
+      }
+    ],
+    "vault": {
+      "scannedFiles": 25,
+      "vaultFiles": [
+        "credential-lock.anchor",
+        "mcp-credentials.v1",
+        "profile-key.sealed"
+      ],
+      "characterMarkersChecked": 8,
+      "envelopeBytes": 1157,
+      "plaintextMatches": 0,
+      "profileKeySealed": true
+    }
+  }
+}

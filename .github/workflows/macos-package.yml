@@ -1,0 +1,60 @@
+name: Hadis macOS installation
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/macos-package.yml'
+      - '.node-version'
+      - 'package*.json'
+      - 'pi-upstream.lock.json'
+      - 'apps/**'
+      - 'packages/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'tsconfig.json'
+      - 'vite.config.ts'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos-install:
+    name: Installed DMG (${{ matrix.arch }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            arch: arm64
+          - os: macos-15-intel
+            arch: x64
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Check the native runner architecture
+        env:
+          EXPECTED_ARCH: ${{ matrix.arch }}
+        run: node -e "require('node:assert/strict').deepEqual([process.platform, process.arch], ['darwin', process.env.EXPECTED_ARCH])"
+      - run: npm ci
+      - run: node node_modules/electron/install.js
+      - run: npm run check:upstream
+      - run: npm run package:mac
+      - run: npm run package:smoke
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: m0-5-darwin-${{ matrix.arch }}-${{ github.sha }}
+          if-no-files-found: error
+          path: |
+            release/m0-5/${{ matrix.arch }}/*.dmg
+            release/m0-5/${{ matrix.arch }}/*.zip
+            release/m0-5/${{ matrix.arch }}/SHA256SUMS
+            test-results/m0-5/darwin-${{ matrix.arch }}/

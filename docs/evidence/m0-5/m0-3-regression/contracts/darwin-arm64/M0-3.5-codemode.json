@@ -1,0 +1,48 @@
+{
+  "case": "M0-3.5-codemode",
+  "layer": "contracts",
+  "result": "passed",
+  "environment": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "release": "24.6.0",
+    "node": "24.23.0"
+  },
+  "observations": {
+    "deniedPreview": {
+      "operation": "file.edit",
+      "path": "sample.txt",
+      "sourceId": "call_ebf3fb527b584e90b594dce97c07a5b3/1",
+      "beforeSha256": "39547f077fe2d6a8b99af1b8cc78376ba46873d3154b595c9b24cd20755e2b38",
+      "afterSha256": "1c3e8e9830d7ef77e63af48c2ad9840f0828154ebaacd0ecbe93e9fb2c2b4e3a",
+      "effectDigest": "fab3aabb70c982f855e399b9994c919538a608ad1e217e2da02dc0432d92f1ad"
+    },
+    "deniedResult": {
+      "declared": [
+        "read",
+        "edit",
+        "codemode"
+      ],
+      "callId": "call_ebf3fb527b584e90b594dce97c07a5b3",
+      "result": "Script failed\nWall time 0.1 seconds\nOutput:\n\nScript error:\nError: Edit denied by the user.\n\nTool calls made before the failure (they are not undone): edit (error)"
+    },
+    "approvedPreview": {
+      "operation": "file.edit",
+      "path": "sample.txt",
+      "sourceId": "call_ab4590bbe2ce41fabb68aaad19980c4f/1",
+      "beforeSha256": "39547f077fe2d6a8b99af1b8cc78376ba46873d3154b595c9b24cd20755e2b38",
+      "afterSha256": "1c3e8e9830d7ef77e63af48c2ad9840f0828154ebaacd0ecbe93e9fb2c2b4e3a",
+      "effectDigest": "6a5c148f76b4c3d426b3a7f9737988474b15b3768636182bb53d93605b003aa5"
+    },
+    "allowedResult": {
+      "declared": [
+        "read",
+        "edit",
+        "codemode"
+      ],
+      "callId": "call_ab4590bbe2ce41fabb68aaad19980c4f",
+      "result": "Script completed\nWall time 0.1 seconds\nOutput:\n\nSuccessfully replaced 1 block(s) in sample.txt."
+    },
+    "finalSha256": "1c3e8e9830d7ef77e63af48c2ad9840f0828154ebaacd0ecbe93e9fb2c2b4e3a"
+  }
+}

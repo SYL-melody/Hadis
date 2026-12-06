@@ -1,0 +1,56 @@
+{
+  "case": "M0-4.1-native-mcp",
+  "layer": "contracts",
+  "result": "passed",
+  "environment": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "release": "24.6.0",
+    "node": "24.23.0"
+  },
+  "observations": {
+    "protocol": "2025-11-25",
+    "declared": [
+      "mcp__hadis_fixture__echo",
+      "mcp__hadis_fixture__wait",
+      "read"
+    ],
+    "serverMethods": [
+      "initialize",
+      "notifications/initialized",
+      "tools/list",
+      "tools/call"
+    ],
+    "calls": [
+      {
+        "id": 3,
+        "name": "echo",
+        "tokenGeneration": 1
+      }
+    ],
+    "modelReturn": {
+      "callId": "call_2d8185329a774dcdb7904c708ba73131",
+      "text": "MCP_ECHO_APPROVED_FIXTURE"
+    },
+    "pkceS256Exchange": 1,
+    "deniedBeforeNetwork": [
+      "extension scope",
+      "changed config",
+      "other workspace",
+      "unapproved tool",
+      "resources/read",
+      "unexpected arguments"
+    ],
+    "vault": {
+      "scannedFiles": 3,
+      "vaultFiles": [
+        "credential-lock.anchor",
+        "mcp-credentials.v1"
+      ],
+      "characterMarkersChecked": 6,
+      "envelopeBytes": 1157,
+      "plaintextMatches": 0,
+      "profileKeySealed": false
+    }
+  }
+}

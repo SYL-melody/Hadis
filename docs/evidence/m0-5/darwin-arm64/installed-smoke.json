@@ -1,0 +1,173 @@
+{
+  "result": "passed",
+  "os": "15.6",
+  "osBuild": "24G84",
+  "build": {
+    "sourceCommit": "032721659d553501dd3bc9296143e2f54a7c9a4dbe8c7bf1972c1947cbfe3bd5",
+    "dirty": true,
+    "platform": "darwin",
+    "arch": "arm64",
+    "pi": "1.8.0",
+    "node": "24.23.0",
+    "npm": "11.21.3",
+    "electron": "45.6.1",
+    "electronModules": "150",
+    "nodeArchiveSha256": "fceeebf57c1f4f18aa6aa92114e60e3a55fa8a31210fffac52a2886b24a957c6"
+  },
+  "artifacts": [
+    {
+      "file": "Hadis-0.0.0-macos-arm64.dmg",
+      "sha256": "b38579cc61396c393b5fedf3d57fec2a6183b6a6e90c33f3b1d51047fe270418"
+    },
+    {
+      "file": "Hadis-0.0.0-macos-arm64.zip",
+      "sha256": "b970cc62c0ccc9382d456422a9bc26469461c9012178a67f5850d8d0e7e1ee1c"
+    }
+  ],
+  "installation": {
+    "method": "read-only DMG mount + ditto",
+    "detachedBeforeLaunch": true,
+    "freshHome": true,
+    "path": "/usr/bin:/bin:/usr/sbin:/sbin",
+    "nodeOrNpmOnPath": false,
+    "app": {
+      "path": "<installation>/Hadis.app/Contents/Resources/app",
+      "packaged": true,
+      "electron": "45.6.1",
+      "modules": "150",
+      "node": "24.23.0",
+      "arch": "arm64"
+    }
+  },
+  "installedRuntime": {
+    "node": {
+      "version": "24.23.0",
+      "arch": "arm64"
+    },
+    "npm": "11.21.3",
+    "pi": "1.8.0",
+    "nativeArch": "arm64"
+  },
+  "cli": {
+    "requests": [
+      {
+        "model": "hadis-test",
+        "prompt": "M05_PRINT_PROMPT"
+      },
+      {
+        "model": "hadis-test",
+        "prompt": "M05_JSON_PROMPT"
+      },
+      {
+        "model": "hadis-test",
+        "prompt": "M05_RPC_PROMPT"
+      }
+    ],
+    "print": {
+      "stdout": "M05_PRINT_REPLY",
+      "stderr": "",
+      "exitCode": 0
+    },
+    "json": {
+      "headerVersion": 3,
+      "eventTypes": [
+        "session",
+        "agent_start",
+        "turn_start",
+        "message_start",
+        "message_end",
+        "message_start",
+        "message_end",
+        "message_start",
+        "message_update",
+        "message_update",
+        "message_update",
+        "message_update",
+        "message_end",
+        "turn_end",
+        "agent_end",
+        "agent_settled"
+      ],
+      "reply": "M05_JSON_REPLY",
+      "stderr": "",
+      "exitCode": 0
+    },
+    "rpc": {
+      "response": {
+        "id": "m05-rpc",
+        "type": "response",
+        "command": "prompt",
+        "success": true,
+        "data": {
+          "disposition": "started"
+        }
+      },
+      "eventTypes": [
+        "response",
+        "agent_start",
+        "turn_start",
+        "message_start",
+        "message_end",
+        "message_start",
+        "message_end",
+        "message_start",
+        "message_update",
+        "message_update",
+        "message_update",
+        "message_update",
+        "message_end",
+        "turn_end",
+        "agent_end",
+        "agent_settled"
+      ],
+      "reply": "M05_RPC_REPLY",
+      "stderr": "",
+      "exitCode": 0
+    }
+  },
+  "assets": {
+    "theme": "dark",
+    "asset": "clankolas.png",
+    "quickjsResult": 42,
+    "worker": "image-resize-worker.js",
+    "workerImage": {
+      "width": 16,
+      "height": 13
+    }
+  },
+  "keychain": {
+    "mock": false,
+    "available": true,
+    "roundTrip": true,
+    "sealedBytes": 51
+  },
+  "desktop": {
+    "response": "M05_INSTALLED_DESKTOP_REPLY",
+    "provider": "hadis-test",
+    "persisted": {
+      "id": "01a24c70-6301-77e2-ae4d-80ee5f413fc3",
+      "version": 3,
+      "entries": 5
+    }
+  },
+  "pty": {
+    "wrongWorkspaceRejected": true,
+    "competingWorkspaceSwitchRejected": true,
+    "confirmationDeniedBeforeApprovedLaunch": true,
+    "piProjectTrust": "denied for this session",
+    "before": {
+      "rows": 44,
+      "cols": 102
+    },
+    "after": {
+      "rows": 34,
+      "cols": 70
+    },
+    "response": "M05_REAL_TUI_REPLY",
+    "exitCode": 0,
+    "piProcessGone": true,
+    "detachedShellChildGone": true,
+    "temporaryPiProfileRemoved": true,
+    "controlledShell": "disabled"
+  }
+}

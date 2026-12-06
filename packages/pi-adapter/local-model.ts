@@ -1,26 +1,9 @@
 import { InMemoryCredentialStore } from "@earendil-works/pi-ai";
 import { openAICompletionsApi } from "@earendil-works/pi-ai/compat";
 import { ModelRuntime } from "@earendil-works/pi-coding-agent";
+import { localModelEndpoint, localModelId, localModelKey, localProviderId } from "../contracts/local-model.js";
 
-const providerId = "hadis-local";
-const modelId = "hadis-test";
-
-export function localModelEndpoint(value: string): URL {
-  const url = new URL(value);
-  if (
-    url.protocol !== "http:" ||
-    url.hostname !== "127.0.0.1" ||
-    !url.port ||
-    url.pathname !== "/v1" ||
-    url.username ||
-    url.password ||
-    url.search ||
-    url.hash
-  ) {
-    throw new Error("Use a loopback model endpoint at http://127.0.0.1:<port>/v1.");
-  }
-  return url;
-}
+export { localModelEndpoint } from "../contracts/local-model.js";
 
 export async function createLocalModel(endpoint: string) {
   const url = localModelEndpoint(endpoint);
@@ -36,15 +19,15 @@ export async function createLocalModel(endpoint: string) {
     refreshOnCreate: false,
     allowModelNetwork: false,
   });
-  runtime.registerProvider(providerId, {
+  runtime.registerProvider(localProviderId, {
     baseUrl: url.href,
     api: "openai-completions",
-    apiKey: "hadis-synthetic-key",
+    apiKey: localModelKey,
     streamSimple: (model, context, options) =>
       openAICompletionsApi().streamSimple(model, context, { ...options, fetch: localFetch }),
     models: [
       {
-        id: modelId,
+        id: localModelId,
         name: "Local test model",
         reasoning: false,
         compat: { supportsMidConvoSystemMessages: false, supportsUsageInStreaming: false },
@@ -55,7 +38,7 @@ export async function createLocalModel(endpoint: string) {
       },
     ],
   });
-  const model = runtime.getModel(providerId, modelId);
+  const model = runtime.getModel(localProviderId, localModelId);
   if (!model) throw new Error("The local test model could not be registered.");
   return { runtime, model };
 }

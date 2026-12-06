@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { type EditApproval, editDecision } from "./approval.js";
 import { type McpProfileStatus, trustedMcpSetup } from "./mcp.js";
+import type { CompatibilityTerminal } from "./terminal.js";
 
 const meta = { v: z.literal(1), requestId: z.uuid() };
 const workspace = { workspaceId: z.uuid() };
@@ -16,6 +17,7 @@ export const desktopRequest = z.discriminatedUnion("action", [
     fileEdits: z.boolean().optional(),
   }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("compatibilityProbe") }),
+  z.strictObject({ ...meta, ...workspace, action: z.literal("openCompatibilityTerminal") }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("configureMcp") }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("restoreSession"), sessionId: z.uuid() }),
   z.strictObject({ ...meta, ...session, action: z.literal("reloadResources") }),
@@ -107,4 +109,5 @@ export type EngineMessage =
 export interface DesktopBridge {
   invoke(action: DesktopAction): Promise<DesktopReply>;
   subscribe(listener: (state: DesktopState) => void): () => void;
+  subscribeCompatibilityTerminal(listener: (terminal: CompatibilityTerminal) => void): () => void;
 }
