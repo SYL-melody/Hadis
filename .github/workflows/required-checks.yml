@@ -11,6 +11,9 @@ permissions:
 jobs:
   pa11:
     uses: ./.github/workflows/pa11.yml
+    with:
+      # The maintainer scoped PR #3 to macOS. Other PRs and manual runs keep both desktop platforms.
+      macos-only: ${{ github.event_name == 'pull_request' && github.event.pull_request.number == 3 }}
   macos-package:
     uses: ./.github/workflows/macos-package.yml
   required-checks:
@@ -22,6 +25,7 @@ jobs:
     env:
       HADIS_CI_NEEDS: ${{ toJSON(needs) }}
       HADIS_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      HADIS_PR_NUMBER: ${{ github.event.pull_request.number }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:

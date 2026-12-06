@@ -19,7 +19,7 @@ function tempDirectory(t) {
   return directory;
 }
 
-function run(script, args = [], outcomes = needs) {
+function run(script, args = [], outcomes = needs, event = {}) {
   const result = spawnSync(process.execPath, [join(root, 'scripts', script), ...args], {
     cwd: root,
     encoding: 'utf8',
@@ -30,6 +30,9 @@ function run(script, args = [], outcomes = needs) {
       HADIS_HEAD_SHA: candidate.headSha,
       GITHUB_RUN_ID: candidate.runId,
       GITHUB_RUN_ATTEMPT: candidate.attempt,
+      GITHUB_EVENT_NAME: 'pull_request',
+      HADIS_PR_NUMBER: '4',
+      ...event,
     },
   });
   if (result.error) throw result.error;
@@ -137,4 +140,29 @@ test('M0-6 CI requires intact evidence for both desktop platforms and both macOS
   assert.equal(damaged.status, 1);
   assert.match(damaged.stderr, /P-A11\.2\.json digest/);
   console.log('Verified four simulated artifacts and rejected missing, stale and altered evidence.');
+});
+
+test('PR #3 requires macOS desktop evidence and both installer proofs', (t) => {
+  const directory = tempDirectory(t);
+  const args = ['verify', directory];
+  const pullRequest = { HADIS_PR_NUMBER: '3' };
+  writeArtifact(directory, 'macos-package', 'darwin-arm64');
+
+  const noDesktop = run('check-ci.mjs', args, needs, pullRequest);
+  assert.equal(noDesktop.status, 1);
+  assert.match(noDesktop.stderr, /ENOENT.*m0-ci-pa11-darwin-arm64/);
+  writeArtifact(directory, 'pa11', 'darwin-arm64');
+
+  const noIntel = run('check-ci.mjs', args, needs, pullRequest);
+  assert.equal(noIntel.status, 1);
+  assert.match(noIntel.stderr, /ENOENT.*m0-ci-macos-package-darwin-x64/);
+  writeArtifact(directory, 'macos-package', 'darwin-x64');
+
+  const passed = run('check-ci.mjs', args, needs, pullRequest);
+  assert.equal(passed.status, 0, passed.stderr);
+  assert.equal(passed.stdout.match(/^Verified m0-ci-/gm)?.length, 3);
+
+  const manual = run('check-ci.mjs', args, needs, { ...pullRequest, GITHUB_EVENT_NAME: 'workflow_dispatch' });
+  assert.equal(manual.status, 1);
+  assert.match(manual.stderr, /ENOENT.*m0-ci-pa11-win32-x64/);
 });

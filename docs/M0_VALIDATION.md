@@ -14,15 +14,15 @@
 
 | 记录 | 当前值 |
 |---|---|
-| 工作项与负责人 | M0-6 CI、追踪与新会话接续，本地验收记录复核通过，进入 PR 验收 |
-| 关联 Issue／PR | Issue 待分配。M0-5 与 M0-6 由同一分支的 [PR 检查与证据](https://github.com/SYL-melody/Hadis/pulls?q=head%3Acodex%2Fm0-5-macos-packaging) 交接 |
-| 本项范围和验收入口 | H07／H08、P-A11。关联六项 M0 退出条件、用例、命令和候选证据。演练追踪缺项、适用任务跳过和新会话接续。[M0 退出条件](PRD.md#m0-exit) · [合并检查](ARCHITECTURE.md#merge-gates) |
+| 工作项与负责人 | PR #3 复验，修正 M0-5 Intel macOS 安装断言与 M0-6 的本 PR 适用范围 |
+| 关联 Issue／PR | Issue 待分配。[PR #3](https://github.com/SYL-melody/Hadis/pull/3) |
+| 本项范围和验收入口 | F01–F04、H06–H08、P-A11。维护者确认本 PR 验收两种 macOS 架构，Windows 留待补测。[本 PR 验收范围](#pr-3-macos-acceptance) · [M0 退出条件](PRD.md#m0-exit) |
 | 分支、工作树或 Cloud 任务 | `codex/m0-5-macos-packaging`，本地工作树 `5463/Hadis` |
-| `HEAD` 与工作树状态 | M0-5 基线为 `6d411507eb013a98729a39a03d3bfe23bb624fcde68296136d4225aee246a6d8`，M0-6 的工作流、追踪脚本、测试和记录组成独立提交。以 `git rev-parse HEAD` 和 PR 源 SHA 核对候选 |
-| 已完成的工作与决定 | M0-5 macOS arm64 安装态通过，原 DMG／ZIP 及摘要已核验。M0-6 复用两套工作流，建立候选证据汇总和六项退出条件追踪。[M0-5 实测](#m0-5-evidence) · [M0-6 实测](#m0-6-evidence) |
-| 最近的检查与证据 | macOS arm64 本地预检通过。11 项单元、21 项合约、6 项桌面、原生 Keychain 及原 DMG 安装复跑。追踪缺项和适用任务跳过触发失败，无旧聊天的只读会话能从仓库复原接续信息。[M0-6 本地回归](#m0-6-evidence) · [故障演练](evidence/m0-6/ci-guard-exercise.txt) · [接续演练](evidence/m0-6/resume-drill.md) |
-| 剩余事项和阻塞 | 最新候选 GitHub Actions、macOS x64／Windows x64 安装态、Windows x64 的 P-A11 和 DPAPI 未验证。M0-3 真实隔离执行器与文件替换外部并发风险待验收 |
-| 下一步 | 在指向 `main` 的 PR 上核对最新候选的适用 CI 和仓库必需检查。通过后用合并提交保留 M0-5、M0-6 的独立历史。最终检查和 SHA 记在 PR |
+| `HEAD` 与工作树状态 | 从干净的 M0-6 提交 `6ee10d8a281f019e2b238f2428c05a5404d565b4c20bca2493c27ceb434dbbef` 开始。修复追加到原分支，保留 M0-5 `6d41150` 和 M0-6 独立提交。以 `git rev-parse HEAD` 和 PR 源 SHA 核对候选 |
+| 已完成的工作与决定 | 原 macOS arm64 DMG／ZIP 和摘要均保留。Intel 冒烟将实际 `lipo` 输出 `x86_64` 映射为 `x64` 后再核对 PTY 模块。PR #3 汇总 macOS arm64 通用检查和两种架构的安装证据 |
+| 最近的检查与证据 | 首轮远程 CI 的 macOS arm64 P-A11、Keychain 和安装冒烟通过。Windows 的合约及桌面用例通过，随后安全存储探测启动失败。Intel 安装冒烟因架构名称断言失败。[首轮运行](https://github.com/SYL-melody/Hadis/actions/runs/47683639837) · [本地回归](#m0-6-evidence) |
+| 剩余事项和阻塞 | 修复候选的两种 macOS 安装和汇总检查待复验。Windows x64 的最新候选回归、DPAPI 和安装态待补测。M0-3 真实隔离执行器与文件替换外部并发风险待验收 |
+| 下一步 | 核对 PR #3 最新候选的 macOS 实测、汇总和仓库必需检查。通过后用合并提交保留 M0-5、M0-6 的独立历史。最终结果和 SHA 记在 PR |
 | 更新人及更新时间 | Codex，2026-12-07（Asia/Shanghai） |
 
 ## 六项退出条件进度
@@ -32,11 +32,11 @@
 | 工作项 | 应记录的证据 | 实现进度 | 验证结果 |
 |---|---|---|---|
 | M0-1 上游与工具链 | 锁文件、五份 schema、`npm ci`、`check:upstream`、`check:config` 及目标运行时 | 已实现 | macOS arm64 本地预检通过，维护者已复核。其他环境见下表 |
-| M0-2 桌面链路与 H08／P-A11 | 流式、取消收敛、JSONL 恢复。P-A11 的合约用例及桌面实测逐项留证。桌面报告覆盖 macOS 至少一种目标架构和 Windows x64 | 已实现 | macOS 本地预检通过，Windows x64 待补测 |
+| M0-2 桌面链路与 H08／P-A11 | 流式、取消收敛、JSONL 恢复。P-A11 的合约用例及桌面实测逐项留证。桌面报告覆盖 macOS 至少一种目标架构和 Windows x64 | 已实现 | macOS 本地预检通过。Windows x64 历史候选的 P-A11 通过，最新候选待补测 |
 | M0-3 文件、Shell、Codemode | 文件写入及拒绝、失效审批、越界、间接调用。受控 Shell 自检或安全关闭和兼容入口 | 已实现 | macOS arm64 本地预检通过。Windows 实测、真实 Shell 隔离执行器、文件替换的外部并发风险待验收 |
 | M0-4 原生 MCP 与凭据 | 本地服务和合成 OAuth、工具发现、取消、加密、刷新互斥和目标系统安全存储 | 已实现 | macOS arm64 本地预检通过，Windows x64／DPAPI 未验证 |
-| M0-5 CLI/PTY 与独立安装 | `package:smoke` 在 macOS arm64、macOS x64、Windows x64 的实测、安装包 SHA-256 与内置运行时 | 进行中 | macOS arm64 本地验收通过。macOS x64 与 Windows x64 未验证 |
-| M0-6 接续、追踪与 CI | 新会话接续演练。验证缺失追踪和跳过适用任务都会使检查失败。PR 的最新候选检查及证据链接 | 已实现 | macOS arm64 本地检查、两项故障演练和新会话接续通过。远程 CI 未验证 |
+| M0-5 CLI/PTY 与独立安装 | `package:smoke` 在 macOS arm64、macOS x64、Windows x64 的实测、安装包 SHA-256 与内置运行时 | 进行中 | macOS arm64 通过。macOS x64 修复后待最新候选复验。Windows x64 未验证 |
+| M0-6 接续、追踪与 CI | 新会话接续演练。验证缺失追踪和跳过适用任务都会使检查失败。PR 的最新候选检查及证据链接 | 已实现 | 本地及故障演练通过。首轮汇总失败，按 [PR #3 确认范围](#pr-3-macos-acceptance) 复验 |
 
 <a id="m0-1-evidence"></a>
 
@@ -98,6 +98,8 @@ M0-1 在锁文件就绪后跑 `npm ci`，完成上游和配置基线检查。M0 
 
 ### Windows x64 补测
 
+PR #3 的首轮候选在 `windows-2025` 上通过 21 项合约及 6 项桌面测试，其中桌面 P-A11.1 至 P-A11.3 分别完成了新建、恢复、重载。随后 `test:mcp-platform` 启动失败，Windows 作业的候选归档步骤未运行。本次 macOS 修复的 Windows 结果待补测。[合约和桌面日志](https://github.com/SYL-melody/Hadis/actions/runs/47683639837/job/146190166981?pr=3#step:14:41) · [候选记录](#pr-3-macos-acceptance)
+
 当前工作树所在主机为 macOS 15.6 arm64。Windows 桌面结果需在 Windows x64 上对同一候选实测。使用锁定的 Node.js 24.23.0 和 npm 11.21.3，在 Windows x64 测试机按下列顺序运行。测试自动启动回环模型及独立临时工作区和应用数据目录，并从桌面依次覆盖新建、恢复和重载。
 
 ```text
@@ -107,7 +109,7 @@ node node_modules/electron/install.js
 npm run test:e2e
 ```
 
-首条命令应输出 `win32 x64`。复核 `test-results/pa11/e2e/win32-x64/` 下的 `P-A11.1.json`、`P-A11.2.json`、`P-A11.3.json` 和重载前证据。也可在候选上运行 [P-A11 平台矩阵](../.github/workflows/pa11.yml) 的 `windows-2025` 作业并下载 `pa11-win32-x64-<被测 SHA>`。把实际 SHA、Windows 版本和证据逐格补入上表。
+首条命令应输出 `win32 x64`。复核 `test-results/pa11/e2e/win32-x64/` 下的 `P-A11.1.json`、`P-A11.2.json`、`P-A11.3.json` 和重载前证据。完整 [P-A11 平台矩阵](../.github/workflows/pa11.yml) 的 `windows-2025` 作业通过时保存 `m0-ci-pa11-win32-x64-<被测 SHA>-<尝试次数>`，据此记录实际 SHA、环境及用例结果。
 
 <a id="m0-3-evidence"></a>
 
@@ -198,7 +200,7 @@ npm run package:smoke
 
 `package:mac` 将 DMG、ZIP 和 `SHA256SUMS` 放到 `release/m0-5/<arch>/`。`package:smoke` 校验两份归档摘要，只读挂载 DMG，将 `Hadis.app` 安装到临时 `Applications` 目录并卸载镜像。它在新的应用数据目录和 `HOME` 下，以仅含系统目录的 `PATH` 启动安装态应用，检查 `node` 与 `npm` 均无法从该 `PATH` 解析，再从包内运行 Pi。构建与测试驱动由宿主锁定的开发工具链执行。证据写入 `test-results/m0-5/darwin-<arch>/installed-smoke.json`。[安装态检查](../tests/package/macos-smoke.test.ts) · [CLI 与资源检查](../tests/package/pi-cli.ts)
 
-macOS CI 已配置 `macos-15`（arm64）和 `macos-15-intel`（x64）两种 runner，逐项核对架构并归档测试包和证据。当前候选留在本地，CI 结果尚未验证。[macOS 安装工作流](../.github/workflows/macos-package.yml)
+macOS CI 使用 `macos-15`（arm64）和 `macos-15-intel`（x64），分别归档测试包和证据。验收报告保留 `lipo` 的原始架构名称及项目使用的架构名称。[macOS 安装工作流](../.github/workflows/macos-package.yml) · [本 PR 验收范围和远程证据](#pr-3-macos-acceptance)
 
 ### arm64 本地安装证据
 
@@ -234,7 +236,7 @@ M0-5 独立本地提交为 `6d411507eb013a98729a39a03d3bfe23bb624fcde68296136d42
 
 `npm run check:traceability` 核对六项退出条件、功能矩阵 ID、验收脚本、实现路径、证据链接及 P-A11 每个用例的层次和目标平台。[机器可读追踪表](m0-traceability.json) · [检查入口](../scripts/check-traceability.mjs)
 
-`required-checks` 在面向 `main` 的 PR 中等待两个复用工作流。macOS arm64 与 Windows x64 各执行 P-A11.1 至 P-A11.7 合约、P-A11.1 至 P-A11.3 桌面用例及原生安全存储验证。macOS arm64 和 x64 分别执行安装态冒烟。汇总要求每个适用 job 成功、每个矩阵环境有证据，核对 PR 源 SHA、实际检出 SHA、运行编号、尝试次数、命令结果和报告摘要。复跑使用 Actions 的 **Re-run all jobs**，使四组证据来自同一轮尝试。[汇总工作流](../.github/workflows/required-checks.yml) · [候选证据检查](../scripts/check-ci.mjs)
+`required-checks` 在面向 `main` 的 PR 中等待两个复用工作流。完整矩阵中，macOS arm64 与 Windows x64 各执行 P-A11.1 至 P-A11.7 合约、P-A11.1 至 P-A11.3 桌面用例及原生安全存储验证。macOS arm64 和 x64 分别执行安装态冒烟。汇总要求每个适用 job 成功、每个矩阵环境有证据，核对 PR 源 SHA、实际检出 SHA、运行编号、尝试次数、命令结果和报告摘要。复跑使用 Actions 的 **Re-run all jobs**，使适用证据来自同一轮尝试。[汇总工作流](../.github/workflows/required-checks.yml) · [候选证据检查](../scripts/check-ci.mjs)
 
 每个平台运行结束后保存 `m0-ci-<job>-<platform>-<arch>-<testedSHA>-<attempt>`。压缩包内的 `verification.json` 关联脚本结果和报告摘要，`pa11/` 保留两次模型请求和同一调用 ID 的结果。安装 job 单独保留 DMG、ZIP 和 `SHA256SUMS`。Windows x64 安装态及 PTY 仍需实现与实测，维持 M0 退出条件，补齐后纳入汇总。[Windows x64 桌面补测](#windows-x64-补测) · [安装平台补测](#m0-5-evidence)
 
@@ -267,11 +269,19 @@ M0-5 独立本地提交为 `6d411507eb013a98729a39a03d3bfe23bb624fcde68296136d42
 
 ### 候选 CI 和补测
 
+<a id="pr-3-macos-acceptance"></a>
+
+维护者于 2026-12-07 确认，[PR #3](https://github.com/SYL-melody/Hadis/pull/3) 的合并验收范围为 macOS arm64 与 x64。`required-checks` 要求最新候选的三组证据，分别为 arm64 的通用检查、H08／P-A11、Keychain，以及 arm64 和 x64 各自的安装冒烟。其他 PR 和手动触发仍运行 Windows x64 的 P-A11 矩阵。Windows DPAPI 与安装包实测继续列入 M0 补测。
+
+首轮 CI 的 PR 源提交为 `6ee10d8a281f019e2b238f2428c05a5404d565b4c20bca2493c27ceb434dbbef`，实际检出 `b60cf87b984ca6bfd0b03ed685413c93355a3f3f224cd37343cbfd4c50b74231`。Intel job 已构建并挂载镜像，`package:smoke` 在比较 `lipo` 的 `x86_64` 和清单的 `x64` 时失败。修复后以同一架构比较这两个名称，并保持对实际 `pty.node` 的精确校验。最新候选的实测结果以 PR 检查和安装报告为准。[首轮 x64 失败日志](https://github.com/SYL-melody/Hadis/actions/runs/47683639837/job/146190166691?pr=3#step:9:35) · [安装冒烟测试](../tests/package/macos-smoke.test.ts)
+
+在 macOS 15.6 arm64 上用锁定的 Node/npm 复跑 `npm run lint`、`npm run typecheck`、`npm run test:unit`、`npm run check:upstream`、`npm run check:config`、`npm run check:traceability` 与 `actionlint`，均通过。12 项单元包括本 PR 缺失 macOS 桌面证据或 Intel 安装证据时失败，以及常规运行仍要求 Windows 证据。`HADIS_M05_EVIDENCE_DIR=test-results/pr-3-macos/m0-5 npm run package:smoke` 重新安装原 arm64 DMG，1 项通过，`lipo` 实测 `arm64`。日志在 `test-results/pr-3-macos/logs/package-smoke.log`，报告在 `test-results/pr-3-macos/m0-5/darwin-arm64/installed-smoke.json`。
+
 | 待验收范围 | 本轮结果和复验动作 |
 |---|---|
-| 最新候选 GitHub Actions | 本地复核时未验证。最新结果以 `main` 目标 PR 的 `Hadis M0 checks` 为准，核对四组证据的源 SHA、检出 SHA 和 `required-checks` 结果 |
-| Windows x64 P-A11.1 至 P-A11.3、合约和 DPAPI | 未验证。使用同候选的 `windows-2025` 矩阵或实机运行对应合约、桌面和 `test:mcp-platform`，逐项核对接收端报告及原生 DPAPI 往返 |
-| macOS x64 与 Windows x64 安装态 | 未验证。macOS x64 可走已配置的 Intel 安装 job。Windows x64 需接入安装器及 PTY 后在对应系统补跑，并将证明纳入汇总 |
+| 最新候选 macOS CI | 以 [PR #3 检查](https://github.com/SYL-melody/Hadis/pull/3/checks) 为准，核对两套安装报告、arm64 通用检查和 `required-checks` 的源 SHA、实际检出 SHA 与结果 |
+| Windows x64 P-A11.1 至 P-A11.3、合约和 DPAPI | 历史候选的合约及桌面测试已通过。修复候选的 Windows 回归和 DPAPI 未验证。使用 `windows-2025` 或实机补跑并核对接收端报告、原生 DPAPI 往返。首轮 `test:mcp-platform` 失败于 `bad option: --use-mock-keychain`。[失败日志](https://github.com/SYL-melody/Hadis/actions/runs/47683639837/job/146190166981?pr=3#step:15:33) |
+| Windows x64 安装态 | 未验证。接入安装器和 PTY 后，在 Windows x64 补跑安装态冒烟并留证 |
 | 真实隔离 Shell、外部文件替换竞争 | 待 M0-3 后续验收。接入隔离执行器后复验启用路径，并覆盖末次文件复验至原子替换之间的外部进程改写 |
 
 ## 检查证据与交接演练

@@ -50,7 +50,7 @@
     },
     "M0-6": {
       "ids": ["H07", "H08", "P-A11"],
-      "specifications": ["docs/PRD.md#m0-exit", "docs/ARCHITECTURE.md#merge-gates", "docs/ARCHITECTURE.md#codex-resume"],
+      "specifications": ["docs/PRD.md#m0-exit", "docs/ARCHITECTURE.md#merge-gates", "docs/ARCHITECTURE.md#codex-resume", "docs/M0_VALIDATION.md#pr-3-macos-acceptance"],
       "implementation": ["scripts/check-traceability.mjs", "scripts/check-ci.mjs", ".github/workflows/required-checks.yml", "tests/ci/m0-ci.test.mjs"],
       "checks": {
         "npm run lint": "docs/M0_VALIDATION.md#m0-6-evidence",

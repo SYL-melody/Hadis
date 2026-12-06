@@ -2,6 +2,10 @@ name: Hadis P-A11
 
 on:
   workflow_call:
+    inputs:
+      macos-only:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -14,13 +18,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: macos-15
-            platform: darwin
-            arch: arm64
-          - os: windows-2025
-            platform: win32
-            arch: x64
+        os: ${{ fromJSON(inputs.macos-only && '["macos-15"]' || '["macos-15","windows-2025"]') }}
+    env:
+      EXPECTED_TARGET: ${{ matrix.os == 'windows-2025' && 'win32-x64' || 'darwin-arm64' }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
@@ -30,10 +30,7 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - name: Check the runtime and runner architecture
-        env:
-          EXPECTED_PLATFORM: ${{ matrix.platform }}
-          EXPECTED_ARCH: ${{ matrix.arch }}
-        run: node -e "require('node:assert/strict').deepEqual([process.platform, process.arch], [process.env.EXPECTED_PLATFORM, process.env.EXPECTED_ARCH])"
+        run: node -e "require('node:assert/strict').equal([process.platform, process.arch].join('-'), process.env.EXPECTED_TARGET)"
       - id: install
         run: npm ci
       - id: upstream
@@ -61,9 +58,9 @@ jobs:
         env:
           HADIS_CI_STEPS: ${{ toJSON(steps) }}
           HADIS_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: node scripts/check-ci.mjs record pa11 ${{ matrix.platform }}-${{ matrix.arch }}
+        run: node scripts/check-ci.mjs record pa11 ${{ env.EXPECTED_TARGET }}
       - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
-          name: m0-ci-pa11-${{ matrix.platform }}-${{ matrix.arch }}-${{ github.sha }}-${{ github.run_attempt }}
-          path: test-results/m0-ci/pa11-${{ matrix.platform }}-${{ matrix.arch }}/
+          name: m0-ci-pa11-${{ env.EXPECTED_TARGET }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: test-results/m0-ci/pa11-${{ env.EXPECTED_TARGET }}/
           if-no-files-found: error

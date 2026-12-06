@@ -117,8 +117,10 @@ test("M0-5 install and exercise the macOS DMG with no Node on PATH", { timeout: 
     const pi = await run(runtime.node, [runtime.cli, "--version"], { env });
     assert.equal(pi.stdout.trim(), build.pi);
     const nativePath = join(runtime.appDirectory, "node_modules", "node-pty", "build", "Release", "pty.node");
-    const { stdout: nativeArch } = await run("/usr/bin/lipo", ["-archs", nativePath]);
-    assert.equal(nativeArch.trim(), build.arch);
+    const { stdout: lipoOutput } = await run("/usr/bin/lipo", ["-archs", nativePath]);
+    const lipoArch = lipoOutput.trim();
+    const nativeArch = lipoArch === "x86_64" ? "x64" : lipoArch;
+    assert.equal(nativeArch, build.arch, "The installed PTY binary must match the package architecture");
     await access(join(resources, "third-party", "Pi-LICENSE"));
 
     const cli = await verifyInstalledCli(runtime, provider, fixture.workspace, fixture.directory);
@@ -223,7 +225,7 @@ test("M0-5 install and exercise the macOS DMG with no Node on PATH", { timeout: 
       artifacts: [{ file: basename(dmg), sha256: digest }, { file: basename(zip), sha256: zipDigest }],
       installation: { method: "read-only DMG mount + ditto", detachedBeforeLaunch: true,
         freshHome: true, path: env.PATH, nodeOrNpmOnPath: false, app: { ...actualApp, path: "<installation>/Hadis.app/Contents/Resources/app" } },
-      installedRuntime: { node: installedNode, npm: npm.stdout.trim(), pi: pi.stdout.trim(), nativeArch: nativeArch.trim() },
+      installedRuntime: { node: installedNode, npm: npm.stdout.trim(), pi: pi.stdout.trim(), nativeArch, lipoArch },
       cli, assets, keychain: storage,
       desktop: { response: "M05_INSTALLED_DESKTOP_REPLY", provider: desktopRequest?.model, persisted },
       pty: { wrongWorkspaceRejected: true, competingWorkspaceSwitchRejected: true,
