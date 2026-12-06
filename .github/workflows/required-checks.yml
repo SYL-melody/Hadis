@@ -1,0 +1,41 @@
+name: Hadis M0 checks
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pa11:
+    uses: ./.github/workflows/pa11.yml
+  macos-package:
+    uses: ./.github/workflows/macos-package.yml
+  required-checks:
+    name: required-checks
+    if: ${{ always() }}
+    needs: [pa11, macos-package]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      HADIS_CI_NEEDS: ${{ toJSON(needs) }}
+      HADIS_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Check required job outcomes
+        run: node scripts/check-ci.mjs jobs
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: m0-ci-*-${{ github.sha }}-${{ github.run_attempt }}
+          path: test-results/ci-download
+          merge-multiple: false
+      - name: Verify required candidate evidence
+        run: node scripts/check-ci.mjs verify test-results/ci-download

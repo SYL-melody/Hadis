@@ -8,19 +8,21 @@
 
 首次开工在选定的 Hadis 仓库从 M0-1 开始，Issue／PR 可随后补录。仅解压时可以先做只读交接预检。已经初始化 Git、尚无提交时记「暂无 HEAD」。接手时确认记录的工作项与当前分支、`HEAD` 和差异是否相符，保留现有未提交改动。从核对后的下一步继续，补跑受影响且证据过期或缺失的用例。
 
+<a id="current-work-item"></a>
+
 ## 当前工作项
 
 | 记录 | 当前值 |
 |---|---|
-| 工作项与负责人 | M0-5 macOS，macOS arm64 本地验收通过，待维护者复核 |
-| 关联 Issue／PR | Issue 待分配，当前工作留在本地。[M0-4 合并](https://github.com/SYL-melody/Hadis/pull/1) · [README 合并](https://github.com/SYL-melody/Hadis/pull/2) |
-| 本项范围和验收入口 | F01–F04／H06，关联 P06、P14 和 P-A01 的安装冒烟。内置 Node、Pi Print／JSON／RPC、受确认兼容 TUI、原生 PTY、WASM、worker 和安装态对话。[M0-5 退出条件](PRD.md#m0-exit) |
+| 工作项与负责人 | M0-6 CI、追踪与新会话接续，本地验收记录复核通过，进入 PR 验收 |
+| 关联 Issue／PR | Issue 待分配。M0-5 与 M0-6 由同一分支的 [PR 检查与证据](https://github.com/SYL-melody/Hadis/pulls?q=head%3Acodex%2Fm0-5-macos-packaging) 交接 |
+| 本项范围和验收入口 | H07／H08、P-A11。关联六项 M0 退出条件、用例、命令和候选证据。演练追踪缺项、适用任务跳过和新会话接续。[M0 退出条件](PRD.md#m0-exit) · [合并检查](ARCHITECTURE.md#merge-gates) |
 | 分支、工作树或 Cloud 任务 | `codex/m0-5-macos-packaging`，本地工作树 `5463/Hadis` |
-| `HEAD` 与工作树状态 | 从最新 `origin/main` 的 `032721659d553501dd3bc9296143e2f54a7c9a4dbe8c7bf1972c1947cbfe3bd5` 创建。开始时工作树干净，README 与 M0-4 均已合入。M0-5 实现、测试及证据留在本地工作树 |
-| 已完成的工作与决定 | 生成 arm64 测试 DMG／ZIP，从 DMG 安装并验证随包 Node、原生 CLI、兼容 TUI、安装态对话和登录账户 Keychain。正式签名、公证和自动更新按 M4 验收 |
-| 最近的检查与证据 | macOS 15.6 arm64 上 `package:mac`、`package:smoke`、产物摘要与本地签名检查通过。8 项单元、21 项合约、6 项桌面回归及 M0-4 原生安全存储回归通过。[M0-5 实测](#m0-5-evidence) |
-| 剩余事项和阻塞 | macOS x64、Windows x64、Windows DPAPI 及新候选 macOS CI 未验证。M0-3 真实隔离执行器与外部文件替换并发风险仍待验收。追踪检查入口待 M0-6 |
-| 下一步 | 停在 M0-5 macOS 本地验收点。维护者复核 arm64 包及证据后，在对应的 Intel macOS 与 Windows x64 环境补测 |
+| `HEAD` 与工作树状态 | M0-5 基线为 `6d411507eb013a98729a39a03d3bfe23bb624fcde68296136d4225aee246a6d8`，M0-6 的工作流、追踪脚本、测试和记录组成独立提交。以 `git rev-parse HEAD` 和 PR 源 SHA 核对候选 |
+| 已完成的工作与决定 | M0-5 macOS arm64 安装态通过，原 DMG／ZIP 及摘要已核验。M0-6 复用两套工作流，建立候选证据汇总和六项退出条件追踪。[M0-5 实测](#m0-5-evidence) · [M0-6 实测](#m0-6-evidence) |
+| 最近的检查与证据 | macOS arm64 本地预检通过。11 项单元、21 项合约、6 项桌面、原生 Keychain 及原 DMG 安装复跑。追踪缺项和适用任务跳过触发失败，无旧聊天的只读会话能从仓库复原接续信息。[M0-6 本地回归](#m0-6-evidence) · [故障演练](evidence/m0-6/ci-guard-exercise.txt) · [接续演练](evidence/m0-6/resume-drill.md) |
+| 剩余事项和阻塞 | 最新候选 GitHub Actions、macOS x64／Windows x64 安装态、Windows x64 的 P-A11 和 DPAPI 未验证。M0-3 真实隔离执行器与文件替换外部并发风险待验收 |
+| 下一步 | 在指向 `main` 的 PR 上核对最新候选的适用 CI 和仓库必需检查。通过后用合并提交保留 M0-5、M0-6 的独立历史。最终检查和 SHA 记在 PR |
 | 更新人及更新时间 | Codex，2026-12-07（Asia/Shanghai） |
 
 ## 六项退出条件进度
@@ -34,7 +36,9 @@
 | M0-3 文件、Shell、Codemode | 文件写入及拒绝、失效审批、越界、间接调用。受控 Shell 自检或安全关闭和兼容入口 | 已实现 | macOS arm64 本地预检通过。Windows 实测、真实 Shell 隔离执行器、文件替换的外部并发风险待验收 |
 | M0-4 原生 MCP 与凭据 | 本地服务和合成 OAuth、工具发现、取消、加密、刷新互斥和目标系统安全存储 | 已实现 | macOS arm64 本地预检通过，Windows x64／DPAPI 未验证 |
 | M0-5 CLI/PTY 与独立安装 | `package:smoke` 在 macOS arm64、macOS x64、Windows x64 的实测、安装包 SHA-256 与内置运行时 | 进行中 | macOS arm64 本地验收通过。macOS x64 与 Windows x64 未验证 |
-| M0-6 接续、追踪与 CI | 新会话接续演练。验证缺失追踪和跳过适用任务都会使检查失败。PR 的最新候选检查及证据链接 | 待办 | 未验证 |
+| M0-6 接续、追踪与 CI | 新会话接续演练。验证缺失追踪和跳过适用任务都会使检查失败。PR 的最新候选检查及证据链接 | 已实现 | macOS arm64 本地检查、两项故障演练和新会话接续通过。远程 CI 未验证 |
+
+<a id="m0-1-evidence"></a>
 
 ## M0-1 工具链与配置基线
 
@@ -222,6 +226,54 @@ macOS CI 已配置 `macos-15`（arm64）和 `macos-15-intel`（x64）两种 runn
 
 H08／P-A11 回归在该工作树重跑。七项合约及 macOS 桌面 P-A11.1 至 P-A11.3 均通过。M0-3 的审批、Codemode、Shell 关闭及兼容探测和 M0-4 的 MCP 与原生安全存储回归也通过。[P-A11 合约](evidence/m0-5/pa11-regression/contracts/darwin-arm64/) · [P-A11 桌面](evidence/m0-5/pa11-regression/e2e/darwin-arm64/) · [M0-3 回归](evidence/m0-5/m0-3-regression/) · [M0-4 回归](evidence/m0-5/m0-4-regression/)
 
+<a id="m0-6-evidence"></a>
+
+## M0-6 追踪与 CI
+
+M0-5 独立本地提交为 `6d411507eb013a98729a39a03d3bfe23bb624fcde68296136d4225aee246a6d8`。原 DMG 和 ZIP 的构建记录仍为 `0327216` 加当时的 M0-5 工作树。M0-6 使用该独立提交及本地未提交改动预检。[M0-5 构建来源与摘要](#m0-5-evidence)
+
+`npm run check:traceability` 核对六项退出条件、功能矩阵 ID、验收脚本、实现路径、证据链接及 P-A11 每个用例的层次和目标平台。[机器可读追踪表](m0-traceability.json) · [检查入口](../scripts/check-traceability.mjs)
+
+`required-checks` 在面向 `main` 的 PR 中等待两个复用工作流。macOS arm64 与 Windows x64 各执行 P-A11.1 至 P-A11.7 合约、P-A11.1 至 P-A11.3 桌面用例及原生安全存储验证。macOS arm64 和 x64 分别执行安装态冒烟。汇总要求每个适用 job 成功、每个矩阵环境有证据，核对 PR 源 SHA、实际检出 SHA、运行编号、尝试次数、命令结果和报告摘要。复跑使用 Actions 的 **Re-run all jobs**，使四组证据来自同一轮尝试。[汇总工作流](../.github/workflows/required-checks.yml) · [候选证据检查](../scripts/check-ci.mjs)
+
+每个平台运行结束后保存 `m0-ci-<job>-<platform>-<arch>-<testedSHA>-<attempt>`。压缩包内的 `verification.json` 关联脚本结果和报告摘要，`pa11/` 保留两次模型请求和同一调用 ID 的结果。安装 job 单独保留 DMG、ZIP 和 `SHA256SUMS`。Windows x64 安装态及 PTY 仍需实现与实测，维持 M0 退出条件，补齐后纳入汇总。[Windows x64 桌面补测](#windows-x64-补测) · [安装平台补测](#m0-5-evidence)
+
+### 本地回归
+
+被测工作树为 `6d411507eb013a98729a39a03d3bfe23bb624fcde68296136d4225aee246a6d8` 加本地 M0-6 改动。环境为 macOS 15.6（24G84）arm64，Node `24.23.0`、npm `11.21.3`、Electron `45.6.1`。下列命令日志保留在本地 `test-results/m0-6/logs/`。测试证据目录以 `HADIS_EVIDENCE_DIR`、`HADIS_M03_EVIDENCE_DIR`、`HADIS_M04_EVIDENCE_DIR` 与 `HADIS_M05_EVIDENCE_DIR` 分别指向 `test-results/m0-6/` 下的 `pa11`、`m0-3`、`m0-4`、`m0-5`。
+
+| 验收命令 | 结果 | 证据 |
+|---|---|---|
+| `npm ci --offline`、`node node_modules/electron/install.js` | 通过。锁定缓存安装 418 个包，Electron 从缓存就绪。npm 报告依赖弃用及 `allowScripts` 提示 | `npm-ci.log`、`electron-install.log` |
+| `npm run lint`、`npm run typecheck`、`npm run test:unit` | 通过。lint 检查 55 个文件，11 项单元均通过 | `lint.log`、`typecheck.log`、`test-unit.log` |
+| `npm run check:upstream`、`npm run check:config`、`npm run check:traceability` | 通过。固定 Pi、Electron、Node/npm、五份 schema 和追踪覆盖均匹配 | `check-upstream.log`、`check-config.log`、`check-traceability.log` |
+| `npm run test:contracts` | 通过，21 项。H08／P-A11.1 至 P-A11.7 及 M0-3、M0-4 相关回归逐项通过 | `test-contracts.log`，`test-results/m0-6/pa11/contracts/darwin-arm64/`、`test-results/m0-6/m0-3/contracts/darwin-arm64/`、`test-results/m0-6/m0-4/contracts/darwin-arm64/` |
+| `npm run test:e2e -- --output test-results/m0-6/electron` | 通过，6 项。P-A11.1 新建、P-A11.2 恢复、P-A11.3 重载在 macOS arm64 的接收端均通过，另有取消及审批回归 | `test-e2e.log`，`test-results/m0-6/pa11/e2e-report.json`、`test-results/m0-6/pa11/e2e/darwin-arm64/` |
+| `npm run test:mcp-platform` | 通过，1 项。真实系统 Keychain 封存和重启解封，安全存储关闭路径及跨进程刷新均复验 | `test-mcp-platform.log`，`test-results/m0-6/m0-4/platform/darwin-arm64/` |
+| `npm run package:smoke` | 通过。重新挂载并安装原 M0-5 arm64 DMG，安装报告标记 `passed`，原始构建 SHA 和 DMG／ZIP 摘要保持一致 | `package-smoke.log`，`test-results/m0-6/m0-5/darwin-arm64/installed-smoke.json` |
+| `actionlint -color=false .github/workflows/{required-checks,pa11,macos-package}.yml` | 通过。使用校验过的 `actionlint` 1.7.12，检查三个工作流 | `actionlint.log` · [官方发布与摘要](https://github.com/rhysd/actionlint/releases/expanded_assets/v1.7.12) |
+
+独立提交前复跑 `npm run check:traceability`、`node --test tests/ci/m0-ci.test.mjs`、lint、类型检查、单元测试、上游与配置检查及 `actionlint`，均通过。核对了合约、桌面、原生 Keychain、原 DMG 安装态与新会话的本地日志，并用 `shasum -a 256 -c SHA256SUMS` 复核两份本地产物。`release/m0-5/arm64/` 中的 DMG 和 ZIP 由 Git 忽略，路径及摘要见 [M0-5 实测](#m0-5-evidence)。
+
+### 故障演练
+
+| 场景 | 实际命令和结果 |
+|---|---|
+| 追踪缺项 | 从清单的临时副本移除 Windows x64 桌面 P-A11.2。`npm run check:traceability -- test-results/m0-6/missing-trace.json` 返回 `1`，指出 `e2e/win32-x64` 缺少必跑用例 |
+| 适用任务跳过 | 将 `macos-package` 的 `needs` 结果设为 `skipped`，运行汇总使用的 `node scripts/check-ci.mjs jobs`，返回 `1` 并指出该 job 被跳过 |
+| 证据缺失、过期或改动 | `node --test tests/ci/m0-ci.test.mjs` 的 3 项演练通过。四份合成产物齐全时汇总放行，适用任务失败、取消或缺失、Windows 证据缺失、运行尝试不匹配和报告摘要不匹配均被拒绝 |
+
+[命令输出与退出码](evidence/m0-6/ci-guard-exercise.txt) · [可复现的演练测试](../tests/ci/m0-ci.test.mjs)
+
+### 候选 CI 和补测
+
+| 待验收范围 | 本轮结果和复验动作 |
+|---|---|
+| 最新候选 GitHub Actions | 本地复核时未验证。最新结果以 `main` 目标 PR 的 `Hadis M0 checks` 为准，核对四组证据的源 SHA、检出 SHA 和 `required-checks` 结果 |
+| Windows x64 P-A11.1 至 P-A11.3、合约和 DPAPI | 未验证。使用同候选的 `windows-2025` 矩阵或实机运行对应合约、桌面和 `test:mcp-platform`，逐项核对接收端报告及原生 DPAPI 往返 |
+| macOS x64 与 Windows x64 安装态 | 未验证。macOS x64 可走已配置的 Intel 安装 job。Windows x64 需接入安装器及 PTY 后在对应系统补跑，并将证明纳入汇总 |
+| 真实隔离 Shell、外部文件替换竞争 | 待 M0-3 后续验收。接入隔离执行器后复验启用路径，并覆盖末次文件复验至原子替换之间的外部进程改写 |
+
 ## 检查证据与交接演练
 
 为实际运行的检查追加结果。较长的日志用证据路径或 Actions 链接记录，保留合成数据和脱敏信息。若 Actions 检出的是合并候选，在证据中同时记 PR 源 `HEAD` 与实际被测 SHA。[合并检查规则](ARCHITECTURE.md#merge-gates)
@@ -274,7 +326,7 @@ M0-2 初次合约运行在默认沙箱遇到 `listen EPERM`。获得本机回环
 
 M0-4 合约和桌面运行使用 `HADIS_EVIDENCE_DIR=test-results/m0-4/pa11-regression`、`HADIS_M03_EVIDENCE_DIR=test-results/m0-4/m0-3-regression`，新增验证使用 `HADIS_M04_EVIDENCE_DIR=test-results/m0-4`。本机回环和 GUI／系统存储命令获得本地运行许可。合成证据副本保存在本地工作树。[M0-4 证据目录](evidence/m0-4/)
 
-**新会话接续演练**　未验证。记录新会话读到的工作项、Git 状态、已验证和未验证项、下一步，以及与记录核对的结果。
+**M0-6 新会话接续演练**　通过。用 `codex exec --ephemeral --ignore-user-config --sandbox read-only` 在同一分支和工作树启动新会话，命令退出 `0`。会话从仓库文件和 Git 还原 M0-6 任务、M0-5 基线、未提交改动、已验与未验项目和下一步，与实际工作树和接续记录相符。[接续命令与观察](evidence/m0-6/resume-drill.md)
 
 ## 接续提示词
 

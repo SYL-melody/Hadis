@@ -1,0 +1,140 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { ciJobs } from '../../scripts/m0-checks.mjs';
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const precheck = join(root, 'docs', 'evidence', 'm0-5');
+const candidate = { testedSha: 'a'.repeat(64), headSha: 'b'.repeat(64), runId: '12', attempt: '1' };
+const needs = { pa11: { result: 'success' }, 'macos-package': { result: 'success' } };
+
+function tempDirectory(t) {
+  const directory = mkdtempSync(join(tmpdir(), 'hadis-ci-exercise-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  return directory;
+}
+
+function run(script, args = [], outcomes = needs) {
+  const result = spawnSync(process.execPath, [join(root, 'scripts', script), ...args], {
+    cwd: root,
+    encoding: 'utf8',
+    env: {
+      ...process.env,
+      HADIS_CI_NEEDS: JSON.stringify(outcomes),
+      GITHUB_SHA: candidate.testedSha,
+      HADIS_HEAD_SHA: candidate.headSha,
+      GITHUB_RUN_ID: candidate.runId,
+      GITHUB_RUN_ATTEMPT: candidate.attempt,
+    },
+  });
+  if (result.error) throw result.error;
+  return result;
+}
+
+function writeArtifact(directory, job, target) {
+  const [platform, arch] = target.split('-');
+  const path = join(directory, `m0-ci-${job}-${target}-${candidate.testedSha}-${candidate.attempt}`);
+  const files = {};
+  function write(file, content) {
+    const destination = join(path, file);
+    mkdirSync(dirname(destination), { recursive: true });
+    const body = typeof content === 'string' ? content : JSON.stringify(content);
+    writeFileSync(destination, body);
+    files[file] = createHash('sha256').update(body).digest('hex');
+  }
+
+  // Reuse report shapes with synthetic run metadata. No platform checks take place in this fixture.
+  if (job === 'macos-package') {
+    const report = JSON.parse(readFileSync(join(precheck, 'darwin-arm64', 'installed-smoke.json'), 'utf8'));
+    Object.assign(report.build, { sourceCommit: candidate.testedSha, dirty: false, arch });
+    report.installedRuntime.node.arch = arch;
+    report.installedRuntime.nativeArch = arch;
+    report.installation.app.arch = arch;
+    report.artifacts = report.artifacts.map((artifact) => ({ ...artifact, file: artifact.file.replace('arm64', arch) }));
+    write(`m0-5/${target}/installed-smoke.json`, report);
+    write('SHA256SUMS', report.artifacts.map(({ sha256, file }) => `${sha256}  ${file}`).join('\n'));
+  } else {
+    const sources = { pa11: 'pa11-regression', 'm0-3': 'm0-3-regression', 'm0-4': 'm0-4-regression' };
+    for (const [suite, source] of Object.entries(sources)) {
+      for (const layer of readdirSync(join(precheck, source))) {
+        const reports = join(precheck, source, layer, 'darwin-arm64');
+        for (const file of readdirSync(reports)) {
+          const report = JSON.parse(readFileSync(join(reports, file), 'utf8'));
+          Object.assign(report.environment, { platform, arch });
+          if (report.desktop) Object.assign(report.desktop, { platform, arch });
+          if (file === 'M0-4.6-system-storage.json' && platform === 'win32') {
+            for (const launch of report.observations.launches) launch.backend = 'DPAPI';
+          }
+          write(`${suite}/${layer}/${target}/${file}`, report);
+        }
+      }
+    }
+    write('pa11/e2e-report.json', { stats: { expected: 6, skipped: 0, flaky: 0, unexpected: 0 } });
+  }
+  const checks = Object.entries(ciJobs[job].steps).map(([step, command]) => ({ step, command, outcome: 'success' }));
+  const proof = { version: 1, candidate, job, target, environment: { platform, arch, node: process.versions.node }, checks, files };
+  writeFileSync(join(path, 'verification.json'), JSON.stringify(proof));
+  return path;
+}
+
+test('M0-6 traceability rejects a missing Windows P-A11.2 case', (t) => {
+  const manifest = JSON.parse(readFileSync(join(root, 'docs', 'm0-traceability.json'), 'utf8'));
+  const intact = run('check-traceability.mjs');
+  assert.equal(intact.status, 0, intact.stderr);
+  manifest.pa11['e2e/win32-x64'].cases = ['P-A11.1', 'P-A11.3'];
+  const path = join(tempDirectory(t), 'missing-trace.json');
+  writeFileSync(path, JSON.stringify(manifest));
+  const result = run('check-traceability.mjs', [path]);
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /e2e\/win32-x64: missing or unexpected H08\/P-A11 case/);
+  console.log(result.stderr.trim());
+});
+
+test('M0-6 CI rejects skipped, failed, cancelled and absent applicable jobs', () => {
+  assert.equal(run('check-ci.mjs', ['jobs']).status, 0);
+  for (const outcome of ['skipped', 'failure', 'cancelled', 'missing']) {
+    const simulated = { ...needs };
+    if (outcome === 'missing') delete simulated['macos-package'];
+    else simulated['macos-package'] = { result: outcome };
+    const result = run('check-ci.mjs', ['jobs'], simulated);
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, new RegExp(`Required job macos-package returned ${outcome}`));
+    console.log(result.stderr.trim());
+  }
+});
+
+test('M0-6 CI requires intact evidence for both desktop platforms and both macOS installers', (t) => {
+  const directory = tempDirectory(t);
+  for (const [job, { targets }] of Object.entries(ciJobs)) {
+    for (const target of targets) {
+      if (target === 'win32-x64') continue;
+      writeArtifact(directory, job, target);
+    }
+  }
+  const missing = run('check-ci.mjs', ['verify', directory]);
+  assert.equal(missing.status, 1);
+  assert.match(missing.stderr, /ENOENT.*m0-ci-pa11-win32-x64.*verification\.json/);
+  const windows = writeArtifact(directory, 'pa11', 'win32-x64');
+  const passed = run('check-ci.mjs', ['verify', directory]);
+  assert.equal(passed.status, 0, passed.stderr);
+  assert.equal(passed.stdout.match(/^Verified m0-ci-/gm)?.length, 4);
+
+  const proofPath = join(windows, 'verification.json');
+  const proof = JSON.parse(readFileSync(proofPath, 'utf8'));
+  writeFileSync(proofPath, JSON.stringify({ ...proof, candidate: { ...candidate, attempt: '2' } }));
+  const stale = run('check-ci.mjs', ['verify', directory]);
+  assert.equal(stale.status, 1);
+  assert.match(stale.stderr, /candidate, run or attempt mismatch/);
+
+  writeFileSync(proofPath, JSON.stringify(proof));
+  writeFileSync(join(windows, 'pa11', 'e2e', 'win32-x64', 'P-A11.2.json'), '{}');
+  const damaged = run('check-ci.mjs', ['verify', directory]);
+  assert.equal(damaged.status, 1);
+  assert.match(damaged.stderr, /P-A11\.2\.json digest/);
+  console.log('Verified four simulated artifacts and rejected missing, stale and altered evidence.');
+});

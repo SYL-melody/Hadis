@@ -1,0 +1,110 @@
+{
+  "workItems": {
+    "M0-1": {
+      "ids": ["F41", "H03", "H07", "P08"],
+      "specifications": ["docs/PRD.md#m0-exit", "docs/CONFIG_MAPPING.md#runtime-config"],
+      "implementation": ["pi-upstream.lock.json", "package-lock.json", ".node-version", "packages/config/schemas", "scripts/check-baseline.mjs"],
+      "checks": {
+        "npm ci": "docs/M0_VALIDATION.md#m0-1-evidence",
+        "npm run check:upstream": "docs/M0_VALIDATION.md#m0-1-evidence",
+        "npm run check:config": "docs/M0_VALIDATION.md#m0-1-evidence"
+      }
+    },
+    "M0-2": {
+      "ids": ["F05", "F06", "F09", "F10", "F28", "F31", "F43", "H08", "P02", "P03", "P-A11"],
+      "specifications": ["docs/PRD.md#p-a11", "docs/ARCHITECTURE.md#assistant-identity", "docs/ARCHITECTURE.md#p-a11-cases"],
+      "implementation": ["apps/desktop/src/engine/workbench.ts", "apps/desktop/src/main/engine-client.ts", "packages/pi-adapter/session.ts", "packages/pi-adapter/workspace-resources.ts"],
+      "checks": {
+        "npm run test:contracts": "docs/M0_VALIDATION.md#pa11-evidence",
+        "npm run test:e2e": "docs/M0_VALIDATION.md#pa11-evidence"
+      }
+    },
+    "M0-3": {
+      "ids": ["F11", "F13", "F14", "F18", "H02", "P05", "P06", "P11"],
+      "specifications": ["docs/PRD.md#m0-exit"],
+      "implementation": ["packages/pi-adapter/controlled-edit.ts", "packages/policy/edit-approvals.ts", "packages/policy/workspace-edit.ts", "packages/runner/controlled-shell.ts", "tests/contracts/controlled-edit.test.ts", "tests/unit/controlled-approval.test.ts"],
+      "checks": {
+        "npm run test:unit": "docs/M0_VALIDATION.md#m0-3-evidence",
+        "npm run test:contracts": "docs/evidence/m0-5/m0-3-regression/contracts/darwin-arm64",
+        "npm run test:e2e": "docs/evidence/m0-5/m0-3-regression/e2e/darwin-arm64/M0-3-desktop.json"
+      }
+    },
+    "M0-4": {
+      "ids": ["F51", "F52", "H06", "P07", "P10"],
+      "specifications": ["docs/PRD.md#m0-exit"],
+      "implementation": ["packages/pi-adapter/controlled-mcp.ts", "packages/pi-adapter/mcp-credential-store.ts", "apps/desktop/src/main/mcp-platform-storage.ts", "tests/contracts/mcp.test.ts", "tests/platform/mcp-storage.test.ts"],
+      "checks": {
+        "npm run test:contracts": "docs/evidence/m0-5/m0-4-regression/contracts/darwin-arm64",
+        "npm run test:e2e": "docs/evidence/m0-5/m0-4-regression/e2e/darwin-arm64/M0-4-desktop-approval.json",
+        "npm run test:mcp-platform": "docs/M0_VALIDATION.md#m0-4-evidence"
+      }
+    },
+    "M0-5": {
+      "ids": ["F01", "F02", "F03", "F04", "H06", "P06", "P14", "P-A01"],
+      "specifications": ["docs/PRD.md#m0-exit", "docs/CONFIG_MAPPING.md#runtime-config"],
+      "implementation": ["scripts/package-macos.mjs", "packages/pi-adapter/cli-runtime.ts", "packages/runner/compatibility-pty.ts", "tests/package/pi-cli.ts"],
+      "checks": {
+        "npm run package:mac": "docs/M0_VALIDATION.md#m0-5-evidence",
+        "npm run package:smoke": "docs/M0_VALIDATION.md#m0-5-evidence"
+      }
+    },
+    "M0-6": {
+      "ids": ["H07", "H08", "P-A11"],
+      "specifications": ["docs/PRD.md#m0-exit", "docs/ARCHITECTURE.md#merge-gates", "docs/ARCHITECTURE.md#codex-resume"],
+      "implementation": ["scripts/check-traceability.mjs", "scripts/check-ci.mjs", ".github/workflows/required-checks.yml", "tests/ci/m0-ci.test.mjs"],
+      "checks": {
+        "npm run lint": "docs/M0_VALIDATION.md#m0-6-evidence",
+        "npm run typecheck": "docs/M0_VALIDATION.md#m0-6-evidence",
+        "npm run test:unit": "docs/M0_VALIDATION.md#m0-6-evidence",
+        "npm run check:traceability": "docs/M0_VALIDATION.md#m0-6-evidence"
+      }
+    }
+  },
+  "pa11": {
+    "contracts/darwin-arm64": {
+      "cases": ["P-A11.1", "P-A11.2", "P-A11.3", "P-A11.4", "P-A11.5", "P-A11.6", "P-A11.7"],
+      "command": "npm run test:contracts",
+      "test": "tests/contracts/pa11.test.ts",
+      "evidence": "test-results/pa11/contracts/darwin-arm64",
+      "historicalEvidence": "docs/evidence/m0-5/pa11-regression/contracts/darwin-arm64"
+    },
+    "contracts/win32-x64": {
+      "cases": ["P-A11.1", "P-A11.2", "P-A11.3", "P-A11.4", "P-A11.5", "P-A11.6", "P-A11.7"],
+      "command": "npm run test:contracts",
+      "test": "tests/contracts/pa11.test.ts",
+      "evidence": "test-results/pa11/contracts/win32-x64"
+    },
+    "e2e/darwin-arm64": {
+      "cases": ["P-A11.1", "P-A11.2", "P-A11.3"],
+      "command": "npm run test:e2e",
+      "test": "tests/e2e/pa11.spec.ts",
+      "evidence": "test-results/pa11/e2e/darwin-arm64",
+      "historicalEvidence": "docs/evidence/m0-5/pa11-regression/e2e/darwin-arm64"
+    },
+    "e2e/win32-x64": {
+      "cases": ["P-A11.1", "P-A11.2", "P-A11.3"],
+      "command": "npm run test:e2e",
+      "test": "tests/e2e/pa11.spec.ts",
+      "evidence": "test-results/pa11/e2e/win32-x64"
+    }
+  },
+  "installation": {
+    "darwin-arm64": {
+      "command": "npm run package:smoke",
+      "test": "tests/package/macos-smoke.test.ts",
+      "evidence": "test-results/m0-5/darwin-arm64/installed-smoke.json",
+      "historicalEvidence": "docs/evidence/m0-5/darwin-arm64/installed-smoke.json"
+    },
+    "darwin-x64": {
+      "command": "npm run package:smoke",
+      "test": "tests/package/macos-smoke.test.ts",
+      "evidence": "test-results/m0-5/darwin-x64/installed-smoke.json"
+    },
+    "win32-x64": {
+      "command": "npm run package:smoke",
+      "validation": "docs/M0_VALIDATION.md#m0-5-evidence",
+      "status": "未验证",
+      "next": "接入 Windows x64 安装器与 PTY，在系统 PATH 无全局 Node 的 Windows x64 上运行安装态冒烟，保存归档摘要、Pi 四种模式和 DPAPI 证据，再加入汇总检查。"
+    }
+  }
+}

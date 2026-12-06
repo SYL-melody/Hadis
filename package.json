@@ -14,16 +14,17 @@
     "compile": "npm run patch:pi-mcp && tsc",
     "build": "npm run compile && vite build",
     "start": "electron .",
-    "lint": "biome lint apps packages/contracts packages/pi-adapter packages/policy packages/runner tests vite.config.ts playwright.config.mjs",
+    "lint": "biome lint apps packages/contracts packages/pi-adapter packages/policy packages/runner scripts/check-ci.mjs scripts/check-traceability.mjs scripts/m0-checks.mjs tests vite.config.ts playwright.config.mjs",
     "typecheck": "npm run patch:pi-mcp && tsc --noEmit",
-    "test:unit": "npm run compile && node --test dist/tests/unit/*.test.js",
+    "test:unit": "npm run compile && node --test dist/tests/unit/*.test.js tests/ci/*.test.mjs",
     "test:contracts": "npm run compile && node --test dist/tests/contracts/*.test.js",
     "test:e2e": "npm run build && playwright test",
     "test:mcp-platform": "npm run compile && node --test dist/tests/platform/mcp-storage.test.js",
     "package:mac": "npm run build && node scripts/package-macos.mjs",
     "package:smoke": "npm run compile && node --test dist/tests/package/macos-smoke.test.js",
     "check:upstream": "node scripts/check-baseline.mjs upstream",
-    "check:config": "node scripts/check-baseline.mjs config"
+    "check:config": "node scripts/check-baseline.mjs config",
+    "check:traceability": "node scripts/check-traceability.mjs"
   },
   "dependencies": {
     "@earendil-works/pi-ai": "1.8.0",
