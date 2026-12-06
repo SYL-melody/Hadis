@@ -1,23 +1,40 @@
-# Hadis 开发约定
+# Hadis 项目指引
 
-Hadis 的核心定位是开发 Pi Agent 的完整图形化工作台。使用 TypeScript、Electron、React 和独立 Agent Worker。复用锁定版本的 Pi 官方 SDK，终端专属能力走对应版本的原生 Pi CLI/TUI。
+## 开始工作
 
-## 按任务取用规格
+- 核对 Hadis 是否在预期的 Git 仓库根目录，读取分支与工作树，保留已有用户修改。首次提交前在进度表记录「暂无 HEAD」。
+- 根据 Issue 或进度表的当前工作项明确 F/H/P ID、范围和验收。M0 标为「未开始」时从 M0-1 开始，Issue 可随后补录。
+- 浏览 [PRD](docs/PRD.md)、[架构](docs/ARCHITECTURE.md)、[功能矩阵](docs/FEATURE_MATRIX.md) 和 [配置映射](docs/CONFIG_MAPPING.md) 的相关章节。
+- 从 [M0 进度与验收](docs/M0_VALIDATION.md) 选择当前工作项，按 [M0 退出条件](docs/PRD.md#m0-exit) 和 [启动提示词](docs/M0_CODEX_PROMPT.md) 执行。P05 身份来源界面按 M2 交付，正式发布按 M4 验收。
+- 用固定 Pi 源码核对上游行为。真实的范围或验收变更由维护者裁定，获批后同步规格、追踪和测试。
 
-- 用户流程、范围和优先级见 [PRD](docs/PRD.md)。进程、持久化、权限和锁版见 [ARCHITECTURE](docs/ARCHITECTURE.md)。
-- 功能和配置按相关 ID 查阅 [FEATURE_MATRIX](docs/FEATURE_MATRIX.md) 与 [CONFIG_MAPPING](docs/CONFIG_MAPPING.md)。
-- [任务索引](docs/tasks/README.md) 定义阶段、依赖和交付，用 [验收台账](docs/acceptance/README.md) 记录状态与证据。
-- 每次确认一个任务或可独立验收的子切片。先核对前置任务和实际提交，列出本次相关 REQ、FT、CFG、QA 或测试 ID。存在阻塞时记录原因，并继续可独立完成的同范围工作。
-- 规格冲突时引用对应行和锁版源码。改动 Pi 版本、兼容承诺或新产品范围需单独确认。交互和配置结果使用原版实际状态。
+## 任务接续
 
-## 实现与验收
+- 在工作项开始、验收后、遇到阻塞或主动交接前，更新当前任务、分支与 `HEAD`、已有改动、未完成项、检查证据和下一步。M0 的记录写入 [M0 进度与验收](docs/M0_VALIDATION.md)。
+- 压缩后、换会话、换环境或每次开始下一工作项，重读本文件、进度记录和当前条款。对照真实 Git 状态确定从哪一步继续。并行子任务保留各自 Issue 和工作树，里程碑记录由集成人更新。详见 [接续流程](docs/ARCHITECTURE.md#codex-resume)。
 
-- Pi 会话 JSONL 是事实数据源。GUI 和 TUI 交接先处理运行、落盘和单写权，再启动另一侧。为无法确认安全写入的共享文件保留只读或副本路径。
-- 创建、恢复、切换及 TUI 启动前明确检查 cwd、信任和授权。始终以显式宿主决策配置 Pi 设置和资源加载器。拒绝时可只读预览。
-- 测试使用隔离 fixture 和合成凭据。按负责的测试 ID 留下命令或操作、提交、Pi 版本、运行平台、结果和可打开的证据。部分通过、跳过、失败或阻塞按实际记录。
-- G/A/T/X/L 的承诺分别验证。只有表现与对应规格一致且证据覆盖了适用路径，才更新为通过。M0 探针与正式功能验收分别登记。
-- 完成当前任务后报告变更、结果、未测与建议的依赖解除条件。下一任务从 [阶段提示词](docs/prompts/README.md) 单独发起。
+## 兼容与安全
 
-## Git 交付
+- 固定 Pi Coding Agent 1.8.0，commit 867444aa64f64a5dd69efe74a620530fa5fd37ea。更换版本需走独立升级 PR。
+- 将 Pi 类型、事件和上游补丁集中在 pi-adapter。React 仅使用合约 DTO。
+- Renderer 通过窄 IPC 调用主进程。新增通道需校验调用方、数据、资源归属和权限。
+- Shell、项目扩展、包、MCP、文件写入和上传遵循所属运行模式和审批契约。
+- 改系统提示、资源加载、会话恢复、模型适配或工具授权时复验 H08／P-A11。在新建、恢复、重载三个场景检查模型接收端。初始和回传请求的生效提示各含一次 Hadis 身份及当前 `AGENTS.md`、`.pi/APPEND_SYSTEM.md` 标记，重载后以新标记取代旧标记。用获准的 Pi `read` 读取真实测试文件，凭调用 ID 对照下一请求中的结果。详见 [P-A11 契约](docs/ARCHITECTURE.md#assistant-identity)。
+- Pi JSONL 为会话事实来源。配置保留未知字段，处理版本冲突，保护密钥和真实会话内容。
+- 更改前考虑 macOS、Windows、zh-CN 与 en。测试优先使用 fixtures 和本地 Fake Provider。
 
-改动限定于任务范围。获得本次提交或推送授权后，使用独立任务分支并附上 ID、验证结果和限制。向主分支合并、发版、部署和对外发送由用户单独授权。
+## 验证与交接
+
+- M0-1 先检查项目清单和锁文件的现状。项目清单及依赖锁建立后用 npm ci 验证。日常检查运行 npm run lint、npm run typecheck、npm run test:unit。
+- 改 Pi、配置或 IPC 运行 npm run test:contracts、npm run check:upstream、npm run check:config。
+- 改 GUI 运行 npm run test:e2e。改分发运行 npm run package:smoke。
+- 运行 npm run check:traceability。关联 Issue、文档段落、F/H/P ID、实现和测试。
+- M0 用 test:contracts 跑 P-A11.1 至 P-A11.7，用 test:e2e 在 macOS 至少一种目标架构与 Windows x64 各跑 P-A11.1 至 P-A11.3。package:smoke 覆盖 macOS arm64、macOS x64、Windows x64。记录每个必跑场景和环境的结果，核对最新候选的 CI 证据。详见 [M0 必跑检查](docs/M0_VALIDATION.md#m0-required-checks)。
+- 交付列出运行命令、验证结果、验证环境和待执行项。按已得到的授权提交、推送任务分支或创建 Draft PR。由最新候选的 [GitHub 检查](docs/ARCHITECTURE.md#merge-gates) 和维护者决定合并及发布。
+
+## Code Review Rules
+
+- 报告造成跨进程授权扩大、隐藏副作用、会话损坏或配置覆盖的可复现问题。
+- 检查操作的末端是否重新验证参数和审批，流式取消后是否会接收旧事件。
+- 检查新字段或命令是否具备 GUI/兼容入口、测试与合适的版本记录。
+- 核对测试和 CI 变更的实际覆盖，检查省略用例、跳过任务或沿用旧证据是否会让未验收代码被误判为通过。

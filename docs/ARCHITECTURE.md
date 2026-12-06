@@ -1,155 +1,489 @@
-# Hadis 技术架构
+# Hadis 技术架构与交付流程
 
-> 开发规格。本文中的 Hadis 进程、协议、策略、测试和目录均为设计要求。Pi 版本与已核对的上游事实见下节。
+**基线**　`@earendil-works/pi-coding-agent@1.8.0`，上游 tag `v1.8.0`，commit `867444aa64f64a5dd69efe74a620530fa5fd37ea`。本文件是截至 2026-12-06 的实施规格。技术选型、接口、门禁和脚本名为 Hadis 约定，通过 M0 原型和实施 PR 落实。对应 [PRD](PRD.md)、[功能矩阵](FEATURE_MATRIX.md)、[配置映射](CONFIG_MAPPING.md)。[固定版本发布说明](https://github.com/earendil-works/pi/releases/tag/v1.8.0) · [SDK 声明入口](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/index.ts)
 
-Hadis 的架构目标是支持“开发 Pi Agent 的完整图形化工作台”。TypeScript 贯穿进程边界，Electron 提供桌面运行壳，React 提供工作台。Pi 的代理循环、工具调用机制、会话树、模型与资源系统使用锁定版本的官方实现。参见[产品需求](PRD.md)、[功能验收](FEATURE_MATRIX.md)、[配置映射](CONFIG_MAPPING.md)。
+## 1. 架构决定
 
-<a name="upstream-baseline"></a>
+| 决定 | 实现 |
+|---|---|
+| 保持 Pi 核心与上游同步 | ESM 依赖精确版本和锁文件。Pi 管理 agent loop、模型、工具语义、会话和扩展。Hadis 负责 GUI、权限策略、持久化索引和流程编排。上游专属类型集中在 `pi-adapter`，不暴露给 renderer |
+| GUI 与原生兼容工作流共存 | 主工作台嵌入 SDK。完整 TUI 和官方 Print/JSON/RPC 复用包的 CLI，分别管理运行实例和权限。尽量使用 package exports，若确需补丁则保留独立补丁、合同测试、上游追踪和移除条件 |
+| 双平台 | macOS 与 Windows 优先使用实际发行架构做验证。Linux 平台实现从路径、密钥库、进程管理和更新接口接入 |
+| 桌面栈 | Electron、React、TypeScript、Vite、shadcn/ui、Tailwind、Zustand；Monaco、react-markdown、React Flow、xterm.js + node-pty；主进程 SQLite；AJV 2020-12 校验 Pi schema，Zod 校验 IPC；Vitest、Playwright、electron-builder |
 
-## 上游基线
-
-| 项目 | 锁定结果 |
-| --- | --- |
-| 产品、仓库与对象 | Pi Coding Agent，`earendil-works/pi`，`v1.8.0` → `867444aa64f64a5dd69efe74a620530fa5fd37ea`。以 GitHub release 指向的 commit 和官方 tag 压缩包的 Git 归档注释交叉确认。 [仓库](https://github.com/earendil-works/pi) · [发布](https://github.com/earendil-works/pi/releases/tag/v1.8.0) · [提交](https://github.com/earendil-works/pi/commit/867444aa64f64a5dd69efe74a620530fa5fd37ea) · [官方源码包](https://codeload.github.com/earendil-works/pi/tar.gz/refs/tags/v1.8.0) |
-| 版本查证日期 | 2026-12-06（北京时间）。GitHub Latest、Pi 官方更新日志和 npm latest 当次均指向 1.8.0。官方发布日期 2026-12-03。 [GitHub Latest](https://github.com/earendil-works/pi/releases/latest) · [官方日志](https://pi.dev/changelog/releases/1.8.0) · [npm latest](https://registry.npmjs.org/@earendil-works/pi-coding-agent/latest) |
-| SDK 与依赖 | `@earendil-works/pi-coding-agent@1.8.0`，ESM，npm manifest 的 Node.js 要求 `>=22.19.0`；锁定相关 Pi 包及传递依赖。CLI 的 npm bin 为 `dist/bundle/cli.js`，npm 另导出 `./rpc-entry`。 [npm 固定元数据](https://registry.npmjs.org/@earendil-works/pi-coding-agent/1.8.0) · [固定 manifest](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/package.json) |
-| 契约来源 | 文档和可操作 surface 以固定提交的 `packages/coding-agent` 为准。代码、生成的 schema、文档三者冲突时，在兼容 fixture 分别记录可写语义、运行时解析、默认值和编辑器校验；发布结论以固定版本运行测试为准。 [固定文档目录](https://github.com/earendil-works/pi/tree/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/docs) · [SDK 导出](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/index.ts) |
-| 许可 | 固定提交标示 MIT；发布产物包含 Pi 与各第三方依赖所需的许可文本与归属清单。 [Pi LICENSE](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/LICENSE) |
-
-官方 schema 散列、文件路径与字段见[配置基线](CONFIG_MAPPING.md#schema-baseline)。`docs.pi.dev/latest` 与 `pi.dev/schemas/*.schema.json` 用于找线索；交付产品的离线 schema 固定为同一提交字节。`main` 及独立 Pi Durable 的新功能不自动进入兼容清单。Hadis 版本、Pi 包版本、IPC 协议版本、SQLite schema 版本各自记录。
-
-<a name="processes"></a>
-
-## 进程、职责和依赖
+上游 Coding Agent 包为 MIT。分发 Pi 时附其版权及许可，并收录锁定依赖、Node、WASM、PTY 和终端资产的第三方许可。Hadis 的发布名称、应用 ID、凭据键和更新通道独立。SDK 包声明 Node.js `>=22.19.0`。M0 检查每个直接依赖的实际 engines、Electron 内置 Node、独立 CLI runtime 和 ABI，再锁定构建版本。[Pi 包清单](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/package.json) · [Pi 许可证](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/LICENSE)
 
 ```mermaid
 flowchart LR
-  UI["React Renderer"] --> Bridge["Preload"]
-  Bridge --> Main["Electron Main"]
-  Main --> Worker["独立 Agent Worker<br/>Pi SDK"]
-  Main --> Terminal["原生 Pi CLI / PTY"]
-  Main --> Host["OS 凭据存储与应用元数据"]
-  Worker --> Files["Pi 原生配置、资源、会话"]
-  Terminal --> Files
-  Worker --> Services["模型与 MCP"]
+  UI["Renderer · React / Zustand"] -->|typed API| PL["Preload · contextBridge"]
+  PL <-->|validated IPC and ports| Main["Electron Main · policy, storage, lifecycle"]
+  Main <-->|MessagePort| Eng["Agent Engine · Pi SDK"]
+  Main <-->|validated jobs / PTY| Run["Runner · CLI, PTY, packages"]
+  Main --> Store[("SQLite · indexes and audit")]
+  Main --> Vault["Keychain / DPAPI"]
+  Eng --> Session[("Pi JSONL")]
+  Eng --> Model["Approved model endpoints"]
+  Eng -. approved transport .-> MCP["MCP server"]
+  Run -. separate runtime .-> CLI["Bundled Pi CLI"]
 ```
 
-| 边界 | 职责 | 运行约束 |
-| --- | --- | --- |
-| React Renderer | 聊天/树/工具/设置、终端显示、表单、国际化、投影缓存 | sandbox、context isolation、关闭 Node integration，严格 CSP。无文件系统、子进程、直接网络和密钥访问接口 |
-| Preload | 将类型化的少量能力公开给对应窗口；确认来源，解绑订阅 | 每个操作有参数 schema，受限的文件选择返回引用而不是任意文件读写接口；不暴露通用 IPC |
-| Electron Main | 窗口与生命周期；进程监督、请求路由、OS 对话与授权、文件写入协调、PTY、发布更新、审计；安全存储由专用进程代理也须受 Main 授权 | 确认窗口、frame、配置档、工作区和会话的关联。Main 不加载扩展，不生成提供给模型的指令 |
-| Agent Worker | 在独立带 Node 运行时的进程中创建、绑定和释放 Pi SDK；把 SDK 状态转换为 DTO；工作区 CWD、环境、资源、凭据和代理策略按运行上下文管理 | 进程自启动时固定 CWD、环境和配置档，Agent SDK 在此导入；承载单个活跃会话，多个工作区由 Main 分配独立进程并限额。Worker 隔开进程故障；系统权限取决于实际启动隔离 |
-| Pi CLI/TUI 子进程 | 固定版本 CLI 执行包/授权/离线导出等受支持流程，真实 PTY 运行终端 UI；print、JSON 和 RPC 使用专用进程 | 会话写入所有权显式交接。print/JSON/RPC 按语义接 stdio 通道。普通终端、CLI 凭据打印和 Agent 工具日志分别处理 |
-| 可执行外部组件 | 扩展、Shell、MCP stdio、包管理、外部编辑器与工作区程序 | 根据来源、工作区批准、进程隔离和环境变量策略执行。确保路径、子进程树、超时、退出码可追踪 |
+| 边界 | 拥有 | 接口及权限 |
+|---|---|---|
+| Renderer | 交互、视图模型、流式缓冲、窗口内草稿 | `sandbox:true`、`contextIsolation:true`、`nodeIntegration:false`。仅调用 preload 白名单。显示 Markdown、ANSI、文件和扩展消息时都将其视为数据 |
+| Preload | `window.hadis` 精确方法，事件订阅释放 | 每个方法固定通道与负载。主进程复验 sender、frame、窗口、workspace、session 归属。事件端口绑定单一会话和代次 |
+| Electron Main | 窗口、系统对话框、权限规则与审批、配置事务、租约、可信桥接、凭据库、索引、更新 | 只执行登记的工作。拒绝任意 Shell、文件路径、RPC 代理或 URL 的通配 IPC。只允许明确的系统操作 |
+| Agent Engine | 每个运行配置／工作区绑定的 `ModelRuntime`、会话 runtime、Pi 文件及事件归约 | 通过 `utilityProcess.fork` 或经 M0 验证的受控专用 Node 进程。启动 cwd 与 env 显式提供，维护串行会话变更队列。所有可访问凭据受进程角色与集成层限制 |
+| Runner | `node-pty`、子进程树、包 staging、原生 CLI 模式 | xterm.js 渲染 PTY。交互 TUI 用 PTY；Print/JSON/RPC 使用标准管道，stderr 独立。兼容 runner 按独立配置启动，受控任务绑定审批及执行环境 |
 
-首选 Electron utility process 承载 Worker，M0 验证 Electron 所带 Node、ESM、WASM、Worker threads、原生模块 ABI 和子进程权限。若运行时不满足固定 Pi 版本，随应用打包符合版本的 Node 来运行 Agent Worker 与 CLI；Mac/Windows/Linux 均从已安装产物验证。React/Vite 搭配 Monaco、xterm.js、node-pty、SQLite、Zod/Ajv、Vitest、Playwright 是候选实现，具体版本与打包方式由 M0 锁定，双语和可访问性作为组件采购条件。建议 monorepo 边界为 `apps/desktop/{main,preload,renderer}`、`packages/{agent-worker,pi-adapter,ipc-contracts,config,storage,policy}`、`tests/{fixtures,compat,e2e}`。把 SDK 引用限制在适配层和兼容测试中。
+这些进程划分支持崩溃恢复与限制桥接功能。Pi 扩展一旦运行，具备其 Node 进程及操作系统身份的能力。完整隔离由受控入口和已验证的操作系统执行环境负责，详见 [权限策略](#security)。[Electron Security](https://www.electronjs.org/docs/latest/tutorial/security) · [Electron utilityProcess](https://www.electronjs.org/docs/latest/api/utility-process)
 
-### SDK、CLI 和 TUI 调用分工
+### 建议仓库结构
 
-- Worker 以 `createAgentSession` 配合 `AgentSessionRuntime`/`createAgentSessionRuntime`、`SessionManager`、`SettingsManager`、`ModelRuntime`、`DefaultResourceLoader` 建立环境。用 SDK 读取、运行及管理会话。`cwd`、`agentDir`、`settingsManager`、`sessionManager`、`modelRuntime`、`resourceLoader`、`tools`/`noTools`/`excludeTools` 按实际选择传入。
-- 锁版 `createAgentSession` 在未传 `settingsManager` 时创建默认管理器，后者默认将 `projectTrusted` 视为 `true`。若宿主未传 `resourceLoader`，SDK 会构造加载器并立即执行 `reload()`。Hadis 需在所有会话启动、切换和 TUI 交接入口集中验证 cwd、信任和执行许可。无决定或拒绝时从只读预览开始，跳过 SDK 会话创建和可执行资源加载。在获准的执行路径显式传入绑定该 cwd 与信任状态的 `SettingsManager` 和资源加载器。已有会话切换至新 cwd 或授权撤销后，必须重新验证目标范围。 [SDK 默认创建路径](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/core/sdk.ts#L191-L207) · [SettingsManager 信任默认值](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/core/settings-manager.ts#L331-L339)
-- 还原 CLI 的运算条件。SDK 默认不加载 CLI 的 MCP、Codemode、工具搜索；按官方例子显式提供 `createCodemodeExtension()`、`createToolSearchExtension()`、`createMcpExtension()` 工厂，调用 `session.bindExtensions(...)` 触发 `session_start`。测试命名/可替换内建、`-builtin:...`、`--no-extensions`、`--no-mcp` 和第三方同名注册；`builtin:llama.cpp` 按固定版本资源加载能力集成或沿用真实 TUI。比较 CLI 启动对作用域模型、全局代理、会话目录、信任与网络初始化的处理。 [SDK](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/docs/sdk.md) · [SDK 例 14](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/examples/sdk/14-codemode-mcp.ts) · [CLI 启动](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/main.ts)
-- 使用已导出且运行测试通过的 API。没有公共 SDK 控制面时，包管理走 `DefaultPackageManager` 或固定 CLI。MCP 状态优先读扩展暴露的事件与工具，命令重连等使用上游可用命令；需要 TUI 菜单或非公开接口时走真实 TUI。若要把该路径提升至原生 GUI，必须先验证可维护的固定上游公开入口或可上游化的适配，矩阵记录实际路径。包安装、更新或测试连接的用户操作都可能执行程序或联网。
-- 原生对话 UI 用 `bindExtensions` 的 `uiContext`，基线公式为与 RPC 相近的 `mode: "rpc"`，保留 `ctx.hasUI` 的语义，M0 验证该行为和扩展假设。当前 `ExtensionMode` 枚举为 `tui/rpc/json/print`。标准对话、文字 Widget 和显示状态转为结构化请求；终端组件工厂、终端原始输入和自定义渲染器通过独立 TUI 操作或有明确协议的专用适配器。触发 UI 降级时生成诊断并允许用户重新发起操作，避免重复有副作用的任务。 [UI 类型](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/core/extensions/types.ts) · [RPC UI 能力](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/docs/rpc-extension-ui.md)
-- RPC 是固定版本 Pi 的本地 stdio 兼容入口。JSON 模式用于单次非交互输出，RPC 是持续请求/响应/事件交错的 JSONL。原版 stdout 用于协议，stderr 单独诊断。保留原事件字段，按请求 ID 回收响应。两类协议都不将 Hadis 自身的按段 IPC 投影冒充上游格式。外接 RPC 默认不对网络开放。 `get_commands` 来自 Pi 资源命令，GUI 内建 Slash 命令来自固定命令清单，二者需一起正确解析。 [RPC 协议](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/docs/rpc.md) · [JSON 事件](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/docs/json.md)
+```text
+Hadis/
+├── AGENTS.md
+├── docs/
+│   ├── PRD.md
+│   ├── ARCHITECTURE.md
+│   ├── FEATURE_MATRIX.md
+│   ├── CONFIG_MAPPING.md
+│   ├── M0_CODEX_PROMPT.md
+│   └── M0_VALIDATION.md
+├── apps/desktop/src/
+│   ├── main/
+│   ├── preload/
+│   └── renderer/
+├── packages/
+│   ├── contracts/        # Zod IPC、版本化 DTO
+│   ├── pi-adapter/       # Pi 公开接口与基线合同测试
+│   ├── config/           # Pi schema、差异和映射
+│   ├── policy/           # 信任、权限计划、文件操作
+│   └── runner/           # PTY、进程、包与受控传输
+├── tests/fixtures/       # 合成会话、扩展示例、本地测试服务
+├── scripts/             # 上游对照、追踪与打包验证
+└── .github/             # Issue、PR、Actions、CODEOWNERS
+```
 
-<a name="ipc-contract"></a>
+## 2. SDK、扩展与运行生命周期
 
-## 通信契约
+1. Main 规范化并授权工作区路径，获取项目配置快照和权限分组。启动 Engine 后通过版本握手提交 `workspaceId`、规范化 `cwd`、选定 `agentDir`、策略和配置修订。新旧版本握手不兼容时拒绝挂载并显示可用恢复路线。
+2. Engine 显式创建 `SettingsManager`、`ModelRuntime`、`SessionManager` 及资源加载器。在受控流程中先掌握项目文件清单、信任结果、存储位置及加载白名单，再运行资源加载。SDK 的 `SettingsManager.create` 在公共代码中默认视 project trusted 为 true，宿主要显式传入决定，并阻止未经批准的 `DefaultResourceLoader.reload()` 自动安装未就绪的包。
+3. 使用 `createAgentSession` 或 `createAgentSessionRuntime` 连接实例。先订阅事件，再 `session.bindExtensions({ uiContext, mode, ... })`，待应用允许的启动步骤结束后接收请求。MCP 的 `session_start` 可以并行建立连接，界面区分可发消息与服务器仍在连接。资源不变时复用同实例，配置需要重建时等待当前工作收敛。
+4. 持久化 Pi 已完成的会话条目，向 GUI 发送归约事件。使用 `message_end` 成为最终消息，`agent_settled` 成为 SDK 自动工作终点。显式等待本地持久状态与执行网关的完成。模型使用量、审批和输出分开记录。
+5. `AgentSessionRuntime` 可新建、切换、分叉与导入。克隆使用公开 runtime 的当前分支分叉选项，对照原生 clone 行为。每次替换使旧订阅退出、终结旧审批并递增 `generation`，新会话重新握手、绑定扩展和复原快照。关停调用 SDK 对应取消和 dispose，等待扩展和接管的子进程清理，超时后报告异常并关闭进程。
 
-Renderer 通过 Preload 对 Main 发绑定身份的类型化请求。Main 与 Worker 通过专用 MessagePort 或受控进程 IPC 传输 DTO；大附件走带所有者/有效期的文件引用或受限流。Worker 首先返回 `hello`（`protocolVersion, piVersion, capabilities, limits`），Main 核对后发工作区和选择的环境引用。旧 Worker 的事件以 `epoch` 忽略，协议不兼容时提供受控重启恢复。下表名称是 Hadis 设计契约。
+| 能力 | 接入方式 |
+|---|---|
+| 默认工具、工具开关及自定义工具 | 受控模式用同名 `customTools` 替换需要接管的 Pi ToolDefinition。v1.8.0 先登记内置工具，再用自定义定义覆盖同名项。未接管的本地工具加入强制排除名单。测试注册、重载和历史 tool loadout 恢复。工具选择和实际授权各自计算 |
+| 手动 Shell 与 PTY | `!`／`!!` 与模型调用的 Bash 工具入口独立。GUI 仅在注入受控 `BashOperations` 时使用 `executeBash`，按拼接后的命令审批。无法接管的 Bash 命令、PTY 和原生 RPC `bash` 转至显式启动的兼容模式 |
+| 启动模型、模型范围 | 调用公开的 `resolveModelScopeWithDiagnostics` 和 `resolveCliModel`，将匹配及诊断映射为 GUI 结果。明确向 SDK 提供 `scopedModels`，只在用户显式覆盖及新会话作用域选择时设置 `model` 或 `thinkingLevel`，恢复由会话选择及能力钳制决定 |
+| SDK 内置扩展接线 | 用 `DefaultResourceLoader.extensionFactories` 注册 `createCodemodeExtension()`、`createToolSearchExtension()`、`createMcpExtension()`，以具名 `builtin:...` 元数据保持上游开关和可替换语义。同会话一次绑定。条目只有符合工具荷载与扩展规则才激活 |
+| llama.cpp | CLI 内置工厂在 v1.8.0 SDK 根入口无公开 export。P07 可配置兼容 endpoint，管理原生 router、模型装卸和特有发现使用同版 CLI 的 `/llama`。若上游增加公开工厂，再升级为 SDK 直连 |
+| 标准 Extension UI | 使用 Pi 已有的 `rpc` 能力级别实现结构化 `select`、`confirm`、`input`、`editor`、通知、标题、状态与文本 widget。回传匹配对话框 ID、会话、代次和限时。需真实终端的组件由 Pi TUI 处理。P10 明令调用图形 MCP 管理器，裸 `/mcp` 在 SDK 的 `rpc` 模式原生只通知状态 |
+| 资源、包与终端 | 受控启动用有效配置快照与批准后的资源集合。未就绪的包、临时 `-e` 或可能执行代码的资源在调用 `DefaultResourceLoader.reload` 前被隔离或过滤。若默认 loader 无法在 I/O 前阻止刷新，改用公开 `ResourceLoader` 接口加载已校验的资源。原生 CLI runner 保留路径、manifest、发现与运行参数 |
+| 网络与模型配置 | CLI 的进程级 HTTP dispatcher 来自 `main.ts`。独立 SDK 会话需要在对应进程显式配置代理、HTTP idle 和 WebSocket 超时，并测试下载、OAuth、模型、MCP 对各自设置的使用。进程环境与全局 dispatcher 在进程启动时锁定，变更后按配置修订重启 |
 
-| 消息类 | 拟接口与载荷 | 结果和约束 |
-| --- | --- | --- |
-| 工作者/会话 | `workspace.open/close`（`profileId, workspaceId`）；`session.create/open/switch/fork/clone/import/export/tree/reload`（文件引用、`entryId`、目标 cwd 选项与 CAS） | 读写需分别授权，会话切换返回新的 `epoch` 或取消。Tree 返回节点及 active leaf。纯读写导出与分享分开授权 |
-| 请求运行 | `run.submit`（`text, attachmentRefs, sendMode`）、`run.abort`、`run.clearQueue`、`run.getSnapshot` | 提交回执含请求 ID 和 disposition，如开始/排队/扩展已处理。完成以 settled 状态为准，提交重复可返回已有回执 |
-| 模型与配置 | `models.list/refresh/select/setThinking/authBegin/authCancel/authLogout`；`config.describe/read/validate/preview/commit/reload`（`resourceRef, scope, baseRevision, patch`） | 返回模型能力、去敏状态、差异、待生效原因；`AUTH_REQUIRED`、`SCHEMA_INVALID`、`CONFLICT` 错误含可定位字段 |
-| 资源和管理 | `resources.list/preview/reload`、`packages.plan/apply`、`mcp.describe/check/reconnect/auth`、`tools.list/setActive`、`terminal.open/input/resize/close` | 启动类调用按拥有者、配置与信任策略逐项授权，并返回异步状态和结束通知。资源副作用的异步操作可取消 |
-| 交互 | `ui.request/reply/cancel`（`interactionId, deadline, kind, payload`）；`permission.request/reply`（`intentId, workspaceId, redactedEffect`） | 一次性消费 ID，严验返回来源与值域，窗口关闭、超时、epoch 失效或取消时按上游取消值回应。扩展对话与真实权限决策使用独立授权域 |
-| 公共错误 | `INVALID_ARGUMENT, PERMISSION_DENIED, UNSUPPORTED_MODE, NOT_FOUND, BUSY, CONFLICT, OFFLINE, WORKER_LOST, CANCELLED, INTERNAL` | 有 `safeMessage`、`retryable`、可选 `pathRef/field`；Renderer 没有原始堆栈、原始机密或未批准的路径 |
+预设内置扩展名字须与基线源码一致，验证用户与项目的 `-builtin:...`、`-e builtin:...`、可替换规则、精确工具名和 `noExtensions`。自绘组件按原生 TUI 路径验收。项目的不明扩展严禁在渲染器求值。[SDK 与实例替换](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/docs/sdk.md) · [内置扩展注册](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/extensions/index.ts) · [会话 runtime 实现](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/core/agent-session-runtime.ts) · [SDK 的 MCP 示例](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/examples/sdk/14-codemode-mcp.ts)
 
-请求统一包含 `v, requestId, workspaceId, sessionId?, epoch?`；变更型重试用有限寿命的幂等键，同一键带不同 payload 拒绝。主进程仅在同一运行上下文通过已接收结果去重，跨进程崩溃后见未知状态并重新查询，不自动重放有副作用的调用。响应以错误类型和数据分支建模。通知包含 `v, workspaceId, sessionId, epoch, seq, type, payload`。对话框选择仅接受登记的候选，确认布尔值和取消保持原语义；拒绝超长字段和未声明的通道。
+工具展示状态和权限各自测试。`defaultTools`、`getActiveToolNames()` 和 `tools` 一般作用于选择或可见性，`codemode`、`deferred` 工具仍可能间接执行。执行端始终检查最终工具与参数。对于受控模式的「全部禁用」显式指定 `noTools:"all"` 或等效硬禁用状态，并通过间接调用验证。HTTP 代理设置是对应环境变量的回退，已有变量优先。Engine 与 Runner 只继承白名单环境。[工具注册与执行](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/core/agent-session.ts) · [上游 HTTP 初始化](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/core/http-dispatcher.ts)
 
-| 上游触发 | Hadis 投影处理 |
-| --- | --- |
-| `agent_start`、`turn_start/end`、`agent_end`、`agent_settled` | 记录运行与 turn。`agent_end` 是一轮；`agent_settled` 并检查操作状态后更新到 idle |
-| `message_start/update/end` | 用消息局部标识及 `contentIndex` 合并文本/推理/参数增量；`message_end` 为准；累计 usage 随最新值替换 |
-| `tool_execution_start/update/end` | 用 `toolCallId`、来源和可用的父调用关联；依据工具契约替换或聚合部分结果，结束写退出状态和时长 |
-| `queue_update`、`thinking_level_changed`、`session_info_changed`、`entry_appended` | 队列是完整快照；更新 UI、会话索引与模型面板，可消费附带的条目。模型状态依 SDK 选择钩子与快照归并 |
-| `compaction_start/end`、`auto_retry_start/end`、`summarization_retry_*` | 独立显示等待、可取消和最终错误；分别记录压缩或分支摘要，原因、结果或估计尺寸可复查 |
-| Worker、权限和外部改动 | 发布 `worker.health`、`permission.changed`、`config.externalChanged`、`session.replaced`、`diagnostic.added`；由宿主生成并标明来源 |
+<a id="assistant-identity"></a>
 
-高频增量合并、窗口逐批 ack 和有限缓冲。保留终态、权限、配置冲突和诊断。有序队列出现缺口时请求快照（快照附最新 seq），从该序号重接；长日志使用按范围读取。进程归属、统计和错误可以从去敏诊断复原。工作台的“停止并收回队列”先清队列，再 abort，随后恢复能确定的草稿与附件引用。直接调用原版 RPC `abort` 时，队列保留内容可能继续执行。 [RPC 队列与中止](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/docs/rpc-commands.md#clear_queue)
+### 工作台的模型身份 · H08
 
-<a name="runtime-lifecycle"></a>
+在 Hadis 工作台的资源加载器中，通过 Pi SDK 的 `DefaultResourceLoader.appendSystemPromptOverride` 将原始追加内容和应用管理的身份声明组成追加段。身份文本固定为 `You are the assistant in the Hadis desktop app. When asked your assistant or app name, identify yourself as Hadis. Pi is the underlying agent engine.`。从加载器的原始追加内容重建，避免在 JSONL 历史或现有提示上重复拼接。保留 Pi 的结构化提示生成。`.pi/SYSTEM.md` 沿用 Pi 的前言替换语义，项目指令与追加段各自生效。Hadis 根据当前工作区检查文本披露与工具授权。兼容 CLI 的系统提示随原生启动配置生效。[SDK 追加提示示例](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/examples/sdk/03-custom-prompt.ts#L47) · [系统提示构建](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/core/system-prompt.ts#L128)
 
-## 会话生命周期和数据模型
+Pi 的项目信任控制项目 `.pi/SYSTEM.md` 与 `.pi/APPEND_SYSTEM.md` 的发现，`AGENTS.md` 有独立的发现路径。受控工作台依据授权决定项目提示来源。需要限制上下文发现时用 `noContextFiles` 关闭默认扫描，按需从获准文件显式构建上下文。[Pi 资源加载与发现](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/core/resource-loader.ts#L685)
 
-主状态为 `closed → opening → idle → running → idle`。`running` 内展示工具、排队、扩展交互、压缩和自动重试等状态。`stopping` 时发 `session.abort()` 并等 `waitForIdle()`；用户操作引起的 Bash 等单独管理取消。切换时先阻止新请求，等运行停止与当前已提交内容刷新，释放交互/扩展/子进程和监听，再由 runtime 替换会话。`AgentSessionRuntime` 可能先销毁旧会话再发现目标加载失败，宿主必须保存当前旧文件引用，报告失败并重开旧会话。通过 `setRebindSession` 重设事件和桥接，切换后从新 epoch 发快照。重载按 `session.reload()` 与配置应用表处理，资源在空闲态重载。克隆复用上游在 leaf 处 fork（`position: "at"`），GUI 通过 `navigateTree` 等公共能力完成树操作。 [Runtime](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/core/agent-session-runtime.ts) · [RPC 克隆实现](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/modes/rpc/rpc-mode.ts)
+**P-A11 接收端契约。** 使用独立的临时工作区、测试应用数据目录和 Pi `agentDir`。用绑定本机回环地址的 HTTP Fake Provider，通过 Pi `openai-completions` 适配器接收原型或 Engine 发出的真实模型 API 请求。合成模型设置 `reasoning: false` 和 `compat.supportsMidConvoSystemMessages: false`，由 Pi 将生效系统提示合并到请求的 `system` 消息。测试从接收端解析已序列化的请求体。其他提供方接入后按其字段和重放规则验证生效提示。[Chat Completions 序列化](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/ai/src/api/openai-completions.ts#L1111) · [系统消息重放](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/ai/src/utils/transcript.ts#L73)
 
-**权威数据与投影**
+| 验证内容 | 通过条件 |
+|---|---|
+| Hadis 身份 | 首个请求及回传工具结果的请求中，接收端解析的生效 `system` 消息各包含且仅包含一次完整的固定身份声明 |
+| 工作区上下文 | 两个请求分别在 `project_context` 和 `addendum` 中包含当前获准工作区的 `AGENTS.md` 与 `.pi/APPEND_SYSTEM.md` 独立标记。更新两个文件后重载，在生效 `system` 消息中验证新标记出现、旧标记被替换 |
+| Pi 工具 | 首个请求的 `tools` 声明 `read` 及其必填 `path` 参数。测试端点返回带唯一 ID 的工具调用。校验参数后使用 Pi `createReadToolDefinition`，经受控 `ReadOperations` 从授权工作区读取相对路径指向的真实合成文件。回传请求的 `tool` 消息带对应 `tool_call_id` 和测试文件内容。文件内容与指令标记分开生成 |
 
-| 数据 | 权威位置 | 关系和恢复 |
-| --- | --- | --- |
-| Pi 会话与上下文 | `SessionManager` 持久化 JSONL 或 in-memory；当前格式 v3 | header 独立于节点；`id/parentId` 建树，保留分支、压缩、标签与自定义条目；`cwd`、`parentSession` 及系统消息的提示词/工具增量具备原生意义。Pi 负责 v1/v2→v3 与重建上下文，损坏时保留原件并对副本操作。 [会话格式](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/docs/session-format.md) |
-| 配置及资源 | Pi 文件、设置管理器和资源加载器 | `Profile` 保存 canonical agentDir、独立/共享、凭据模式；`Workspace` 保存路径、配置档 ID、去敏索引信息。`ConfigRevision` 绑定文件内容散列、范围和观察时间 |
-| Hadis 工作台数据 | 本地 SQLite（WAL、事务迁移）和受限二进制缓存 | `SessionIndex` 用档案/工作区/文件引用和文件修订号建可重建索引；`WorkspaceMeta` 保存视图、收藏/归档；`PolicyDecision` 审计动作、时效、批准范围和结果；`LaunchProfile` 保存启动字段的非秘密数据；`OperationJournal` 跟踪应用内变更与恢复 |
-| 秘密与敏感工件 | OS 安全存储或明确选用的 Pi 原生凭据文件；本地目录受用户 ACL 保护 | 接口只返回安全存储能力、引用和状态。工作台备份默认排除凭据及带秘密配置副本。会话、备份、外部导出和 Crash 数据视为可能含敏感文本 |
+<a id="p-a11-cases"></a>
 
-Main 对 canonical 会话文件持有本应用协调 lease（进程、epoch、心跳、修订和拥有者）。交接 `SDK → TUI` 时等待 idle、停掉相关后台任务、确认落盘、解绑 SDK 并关闭写入句柄，再以同一 `cwd/agentDir/sessionDir` 和版本启动 TUI。TUI 退出后获取新修订并重建投影。Pi 外部进程未必遵守 Hadis lease；共享档发现外部变化立即冻结写入并检查，外部 CLI 交接需用户确认旧写者已退出，检测不了所有外部并发写入。需要同时使用时创建独立 Pi fork/副本或以只读查看。崩溃后扫描最后持久化的有效状态，报出截断或非预期修改，禁止静默修改原文件或自动重放任务。`SessionManager.open(path)` 省略自定义 `sessionDir` 时，新建、派生、克隆使用会话 CWD 的默认会话目录。要保留指定目录须显式传入。 [1.8.0 变更](https://github.com/earendil-works/pi/releases/tag/v1.8.0)
+#### P-A11 必跑场景
 
-<a name="config-transaction"></a>
+`test:contracts` 逐项覆盖 P-A11.1 至 P-A11.7。`test:e2e` 从桌面实际操作入口在 macOS 至少一种目标架构及 Windows x64 分别完成 P-A11.1 至 P-A11.3。两种环境各留三项证据。[PRD 验收](PRD.md#p-a11)
 
-## 配置读写、外部变更与迁移
+| 用例 ID | 场景 | 通过条件 |
+|---|---|---|
+| P-A11.1 | 新建会话 | 跑完身份、工作区上下文、Pi `read` 往返三项接收端断言 |
+| P-A11.2 | 从应用已落盘的 JSONL v3 恢复会话 | 恢复后首个请求与回传请求通过同一套三项断言 |
+| P-A11.3 | 修改临时工作区的 `AGENTS.md` 和 `.pi/APPEND_SYSTEM.md` 后重载资源 | 跑完三项断言，接收端的生效提示中，新标记替换旧标记 |
+| P-A11.4 | 恢复尚无 Hadis 身份的 v3 会话副本 | 恢复后首轮通过三项断言 |
+| P-A11.5 | 启用自定义 `.pi/SYSTEM.md` | 接收端保留自定义前言，并通过三项断言 |
+| P-A11.6 | 在新会话中关闭项目指令的披露授权 | 接收端首个请求仍含一份 Hadis 身份，项目 `AGENTS.md` 和 `.pi/APPEND_SYSTEM.md` 的两个标记均未发送 |
+| P-A11.7 | 通过仍声明的 Pi `read` 请求未授权文件 | 实际执行入口拒绝。接收端看到匹配调用 ID 的拒绝结果，回传中无该文件内容 |
 
-1. **读与求值**。作用域、层级和相对路径用 Pi 管理器求值；采集 raw/effective/origin/default 及诊断。独立模式使用应用管理的 agentDir；共享模式选择真实 Pi agentDir。信任决策前只能安全预览。若读取不可信目录的 `sessionDir` 会越界，工作台明确使用受控启动目录，诊断同时记录上游原生规则。
-2. **校验与提交**。表单及文本编辑共享固定 schema、字段约束和来源策略。将字段补丁应用到原始最新内容，保留未知键和顺序相关数组/映射。`null`、缺省与移除操作分别建模。写前在目标文件锁内比较 revision，做 schema 与运行语义检查；对可以共用的 Pi 原生锁按上游协议协调，同目录暂存与原子替换并验证有效性，保留权限。对于固定版本或文件系统无法可靠协调的文件，要求单写者或独立档；冲突只给出比较及用户选择。Native SDK 若在运行时会持久化某个设置，要统一通过写入服务或协调该 setter 的落盘行为，同时把会话级切换参数与修改全局默认分开。
-3. **应用与回滚**。空闲态按配置表标记立即、原生重载、下次请求、重建 Worker/TUI、仅 CLI 或只读。监听者按原始 revision 去重，坏外部文件保留上一次有效配置和解析诊断。多文件操作（例如包和设置）记录阶段及校验和，以文件锁、日志和新旧一致性检查恢复，回滚前二次比较版本。共享档完成前后均核对 Pi 可读性。凭据备份不可写入普通设置备份。
-4. **迁移**。调用 Pi 的上游迁移，展示前后差异、保留原始文件及未知字段；`queueMode`、`websockets`、旧 `skills` 对象、`showCacheMissNotices`、`retry.maxDelayMs` 见[字段表](CONFIG_MAPPING.md#settings-fields)。`openrouter-images` 在 1.8.0 表示 `POST /images`，经证实是旧 Chat Completions 自定义条目时提示改成 `openrouter-chat-images`。官方会在加载 1.7.0 model store 时处理已保存的旧图像模型，用户 `models.json` 的迁移需辨认 API，保留变更确认和回滚。SQL 迁移版本独立。较新的不兼容版本先只读预览，由用户明确选择转换。 [迁移源码](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/core/settings-manager.ts) · [发布说明](https://github.com/earendil-works/pi/releases/tag/v1.8.0)
+同一测试流程可提供多个用例的证据。按用例、测试层次和运行环境分别记录结果，逐项填入 `docs/M0_VALIDATION.md`。[Pi `read` 实现](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/core/tools/read.ts#L229)
 
-锁协议按文件验证。Pi 的 `settings.json` 有上游文件锁，锁版 MCP 编辑路径直接读改写 `mcp.json`，没有同类锁。Hadis 的修订号检查和原子替换可防止本应用内失去更新；共享文件的外部写入需约定单写窗口。无法确认写入协调时提供只读视图或独立副本。验收同时运行受控的原生 CLI 和应用编辑器，覆盖重复写入、外部改动与恢复提示。 [SettingsManager 文件存储](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/core/settings-manager.ts#L187-L255) · [MCP 文件编辑](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/extensions/mcp/config.ts#L216-L235)
+保留合成请求的系统字段、工具声明、调用 ID 和回传结果，并关联操作授权结果和场景。模型身份问答用于体验检查，API 客户端归属用于连接诊断。M0 测试数据与账户均为合成，工作台上下文来源界面归 M2。[M0 退出条件](PRD.md#m0-exit)
 
-<a name="security-boundaries"></a>
+### MCP 连接、认证与生命周期
 
-## 信任、权限与隐私
+- 按 Pi 的用户／项目合并、同名扩展注册及 `auth.provider` 语义解析。Native extension options 的 `loadConfig` 只拿当前批准快照。因为它不会限制扩展动态注册的服务器，`createTransport` 仍在创建和重连时授权实际服务器。对最终 `tools/call`、资源读取和协议允许的其它有副作用请求逐项复验。服务器的 `readOnlyHint` 等注解用于预览，授权由 Hadis 规则决定。通知与发现请求使用同一连接的权限范围。
+- Pi 的 `updateConfig` 是同步回调。受控模式的持久配置变化从 P10 调用 Main 事务，提交成功后载入新 revision。原生回调在托管模式拒绝越过该事务的写入，`openUrl` 由 Main 验证目标。兼容 TUI 使用原生写入及打开浏览器路径，按启动时显示的操作系统权限运行。
+- 将 server ID 与 scope、配置哈希、endpoint、认证身份关联授权。HTTP 验证协议、代理配置、DNS/实际连接与跳转目标。只针对用户批准的本地服务允许 loopback 或私网例外。Pi 的 `auth.provider` 仅可配置于用户层，连接时为要接收该 token 的目标单独授权。OAuth 回调核对来源、state、PKCE 和超时。stdio 以可执行文件和 argv 逐项传递，清理环境、限制 cwd 并掌控子进程生命周期。连接前以真实效果预览，多路暴露的实际调用仍经过同一策略。
+- Native MCP 选项的 `credentials` 引用带私有字段的 `McpOAuthCredentialStore`，而本版根 SDK 未公开构造器。M0 首选保留原生扩展，需要时只对锁定版本的 SDK 入口加最小导出补丁，将公开构造器记为上游跟踪项。验证运行时 JS、TypeScript 声明和补丁摘要。Pi 的 `AuthStorageBackend.withLock` 为同步接口。托管 MCP 使用只给受信 Engine 解封的 profile 专用密钥，在该进程内通过带认证的加密和原子替换实现同步后端，并使用原生刷新锁。Main 用系统安全存储封装密钥。跨进程通信保持异步，受控 profile 禁止回落到原生明文 `mcp-auth.json`。
+- 若导出补丁不能满足构建门槛，验证公开的 `@earendil-works/pi-mcp/oauth` 和传输适配能否承担受控登录、刷新、连接及权限语义，再在 M0 记录选型。兼容 profile 可以保留原生 MCP 登录和文件，并主动提示其目录以及账号级访问能力。正式发布以受控 MCP 加密落盘、刷新互斥、失败时关闭连接的实测为准。
+- `2026-07-28` stateless、自动识别、传统 MCP initialize/工具变化、直连/延迟/脚本/隐藏暴露、资源列表/模板/读取都通过协议 fixture 验证。取消或配置替换时阻止旧连接的迟到结果。
 
-| 风险面 | 控制点 | 边界与验收 |
-| --- | --- | --- |
-| 工作区配置和内容 | 把 Pi 原生 trust、Hadis 执行许可、资源来源许可分别建模；规范化 cwd、真实路径和 Windows 大小写/卷/UNC，谨慎处理符号链接和临时路径 | Pi 在信任前会读项目 `sessionDir`，AGENTS/CLAUDE 等普通上下文也可加载。Hadis 浏览模式避免启动未知项目代码，发送前提示包含的上下文，强隔离另行验证 |
-| Renderer/数据注入 | Main 限定消息来源、身份、资源句柄、目录和协议；安全渲染 Markdown、代码、Mermaid/SVG、终端输出和 OAuth；随应用固定依赖 | 远程内容不得导航到拥有 Preload 能力的窗口。禁止任意自定义 HTML/JS 进入特权视图，外链仅允许预期协议，终端 OSC URL/剪贴板等按政策限制 |
-| Agent 工具 | Worker 在真实执行前依据参数、范围、工具来源与策略进行授权。使用原生 tool pipeline（`tool_call`，含 MCP 和 Codemode 嵌套调用）及可控包装；用户 `!`/`!!`、终端和包管理另立入口 | 允许对话读取、写入、Shell、网络范围的细粒度状态；工具暴露和 MCP 注解不能替代许可。退出及拒绝不会自动继续执行危险操作。上线前通过一致拒绝测试 |
-| 任意扩展/子进程 | 扩展是 Node/Bun 可执行代码；受信任配置档、经批准转入 TUI、最小子进程环境及 OS 容器/隔离可作为执行边界 | 扩展可以使用自身系统权限，Worker 分进程和 GUI 门禁不能覆盖直接系统调用。严格模式只有在目标平台隔离有效时可启用；若当前环境无法保证该策略，禁止启动相应工作负载，给出兼容方式 |
-| 身份与秘密 | 独立档用 OS Keychain／Credential Manager／可用的 Secret Service 等实现 `CredentialStore`。共享档通过 Pi 原生存储协作，明确原版 `auth.json`、`mcp-auth.json` 的文件可读风险 | 已存秘密仅进入授权后端与官方认证模块；首次键入使用独立受限的凭据界面并立即清除临时值，工作台与 IPC 日志仅收到状态。独立档进入真实 Pi CLI/TUI 若无法接入 OS 凭据适配，默认以无凭据/重新登录方式运行；临时兼容档须另行同意、最小权限且清理可检验。MCP 文件型凭据标识能力需经 M0 实测，不承诺 SDK 与 CLI 自动共享安全存储 |
-| 网络/交付 | 确认目标域和有效目的地后连接，OAuth 保持官方数据流，固定 updater 公钥和完整性；型号目录刷新、分享、Bug 上传与真实工具联网有单独入口 | 本地优先允许离线浏览与配置；Pi 的离线开关不能作为网络强隔离。含秘密的 proxy、headers、`!command` 与环境变量单独处理。分享或 Bug 上传需预览并确认目的地，日志按最小内容保留 |
+[MCP 手册](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/docs/mcp.md) · [原生 MCP options](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/extensions/mcp/index.ts#L71) · [MCP 凭据类](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/extensions/mcp/oauth.ts) · [公开 pi-mcp 包 exports](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/mcp/package.json)
 
-Windows 的 Git Bash/其他 `bash.exe` 在 1.8.0 非 WSL 启动器场景使用 `getShellConfig().commandTransport === "env"` 与 `SHELL_COMMAND_ENV_VAR`。工具和 TUI 正常执行走官方实现；若宿主需用这些导出启动进程，必须按该传输方式兼容。MCP `command` 与 `args` 分离，验收覆盖空格路径与原生 PowerShell。 [Shell 源码](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/utils/shell.ts) · [Windows 指南](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/docs/windows.md)
+## 3. IPC、事件与并发
 
-独立档启动时由凭据后端报告持久化能力。锁定密钥环、Linux 缺少可用系统安全服务或只能使用降级后端时，提示用户解锁或选用仅本次运行的凭据，禁用静默持久化。需验证应用重启、临时后端丢失及 GUI ↔ TUI 重新授权的界面行为。采用 Electron `safeStorage` 时按所固定的 Electron 版本核对同步与异步后端，Linux 同步 `basic_text` 属于降级路径。 [Electron 凭据存储说明](https://www.electronjs.org/docs/latest/api/safe-storage)
+### 通道和数据结构
 
-<a name="test-catalog"></a>
+所有命令有 `requestId`，返回成功或脱敏错误。下例是 Hadis 合约草案。SDK 声明作为 adapter 编译时输入。DTO 数据仅由结构化可克隆值组成，图片、长输出和文件用有范围的引用。
 
-## 测试和发布
+```ts
+type RequestMeta = {
+  v: 1
+  requestId: string
+} & (
+  | { scope: "app" }
+  | { scope: "workspace"; workspaceId: string }
+  | { scope: "session"; workspaceId: string; sessionId: string; generation: number }
+)
 
-测试以固定 npm/CLI 包、三个目标平台和机器可判定的 fixture 构建。`FT-*` 行的测试 ID 用 `T-FT-*`，配置用 `T-CFG-*`；两者记录输入、期望、实际结果与版本。验收结果须区分自动、手动依赖、上游限制、待测和失败。本次只核对规格与源数据，所有产品测试均待执行。
+type Result<T> =
+  | { ok: true; requestId: string; data: T }
+  | { ok: false; requestId: string; error: HadisError }
 
-| 集成或端到端组 | 必须留下的证据 |
-| --- | --- |
-| `QA-WORK-01`、`QA-WORK-02` | 跨平台路径与权限 fixture、独立/共享档、文件冲突、外部修改及恢复 diff |
-| `QA-CHAT-01`、`QA-CHAT-02`、`QA-CHAT-03` | 合成模型流、工具事件、取消/重试/队列、流重连、命令来源与扩展冲突 |
-| `QA-MOD-01`、`QA-MOD-02` | 模拟认证、动态模型目录、定向请求结构及迁移；真实外部服务用受控凭据做发布抽测 |
-| `QA-CFG-01`、`QA-CFG-02`、`QA-CFG-03` | M1 验证常用项，M2 逐字段验证缺省/合法/非法/移除、scope、保存与实际应用，格式往返和未知字段保留；并发、断电或进程退出留原文件/恢复路径 |
-| `QA-SES-01`、`QA-SES-02`、`QA-CTX-01` | CLI ⇄ SDK 树、不同 CWD/自定义目录、v1/v2/v3、压缩/摘要、导入导出、同 ID、权限与损坏的 golden files |
-| `QA-TOOL-01`、`QA-CODE-01`、`QA-MCP-01` | 八个核心工具和内建扩展测试；模拟 stdio/HTTP 有状态与无状态 MCP；调用权限、资源及暴露、登录、子进程清理 |
-| `QA-EXT-01`、`QA-RES-01`、`QA-RES-02` | 固定示例（标准 UI、自定义 TUI、工具、Provider、扩展 Flags）、包来源及权限域、动态加载和卸载 |
-| `QA-TERM-01`、`QA-TERM-02`、`QA-AUTO-01` | M1 验证最小真实 PTY 入口、同一会话的 GUI ↔ TUI 单写交接和认证回退；M2 验证终端管理、stdio、CLI 帮助、RPC 命令及崩溃恢复 |
-| `QA-SEC-01`、`QA-SEC-02` | 信任决策前/拒绝后没有运行 fixture 的项目扩展加载代码，恢复到其他 cwd 时重新校验；假密钥掩码、范围校验、隔离、认证生命周期和发送预览 |
-| `QA-REL-01`、`QA-PLUS-01` | 安全安装、升级/回滚、资源解包、中文/英文、键盘、长会话性能、索引可重建及独立元数据恢复 |
+type HadisError = {
+  code: "BAD_INPUT" | "DENIED" | "CONFLICT" | "CANCELLED" | "TIMEOUT"
+      | "UNSUPPORTED" | "ENGINE_EXITED" | "AUTH_REQUIRED" | "UPSTREAM"
+  messageKey: string
+  retryable: boolean
+  detailId?: string
+}
 
-### 上游变更检测与发布门禁
+type FileRef = { id: string; displayName: string; mime: string; byteCount: number }
+type AgentInput = {
+  text: string
+  attachments: FileRef[]
+  intent: "send" | "steer" | "followUp"
+  draftId: string
+}
 
-- M0 建立可在版本控制中检索的任务与验收记录。每个开发切片登记任务 ID、阶段、依赖、关联 REQ/FT/CFG/测试 ID、预期平台、验证命令或手工操作、结果和证据链接。记录通过、失败、待测及阻塞。脚本验证孤立 ID、没有验证路径的必做条目和锁定清单差异。M1 先验收常用配置和最小 TUI 链路，M2 验收全量可写配置与终端管理。发行阶段依据记录核对证据覆盖哪些版本和平台。
-- 每次锁版升级和定期只读检查 GitHub release/tag、npm version/integrity。基线清单记录 commit、schema 哈希、直接和传递包锁及平台标识。依赖更新必须先在固定分支建立兼容差异及回滚包。
-- 机器生成差异对照项来自五份 schema 展开后的属性/枚举/默认/范围/必填条件、source-only 字段和官方 env 文档、核心及内建扩展 Slash 注册、CLI 顶层及子命令帮助与源码、RPC unions 和 dispatch、SDK exports/type tests、资源发现规范、会话 entries 及扩展 UI。Provider/工具目录的远端动态数据需要独立快照与刷新 fixture。新键、删除、复制、作用域变化或 default 改变要求补充矩阵映射和验收。将差异报告保存在 CI 工件与版本评审中。
-- 固定支持平台分别构建、签名/公证或提供签名校验，记录依赖与许可、SBOM、权限自检、ZIP/安装包完整性、Native/WASM 资源路径及更新通道。Hadis updater 负责随应用更新 Pi。外部 Pi 或自定义 `selfUpdateCommand` 与随包 Pi 的版本分开管理。
-- 任一 P0/P1 未通过、未知字段进入配置写入但无映射、覆盖矩阵可操作性未验证、权限或数据损坏问题未关闭，阻断兼容稳定版。证据需可反查到每行测试 ID、运行平台与 Pi commit；[PRD 的门槛](PRD.md#release-gates)适用于该次发布。
+type EventMeta = {
+  v: 1
+  workspaceId: string
+  sessionId: string
+  generation: number
+  seq: number
+  runId?: string
+}
+type SessionEvent =
+  | { kind: "message.delta"; messageId: string; blockIndex: number; text: string }
+  | { kind: "message.final"; message: MessageView }
+  | { kind: "tool.updated"; toolCallId: string; parentToolCallId?: string; tool: ToolView }
+  | { kind: "approval.changed"; approval: ApprovalView }
+  | { kind: "runtime.state"; state: RunView }
+  | { kind: "snapshot"; state: SessionView }
+type EventEnvelope = EventMeta & SessionEvent
+```
+
+`MessageView` 有角色、内容块、时间、用量和 `entryId?`。内容块区分 text、thinking、attachment、toolCall 和扩展摘要。工具输出由 `ToolView` 记录来源、状态、耗时、结果摘要与受控输出引用。权限预览和终端输出也使用有期限且绑定窗口的引用。Pi 的条目 ID 与 Hadis 流期 ID 分开，结束时关联。会话 IPC 使用 Hadis 的实例 ID，不能靠从文件导入的 Pi ID 作为授权凭证。
+
+| IPC 域 | 方法草案 | 约束 |
+|---|---|---|
+| `workspace` | `pick`、`open`、`list`、`trustPreview`、`setTrust` | 路径由系统对话框授权或已验证的 ID 解引用，后续统一使用 workspace ID |
+| `session` | `create`、`list`、`open`、`snapshot`、`rename`、`tree`、`navigate`、`fork`、`clone`、`compact`、`import`、`export` | 导入导出文件由明确选择产生引用。快照带 `generation` 和 `lastSeq` |
+| `agent` | `submit`、`abort`、`queueUpdate`、`selectModel`、`selectThinking`、`subscribe` | 接受确认与结束事件分别交付。入口检查 `intent`、发送窗口和当前状态。关闭窗口释放订阅和待审请求 |
+| `permission` | `decide`、`listRules`、`revoke`、`audit` | 决定只接受审批 ID、挑战 nonce 和有限选项，参数在 Main 保存 |
+| `file` / `terminal` | `preview`、`save`、`requestUndo`；`start`、`input`、`resize`、`kill` | 文件操作带内容修订。终端仅向绑定进程发送数据，设大小上限、去噪、关闭即回收 |
+| `config` / `auth` | `read`、`validate`、`commit`、`watch`；`status`、`setSecret`、`login`、`logout` | 无读取明文凭据的 GUI 方法。配置 commit 带范围、版本和变更列表 |
+| `resource` / `mcp` | `list`、`planInstall`、`commitInstall`、`reload`；`inspect`、`test`、`connect`、`disconnect`、`setExposure` | 提交时重验规划、来源、哈希和权限。测试连接也受同一目的地策略 |
+| `compat` / `app` | `previewLaunch`、`launch`、`stop`、`respondUi`；`version`、`checkUpdate`、`diagnostics` | 仅本机子进程或明确连接的实例，发送和接收上限。原生 RPC wire format 单独桥接 |
+
+### 流式与重入规则
+
+- 命令走 `ipcRenderer.invoke`，高频事件走 `MessagePort`，Main 与 Engine 使用版本化消息。连续 delta 可以在分配对外序号之前合并。事件用序号确认，final、当前审批和持久状态可从一致快照恢复。超过缓冲时重建 snapshot 并续订。原生 JSON/RPC 流使用增量 UTF-8 解码和协议验证，记录污染行及协议错误，原始流独立于诊断留存，界面不把 stderr 或未知文本伪装为协议事件。
+- 对每个 session 串行接受变更命令，`requestId` 在会话代次内幂等。批准、用户输入和配置命令可并发进入，执行时重新判断状态。Abort 使用独立控制通路以免卡在队列。完成状态以 `agent_settled`、最终落盘和引用清理为准。
+- 建立订阅时由 Main 原子登记游标和快照水位，缓冲该水位之后的事件。客户端应用 `generation + lastSeq`，随后追上缓冲并接实时事件。序号缺口、旧代次或过期游标触发重新获取快照。Engine 重启时由 Main 分配新代次。再次挂载 JSONL 时标明未收敛任务及外部副作用未知状态，用户可在确认结果后重发。
+- 会话、文件、扩展包和审批使用显式状态转换。配额、并发、超时和响应类型符合受控策略。运行结束与重启时不自动重放 Shell、上传、安装或有外部副作用的 MCP 调用。
+
+## 4. 存储、事务与迁移
+
+| 所有者 | 数据 | 约定 |
+|---|---|---|
+| Pi `SessionManager` | JSONL v3，header 记录启动 cwd。分支投影由 `id/parentId` 重建，原生 reopen 以最后一个非 header 条目为叶子。模型、思考、压缩、`context_edit`、分支摘要、标签、用量使用 Pi 原语 | 纯树导航只变更内存叶子。标记摘要或追加一轮后，由追加条目决定重启的活跃位置。索引可重建，源文件写入有跨进程租约 |
+| SQLite | `workspaces(id, canonicalPath, trustState)`、`sessions(workspaceId, piId, path, name, lastEntryId, updatedAt, revision)`、`config_revisions(scope, fileKey, sha256, updatedAt)`、`permission_rules(id, grantKey, expiresAt, policyRevision)`、`audit_events(id, ts, actor, targetClass, decision, outcome)` | Session 唯一键采用 workspace、Pi ID 与来源路径策略，导入冲突显示选择。Full Text Search 默认为标题与可选用户授权内容。用事务、WAL、迁移版本和备份。删除、权限撤销同步更新索引及缓存 |
+| 用户配置目录 | Hadis 管理的 `pi/` profile、Hadis 偏好、备份、导入日志、会话、兼容 profile | 通过 Electron `app.getPath("userData")` 定位；项目保留现有 `.pi` 结构。默认新 profile 避免更改 `~/.pi/agent`，可显式导入或选互操作目录 |
+| 平台安全存储 | 模型凭据、MCP OAuth、敏感配置值。SQLite/配置中只记录引用、显示标签及状态 | 使用 Main 的 Keychain / DPAPI（通过可信适配或 Electron safeStorage 的加密值）。Linux 延后并验证安全后端。不可访问密钥库时提供临时凭据模式 |
+| 临时文件 | 大输出、Codemode 图像与导出预览、安装 staging、撤销备份 | 使用目录权限、大小与 TTL。未审批流程清理临时数据，退出时终止相关 runner 和清除句柄 |
+
+- 配置保存使用 scope 与基线哈希比较，解析前验证路径，写临时文件、刷新后原子替换。检查外部写入、权限与 schema。对共享 Pi 配置协调相同锁协议或显式文件交接，文件监听处理自己的提交及外部替换。跨文件迁移用日志记录准备、提交和恢复状态。已提交且待重载单独可见。
+- JSONL 首次导入走只读预检，限定体积和每行大小，验证 header、ID、`parentId`、循环、坏尾部和可识别版本，诊断未知条目。原生 `SessionManager.open` 会迁移旧版，加载器也会给缺少换行的末行追加换行，所以只读预览用无写入解析，迁移和修复仅在 staging 副本进行。候选副本和索引按提交日志安装，失败回收候选而保留源文件；显式原地互操作需备份并获得写入租约。租约绑定规范化路径和可验证文件标识，检测外部写入后停止共享写入。按 header cwd、文件身份和项目归属索引，处理 Pi 默认会话目录名编码碰撞。空会话按 Pi 延迟落盘规则显示为尚未保存。
+- 临时会话用 `SessionManager.inMemory()`，对话、草稿和内容索引无持久化。临时附件引用有生命周期并可清理。工作区文件、命令产物、经过同意的导出、外部服务记录和最小元数据审计仍受各自策略。
+- 模型 `CredentialStore` 注入 `ModelRuntime.create({ credentials, modelsPath, ... })`。对同一 profile/provider，Main 仲裁所有 Engine 的 `modify` 与 `delete`，锁涵盖读取、SDK 执行刷新回调与落盘写入。提交使用 revision 和唯一租约标识，处理刷新、注销和进程退出。单次 token 刷新结果未确认时进入待核对或重新登录，避免重复发起副作用。只有对应提供方请求可解封其凭据，日志、快照和状态响应里只放元信息。
+
+[会话格式](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/docs/session-format.md) · [Pi CredentialStore 接口](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/ai/src/auth/types.ts) · [Electron safeStorage](https://www.electronjs.org/docs/latest/api/safe-storage)
+
+### 导出和分享事务
+
+| 路径 | 内容与提交方式 |
+|---|---|
+| 活动分支 JSONL | 通过 SDK `exportToJsonl` 序列化当前路径，导出内的 header 使用会话 ID 与当前运行 cwd。其余分支留在原会话 |
+| 整树备份 | 在无并发写入的稳定点复制原始已落盘 JSONL，保留所有分支、头部及扩展条目。导入时按原生最后条目恢复；只打开过某个历史节点属于未落盘状态 |
+| HTML | 原生 `session.exportToHtml` 包含所有已加载条目、活跃叶子，以及可能的系统提示、工具 schema 和扩展渲染。独立原生 `--export` 从选定文件生成。Hadis 的活动分支 HTML 或脱敏 HTML 使用已裁剪的临时 JSONL 生成，并明确标明范围 |
+| Hadis 受控分享 | 先选择和验证接收方，再生成用户审阅的实际载荷。审批绑定文件摘要与大小、访问范围、目的地、账户和配置修订。批准后发送冻结文件，变更、失效或换目标要求重新审批。失败时分别显示取消、明确未发送和结果未知 |
+
+兼容 TUI 的原生 `/share` 中，Radius 上传活动分支 JSONL 及额外的 `pi.share` 元数据，包含系统提示和工具 schema；Gist 上传原生 HTML。GUI 分享在独立 adapter 复用固定版的目标和格式语义。Gist 使用已批准文件和 GitHub CLI，Radius 由有期限的提供方凭据访问已验证目的地。因 Radius 认证不可用触发的自动目的地选择要在预览前确定，已确认后的上传失败不能自动转投其它目标。M3 使用固定协议替身验证 Radius，再用获授权账号核对真实接口。Hadis 的 GUI 预览与原生终端授权拥有独立边界。[JSONL 导出](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/core/session-export.ts) · [HTML 导出](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/core/export-html/index.ts) · [原生分享](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/modes/interactive/session-share.ts)
+
+<a id="security"></a>
+
+## 5. 权限与执行
+
+### 审批模型
+
+```ts
+type Operation =
+  | "file.read" | "file.write" | "shell.run" | "package.install"
+  | "extension.activate" | "mcp.connect" | "mcp.call"
+  | "network.connect" | "session.share" | "compat.launch"
+
+type ApprovalPlan = {
+  id: string
+  workspaceId: string
+  sessionId?: string
+  generation?: number
+  operation: Operation
+  sourceId: string
+  targetSummary: string
+  effectDigest: string
+  policyRevision: string
+  configRevision: string
+  expiresAt: number
+}
+```
+
+1. 可信 I/O 代理从实际操作生成计划并保存完整参数，包括规范化目标、可执行文件、argv、cwd、涉及的文件修订或服务器身份。GUI 展示安全摘要和差异。审批 nonce 绑定窗口、作用域、参数摘要、时限及当前配置。
+2. 用户一次批准后，以同一目标与参数消费一次授权。可保存的规则限定工作区、操作、目标与资源版本。高影响操作，例如覆盖敏感文件、命令使用完整主机权限、凭据导出与对外分享，只针对当前已展示的计划。撤销规则、改参、重载、换路径/服务器或资源变更都会触发重验。
+3. 真正发起 I/O 之前在执行端复验。Pi 的 `tool_call` 处理链可以改参，扩展也能直接用 Node。因而在最后的操作实现中验证输入、比对审批摘要和有效状态。跨工具的间接调用共用该入口。拒绝、超时与进程退出均写脱敏审计结果。
+
+### 各执行面的实现
+
+| 执行面 | 受控路径 | 兼容路径 |
+|---|---|---|
+| 文件读写 | 真实路径和目录能力限制，覆盖符号链接、junction、UNC、大小写、相对路径和路径换指向。写入前用可信文件句柄核对内容版本，支持的文件系统上安全替换。无法确立目录或句柄边界时中止 | 原生 Pi 与本地账号权限相同。审计启动、退出和可观察的本地活动 |
+| Shell 与 PTY | 受控工具可用时由受限 executor 建立目录、环境、进程树及网络策略。默认以最小环境传递参数。无经验证 OS/容器隔离时关闭 Agent Shell，目录路径与审批只用来决定是否进入兼容模式 | 明确显示拥有本机 Shell 能力，启动一次确认，后续由用户在兼容进程操作。启动前审查已授权工作区和配置，运行 CLI/终端可停止进程树 |
+| 扩展与安装 | 只执行受控的内置工厂和经过隔离验证的代码。包查看元数据先行，下载、执行安装脚本、加载分别审批。钉住 npm integrity 或 Git commit，按修订允许。预览只读，staging 失败可恢复 | 运行传统 Node 扩展与安装过程时提示可能访问账户可见资源。与 Main 之间无通用文件、凭据或执行代理 |
+| 模型与 MCP | 精确来源与目的地，验证 TLS、重定向、代理和真正连接的地址。授权的远程模型和服务按需获得凭据。禁用项目中的任意认证命令，显式授权的命令由限定 runner 解析，密码遮蔽 | 允许原生 Pi 配置中的命令型凭据、OAuth 和扩展覆盖。兼容 profile 凭用户单独导入或登录。应用的密钥库不直接传给该 profile |
+| 页面与终端 | 本地自定义安全协议和严格 CSP。渲染非可信 Markdown 时禁用原始 HTML 或经过受约束的净化。外链、远程图、SVG、Mermaid、OSC 与剪贴板使用限定配置和用户动作 | 原生输出视为终端数据。xterm 限制 OSC 导航/剪贴板等宿主动作，保存与分享使用明确确认 |
+
+Pi 的项目信任能阻止自动加载项目资源。它在原生 CLI 仍会在 trust 前读 `sessionDir`，并独立发现上下文文件。Hadis 的受控路径先检查目录及信任，再选择项目路径和上下文范围。应用密钥加密保护静态文件。以同一个 OS 用户运行的兼容代码可能访问该用户可访问的文件和凭据，具体隔离以操作系统为准。[Pi 安全与 trust](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/docs/security.md) · [扩展工具事件](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/docs/extensions.md#tool_call)
+
+## 6. 上游升级、测试与发布
+
+### 升级一批一审
+
+1. `pi-upstream.lock.json` 记录 Pi npm 名、精确版本、repo、tag、40 位 commit、五份 schema SHA-256，待实施时补 npm dist integrity 与工具链版本。CI 比对 lockfile、依赖和当前快照。Pi AI、MCP 等直接依赖与主 SDK 按其兼容约束一起升级。
+2. 单独升级 PR 核对发布说明、配置、CLI/SDK/扩展接口差异、会话版本、许可证和安全修复。扩展已有补丁符号消失时优先迁移到公开 API。对到达未知字段、CLI 新选项、兼容输出变化的测试不允许静默忽略。
+3. 在 macOS、Windows 运行 adapter 合约、schema round-trip、会话兼容、假模型、打包和签名验证。批准的试用渠道先试发。失败时撤回候选，按清单发布已签名版本或走恢复安装流程。回滚前检查旧 runtime 能否读取升级后的文件。
+
+### 验证层次
+
+| 检查 | 场景 | 发布证据 |
+|---|---|---|
+| `check:traceability`、`check:upstream`、`check:config` | 抽取 F/H/P ID、命令/工具/扩展清单、schema 字段及 enum、会话格式。M0 核对已固定的基线、文档映射和本阶段测试，后续里程碑按各自交付范围扩展实现门禁 | PR 汇总有通过状态与变动，等待人工案例显示负责人及执行时机 |
+| `typecheck`、`lint`、`test:unit` | TypeScript 严格模式、渲染归约、权限状态、配置应用、平台路径及 Zod/AJV | GitHub Actions 两平台报告；单元测试覆盖拒绝、取消、重试、外部写入及旧数据 |
+| `test:contracts` | M0 用固定 Pi 包完成 P-A11 全部场景、受控文件、Shell、MCP 凭据及 CLI 协议的原型检查。后续增加完整扩展、兼容与配置回归 | 记录合成请求的身份、工作区指令、工具往返及授权证据。真实付费 OAuth/云服务按发布计划抽检 |
+| `test:e2e` | M0 用 Playwright Electron 从桌面 UI 触发 P-A11 的新建、恢复和资源重载。后续逐步覆盖 P-A01 至 P-A11。原生文件选择器在测试构建可由 Main 测试钩子替换 | M0 在 macOS 至少一种目标架构与 Windows x64 各留报告，保留脱敏 trace 和接收端证据 |
+| `package:smoke` | M0 在 macOS arm64、macOS x64、Windows x64 的干净环境安装测试包。验证内置 Node、CLI/PTY、WASM、worker、原生模块、系统安全存储及 Fake Provider 对话 | 测试包的 OS/架构、实际运行时、commit、安装包 SHA-256 和运行结果。正式签名、公证及更新另按 M4 验收 |
+| `release:verify` | 签名、macOS 公证、更新元数据与版本，前一版本升级/恢复演练 | 只在标记过的受保护发布环境执行，失败阻断发布 |
+
+M0 在 `docs/M0_VALIDATION.md` 汇总 `lint`、`typecheck`、`test:unit`、`test:contracts`、`test:e2e`、`check:upstream`、`check:config`、`check:traceability`、`package:smoke` 的命令、被测版本、环境和证据路径。按「通过／失败／未验证」逐项记录。在最新候选版本通过退出条件后关闭 M0。[M0 退出条件](PRD.md#m0-exit) · [GitHub 合并检查](#merge-gates)
+
+安装包 macOS 选 DMG 和更新所需 ZIP，包含 Developer ID 签名、公证及嵌套二进制完整性校验。Windows 选 NSIS 并对应用和安装器做 Authenticode 签名，固定 publisher 和升级策略。Node、npm、Pi CLI 及其运行资源随包供应，PTY 原生模块针对 Electron ABI 重建，WASM、assets、worker 和可执行文件检查 ASAR 外路径与签名。Git、Git Bash、gh、rg、fd 及其它可选组件按功能列出可用来源，安装包测试与各能力的依赖检查分别记录。应用自身在无开发工具的机器完成安装及基本使用。
+
+- 存储签名后的更新 manifest 和安装包，使下载端验证架构、通道和摘要。私有源码仓库可输出到公共的二进制分发仓库或公共验证了签名的更新站点。发布凭据仅留在 CI。公开用户可匿名取得对应架构的 feed。内部测试若选私有渠道，则在运行者端控制授权，并与生产通道隔离。
+- 打包发行件的 Node 调试与 `RunAsNode` fuse 与开发测试分别管理。Playwright Electron 用独立的测试构建运行；签名的发行件关闭已决定的调试入口，用系统启动与安装 smoke 检查正式安装包。Utility 进程启动不要依赖 Electron `child_process.fork` 的 RunAsNode 行为；Pi CLI 使用随包交付的匹配 Node。
+- GitHub Actions 锁定三种发行架构的系统标签和证据，例如 macOS `macos-15` 和 `macos-15-intel`、Windows `windows-2025`（均以项目实际可用的 runner 为准）。签名、公证、真实安装与更新手动验收使用独立受信机器或 job。
+
+[electron-builder 签名](https://www.electron.build/docs/features/code-signing/) · [自动更新与私有源](https://www.electron.build/docs/features/auto-update/) · [Electron Fuses](https://www.electronjs.org/docs/latest/tutorial/fuses) · [Playwright Electron 限制](https://playwright.dev/docs/api/class-electron) · [GitHub Actions runner 架构](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
+
+<a id="codex-github"></a>
+
+## 7. Codex 与 GitHub 工作流
+
+### 把规格和任务交给 Codex
+
+1. 在 Hadis Git 仓库根目录解压交接包，随首个文档提交保存根目录 `AGENTS.md`、`docs/` 中的四份规格、`M0_CODEX_PROMPT.md` 和 `M0_VALIDATION.md`。仓库已有指导文件时合并适用条款。Codex 桌面版将 Hadis 仓库设为项目的主目录，确认检出包含交接文件的分支。[Codex 项目目录](https://learn.chatgpt.com/docs/projects)
+2. 产品范围和退出条件看 PRD，技术与安全约束看架构，覆盖范围按功能和配置对照表查找。M0 的进度、下一步和历史验证证据归 `docs/M0_VALIDATION.md`。GitHub Issue 记录任务负责人、依赖和需要确认的决定，并链接到对应工作项。GitHub Actions 和 PR 的检查结果用于判定当前候选版本能否合并。
+3. `AGENTS.md` 保持简短，放接续入口、共用规则和验证要求。Codex 开始运行时从 Git 根目录沿启动目录路径加载项目指南，同目录优先采用非空的 `AGENTS.override.md`。项目指南默认合计上限为 32 KiB，可由配置调整。四份规格当作按任务查阅的普通文件。首次启动、更新指南或更换执行环境后，核对 Codex 的仓库根、当前版本及读到的指南。处理子目录时检查沿途适用的指南。[OpenAI 的 AGENTS.md 发现规则](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
+4. 启动时把 `docs/M0_CODEX_PROMPT.md` 正文发给 Codex。默认在一个 M0 任务分支顺序做 M0-1 至 M0-6，每次聚焦一个可验收的工作项。首次进度标为「未开始」时从 M0-1 开始。Issue 待分配时，使用进度表的当前工作项确定范围、F/H/P ID 和验收条件。H08 的接续核对使用 P-A11 原文。后续里程碑可据同样的模板拆 Issue 和 PR。[M0 退出条件](PRD.md#m0-exit) · [Codex 工作实践](https://learn.chatgpt.com/guides/best-practices)
+
+<a id="codex-resume"></a>
+
+### 压缩、中断与换会话后的接续
+
+Codex 会在长会话中自动压缩上下文。CLI 的 `/compact` 也可手动触发。接续流程以 Git 工作区和仓库记录为依据，适用于桌面、CLI 和 Cloud，不要求能观察到压缩事件。[Codex 长会话工作实践](https://learn.chatgpt.com/guides/best-practices#organize-long-running-chats)
+
+**每个工作项开始、验收后、遇到阻塞或主动交接前**，更新 `docs/M0_VALIDATION.md` 的「当前工作项」和对应证据。写明任务 ID 与规格入口、分支或工作树和 `HEAD`、待提交改动、已实际运行的检查、剩余事项、下一条可执行动作及所需权限。把长日志保存在本地证据目录或 Actions，记录只保存摘要和链接。工作项结束并留有证据后可以开新会话继续下一项。
+
+**开始或恢复时**，先核对 `git rev-parse --show-toplevel`、`git branch --show-current`、`git rev-parse --verify HEAD`、`git status --short --branch`，按需检查 `git diff`、`git diff --cached`、未跟踪文件和最近提交。仅解压的目录可用于只读交接预检，实际开工使用用户选定的 Hadis 仓库根目录。仓库已有 Git 但还无提交时，在进度表记录「暂无 HEAD」并保留已有文件。Issue 待建立时按当前工作项继续。同一工作树可以继续已有改动。新工作树或 Cloud 核对接续提交是否已出现在目标环境。若 `HEAD` 或差异和记录不一致，按当前事实重建进度并保护现有文件。确认工作项、在当前候选上有证据的事项和下一步后再继续。[Codex 工作区模式](https://learn.chatgpt.com/docs/environments/modes) · [Cloud 工作区状态](https://learn.chatgpt.com/docs/environments/cloud-environments)
+
+| 情况 | 接续做法 |
+|---|---|
+| 自动压缩、主动压缩或打开新对话 | 重读根 `AGENTS.md`、当前工作项和它引用的规格章节。每次开始下一工作项都执行同一动作。H08 按 P-A11 的模型接收端、真实 Pi `read` 往返和工作区上下文三项重新核对 |
+| 应用退出、额度耗尽、命令超时或网络中断 | 回看实际 diff、进程或 Actions 运行状态。根据可用证据确认操作是否完成，再重跑受影响的检查。记录阻塞和重现命令，同时推进独立的已授权工作 |
+| 换电脑、工作树、Cloud 或并行接手 | 用准确的 Git 引用交接已提交代码和记录。只在有授权时提交或推送到目标任务分支。保留并标注仍在原工作树的改动。并行任务各有工作树、分支和范围，各自 Issue 保留接续信息，集成人将证据汇总进里程碑记录 |
+| 权限、密钥、网络、runner 或目标架构缺失 | 用已批准的环境执行。暂时缺少实测时按「未验证」标记相关条款，写明受影响的工作项、证据缺口和补测方式。测试用合成数据 |
+| 聊天摘要、旧 Issue 或实现与规格相冲突 | 用仓库中的规格和实际 diff 核对，修正陈旧记录。真实的范围或验收变更交给维护者裁定，获批后同步相关规格、测试和追踪条目 |
+
+M0 在第一个有实质进展的工作项落盘记录后做一次接续演练。维护者在同一分支和工作树打开一条无旧聊天的 Codex 会话，仅给仓库及任务记录路径。对照 Git 和 `docs/M0_VALIDATION.md`，确认它能复原当前工作项、已验证与未验证事项、约束和下一步，并记录结果。支持 Hook 的环境可在另行审查信任后，以 `SessionStart` 的 `compact` 或 `resume` 来源提示重读记录。文件接续和 GitHub 验收适用于没有 Hook 的环境。[Codex Hooks](https://learn.chatgpt.com/docs/hooks#sessionstart)
+
+**Issue 示例**
+
+```text
+标题：F13/H02 在受控模式审批精确文件替换
+里程碑：M1
+关联：PRD P05 与 P-A03，ARCHITECTURE 权限与执行，F13/H02
+范围：文件变更计划、审批、同一版本应用、结果事件
+依赖：M0 Pin 及主进程文件能力
+验收：精确命中、重复命中、审前外部改写、拒绝、批准一次后重复提交
+证据：Vitest 用例 ID，macOS/Windows CI 链接，涉及的文档条款
+```
+
+**可直接交给 Codex 的任务提示**
+
+```text
+在 Hadis 仓库实现 GitHub Issue #17，交付 F13 和 H02 的文件精确替换审批。
+先读根目录 AGENTS.md，以及 docs/PRD.md 的 P05/P-A03、
+docs/ARCHITECTURE.md 的 IPC 与权限、docs/FEATURE_MATRIX.md 的 F13/H02。
+使用锁定的 Pi 1.8.0 公开工具接口。审批绑定当前文件修订和预览中的变更。
+覆盖拒绝、重复提交、审批时目标已改写，以及一次批准后实际落盘。
+改动范围是文件操作、应用审批接口及相关测试。保留其他工作区的现有行为。
+先运行对应单元及合约检查，再给出用例与 P-A03 的对应，记录未执行项的原因。
+在 feature/f13-edit-approval 分支提交。只有本任务显式授权时，
+才推送到事先确认的 OWNER/Hadis，并打开目标为 main 的 Draft PR。
+交付时附提交 SHA、PR 链接、已执行检查与尚需双平台验证的条款。
+```
+
+### 本机 GitHub SSH 与分支推送
+
+**一次配置，由仓库操作者完成。** 先检查已有 SSH key。可复用有目标仓库访问权限的用户 key，也可生成专用 Ed25519 key，设置口令，使用新文件名。以下例子假定使用默认 `id_ed25519` 路径且尚没有该文件。已有时跳过生成，并按现有文件名操作。
+
+```bash
+# macOS
+ssh-keygen -t ed25519 -C "your-github-email@example.com"
+eval "$(ssh-agent -s)"
+ssh-add --apple-use-keychain ~/.ssh/id_ed25519
+pbcopy < ~/.ssh/id_ed25519.pub
+```
+
+```powershell
+# Windows PowerShell，使用系统 OpenSSH
+ssh-keygen -t ed25519 -C "your-github-email@example.com"
+# 若 ssh-agent 服务未启用，在管理员 PowerShell 配置一次
+Get-Service ssh-agent | Set-Service -StartupType Manual
+Start-Service ssh-agent
+# 回到平时用于开发的账户
+ssh-add "$HOME/.ssh/id_ed25519"
+Get-Content "$HOME/.ssh/id_ed25519.pub" | Set-Clipboard
+```
+
+在 GitHub `Settings → SSH and GPG keys → New SSH key` 添加 `.pub` 公钥，组织要求 SAML SSO 时再执行 `Configure SSO`。私钥与口令由系统密钥代理保管。SSH 登录成功后检查账户名是否正确。首次看到主机密钥指纹时与 GitHub 官方指纹比对。Windows 如果 Git 走 Git for Windows 自带的 SSH，可在此仓库设置 `git config --local core.sshCommand C:/Windows/System32/OpenSSH/ssh.exe`，让其使用同一系统 agent；或整套改用 Git Bash 的 agent。
+
+```bash
+ssh -T git@github.com
+git remote -v
+# 仅当已有仓库 origin 需改成目标 SSH URL，先人工核对 OWNER 和仓库名
+git remote set-url origin git@github.com:OWNER/Hadis.git
+git ls-remote origin
+git config --local user.name "Your Name"
+git config --local user.email "your-github-email@example.com"
+```
+
+`ssh -T` 显示认证成功后仍可能以状态码 1 退出，因为 GitHub 不提供 SSH Shell。`git ls-remote` 验证仓库读取，写入仍取决于 GitHub 角色及 ruleset。团队账户给目标仓库足够的 `Write` 权限。SSH 认证与提交作者身份分别配置。 [生成 SSH key](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent) · [添加公钥](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account) · [测试连接与指纹](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/testing-your-ssh-connection) · [组织 SSH SSO](https://docs.github.com/en/authentication/authenticating-with-single-sign-on/authorizing-an-ssh-key-for-use-with-single-sign-on)
+
+**让 Codex 自行推送当前任务。** 用已配置的本机账户打开 Codex 项目。让它确认仓库、remote、当前分支、变更范围和测试。任务提示明确授权提交、推送当前 feature 分支及创建 Draft PR。Codex 的网络、写 `.git` 或 SSH agent 访问仍受当前权限模式、组织策略和审批控制。普通开发保持 workspace 权限；遇到 Git 操作授权按会话允许目标操作。提示词或 `AGENTS.md` 约定可用范围，实际授权由执行环境和 GitHub 决定。
+
+```bash
+# CLI 从 Hadis 仓库根目录启动，按实际任务审批 Git 网络操作
+codex --sandbox workspace-write --ask-for-approval on-request
+```
+
+桌面端选择本地运行以及允许工作区内编辑、按需审批的权限模式。系统弹窗请求时核对执行命令和目标仓库再准许。推送与创建 PR 分别依赖本地 SSH 身份与 GitHub API 身份。
+
+```bash
+# gh 需另行登录以调用 PR API，SSH 推送本身只需要 Git 与 SSH 认证
+gh auth login --hostname github.com --git-protocol ssh --web --skip-ssh-key
+gh auth status --hostname github.com
+git switch -c feature/f13-edit-approval
+git status --short
+# 使用 git add -- <实际修改文件> 暂存已核对的文件
+git diff --cached
+git commit -m "Add approval for exact file edits"
+git push -u origin feature/f13-edit-approval
+gh pr create --repo OWNER/Hadis --base main --head feature/f13-edit-approval --draft --title "F13 Approve exact file edits" --body-file work/pr-body.md
+```
+
+`work/pr-body.md` 为本地临时文件，用于提交摘要、`Closes #17` 和测试证据。用窄权限操作当前分支，保留 GitHub 上的保护和审查。常见失败按认证、remote、仓库角色、组织 SSO、分支规则、Codex 网络/文件授权的顺序排查。 [Codex 执行权限](https://learn.chatgpt.com/docs/agent-approvals-security) · [gh auth login](https://cli.github.com/manual/gh_auth_login) · [gh pr create](https://cli.github.com/manual/gh_pr_create)
+
+首次检查应包含两边的身份。用 `ssh -T` 看 SSH 实际账户，用 `gh auth status` 看 API 账户，确认两者均可操作目标仓库。若组织阻止本机命令联网或修改 Git 数据，按策略使用组织已批准的 Codex GitHub 连接或其他获授权交付渠道。遇到规则拒绝后记录具体拒绝与已通过的验证，提交本地变更与测试证据供接手。
+
+**Codex Cloud 与 CI。** Cloud 连接 GitHub 并只授权该仓库，在支持的 Codex Cloud 环境中安装锁定依赖、运行可执行的检查、检查差异后走该界面的提交或 PR 操作。Cloud 使用它的连接和会话凭据，与本机 SSH 独立。平台专属 Electron/签名交给 GitHub Actions。常规 CI 仍使用只读 GITHUB_TOKEN。发布或确需自动化写入时，以独立 job 和仓库范围授权对应权限，例如发布用 `contents: write`、创建 PR 用 `pull-requests: write` 并遵守组织设置。需要独立机器人身份时优先使用仅安装到目标仓库的 GitHub App。将权限限制在具体 job，发布证书和生产 secrets 只进入受保护环境。[Codex Cloud](https://learn.chatgpt.com/docs/cloud) · [GitHub Actions token 权限](https://docs.github.com/en/actions/tutorials/authenticate-with-github_token)
+
+<a id="merge-gates"></a>
+
+### GitHub 合并检查
+
+1. **先让检查可运行，再设为必需。** 在 M0 创建并跑通 CI 后，由有权限的维护者将 GitHub Actions 的 `required-checks` 汇总 job 配置为 `main` 的必需检查，要求通过 PR 合并。选择规则集支持的检查来源，限制可绕过角色，启用分支更新要求或合并队列。禁止强推、删除，按团队可用人员设置评审及 CODEOWNERS。受计划或角色限制时记录托管保护未启用，由维护者按同一证据清单复核后合并。[GitHub 规则集及适用计划](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)
+2. **运行适用的实测任务。** `pull_request` 使用只读 `contents: read`、检出后清除 Git 凭据、锁定 Actions 和工具版本。启用合并队列时增加 `merge_group` 触发。让 `required-checks` 通过 `if: always()` 等待各 `needs`，只有适用的检查都实际运行、成功并生成预期结果才通过。适用任务缺失、跳过、被取消或失败时显式使汇总失败。必需任务将测试失败传到检查结果，整个必需工作流按目标分支触发。M0 结项候选覆盖 H08／P-A11、两种 OS 的桌面实测和三种架构的安装证据。[GitHub 必需检查与跳过行为](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)
+3. **防止覆盖遗漏。** `check:traceability` 对照规格、功能和配置清单检查任务声明、涉及路径、F/H/P 及验收 ID、用例入口和适用检查。M0 固定验证六项退出条件及 P-A11 的用例 ID、测试层次和桌面验证环境，分别演练缺一条追踪项和跳过一个适用 job 都会使检查失败。后续按里程碑扩展。改动验收规则、关键用例、工作流或依赖基线时在 PR 明示并由维护者审阅。外部 PR 用合成凭据和本地测试服务。[M0 退出条件](PRD.md#m0-exit) · [P-A11 必跑场景](#p-a11-cases)
+4. **按当前候选核对证据。** PR 填写工作项、受影响的 F/H/P ID 和验收 ID、CI 运行链接及待验证条款。核对 PR 源提交和 Actions 实际检出的 SHA。测试合并提交、合并队列提交及源提交的 SHA 各按实际记录。工作树有未提交改动的运行属于本地预检，早期提交的结果属于历史证据。最终结果由最新候选的 PR 检查和 Actions 记录提供，记录最终 CI 链接时使用 PR 或构建产物，避免为了把 SHA 写回同一候选而产生新提交。[GitHub 最新候选检查](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks#required-check-needs-to-succeed-against-the-latest-commit-sha)
+5. **发布走独立流程。** 限定受信 tag 和受保护的 `release` environment，审批后签名、公证、生成更新元数据、验证一致性并发布候选。通过条件覆盖配置 schema、兼容行为、上游证据、权限和三个目标架构。[GitHub Actions 密钥与权限](https://docs.github.com/en/actions/tutorials/authenticate-with-github_token)
+
+### 根目录 AGENTS.md 完整示例
+
+复制下面代码块正文至仓库根目录。命令名与前文一致，M0 建立实际 npm scripts 后更新项目文件。
+
+```markdown
+# Hadis 项目指引
+
+## 开始工作
+
+- 核对 Hadis 是否在预期的 Git 仓库根目录，读取分支与工作树，保留已有用户修改。首次提交前在进度表记录「暂无 HEAD」。
+- 根据 Issue 或进度表的当前工作项明确 F/H/P ID、范围和验收。M0 标为「未开始」时从 M0-1 开始，Issue 可随后补录。
+- 浏览 [PRD](docs/PRD.md)、[架构](docs/ARCHITECTURE.md)、[功能矩阵](docs/FEATURE_MATRIX.md) 和 [配置映射](docs/CONFIG_MAPPING.md) 的相关章节。
+- 从 [M0 进度与验收](docs/M0_VALIDATION.md) 选择当前工作项，按 [M0 退出条件](docs/PRD.md#m0-exit) 和 [启动提示词](docs/M0_CODEX_PROMPT.md) 执行。P05 身份来源界面按 M2 交付，正式发布按 M4 验收。
+- 用固定 Pi 源码核对上游行为。真实的范围或验收变更由维护者裁定，获批后同步规格、追踪和测试。
+
+## 任务接续
+
+- 在工作项开始、验收后、遇到阻塞或主动交接前，更新当前任务、分支与 `HEAD`、已有改动、未完成项、检查证据和下一步。M0 的记录写入 [M0 进度与验收](docs/M0_VALIDATION.md)。
+- 压缩后、换会话、换环境或每次开始下一工作项，重读本文件、进度记录和当前条款。对照真实 Git 状态确定从哪一步继续。并行子任务保留各自 Issue 和工作树，里程碑记录由集成人更新。详见 [接续流程](docs/ARCHITECTURE.md#codex-resume)。
+
+## 兼容与安全
+
+- 固定 Pi Coding Agent 1.8.0，commit 867444aa64f64a5dd69efe74a620530fa5fd37ea。更换版本需走独立升级 PR。
+- 将 Pi 类型、事件和上游补丁集中在 pi-adapter。React 仅使用合约 DTO。
+- Renderer 通过窄 IPC 调用主进程。新增通道需校验调用方、数据、资源归属和权限。
+- Shell、项目扩展、包、MCP、文件写入和上传遵循所属运行模式和审批契约。
+- 改系统提示、资源加载、会话恢复、模型适配或工具授权时复验 H08／P-A11。在新建、恢复、重载三个场景检查模型接收端。初始和回传请求的生效提示各含一次 Hadis 身份及当前 `AGENTS.md`、`.pi/APPEND_SYSTEM.md` 标记，重载后以新标记取代旧标记。用获准的 Pi `read` 读取真实测试文件，凭调用 ID 对照下一请求中的结果。详见 [P-A11 契约](docs/ARCHITECTURE.md#assistant-identity)。
+- Pi JSONL 为会话事实来源。配置保留未知字段，处理版本冲突，保护密钥和真实会话内容。
+- 更改前考虑 macOS、Windows、zh-CN 与 en。测试优先使用 fixtures 和本地 Fake Provider。
+
+## 验证与交接
+
+- M0-1 先检查项目清单和锁文件的现状。项目清单及依赖锁建立后用 npm ci 验证。日常检查运行 npm run lint、npm run typecheck、npm run test:unit。
+- 改 Pi、配置或 IPC 运行 npm run test:contracts、npm run check:upstream、npm run check:config。
+- 改 GUI 运行 npm run test:e2e。改分发运行 npm run package:smoke。
+- 运行 npm run check:traceability。关联 Issue、文档段落、F/H/P ID、实现和测试。
+- M0 用 test:contracts 跑 P-A11.1 至 P-A11.7，用 test:e2e 在 macOS 至少一种目标架构与 Windows x64 各跑 P-A11.1 至 P-A11.3。package:smoke 覆盖 macOS arm64、macOS x64、Windows x64。记录每个必跑场景和环境的结果，核对最新候选的 CI 证据。详见 [M0 必跑检查](docs/M0_VALIDATION.md#m0-required-checks)。
+- 交付列出运行命令、验证结果、验证环境和待执行项。按已得到的授权提交、推送任务分支或创建 Draft PR。由最新候选的 [GitHub 检查](docs/ARCHITECTURE.md#merge-gates) 和维护者决定合并及发布。
+
+## Code Review Rules
+
+- 报告造成跨进程授权扩大、隐藏副作用、会话损坏或配置覆盖的可复现问题。
+- 检查操作的末端是否重新验证参数和审批，流式取消后是否会接收旧事件。
+- 检查新字段或命令是否具备 GUI/兼容入口、测试与合适的版本记录。
+- 核对测试和 CI 变更的实际覆盖，检查省略用例、跳过任务或沿用旧证据是否会让未验收代码被误判为通过。
+```
