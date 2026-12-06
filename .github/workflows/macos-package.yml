@@ -1,0 +1,64 @@
+name: Hadis macOS installation
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  macos-install:
+    name: Installed DMG (${{ matrix.arch }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            arch: arm64
+          - os: macos-15-intel
+            arch: x64
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Check the native runner architecture
+        env:
+          EXPECTED_ARCH: ${{ matrix.arch }}
+        run: node -e "require('node:assert/strict').deepEqual([process.platform, process.arch], ['darwin', process.env.EXPECTED_ARCH])"
+      - id: install
+        run: npm ci
+      - id: electron
+        run: node node_modules/electron/install.js
+      - id: upstream
+        run: npm run check:upstream
+      - id: build
+        run: npm run package:mac
+      - id: smoke
+        run: npm run package:smoke
+      - name: Upload DMG and ZIP
+        id: installers
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: m0-5-darwin-${{ matrix.arch }}-${{ github.sha }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          compression-level: 0
+          path: |
+            release/m0-5/${{ matrix.arch }}/*.dmg
+            release/m0-5/${{ matrix.arch }}/*.zip
+            release/m0-5/${{ matrix.arch }}/SHA256SUMS
+      - name: Record candidate evidence
+        env:
+          HADIS_CI_STEPS: ${{ toJSON(steps) }}
+          HADIS_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: node scripts/check-ci.mjs record macos-package darwin-${{ matrix.arch }}
+      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: m0-ci-macos-package-darwin-${{ matrix.arch }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: test-results/m0-ci/macos-package-darwin-${{ matrix.arch }}/
+          if-no-files-found: error

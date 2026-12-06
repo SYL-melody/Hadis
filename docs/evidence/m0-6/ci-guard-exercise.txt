@@ -1,0 +1,48 @@
+Hadis M0-6 · macOS 15.6 arm64 · Node 24.23.0 · npm 11.21.3
+HEAD 6d411507eb013a98729a39a03d3bfe23bb624fcde68296136d4225aee246a6d8
+Candidate: HEAD plus local M0-6 changes
+
+
+> hadis@0.0.0 check:traceability
+> node scripts/check-traceability.mjs test-results/m0-6/missing-trace.json
+
+M0 traceability: e2e/win32-x64: missing or unexpected H08/P-A11 case
++ actual - expected
+
+  [
+    'P-A11.1',
+-   'P-A11.2',
+    'P-A11.3'
+  ]
+
+exit=1
+
+HADIS_CI_NEEDS='{"pa11":{"result":"success"},"macos-package":{"result":"skipped"}}' node scripts/check-ci.mjs jobs
+M0 CI: Required job macos-package returned skipped
+exit=1
+
+node --test tests/ci/m0-ci.test.mjs
+M0 traceability: e2e/win32-x64: missing or unexpected H08/P-A11 case
++ actual - expected
+
+  [
+    'P-A11.1',
+-   'P-A11.2',
+    'P-A11.3'
+  ]
+M0 CI: Required job macos-package returned skipped
+M0 CI: Required job macos-package returned failure
+M0 CI: Required job macos-package returned cancelled
+M0 CI: Required job macos-package returned missing
+Verified four simulated artifacts and rejected missing, stale and altered evidence.
+✔ M0-6 traceability rejects a missing Windows P-A11.2 case (81.929375ms)
+✔ M0-6 CI rejects skipped, failed, cancelled and absent applicable jobs (163.344375ms)
+✔ M0-6 CI requires intact evidence for both desktop platforms and both macOS installers (173.746875ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 463.46

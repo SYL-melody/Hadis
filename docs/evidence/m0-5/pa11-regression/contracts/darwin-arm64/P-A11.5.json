@@ -1,0 +1,63 @@
+{
+  "case": "P-A11.5",
+  "layer": "contracts",
+  "result": "passed",
+  "environment": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "release": "24.6.0",
+    "node": "24.23.0"
+  },
+  "authorization": {
+    "projectInstructions": "allowed",
+    "workspaceReads": "allowed",
+    "requestedPath": "sample.txt",
+    "fileRead": "allowed"
+  },
+  "receiver": {
+    "model": "hadis-test",
+    "initial": {
+      "system": "HADIS_FIXTURE_CUSTOM_PREAMBLE\n\n<addendum>\nHADIS_FIXTURE_APPEND_INITIAL\n\nYou are the assistant in the Hadis desktop app. When asked your assistant or app name, identify yourself as Hadis. Pi is the underlying agent engine.\n</addendum>\n\n<project_context>\nProject-specific instructions and guidelines:\n\n<project_instructions path=\"<workspace>/AGENTS.md\">\nHADIS_FIXTURE_AGENTS_INITIAL\n</project_instructions>\n</project_context>\n\n<cwd>\n<workspace>\n</cwd>",
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "read",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "path"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Relative path within the authorized workspace."
+                },
+                "offset": {
+                  "type": "number",
+                  "description": "Line number to start reading from (1-indexed)"
+                },
+                "limit": {
+                  "type": "number",
+                  "description": "Maximum number of lines to read"
+                }
+              }
+            },
+            "description": "Read text from an authorized relative workspace path. Use offset and limit to select lines."
+          }
+        }
+      ]
+    },
+    "toolReturn": {
+      "system": "HADIS_FIXTURE_CUSTOM_PREAMBLE\n\n<addendum>\nHADIS_FIXTURE_APPEND_INITIAL\n\nYou are the assistant in the Hadis desktop app. When asked your assistant or app name, identify yourself as Hadis. Pi is the underlying agent engine.\n</addendum>\n\n<project_context>\nProject-specific instructions and guidelines:\n\n<project_instructions path=\"<workspace>/AGENTS.md\">\nHADIS_FIXTURE_AGENTS_INITIAL\n</project_instructions>\n</project_context>\n\n<cwd>\n<workspace>\n</cwd>",
+      "role": "tool",
+      "toolCallId": "call_3b36111d9bfd47c7b60fe837ae03740f",
+      "content": "HADIS_FIXTURE_READ_CONTENT\n"
+    },
+    "issuedToolCall": {
+      "id": "call_3b36111d9bfd47c7b60fe837ae03740f",
+      "name": "read",
+      "path": "sample.txt"
+    }
+  }
+}

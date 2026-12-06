@@ -1,0 +1,127 @@
+import assert from 'node:assert/strict';
+import { readFileSync, statSync } from 'node:fs';
+import { ciJobs, pa11Evidence, pa11Layers } from './m0-checks.mjs';
+
+const root = new URL('../', import.meta.url);
+const read = (path) => readFileSync(new URL(path, root), 'utf8');
+const workItemChecks = {
+  'M0-1': ['npm ci', 'check:upstream', 'check:config'],
+  'M0-2': ['test:contracts', 'test:e2e'],
+  'M0-3': ['test:unit', 'test:contracts', 'test:e2e'],
+  'M0-4': ['test:contracts', 'test:e2e', 'test:mcp-platform'],
+  'M0-5': ['package:mac', 'package:smoke'],
+  'M0-6': ['lint', 'typecheck', 'test:unit', 'check:traceability'],
+};
+
+function checkReference(reference) {
+  const [path, anchor] = reference.split('#');
+  assert.ok(/^(?:[\w.-]+\/)*[\w.-]+$/.test(path) && !path.split('/').includes('..'), `Invalid repository path ${path}`);
+  statSync(new URL(path, root));
+  if (anchor) assert.ok(read(path).includes(`<a id="${anchor}"></a>`), `Missing anchor ${reference}`);
+}
+
+function featureIds(cell) {
+  const ids = [];
+  for (const [, id, kind, start, end] of cell.matchAll(/(([FH])(\d{2}))(?:–\2(\d{2}))?/g)) {
+    if (!end) ids.push(id);
+    else for (let number = Number(start); number <= Number(end); number++) {
+      ids.push(`${kind}${String(number).padStart(2, '0')}`);
+    }
+  }
+  return ids.sort();
+}
+
+function checkWorkItems(workItems) {
+  const scripts = JSON.parse(read('package.json')).scripts;
+  const prd = read('docs/PRD.md');
+  const required = Object.keys(workItemChecks);
+  const prdItems = [...prd.matchAll(/^\d+\. \*\*(M0-\d) /gm)].map((match) => match[1]);
+  assert.deepEqual(prdItems, required, 'PRD M0 exit conditions');
+  assert.deepEqual(Object.keys(workItems).sort(), required, 'Missing or unexpected M0 work item');
+  const matrix = read('docs/FEATURE_MATRIX.md').split('### M0 验证与正式交付')[1];
+  assert.ok(matrix, 'Missing M0 feature matrix section');
+  const matrixRows = new Map([...matrix.matchAll(/^\| (M0-\d) [^|]+\| ([^|]+)\|/gm)].map(([, id, cell]) => [id, cell]));
+  const ciCommands = Object.values(ciJobs).flatMap(({ steps }) => Object.values(steps));
+  for (const [id, minimumChecks] of Object.entries(workItemChecks)) {
+    const item = workItems[id];
+    assert.ok(matrixRows.has(id), `${id}: missing feature matrix row`);
+    assert.deepEqual(item.ids.filter((entry) => /^[FH]/.test(entry)).sort(), featureIds(matrixRows.get(id)), `${id}: feature IDs`);
+    const requiredAcceptance = { 'M0-2': 'P-A11', 'M0-5': 'P-A01', 'M0-6': 'P-A11' }[id];
+    const prdIds = item.ids.filter((entry) => entry.startsWith('P'));
+    assert.ok(prdIds.length && prdIds.every((entry) => new RegExp(`\\b${entry}\\b`).test(prd)), `${id}: PRD IDs`);
+    if (requiredAcceptance) assert.ok(prdIds.includes(requiredAcceptance), `${id}: missing ${requiredAcceptance}`);
+    assert.ok(item.specifications.length && item.implementation.length, `${id}: missing specification or implementation paths`);
+    for (const reference of [...item.specifications, ...item.implementation]) checkReference(reference);
+
+    for (const name of minimumChecks) {
+      const command = name === 'npm ci' ? name : `npm run ${name}`;
+      assert.ok(item.checks[command], `${id}: missing trace for ${command}`);
+    }
+    for (const [command, evidence] of Object.entries(item.checks)) {
+      assert.ok(ciCommands.includes(command), `${id}: ${command} absent from CI`);
+      assert.ok(command === 'npm ci' || scripts[command.slice('npm run '.length)], `${id}: npm script missing for ${command}`);
+      checkReference(evidence);
+    }
+  }
+}
+
+function checkPa11(traces) {
+  const documented = [...read('docs/ARCHITECTURE.md').matchAll(/^\| (P-A11\.\d+) \|/gm)].map((match) => match[1]);
+  const recorded = [...read('docs/M0_VALIDATION.md').matchAll(/^\| (P-A11\.\d+) \|/gm)].map((match) => match[1]);
+  assert.deepEqual(documented, pa11Layers.contracts.cases, 'P-A11 case inventory in the architecture');
+  assert.deepEqual(recorded, documented, 'P-A11 case inventory in the acceptance table');
+  const targets = ciJobs.pa11.targets;
+  const expectedKeys = Object.keys(pa11Layers).flatMap((layer) => targets.map((target) => `${layer}/${target}`));
+  assert.deepEqual(Object.keys(traces).sort(), expectedKeys.sort(), 'Missing or unexpected H08/P-A11 layer and platform trace');
+  for (const [layer, { cases, command, test }] of Object.entries(pa11Layers)) {
+    const testCases = [...read(test).matchAll(/\btest\(["'](P-A11\.\d+)\b/g)].map((match) => match[1]);
+    assert.deepEqual(testCases.sort(), cases.toSorted(), `${layer}: test definitions for P-A11`);
+    for (const target of targets) {
+      const key = `${layer}/${target}`;
+      const trace = traces[key];
+      assert.deepEqual(trace.cases.toSorted(), cases.toSorted(), `${key}: missing or unexpected H08/P-A11 case`);
+      assert.deepEqual([trace.command, trace.test, trace.evidence], [command, test, `test-results/pa11/${key}`], `${key}: command, test and evidence`);
+      if (target === 'darwin-arm64') assert.ok(trace.historicalEvidence, `${key}: missing macOS precheck evidence`);
+      if (trace.historicalEvidence) {
+        checkReference(trace.historicalEvidence);
+        for (const file of pa11Evidence(layer, target)) {
+          const proof = JSON.parse(read(`${trace.historicalEvidence}/${file.split('/').at(-1)}`));
+          assert.deepEqual([proof.result, proof.layer, `${proof.environment.platform}-${proof.environment.arch}`, `${proof.case}.json`],
+            ['passed', layer, target, file.split('/').at(-1)], `${key}: wrong historical evidence for ${file}`);
+        }
+      }
+    }
+  }
+}
+
+function checkInstallation(traces) {
+  const macTargets = ciJobs['macos-package'].targets;
+  assert.deepEqual(Object.keys(traces).sort(), [...macTargets, 'win32-x64'], 'Missing or unexpected M0-5 installation target');
+  for (const target of macTargets) {
+    const { command, test, evidence, historicalEvidence } = traces[target];
+    assert.deepEqual([command, test, evidence], ['npm run package:smoke', 'tests/package/macos-smoke.test.ts',
+      `test-results/m0-5/${target}/installed-smoke.json`], `${target}: installation trace`);
+    checkReference(test);
+    if (target === 'darwin-arm64') {
+      checkReference(historicalEvidence);
+      const proof = JSON.parse(read(historicalEvidence));
+      assert.deepEqual([proof.result, `${proof.build.platform}-${proof.build.arch}`], ['passed', target], 'macOS arm64 precheck evidence');
+    }
+  }
+  const windows = traces['win32-x64'];
+  assert.ok(windows.command === 'npm run package:smoke' && windows.status === '未验证' && windows.next?.trim(),
+    'Windows x64 installation must retain its pending acceptance and reproduction steps');
+  checkReference(windows.validation);
+}
+
+try {
+  const source = process.argv[2];
+  const { workItems, pa11, installation } = JSON.parse(source ? readFileSync(source, 'utf8') : read('docs/m0-traceability.json'));
+  checkWorkItems(workItems);
+  checkPa11(pa11);
+  checkInstallation(installation);
+  console.log('Traceability verified for M0-1 through M0-6, all P-A11 cases/targets and all installation targets');
+} catch (error) {
+  console.error(`M0 traceability: ${error.message}`);
+  process.exitCode = 1;
+}

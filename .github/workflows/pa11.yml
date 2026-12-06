@@ -1,8 +1,11 @@
 name: Hadis P-A11
 
 on:
-  pull_request:
-  workflow_dispatch:
+  workflow_call:
+    inputs:
+      macos-only:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -11,40 +14,53 @@ jobs:
   pa11:
     name: P-A11 (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: macos-15
-            platform: darwin
-            arch: arm64
-          - os: windows-2025
-            platform: win32
-            arch: x64
+        os: ${{ fromJSON(inputs.macos-only && '["macos-15"]' || '["macos-15","windows-2025"]') }}
+    env:
+      EXPECTED_TARGET: ${{ matrix.os == 'windows-2025' && 'win32-x64' || 'darwin-arm64' }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version-file: .node-version
           cache: npm
       - name: Check the runtime and runner architecture
-        env:
-          EXPECTED_PLATFORM: ${{ matrix.platform }}
-          EXPECTED_ARCH: ${{ matrix.arch }}
-        run: node -e "require('node:assert/strict').deepEqual([process.platform, process.arch], [process.env.EXPECTED_PLATFORM, process.env.EXPECTED_ARCH])"
-      - run: npm ci
-      - run: npm run check:upstream
-      - run: npm run check:config
-      - run: npm run test:contracts
+        run: node -e "require('node:assert/strict').equal([process.platform, process.arch].join('-'), process.env.EXPECTED_TARGET)"
+      - id: install
+        run: npm ci
+      - id: upstream
+        run: npm run check:upstream
+      - id: config
+        run: npm run check:config
+      - id: traceability
+        run: npm run check:traceability
+      - id: lint
+        run: npm run lint
+      - id: types
+        run: npm run typecheck
+      - id: unit
+        run: npm run test:unit
+      - id: contracts
+        run: npm run test:contracts
       - name: Install the locked Electron binary
+        id: electron
         run: node node_modules/electron/install.js
-      - run: npm run test:e2e
-      - uses: actions/upload-artifact@v7
-        if: always()
+      - id: desktop
+        run: npm run test:e2e
+      - id: storage
+        run: npm run test:mcp-platform
+      - name: Record candidate evidence
+        env:
+          HADIS_CI_STEPS: ${{ toJSON(steps) }}
+          HADIS_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: node scripts/check-ci.mjs record pa11 ${{ env.EXPECTED_TARGET }}
+      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
-          name: pa11-${{ matrix.platform }}-${{ matrix.arch }}-${{ github.sha }}
-          path: test-results/pa11/
-          if-no-files-found: warn
+          name: m0-ci-pa11-${{ env.EXPECTED_TARGET }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: test-results/m0-ci/pa11-${{ env.EXPECTED_TARGET }}/
+          if-no-files-found: error

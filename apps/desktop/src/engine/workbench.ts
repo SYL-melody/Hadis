@@ -253,6 +253,7 @@ export class WorkbenchEngine {
         return this.state;
       case "pickWorkspace":
       case "compatibilityProbe":
+      case "openCompatibilityTerminal":
       case "configureMcp":
         throw new Error("This operation requires the main process.");
       case "newSession":

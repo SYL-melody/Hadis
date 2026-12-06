@@ -6,6 +6,8 @@ import type {
   DesktopBridge,
   DesktopState,
 } from "../../../../packages/contracts/desktop.js";
+import type { CompatibilityTerminal } from "../../../../packages/contracts/terminal.js";
+import { CompatibilityTerminalPane } from "./compatibility-terminal.js";
 import "./style.css";
 
 declare global {
@@ -25,6 +27,10 @@ const copy = zh
       compat: "兼容模式版本探测",
       compatDenied: "兼容模式探测已拒绝",
       compatVersion: "兼容模式 · Pi",
+      openTerminal: "打开 Pi 兼容终端",
+      terminal: "Pi 兼容模式 · 本机账户权限",
+      closeTerminal: "返回工作台",
+      terminalExit: "退出状态",
       connectMcp: "连接本地 MCP 测试服务",
       mcpConfigured: "本地 MCP 已获准",
       mcpUnavailable: "系统安全存储不可用，MCP 已关闭",
@@ -54,6 +60,10 @@ const copy = zh
       compat: "Compatibility version probe",
       compatDenied: "Compatibility probe denied",
       compatVersion: "Compatibility mode · Pi",
+      openTerminal: "Open Pi compatibility terminal",
+      terminal: "Pi compatibility mode · local account permissions",
+      closeTerminal: "Return to workbench",
+      terminalExit: "Exit status",
       connectMcp: "Connect local MCP test service",
       mcpConfigured: "Local MCP approved",
       mcpUnavailable: "MCP disabled because system secure storage is unavailable",
@@ -83,6 +93,7 @@ function App() {
   const [error, setError] = useState("");
   const [waiting, setWaiting] = useState(false);
   const [compat, setCompat] = useState<CompatibilityProbe>();
+  const [terminal, setTerminal] = useState<CompatibilityTerminal>();
 
   const apply = useCallback((next: DesktopState) => {
     setState((current) => (!current || next.revision > current.revision ? next : current));
@@ -90,6 +101,7 @@ function App() {
 
   useEffect(() => {
     const unsubscribe = window.hadis.subscribe(apply);
+    const unsubscribeTerminal = window.hadis.subscribeCompatibilityTerminal(setTerminal);
     void window.hadis.invoke({ action: "snapshot" }).then(
       (reply) => {
         if (reply.ok) apply(reply.state);
@@ -97,7 +109,7 @@ function App() {
       },
       (reason: unknown) => setError(String(reason)),
     );
-    return unsubscribe;
+    return () => { unsubscribeTerminal(); unsubscribe(); };
   }, [apply]);
 
   async function invoke(action: DesktopAction) {
@@ -127,7 +139,7 @@ function App() {
     );
   const workspace = state.workspace;
   const session = state.session;
-  const idle = state.status === "idle" && !waiting;
+  const idle = state.status === "idle" && !waiting && !terminal;
   const canRun = idle && state.modelConfigured;
   const selected =
     state.savedSessions.find((item) => item.id === saved)?.id || state.savedSessions[0]?.id || "";
@@ -221,6 +233,16 @@ function App() {
             >
               {copy.compat}
             </button>
+            {navigator.platform.startsWith("Mac") && (
+              <button
+                data-testid="open-compatibility-terminal"
+                type="button"
+                disabled={!idle}
+                onClick={() => { void invoke({ action: "openCompatibilityTerminal", workspaceId: workspace.id }); }}
+              >
+                {copy.openTerminal}
+              </button>
+            )}
             {compat && (
               <output data-testid="compatibility-result">
                 {compat.status === "completed"
@@ -246,7 +268,10 @@ function App() {
           </div>
         )}
       </aside>
-      <main className="conversation">
+      {terminal ? (
+        <CompatibilityTerminalPane connection={terminal} label={copy.terminal} closeLabel={copy.closeTerminal}
+          exitLabel={copy.terminalExit} onClose={() => setTerminal(undefined)} />
+      ) : <main className="conversation">
         <header className="conversation-header">
           <span
             role="status"
@@ -333,7 +358,7 @@ function App() {
             </button>
           )}
         </form>
-      </main>
+      </main>}
     </div>
   );
 }
