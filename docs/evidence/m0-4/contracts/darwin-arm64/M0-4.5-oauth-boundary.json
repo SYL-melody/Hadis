@@ -1,0 +1,25 @@
+{
+  "case": "M0-4.5-oauth-boundary",
+  "layer": "contracts",
+  "result": "passed",
+  "environment": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "release": "24.6.0",
+    "node": "24.23.0"
+  },
+  "observations": {
+    "fixtureRoutes": [
+      [
+        "GET /.well-known/oauth-protected-resource/mcp"
+      ],
+      [
+        "GET /.well-known/oauth-protected-resource/mcp",
+        "GET /.well-known/oauth-authorization-server",
+        "GET /authorize"
+      ]
+    ],
+    "foreignRouteCount": 0,
+    "codeExchanges": 0
+  }
+}

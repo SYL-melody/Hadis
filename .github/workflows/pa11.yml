@@ -1,0 +1,50 @@
+name: Hadis P-A11
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pa11:
+    name: P-A11 (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            platform: darwin
+            arch: arm64
+          - os: windows-2025
+            platform: win32
+            arch: x64
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Check the runtime and runner architecture
+        env:
+          EXPECTED_PLATFORM: ${{ matrix.platform }}
+          EXPECTED_ARCH: ${{ matrix.arch }}
+        run: node -e "require('node:assert/strict').deepEqual([process.platform, process.arch], [process.env.EXPECTED_PLATFORM, process.env.EXPECTED_ARCH])"
+      - run: npm ci
+      - run: npm run check:upstream
+      - run: npm run check:config
+      - run: npm run test:contracts
+      - name: Install the locked Electron binary
+        run: node node_modules/electron/install.js
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pa11-${{ matrix.platform }}-${{ matrix.arch }}-${{ github.sha }}
+          path: test-results/pa11/
+          if-no-files-found: warn

@@ -1,0 +1,44 @@
+{
+  "name": "hadis",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/apps/desktop/src/main/main.js",
+  "packageManager": "npm@11.21.3",
+  "engines": {
+    "node": "24.23.0",
+    "npm": "11.21.3"
+  },
+  "scripts": {
+    "patch:pi-mcp": "node scripts/apply-pi-mcp-exports.mjs",
+    "compile": "npm run patch:pi-mcp && tsc",
+    "build": "npm run compile && vite build",
+    "start": "electron .",
+    "lint": "biome lint apps packages/contracts packages/pi-adapter packages/policy packages/runner tests vite.config.ts playwright.config.mjs",
+    "typecheck": "npm run patch:pi-mcp && tsc --noEmit",
+    "test:unit": "npm run compile && node --test dist/tests/unit/*.test.js",
+    "test:contracts": "npm run compile && node --test dist/tests/contracts/*.test.js",
+    "test:e2e": "npm run build && playwright test",
+    "test:mcp-platform": "npm run compile && node --test dist/tests/platform/mcp-storage.test.js",
+    "check:upstream": "node scripts/check-baseline.mjs upstream",
+    "check:config": "node scripts/check-baseline.mjs config"
+  },
+  "dependencies": {
+    "@earendil-works/pi-ai": "1.8.0",
+    "@earendil-works/pi-coding-agent": "1.8.0",
+    "@earendil-works/pi-mcp": "1.8.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@playwright/test": "1.65.2",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "electron": "45.6.1",
+    "typescript": "5.9.3",
+    "vite": "8.4.1"
+  }
+}

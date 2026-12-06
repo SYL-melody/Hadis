@@ -1,0 +1,29 @@
+{
+  "case": "M0-4-desktop-approval",
+  "layer": "e2e",
+  "result": "passed",
+  "environment": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "release": "24.6.0",
+    "node": "24.23.0"
+  },
+  "observations": {
+    "runtime": {
+      "electron": "45.6.1",
+      "node": "24.23.0",
+      "platform": "darwin",
+      "arch": "arm64",
+      "separateEngineProcess": true
+    },
+    "decisions": [
+      "denied",
+      "approved"
+    ],
+    "storageStatus": "secure-storage-unavailable",
+    "serverRequestCount": 0,
+    "modelTools": [
+      "read"
+    ]
+  }
+}

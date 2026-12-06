@@ -1,0 +1,23 @@
+{
+  "case": "M0-3.7-compatibility",
+  "layer": "contracts",
+  "result": "passed",
+  "environment": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "release": "24.6.0",
+    "node": "24.23.0"
+  },
+  "observations": {
+    "denied": {
+      "mode": "compatibility",
+      "status": "denied"
+    },
+    "allowed": {
+      "mode": "compatibility",
+      "status": "completed",
+      "piVersion": "1.8.0"
+    },
+    "command": "Pi --version"
+  }
+}

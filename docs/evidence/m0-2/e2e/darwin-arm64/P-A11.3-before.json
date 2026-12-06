@@ -1,0 +1,70 @@
+{
+  "case": "P-A11.3-before",
+  "layer": "e2e",
+  "result": "passed",
+  "environment": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "release": "24.6.0",
+    "node": "24.23.0"
+  },
+  "authorization": {
+    "projectInstructions": "allowed",
+    "workspaceReads": "allowed",
+    "requestedPath": "sample.txt",
+    "fileRead": "allowed"
+  },
+  "receiver": {
+    "model": "hadis-test",
+    "initial": {
+      "system": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- read: Read file contents\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: <repository>/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: <repository>/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: <repository>/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<addendum>\nHADIS_FIXTURE_APPEND_INITIAL\n\nYou are the assistant in the Hadis desktop app. When asked your assistant or app name, identify yourself as Hadis. Pi is the underlying agent engine.\n</addendum>\n\n<project_context>\nProject-specific instructions and guidelines:\n\n<project_instructions path=\"<workspace>/AGENTS.md\">\nHADIS_FIXTURE_AGENTS_INITIAL\n</project_instructions>\n</project_context>\n\n<cwd>\n<workspace>\n</cwd>",
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "read",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "path"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Relative path within the authorized workspace."
+                },
+                "offset": {
+                  "type": "number",
+                  "description": "Line number to start reading from (1-indexed)"
+                },
+                "limit": {
+                  "type": "number",
+                  "description": "Maximum number of lines to read"
+                }
+              }
+            },
+            "description": "Read text from an authorized relative workspace path. Use offset and limit to select lines."
+          }
+        }
+      ]
+    },
+    "toolReturn": {
+      "system": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- read: Read file contents\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: <repository>/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: <repository>/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: <repository>/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<addendum>\nHADIS_FIXTURE_APPEND_INITIAL\n\nYou are the assistant in the Hadis desktop app. When asked your assistant or app name, identify yourself as Hadis. Pi is the underlying agent engine.\n</addendum>\n\n<project_context>\nProject-specific instructions and guidelines:\n\n<project_instructions path=\"<workspace>/AGENTS.md\">\nHADIS_FIXTURE_AGENTS_INITIAL\n</project_instructions>\n</project_context>\n\n<cwd>\n<workspace>\n</cwd>",
+      "role": "tool",
+      "toolCallId": "call_4dfe19dcd66a4e2daabce5987a75a283",
+      "content": "HADIS_FIXTURE_READ_CONTENT\n"
+    },
+    "issuedToolCall": {
+      "id": "call_4dfe19dcd66a4e2daabce5987a75a283",
+      "name": "read",
+      "path": "sample.txt"
+    }
+  },
+  "desktop": {
+    "electron": "45.6.1",
+    "node": "24.23.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "separateEngineProcess": true
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "version": "1.8.0",
+  "files": {
+    "dist/index.js": {
+      "upstreamSha256": "f3613e52d6c59b3dab0cce11218b30c2a798596bb118f223e50aa7525d857d32",
+      "anchor": "export { createMcpExtension } from \"./extensions/mcp/index.js\";",
+      "exports": [
+        "export { McpOAuthCredentialStore } from \"./extensions/mcp/oauth.js\";",
+        "export { FileAuthStorageBackend } from \"./core/auth-storage.js\";"
+      ]
+    },
+    "dist/index.d.ts": {
+      "upstreamSha256": "ebef43c124cfd873a2b8b085eb77d257fec61098835e55cebc5f9d65f2f5cc49",
+      "anchor": "export { createMcpExtension, type McpExtensionOptions, type McpTransportFactory } from \"./extensions/mcp/index.ts\";",
+      "exports": [
+        "export { McpOAuthCredentialStore } from \"./extensions/mcp/oauth.ts\";",
+        "export { FileAuthStorageBackend, type AuthStorageBackend } from \"./core/auth-storage.ts\";"
+      ]
+    }
+  }
+}

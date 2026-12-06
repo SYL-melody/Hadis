@@ -1,0 +1,68 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { mkdir, symlink, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { test } from "node:test";
+import { desktopRequest } from "../../packages/contracts/desktop.js";
+import { localModelEndpoint } from "../../packages/pi-adapter/local-model.js";
+import { readAuthorizedFile, workspacePath } from "../../packages/policy/workspace-read.js";
+import { createFixture, MARKERS } from "../support/pa11.js";
+
+test("workspace authorization is confined to real relative paths", async (t) => {
+  const fixture = await createFixture();
+  t.after(fixture.close);
+  const path = workspacePath(fixture.workspace, "sample.txt");
+  assert.equal((await readAuthorizedFile(fixture.workspace, path, 8192)).toString().trim(), MARKERS.file);
+  for (const input of [
+    "../outside.txt",
+    "..\\outside.txt",
+    "/etc/hosts",
+    "C:\\Windows\\file",
+    "C:file",
+    "sample.txt:stream",
+  ]) {
+    assert.throws(() => workspacePath(fixture.workspace, input), /outside the authorized workspace/);
+  }
+  const outside = join(fixture.directory, "outside-scope");
+  await mkdir(outside);
+  await writeFile(join(outside, "data.txt"), MARKERS.outside);
+  await symlink(
+    outside,
+    join(fixture.workspace, "linked"),
+    process.platform === "win32" ? "junction" : "dir",
+  );
+  await assert.rejects(
+    readAuthorizedFile(fixture.workspace, join(fixture.workspace, "linked", "data.txt"), 8192),
+    /outside the authorized workspace/,
+  );
+});
+
+test("the renderer request cannot supply workspace paths or alter session scope fields", () => {
+  const requestId = randomUUID();
+  assert.ok(desktopRequest.safeParse({ v: 1, requestId, action: "pickWorkspace" }).success);
+  assert.ok(!desktopRequest.safeParse({ v: 1, requestId, action: "pickWorkspace", path: "/tmp" }).success);
+  assert.ok(
+    !desktopRequest.safeParse({
+      v: 1,
+      requestId,
+      action: "send",
+      workspaceId: randomUUID(),
+      sessionId: randomUUID(),
+      generation: 0,
+      text: "Test",
+    }).success,
+  );
+});
+
+test("a local model endpoint is bound to numeric loopback and an explicit port", () => {
+  assert.equal(localModelEndpoint("http://127.0.0.1:4321/v1").origin, "http://127.0.0.1:4321");
+  for (const url of [
+    "https://127.0.0.1:4321/v1",
+    "http://localhost:4321/v1",
+    "http://127.0.0.1/v1",
+    "http://fake@127.0.0.1:4321/v1",
+    "http://127.0.0.1:4321/other",
+  ]) {
+    assert.throws(() => localModelEndpoint(url), /loopback model endpoint/);
+  }
+});
