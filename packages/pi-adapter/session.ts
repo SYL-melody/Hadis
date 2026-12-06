@@ -13,6 +13,7 @@ import type { FileEditAccess } from "../policy/workspace-edit.js";
 import { isWithin, readAuthorizedFile, resolveAuthorizedFile } from "../policy/workspace-read.js";
 import { checkShellIsolation, unmediatedTools } from "../runner/controlled-shell.js";
 import { controlledEdit } from "./controlled-edit.js";
+import { type ControlledMcpProfile, mcpFixtureTools } from "./controlled-mcp.js";
 import { createLocalModel } from "./local-model.js";
 import { authorizedRead, workspaceResourceLoader } from "./workspace-resources.js";
 
@@ -48,7 +49,7 @@ export interface PiSession {
     access?: FileEditAccess,
   ): Promise<"completed" | "cancelled">;
   reload(): Promise<void>;
-  dispose(): void;
+  dispose(): Promise<void>;
 }
 
 export function workspaceSessionDirectory(dataDir: string, workspace: string): string {
@@ -158,7 +159,7 @@ export class PiWorkspace {
     return SessionManager.open(file, this.sessionDir, this.grant.root);
   }
 
-  async open(sessionId?: string, fileEdits = false): Promise<PiSession> {
+  async open(sessionId?: string, fileEdits = false, mcp?: ControlledMcpProfile): Promise<PiSession> {
     if (!this.endpoint)
       throw new Error("Set HADIS_MODEL_URL to a local test model endpoint and restart Hadis.");
     if (fileEdits && !this.grant.readFiles)
@@ -174,7 +175,7 @@ export class PiWorkspace {
       },
       { projectTrusted: false },
     );
-    const resources = await workspaceResourceLoader(this.grant, this.agentDir, settingsManager, fileEdits);
+    const resources = await workspaceResourceLoader(this.grant, this.agentDir, settingsManager, fileEdits, mcp);
     const { runtime, model } = await createLocalModel(this.endpoint);
     const read = this.grant.readFiles;
     let turnAccess: FileEditAccess | undefined;
@@ -185,7 +186,7 @@ export class PiWorkspace {
       modelRuntime: runtime,
       model,
       thinkingLevel: "off",
-      tools: [...(read ? ["read"] : []), ...(fileEdits ? ["edit", "codemode"] : [])],
+      tools: [...(read ? ["read"] : []), ...(fileEdits ? ["edit", "codemode"] : []), ...(mcp ? mcpFixtureTools : [])],
       customTools: [
         ...(read ? [authorizedRead(this.grant)] : []),
         ...(fileEdits ? [controlledEdit(this.grant.root, () => turnAccess)] : []),
@@ -199,10 +200,18 @@ export class PiWorkspace {
       sessionManager,
       settingsManager,
     });
+    async function dispose() {
+      try {
+        await session.abort();
+        await session.extensionRunner.emit({ type: "session_shutdown", reason: "quit" });
+      } finally {
+        session.dispose();
+      }
+    }
     try {
       await session.bindExtensions({});
     } catch (error) {
-      session.dispose();
+      await dispose();
       throw error;
     }
     const ids = new WeakMap<PiMessage, string>();
@@ -218,7 +227,7 @@ export class PiWorkspace {
         }
       },
       reload: () => resources.reloadWith(() => session.reload()),
-      dispose: () => session.dispose(),
+      dispose,
     };
   }
 }

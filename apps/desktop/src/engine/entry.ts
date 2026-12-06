@@ -10,6 +10,7 @@ const engine = new WorkbenchEngine(
   process.argv[3] ?? "",
   (state) => send({ v: 1, kind: "state", state }),
   (approval) => send({ v: 1, kind: "editApproval", approval }),
+  process.argv[4] || undefined,
 );
 
 async function handle(input: unknown): Promise<void> {
@@ -17,15 +18,15 @@ async function handle(input: unknown): Promise<void> {
   if (!parsed.success) return;
   const request = parsed.data;
   try {
-    if (request.kind === "close") await engine.close();
-    const state =
-      request.kind === "bindWorkspace"
-        ? await engine.bindWorkspace(request.grant)
-        : request.kind === "command"
-          ? await engine.command(request.command)
-          : request.kind === "editDecision"
-            ? engine.decideEdit(request.decision)
-            : engine.snapshot();
+    let state: ReturnType<WorkbenchEngine["snapshot"]>;
+    switch (request.kind) {
+      case "bindWorkspace": state = await engine.bindWorkspace(request.grant); break;
+      case "command": state = await engine.command(request.command); break;
+      case "editDecision": state = engine.decideEdit(request.decision); break;
+      case "configureMcp": state = await engine.configureMcp(request.setup); break;
+      case "mcpStorageUnavailable": state = await engine.reportMcpStorageUnavailable(request.workspaceId); break;
+      case "close": await engine.close(); state = engine.snapshot(); break;
+    }
     send({ v: 1, kind: "reply", id: request.id, reply: { ok: true, state } });
   } catch (cause) {
     const error = cause instanceof Error ? cause.message.slice(0, 512) : "The engine operation failed.";

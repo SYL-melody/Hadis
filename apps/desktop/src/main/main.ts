@@ -14,8 +14,11 @@ import {
   type MessagePortMain,
 } from "electron";
 import { type DesktopReply, desktopRequest } from "../../../../packages/contracts/desktop.js";
+import { localMcpEndpoint } from "../../../../packages/contracts/mcp.js";
 import { probeCompatibility } from "../../../../packages/pi-adapter/compatibility-probe.js";
 import { EngineClient } from "./engine-client.js";
+import { configureMcpFixture } from "./mcp-fixture.js";
+import { systemMcpKeySealer } from "./mcp-platform-storage.js";
 
 const renderer = join(import.meta.dirname, "../renderer/index.html");
 const rendererUrl = pathToFileURL(renderer).href;
@@ -37,8 +40,18 @@ function trustedFrame(event: IpcMainEvent | IpcMainInvokeEvent, window: BrowserW
 
 async function runApp() {
   await app.whenReady();
-  const dataDir = join(app.getPath("userData"), "m0-2");
-  await mkdir(dataDir, { recursive: true, mode: 0o700 });
+  const appData = join(app.getPath("userData"), "m0-2");
+  await mkdir(appData, { recursive: true, mode: 0o700 });
+  const dataDir = await realpath(appData);
+  const configuredMcp = process.env.HADIS_MCP_URL;
+  let mcpEndpoint = "";
+  if (configuredMcp) {
+    try {
+      mcpEndpoint = localMcpEndpoint(configuredMcp).href;
+    } catch {
+      console.error("HADIS_MCP_URL must be an approved local MCP fixture URL.");
+    }
+  }
   const window = new BrowserWindow({
     width: 1040,
     height: 760,
@@ -59,6 +72,7 @@ async function runApp() {
 
   let stream: MessagePortMain | undefined;
   let choosing = false;
+  let closing = false;
   const zh = app.getLocale().toLowerCase().startsWith("zh");
 
   async function ask(message: string, detail: string, signal?: AbortSignal): Promise<boolean> {
@@ -75,7 +89,7 @@ async function runApp() {
   }
 
   const engine = new EngineClient(
-    await realpath(dataDir),
+    dataDir,
     process.env.HADIS_MODEL_URL ?? "",
     (state) => stream?.postMessage(state),
     (approval, signal) => {
@@ -86,6 +100,7 @@ async function runApp() {
       ].join("\n\n");
       return ask(zh ? "仅批准此文件编辑一次？" : "Allow this file edit once?", detail, signal);
     },
+    mcpEndpoint,
   );
 
   async function pickWorkspace(): Promise<DesktopReply> {
@@ -114,6 +129,35 @@ async function runApp() {
         kind: "bindWorkspace",
         grant: { id: randomUUID(), root, discloseInstructions, readFiles },
       });
+    } finally {
+      choosing = false;
+    }
+  }
+
+  async function connectMcp(workspaceId: string): Promise<DesktopReply> {
+    const workspace = engine.state.workspace;
+    if (!mcpEndpoint || !workspace || workspace.id !== workspaceId) {
+      return { ok: false, error: "The local MCP fixture is unavailable for this workspace." };
+    }
+    const assertCurrent = () => {
+      if (closing || window.isDestroyed() || engine.state.workspace?.id !== workspace.id || engine.state.status !== "idle" ||
+          engine.state.session || engine.state.mcpProfile === "configured") {
+        throw new Error("MCP approval must apply to the current workspace before opening a session.");
+      }
+    };
+    assertCurrent();
+    choosing = true;
+    try {
+      const allowed = await ask(
+        zh ? "允许连接本地 MCP 测试服务？" : "Connect to the local MCP test service?",
+        [
+          workspace.root, mcpEndpoint,
+          zh ? "完成合成 OAuth 登录，在此工作区允许 echo 和 wait 工具。"
+            : "Run synthetic OAuth and allow the echo and wait tools in this workspace.",
+        ].join("\n\n"),
+      );
+      if (!allowed) return { ok: true, state: engine.state };
+      return await configureMcpFixture(engine, dataDir, workspace, mcpEndpoint, systemMcpKeySealer(), assertCurrent);
     } finally {
       choosing = false;
     }
@@ -163,6 +207,7 @@ async function runApp() {
     try {
       if (request.data.action === "pickWorkspace") return await pickWorkspace();
       if (request.data.action === "compatibilityProbe") return await compatibility(request.data.workspaceId);
+      if (request.data.action === "configureMcp") return await connectMcp(request.data.workspaceId);
       return await engine.send({ kind: "command", command: request.data });
     } catch (cause) {
       return {
@@ -188,7 +233,6 @@ async function runApp() {
     stream?.close();
   });
 
-  let closing = false;
   let engineClosed = false;
   app.on("before-quit", (event) => {
     if (engineClosed) return;

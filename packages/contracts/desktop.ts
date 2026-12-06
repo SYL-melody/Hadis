@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { type EditApproval, editDecision } from "./approval.js";
+import { type McpProfileStatus, trustedMcpSetup } from "./mcp.js";
 
 const meta = { v: z.literal(1), requestId: z.uuid() };
 const workspace = { workspaceId: z.uuid() };
@@ -15,6 +16,7 @@ export const desktopRequest = z.discriminatedUnion("action", [
     fileEdits: z.boolean().optional(),
   }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("compatibilityProbe") }),
+  z.strictObject({ ...meta, ...workspace, action: z.literal("configureMcp") }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("restoreSession"), sessionId: z.uuid() }),
   z.strictObject({ ...meta, ...session, action: z.literal("reloadResources") }),
   z.strictObject({
@@ -41,6 +43,8 @@ export const engineRequest = z.discriminatedUnion("kind", [
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("bindWorkspace"), grant: workspaceGrant }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("command"), command: desktopRequest }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("editDecision"), decision: editDecision }),
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("configureMcp"), setup: trustedMcpSetup }),
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("mcpStorageUnavailable"), ...workspace }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("close") }),
 ]);
 
@@ -65,9 +69,11 @@ export interface DesktopState {
   lastRun: "completed" | "cancelled" | "failed" | null;
   error: string | null;
   controlledShell: "disabled";
+  mcpFixtureOffered: boolean;
+  mcpProfile: McpProfileStatus;
 }
 
-export function initialState(modelConfigured: boolean): DesktopState {
+export function initialState(modelConfigured: boolean, mcpFixtureOffered = false): DesktopState {
   return {
     revision: 0,
     modelConfigured,
@@ -80,6 +86,8 @@ export function initialState(modelConfigured: boolean): DesktopState {
     lastRun: null,
     error: null,
     controlledShell: "disabled",
+    mcpFixtureOffered,
+    mcpProfile: "disabled",
   };
 }
 

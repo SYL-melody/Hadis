@@ -1,0 +1,26 @@
+{
+  "case": "M0-4.6-storage-unavailable",
+  "layer": "platform",
+  "result": "passed",
+  "environment": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "release": "24.6.0",
+    "node": "24.23.0"
+  },
+  "observations": {
+    "electronMain": {
+      "pid": 15573,
+      "supported": false,
+      "existingSealedKey": false,
+      "profile": "secure-storage-unavailable",
+      "electron": "45.6.1",
+      "runtimeNode": "24.23.0",
+      "backend": "Keychain",
+      "usesMockKeychain": true,
+      "run": null
+    },
+    "serverRequestCount": 0,
+    "vaultCreated": false
+  }
+}

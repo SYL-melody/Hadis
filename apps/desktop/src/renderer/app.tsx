@@ -25,6 +25,9 @@ const copy = zh
       compat: "兼容模式版本探测",
       compatDenied: "兼容模式探测已拒绝",
       compatVersion: "兼容模式 · Pi",
+      connectMcp: "连接本地 MCP 测试服务",
+      mcpConfigured: "本地 MCP 已获准",
+      mcpUnavailable: "系统安全存储不可用，MCP 已关闭",
       restore: "恢复",
       saved: "已保存会话",
       reload: "重载资源",
@@ -51,6 +54,9 @@ const copy = zh
       compat: "Compatibility version probe",
       compatDenied: "Compatibility probe denied",
       compatVersion: "Compatibility mode · Pi",
+      connectMcp: "Connect local MCP test service",
+      mcpConfigured: "Local MCP approved",
+      mcpUnavailable: "MCP disabled because system secure storage is unavailable",
       restore: "Restore",
       saved: "Saved sessions",
       reload: "Reload resources",
@@ -224,6 +230,18 @@ function App() {
             )}
             {state.controlledShell === "disabled" && (
               <small data-testid="shell-status">{copy.shellDisabled}</small>
+            )}
+            {state.mcpFixtureOffered && !session && state.mcpProfile !== "configured" && (
+              <button data-testid="connect-mcp" type="button" disabled={!idle} onClick={() => {
+                void invoke({ action: "configureMcp", workspaceId: workspace.id });
+              }}>
+                {copy.connectMcp}
+              </button>
+            )}
+            {state.mcpProfile !== "disabled" && (
+              <small data-testid="mcp-status" data-profile={state.mcpProfile}>
+                {state.mcpProfile === "configured" ? copy.mcpConfigured : copy.mcpUnavailable}
+              </small>
             )}
           </div>
         )}

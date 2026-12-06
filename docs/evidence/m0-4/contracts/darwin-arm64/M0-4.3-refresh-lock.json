@@ -1,0 +1,53 @@
+{
+  "case": "M0-4.3-refresh-lock",
+  "layer": "contracts",
+  "result": "passed",
+  "environment": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "release": "24.6.0",
+    "node": "24.23.0"
+  },
+  "observations": {
+    "counts": {
+      "authorizeCount": 1,
+      "exchanges": 1,
+      "refreshes": 1,
+      "maxRefreshActive": 1,
+      "rejected": 2
+    },
+    "calls": [
+      {
+        "id": 3,
+        "name": "echo",
+        "tokenGeneration": 2
+      },
+      {
+        "id": 3,
+        "name": "echo",
+        "tokenGeneration": 2
+      }
+    ],
+    "modelReturns": [
+      {
+        "callId": "call_3fc71400443e4e659717853665b54e4a",
+        "text": "FIRST"
+      },
+      {
+        "callId": "call_cb78ed1dd67946e980d2358f29020abc",
+        "text": "SECOND"
+      }
+    ],
+    "vault": {
+      "scannedFiles": 4,
+      "vaultFiles": [
+        "credential-lock.anchor",
+        "mcp-credentials.v1"
+      ],
+      "characterMarkersChecked": 8,
+      "envelopeBytes": 1157,
+      "plaintextMatches": 0,
+      "profileKeySealed": false
+    }
+  }
+}

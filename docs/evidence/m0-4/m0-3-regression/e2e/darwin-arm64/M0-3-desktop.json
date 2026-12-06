@@ -1,0 +1,28 @@
+{
+  "case": "M0-3-desktop",
+  "layer": "e2e",
+  "result": "passed",
+  "environment": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "release": "24.6.0",
+    "node": "24.23.0"
+  },
+  "observations": {
+    "runtime": {
+      "electron": "45.6.1",
+      "node": "24.23.0",
+      "platform": "darwin",
+      "arch": "arm64",
+      "separateEngineProcess": true
+    },
+    "previewDecision": "approved-once",
+    "path": "sample.txt",
+    "before": "M0-3 GUI fixture before",
+    "after": "M0-3 GUI fixture after",
+    "callId": "call_1809e400b6d5408aaca0aae88b712f6b",
+    "modelResult": "Successfully replaced 1 block(s) in sample.txt.",
+    "compatibility": "兼容模式 · Pi 1.8.0",
+    "controlledShell": "disabled"
+  }
+}

@@ -12,15 +12,15 @@
 
 | 记录 | 当前值 |
 |---|---|
-| 工作项与负责人 | M0-3，Codex 本地实施，维护者验收 |
-| 关联 Issue／PR | 待分配 |
-| 本项范围和验收入口 | F11／F13／F14／F18／H02，关联 P05／P06 和 P-A03／P-A09。覆盖受控编辑、权限复验、Codemode 间接调用及 Shell 隔离边界。[M0-3 退出条件](PRD.md#m0-exit) · [权限约定](ARCHITECTURE.md#security) |
-| 分支、工作树或 Cloud 任务 | `codex/m0-1-dependency-toolchain`，本地工作树 `5463/Hadis` |
-| `HEAD` 与工作树状态 | `413228e094ed592f787d705654007e5cb3ca77f53eb7b7c1bfef1b24cff4ab8f` 为独立的 M0-2 本地提交。启动 M0-3 时工作树干净。当前 M0-3 未提交改动位于 `apps/desktop/`、`packages/contracts/`、`packages/pi-adapter/`、`packages/policy/`、`packages/runner/`、`tests/`、`package.json`、本页与 `docs/evidence/m0-3/` |
-| 已完成的工作与决定 | M0-2 保留 macOS arm64 实测证据，Windows x64 三项桌面场景待补测。M0-3 选用原生 Pi `edit` 做受控编辑，在执行端绑定当前文件版本、完整效果和一次性批准。Codemode 使用同一个工具入口。受控 Shell 隔离缺失时关闭，兼容入口执行单独确认的 Pi 版本探测 |
-| 最近的检查与证据 | macOS 15.6 arm64 上 lint、类型检查、5 项单元、16 项合约和 5 项桌面端到端测试通过。合约包含七项 M0-3 用例和七项 P-A11 用例，桌面包含三项 P-A11 与受控编辑、兼容入口实测。[M0-3 逐项证据](#m0-3-evidence) |
-| 剩余事项和阻塞 | 真实隔离执行器启用、Windows x64 运行和外部进程与最后一次文件版本复验同时竞争的情况待验证。当前构建的受控 Shell 已验证关闭。M0-2 Windows x64 三项仍待补测。`check:traceability` 入口归 M0-6 |
-| 下一步 | 停在 M0-3 验收点。维护者复核本地工作树和逐项证据，按对应平台补测后记录验收结果 |
+| 工作项与负责人 | M0-4，macOS arm64 本地验收通过，Codex 交接 |
+| 关联 Issue／PR | Issue 待分配。以 `codex/m0-through-m0-4` 指向 `main` 的 PR 记录候选 SHA 和 GitHub 检查 |
+| 本项范围和验收入口 | F51／F52／H06，关联 P10。覆盖 Pi 原生 MCP、连接与工具发现、取消、合成 OAuth、刷新互斥、凭据加密落盘及系统安全存储。[M0-4 退出条件](PRD.md#m0-exit) · [MCP 架构](ARCHITECTURE.md#mcp-连接认证与生命周期) |
+| 分支、工作树或 Cloud 任务 | `codex/m0-through-m0-4`，从 `codex/m0-1-dependency-toolchain` 的 `5463/Hadis` 工作树创建 |
+| `HEAD` 与工作树状态 | M0-4 独立提交直接接续 M0-3 的 `e3810a18f6867186cc0ecbcf362cb46e68db2ab3ba045609e9b633f4289d0fbc`，保留 M0-1 至 M0-3 的原提交。M0-4 实现、测试和证据随交接候选提交 |
+| 已完成的工作与决定 | M0-3 macOS arm64 预检及证据随提交保留。M0-4 接入锁定的原生 MCP、合成 OAuth 及加密凭据后端，保留两处 SDK 入口的最小导出补丁 |
+| 最近的检查与证据 | 交接前复核 29 份证据，复跑 lint、基线、7 项单元、21 项合约、6 项桌面端到端及 Keychain／跨进程刷新，均通过。各测试构建均通过 TypeScript 编译。[M0-4 实测](#m0-4-evidence) |
+| 剩余事项和阻塞 | Windows x64 MCP／DPAPI、P-A11.1 至 P-A11.3 及 M0-3 实测未验证。真实 Shell 隔离执行器、文件替换的外部并发风险仍待验收。追踪检查入口待 M0-6 |
+| 下一步 | 在 M0-4 PR 中核对当前候选的适用检查和合并状态。Windows x64 的 DPAPI、MCP 与平台回归继续补测。本次交接止于 M0-4 |
 | 更新人及更新时间 | Codex，2026-12-07（Asia/Shanghai） |
 
 ## 六项退出条件进度
@@ -32,7 +32,7 @@
 | M0-1 上游与工具链 | 锁文件、五份 schema、`npm ci`、`check:upstream`、`check:config` 及目标运行时 | 已实现 | macOS arm64 本地预检通过，维护者已复核。其他环境见下表 |
 | M0-2 桌面链路与 H08／P-A11 | 流式、取消收敛、JSONL 恢复。P-A11 的合约用例及桌面实测逐项留证。桌面报告覆盖 macOS 至少一种目标架构和 Windows x64 | 已实现 | macOS 本地预检通过，Windows x64 待补测 |
 | M0-3 文件、Shell、Codemode | 文件写入及拒绝、失效审批、越界、间接调用。受控 Shell 自检或安全关闭和兼容入口 | 已实现 | macOS arm64 本地预检通过。Windows 实测、真实 Shell 隔离执行器、文件替换的外部并发风险待验收 |
-| M0-4 原生 MCP 与凭据 | 本地服务和合成 OAuth、工具发现、取消、加密、刷新互斥和目标系统安全存储 | 待办 | 未验证 |
+| M0-4 原生 MCP 与凭据 | 本地服务和合成 OAuth、工具发现、取消、加密、刷新互斥和目标系统安全存储 | 已实现 | macOS arm64 本地预检通过，Windows x64／DPAPI 未验证 |
 | M0-5 CLI/PTY 与独立安装 | `package:smoke` 在 macOS arm64、macOS x64、Windows x64 的实测、安装包 SHA-256 与内置运行时 | 待办 | 未验证 |
 | M0-6 接续、追踪与 CI | 新会话接续演练。验证缺失追踪和跳过适用任务都会使检查失败。PR 的最新候选检查及证据链接 | 待办 | 未验证 |
 
@@ -128,6 +128,51 @@ npm run test:e2e
 
 工具授权有变更，M0-3 按 H08 接收端契约重新验证了七项合约及 macOS 三项桌面场景。本轮证据与 M0-2 证据各自对应自己的候选。[P-A11 合约回归](evidence/m0-3/pa11-regression/contracts/darwin-arm64/) · [P-A11 桌面回归](evidence/m0-3/pa11-regression/e2e/darwin-arm64/)
 
+<a id="m0-4-evidence"></a>
+
+## M0-4 原生 MCP 与凭据证据
+
+使用 Pi Coding Agent 和 `pi-mcp` 1.8.0。桌面启动时可通过 `HADIS_MCP_URL=http://127.0.0.1:<port>/mcp` 指定一个本地测试服务。用户在当前工作区打开会话前确认工作区、端点及 `echo`／`wait`。原生 MCP 扩展从批准的快照发现和注册工具，在创建传输和实际 RPC 发送时复验。项目配置和扩展动态注册都无法扩大此批准。合成 OAuth 使用同源元数据和 token 端点，校验回调地址、issuer、state 和 PKCE S256。完整的服务器管理、其他传输和暴露模式归 P10／M3。[桌面授权入口](../apps/desktop/src/main/main.ts) · [Pi 适配](../packages/pi-adapter/controlled-mcp.ts) · [OAuth 边界](../packages/pi-adapter/mcp-oauth.ts)
+
+Main 通过 Electron 异步 `safeStorage` 封存工作区和端点对应的随机密钥，只将解封的密钥交给独立 Engine。Engine 在 Pi 的同步存储回调内使用 AES-256-GCM、随机 nonce、认证标签和同目录原子替换。Pi 的文件锁仅操作空的 `credential-lock.anchor`。刷新取得 Pi 原生的每服务互斥锁后重新读取凭据，再决定是否调用 token 端点。连接前的密钥封存或解封失败时，MCP 保持关闭。证据仅保留协议、状态、次数、合成回传和文件检查结果。[加密后端](../packages/pi-adapter/mcp-credential-store.ts) · [系统安全存储 API](https://github.com/electron/electron/blob/v45.6.1/docs/api/safe-storage.md)
+
+| 用例 | macOS 15.6 arm64 本地预检 | 证据 |
+|---|---|---|
+| M0-4.1 原生连接及发现 | 通过。实际 Pi 原生扩展协商、发现并调用获准的 `echo`，接收端记录匹配的调用 ID。扩展注册入口、变更配置、其他工作区、越权工具／资源及额外参数均在发包前拒绝 | [服务及模型接收端](evidence/m0-4/contracts/darwin-arm64/M0-4.1-native-mcp.json) |
+| M0-4.2 取消 | 通过。传统协议服务端收到匹配请求 ID 的取消通知。自动协商至 `2026-07-28` 后服务端看到请求流关闭。两种模式下停止后均无迟到工具结果回传给模型 | [两种协议的取消](evidence/m0-4/contracts/darwin-arm64/M0-4.2-cancellation.json) |
+| M0-4.3 刷新互斥 | 通过。两个独立 Pi 会话同时遇到 401，服务端只收到一次刷新，两个调用均使用新一代令牌 | [合约刷新计数](evidence/m0-4/contracts/darwin-arm64/M0-4.3-refresh-lock.json) |
+| M0-4.4 安全存储不可用 | 通过。不可用后端的合约和 Electron 冒烟均返回关闭状态，零 MCP 请求，未创建凭据目录。桌面实测确认拒绝后无连接，确认后模拟 Keychain 仍触发关闭 | [合约](evidence/m0-4/contracts/darwin-arm64/M0-4.4-secure-storage-unavailable.json) · [Electron 后端关闭](evidence/m0-4/platform/darwin-arm64/M0-4.6-storage-unavailable.json) · [桌面批准与关闭](evidence/m0-4/e2e/darwin-arm64/M0-4-desktop-approval.json) |
+| M0-4.5 OAuth 目标与回调 | 通过。异源授权服务收到零请求，回调 state 不匹配时未交换授权码。正常登录由接收端核对 PKCE S256 | [拒绝证据](evidence/m0-4/contracts/darwin-arm64/M0-4.5-oauth-boundary.json) · [正常交换](evidence/m0-4/contracts/darwin-arm64/M0-4.1-native-mcp.json) |
+| M0-4.6 系统 Keychain 封存及解封 | 通过。直接启动锁定的 Electron，使用实际系统 Keychain 及隔离测试 profile。两次启动共授权一次，重启后独立 Engine 解密凭据并完成真实 MCP 调用。受控路径无 `mcp-auth.json` 和明文合成凭据 | [两次启动、模型回传及文件检查](evidence/m0-4/platform/darwin-arm64/M0-4.6-system-storage.json) |
+| M0-4.7 跨进程刷新 | 通过。两个 Electron 进程分别启动 Engine，使用同一封存 profile，同时收到的两次 401 触发一次刷新，两次 `echo` 都使用轮换后的令牌。检查 25 份受控文件，8 个合成凭据标记均未命中 | [进程、服务计数和落盘扫描](evidence/m0-4/platform/darwin-arm64/M0-4.7-cross-process-refresh.json) |
+| Windows x64 原生 MCP、DPAPI 和回归 | 未验证。本轮无 Windows x64 环境 | 在同一候选及目标测试账户下使用锁定工具链，运行 `npm run test:mcp-platform`、`npm run test:contracts` 和 `npm run test:e2e`。核对原生 DPAPI 首次封存、重启解封、失败关闭、并发刷新和受控目录扫描，保留 `test-results/m0-4/platform/win32-x64/` 及测试报告 |
+
+### 固定 SDK 导出补丁
+
+Pi 1.8.0 的 `createMcpExtension` 接受带私有字段的 `McpOAuthCredentialStore`，根 SDK 缺少公开构造器。根入口的 `dist/index.js` 和 `dist/index.d.ts` 各追加两条导出，公开原有的 `McpOAuthCredentialStore` 和 `FileAuthStorageBackend`，声明入口另导出 `AuthStorageBackend` 类型。`FileAuthStorageBackend` 复用 Pi 的文件锁，MCP 凭据存取和传输行为由原生实现及 Hadis 适配器执行。补丁先核对 SDK 版本和未修改的两份入口 SHA-256，构建前幂等应用。补丁定义 SHA-256 为 `445823fc3388cadb72bae5cef938c8eddb8d5400a7eee5d193000020ae503106`。[补丁定义](../packages/pi-adapter/upstream/pi-1.8.0-mcp-exports.json) · [应用和检查脚本](../scripts/apply-pi-mcp-exports.mjs)
+
+上游跟踪项为公开凭据构造器、后端接口与可复用的文件锁入口。待上游提供兼容公开 API，通过独立的 Pi 升级 PR 移除本地补丁和构建挂钩。重跑类型检查、干净安装、原生 MCP、目标系统封存／解封和跨 Engine 刷新回归后验收。上游 Issue 待分配。[固定 SDK 入口源码](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/index.ts)
+
+<a id="m0-4-pa11-regression"></a>
+
+### H08／P-A11 回归
+
+使用 M0-4 本地工作树在模型接收端重新核对实际系统提示的 Hadis 身份、获准的工作区指令，以及同一调用 ID 的 Pi `read` 回传。重载用例保留变更前后证据，拒绝用例检查未授权提示或文件内容。[合约用例](../tests/contracts/pa11.test.ts) · [桌面用例](../tests/e2e/pa11.spec.ts)
+
+| 用例 | macOS 15.6 arm64 合约 | macOS 15.6 arm64 桌面 | Windows x64 桌面 |
+|---|---|---|---|
+| P-A11.1 新建 | [通过](evidence/m0-4/pa11-regression/contracts/darwin-arm64/P-A11.1.json) | [通过](evidence/m0-4/pa11-regression/e2e/darwin-arm64/P-A11.1.json) | 未验证 |
+| P-A11.2 恢复 | [通过](evidence/m0-4/pa11-regression/contracts/darwin-arm64/P-A11.2.json) | [通过](evidence/m0-4/pa11-regression/e2e/darwin-arm64/P-A11.2.json) | 未验证 |
+| P-A11.3 重载 | [通过](evidence/m0-4/pa11-regression/contracts/darwin-arm64/P-A11.3.json) | [通过](evidence/m0-4/pa11-regression/e2e/darwin-arm64/P-A11.3.json) | 未验证 |
+| P-A11.4 无身份会话副本 | [通过](evidence/m0-4/pa11-regression/contracts/darwin-arm64/P-A11.4.json) | 合约覆盖 | 合约覆盖 |
+| P-A11.5 自定义前言 | [通过](evidence/m0-4/pa11-regression/contracts/darwin-arm64/P-A11.5.json) | 合约覆盖 | 合约覆盖 |
+| P-A11.6 拒绝披露 | [通过](evidence/m0-4/pa11-regression/contracts/darwin-arm64/P-A11.6.json) | 合约覆盖 | 合约覆盖 |
+| P-A11.7 拒绝读取越界文件 | [通过](evidence/m0-4/pa11-regression/contracts/darwin-arm64/P-A11.7.json) | 合约覆盖 | 合约覆盖 |
+
+### M0-3 回归
+
+批准和重放、拒绝、审批后目标变更、相对路径和符号链接越界、Codemode、受控 Shell 关闭、兼容探测七项合约通过。桌面编辑审批及独立兼容版本探测通过。Windows 实测、真实 Shell 隔离执行器与最后一次复验到原子替换之间的外部并发风险仍待验收。[合约重跑证据](evidence/m0-4/m0-3-regression/contracts/darwin-arm64/) · [桌面重跑证据](evidence/m0-4/m0-3-regression/e2e/darwin-arm64/M0-3-desktop.json)
+
 ## 检查证据与交接演练
 
 为实际运行的检查追加结果。较长的日志用证据路径或 Actions 链接记录，保留合成数据和脱敏信息。若 Actions 检出的是合并候选，在证据中同时记 PR 源 `HEAD` 与实际被测 SHA。[合并检查规则](ARCHITECTURE.md#merge-gates)
@@ -159,11 +204,21 @@ npm run test:e2e
 | M0-3 基线与交付核对 | `npm run check:upstream`、`npm run check:config`、`git diff --check`、`git log -2` | `413228e + M0-3 本地改动` | macOS 15.6 arm64 | 通过。Pi 版本、五份 schema、锁文件和本地提交边界已复核 | [上游锁](../pi-upstream.lock.json) |
 | M0-6 追踪检查 | `npm run check:traceability` | `2b8cade + M0-2 本地改动` | macOS 15.6 arm64 | 未验证。命令返回 `Missing script: "check:traceability"`，完整追踪入口归 M0-6 | [M0 必跑检查](#m0-required-checks) |
 | M0-3 追踪复核 | `npm run check:traceability` | `413228e + M0-3 本地改动` | macOS 15.6 arm64 | 未验证，命令仍返回 `Missing script`。按 M0-6 补测 | [M0 必跑检查](#m0-required-checks) |
+| M0-4 干净安装及固定基线 | `npm ci --offline --no-audit`、`node node_modules/electron/install.js`、`npm run check:upstream`、`npm run check:config` | `e3810a1 + M0-4 本地改动` | macOS 15.6 arm64，Node 24.23.0、npm 11.21.3 | 通过。使用已有的 npm 和 Electron 缓存安装 157 个包，核对 Pi Coding Agent、`pi-mcp`、Electron 和五份 schema。锁文件 SHA-256 为 `2eee30711cbe5a88a42baa4eea879726790a69116da7447621028870262cb74f` | [npm 锁](../package-lock.json) · [基线检查](../scripts/check-baseline.mjs) |
+| M0-4 SDK 导出 | `npm run patch:pi-mcp -- --check`，`npm run typecheck`，`node --input-type=module -e` 导入三个运行时符号 | `e3810a1 + M0-4 本地改动` | macOS 15.6 arm64 | 通过。干净安装后 `--check` 先按预期拒绝未补丁的入口，类型检查应用补丁后退出 0，重跑 `--check` 和运行时导入均通过 | [导出补丁](#固定-sdk-导出补丁) |
+| M0-4 lint 和单元 | `npm run lint`、`npm run test:unit` | `e3810a1 + M0-4 本地改动` | macOS 15.6 arm64 | 通过。44 个文件通过 lint，7 项单元通过，含新 nonce、错误密钥、篡改密文、关闭存储和密钥丢失的失败关闭检查 | [凭据单元测试](../tests/unit/mcp-credential.test.ts) |
+| M0-4 合约 | `npm run test:contracts` | `e3810a1 + M0-4 本地改动` | macOS 15.6 arm64 | 通过。21 项，0 失败。MCP 5 项、P-A11 七项、M0-3 七项和既有会话边界两项 | [MCP 合约](evidence/m0-4/contracts/darwin-arm64/) · [P-A11 回归](#m0-4-pa11-regression) · [M0-3 回归](#m0-3-回归) |
+| M0-4 桌面端到端 | `npm run test:e2e` | `e3810a1 + M0-4 本地改动` | macOS 15.6 arm64，Electron 45.6.1、内置 Node 24.23.0、Playwright 1.65.2 | 通过。6 项，0 失败。P-A11.1 至 P-A11.3、停止恢复、M0-3 编辑与兼容探测、MCP 批准与关闭 | [P-A11 桌面证据](evidence/m0-4/pa11-regression/e2e/darwin-arm64/) · [M0-4 桌面证据](evidence/m0-4/e2e/darwin-arm64/M0-4-desktop-approval.json) |
+| M0-4 平台安全存储及刷新 | `npm run test:mcp-platform` | `e3810a1 + M0-4 本地改动` | macOS 15.6 arm64，原生 Electron 45.6.1 | 通过。平台套件 1 项，0 失败。覆盖失败关闭、真实 Keychain 封存／重启解封、受控路径明文检查和跨进程互斥 | [平台证据](evidence/m0-4/platform/darwin-arm64/) |
+| M0-4 Windows x64 | `npm run test:mcp-platform`、`npm run test:contracts`、`npm run test:e2e` | 待测候选 | Windows x64 | 未验证。本轮无 Windows x64 环境 | [补测要求](#m0-4-evidence) |
+| M0-4 追踪复核 | `npm run check:traceability` | `e3810a1 + M0-4 本地改动` | macOS 15.6 arm64 | 未验证。命令返回 `Missing script: "check:traceability"`，补测归 M0-6 | [M0 必跑检查](#m0-required-checks) |
 | M0-5 安装态冒烟 | `npm run package:smoke` | 待测候选 | macOS arm64、macOS x64、Windows x64 | 未验证。测试安装包和三个目标环境随 M0-5 落地 | [M0 必跑检查](#m0-required-checks) |
 
 `npm ci` 同时报告 2 项低严重度审计结果、`node-domexception@1.0.0` 弃用通知和 `protobufjs@7.6.6` 的 `allowScripts` 提示。
 
 M0-2 初次合约运行在默认沙箱遇到 `listen EPERM`。获得本机回环监听授权后完成合约复测。首次桌面运行在 Chromium 调试握手前超时，将 ESM 入口的初始化调整为先完成模块求值，再等待 Electron `ready`，随后全套桌面用例通过。[桌面应用入口](../apps/desktop/src/main/main.ts)
+
+M0-4 合约和桌面运行使用 `HADIS_EVIDENCE_DIR=test-results/m0-4/pa11-regression`、`HADIS_M03_EVIDENCE_DIR=test-results/m0-4/m0-3-regression`，新增验证使用 `HADIS_M04_EVIDENCE_DIR=test-results/m0-4`。本机回环和 GUI／系统存储命令获得本地运行许可。合成证据副本保存在本地工作树。[M0-4 证据目录](evidence/m0-4/)
 
 **新会话接续演练**　未验证。记录新会话读到的工作项、Git 状态、已验证和未验证项、下一步，以及与记录核对的结果。
 

@@ -1,11 +1,13 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { _electron as electron, type ElectronApplication, expect, type Page, test } from "@playwright/test";
+import { startFakeMcp } from "../support/fake-mcp.js";
 import { startFakeProvider, type FakeProvider } from "../support/fake-provider.js";
 import { saveM03Evidence } from "../support/m03-evidence.js";
+import { saveM04Evidence } from "../support/m04-evidence.js";
 import { assertPersisted, assertRoundAndSave, createFixture, type Fixture } from "../support/pa11.js";
 
-async function launch(fixture: Fixture, provider: FakeProvider) {
+async function launch(fixture: Fixture, provider: FakeProvider, mcpEndpoint = "") {
   const app = await electron.launch({
     args: ["."],
     timeout: 15_000,
@@ -13,6 +15,7 @@ async function launch(fixture: Fixture, provider: FakeProvider) {
       ...process.env,
       HADIS_DATA_DIR: fixture.appData,
       HADIS_MODEL_URL: provider.endpoint,
+      HADIS_MCP_URL: mcpEndpoint,
     },
   });
   try {
@@ -49,7 +52,7 @@ async function desktopCase(
   run: (
     fixture: Fixture,
     provider: FakeProvider,
-    open: () => ReturnType<typeof launch>,
+    open: (mcpEndpoint?: string) => ReturnType<typeof launch>,
     close: () => Promise<void>,
   ) => Promise<void>,
 ) {
@@ -65,8 +68,8 @@ async function desktopCase(
     await run(
       fixture,
       provider,
-      async () => {
-        const launched = await launch(fixture, provider);
+      async (mcpEndpoint) => {
+        const launched = await launch(fixture, provider, mcpEndpoint);
         app = launched.app;
         return launched;
       },
@@ -259,4 +262,44 @@ test("M0-3 desktop confirms the Pi edit and starts a separately labelled compati
       controlledShell: "disabled",
     });
   });
+});
+
+test("M0-4 desktop requires approval and keeps MCP closed when only mock storage is available", async () => {
+  const mcp = await startFakeMcp();
+  try {
+    await desktopCase(async (fixture, provider, open) => {
+      const { app, window, runtime } = await open(mcp.endpoint);
+      await app.evaluate(({ dialog }, expected) => {
+        let attempts = 0;
+        dialog.showMessageBox = async (...args: unknown[]) => {
+          const { detail } = args.at(-1) as Electron.MessageBoxOptions;
+          if (!detail?.includes(expected.root) || !detail.includes(expected.endpoint) || !detail.includes("echo") || !detail.includes("wait")) {
+            throw new Error("The MCP approval preview is missing its scope.");
+          }
+          attempts += 1;
+          return { response: attempts === 1 ? 1 : 0, checkboxChecked: false };
+        };
+      }, { root: fixture.workspace, endpoint: mcp.endpoint });
+      const connect = window.getByTestId("connect-mcp");
+      await connect.click();
+      await expect(connect).toBeEnabled();
+      await expect(window.getByTestId("mcp-status")).toHaveCount(0);
+      expect(mcp.routes).toEqual([]);
+      await connect.click();
+      await expect(window.getByTestId("mcp-status")).toHaveAttribute("data-profile", "secure-storage-unavailable");
+      await window.getByTestId("new").click();
+      provider.planText("MCP stayed disabled.");
+      await send(window, "Verify the unavailable MCP backend.");
+      await completed(window, "MCP stayed disabled.");
+      expect(provider.requests[0].tools?.map((tool) => tool.function.name)).toEqual(["read"]);
+      expect(mcp.routes).toEqual([]);
+      provider.assertDrained();
+      await saveM04Evidence("e2e", "M0-4-desktop-approval", {
+        runtime, decisions: ["denied", "approved"], storageStatus: "secure-storage-unavailable", serverRequestCount: 0,
+        modelTools: ["read"],
+      });
+    });
+  } finally {
+    await mcp.close();
+  }
 });

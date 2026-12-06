@@ -1,0 +1,36 @@
+{
+  "case": "M0-3.6-shell-closed",
+  "layer": "contracts",
+  "result": "passed",
+  "environment": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "release": "24.6.0",
+    "node": "24.23.0"
+  },
+  "observations": {
+    "status": {
+      "status": "disabled",
+      "reason": "runner-unavailable"
+    },
+    "result": {
+      "declared": [
+        "read",
+        "edit",
+        "codemode"
+      ],
+      "callId": "call_4566195f704644b98da84649dddf2121",
+      "result": "Tool bash not found"
+    },
+    "indirect": {
+      "declared": [
+        "read",
+        "edit",
+        "codemode"
+      ],
+      "callId": "call_e666519d35684bef8f8974be51fbc481",
+      "result": "Script completed\nWall time 0.0 seconds\nOutput:\n\n[\"read\",\"edit\"]"
+    },
+    "markerCreated": false
+  }
+}

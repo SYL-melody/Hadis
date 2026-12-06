@@ -1,0 +1,33 @@
+{
+  "case": "M0-3.4-out-of-scope",
+  "layer": "contracts",
+  "result": "passed",
+  "environment": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "release": "24.6.0",
+    "node": "24.23.0"
+  },
+  "observations": {
+    "directResult": {
+      "declared": [
+        "read",
+        "edit",
+        "codemode"
+      ],
+      "callId": "call_fc0bbfb9002c42dd9f62c8bb30eb3295",
+      "result": "Read denied: path is outside the authorized workspace."
+    },
+    "linkResult": {
+      "declared": [
+        "read",
+        "edit",
+        "codemode"
+      ],
+      "callId": "call_17439152690e44b28395e6592a56395f",
+      "result": "Edit denied: the path must resolve directly inside the authorized workspace."
+    },
+    "approvalCount": 0,
+    "outsideSha256": "7cb0871efb531ff8117080b247d4149a8a6b6b62beadbe83cc0d55f5ece83ffa"
+  }
+}

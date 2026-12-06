@@ -31,14 +31,15 @@ export class EngineClient {
     endpoint: string,
     private readonly publish: (state: DesktopState) => void,
     private readonly presentEdit: (approval: EditApproval, signal: AbortSignal) => Promise<boolean>,
+    mcpEndpoint = "",
   ) {
-    this.state = initialState(Boolean(endpoint));
+    this.state = initialState(Boolean(endpoint), Boolean(mcpEndpoint));
     const env: Record<string, string> = {};
     for (const key of ["SystemRoot", "WINDIR", "TEMP", "TMP", "TMPDIR", "LANG", "LC_ALL"]) {
       const value = process.env[key];
       if (value !== undefined) env[key] = value;
     }
-    this.process = utilityProcess.fork(join(import.meta.dirname, "../engine/entry.js"), [dataDir, endpoint], {
+    this.process = utilityProcess.fork(join(import.meta.dirname, "../engine/entry.js"), [dataDir, endpoint, mcpEndpoint], {
       serviceName: "Hadis Agent Engine",
       cwd: dataDir,
       env: { ...env, PI_CODING_AGENT_DIR: join(dataDir, "pi-agent") },
@@ -101,6 +102,8 @@ export class EngineClient {
         lastRun: this.state.runId ? "failed" : this.state.lastRun,
         streamingText: "",
         modelConfigured: false,
+        mcpFixtureOffered: false,
+        mcpProfile: "disabled",
       };
       this.publish(this.state);
     });
@@ -150,7 +153,8 @@ export class EngineClient {
 
   async close(): Promise<void> {
     this.currentReview?.cancel.abort();
-    const forceStop = setTimeout(() => this.process.kill(), 2500);
+    // Native refresh can wait 25s for Pi's lock, then up to 8s for the token response and atomic write.
+    const forceStop = setTimeout(() => this.process.kill(), this.state.mcpFixtureOffered ? 36_000 : 2500);
     try {
       await this.send({ kind: "close" });
     } finally {

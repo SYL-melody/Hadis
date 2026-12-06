@@ -61,6 +61,12 @@ function checkUpstream(pi) {
   const installedPi = checkNpmPackage(pi.name, pi, npmLock.packages);
   expectEqual('Pi source repository', installedPi.repository?.url, `git+${pi.repository}.git`);
   expectEqual('Pi source package directory', installedPi.repository?.directory, pi.packageDirectory);
+  const mcpPackage = '@earendil-works/pi-mcp';
+  expectEqual('package.json Pi MCP version', manifest.dependencies?.[mcpPackage], pi.version);
+  expectEqual('npm lock root Pi MCP version', npmLock.packages[''].dependencies?.[mcpPackage], pi.version);
+  expectEqual('npm lock Pi MCP version', npmLock.packages[`node_modules/${mcpPackage}`]?.version, pi.version);
+  expectEqual('Installed Pi MCP version', readJson(`node_modules/${mcpPackage}/package.json`).version, pi.version);
+  console.log(`${mcpPackage}@${pi.version}: direct pin, npm lock and installed manifest verified`);
   checkNpmPackage('electron', electron, npmLock.packages);
   expectEqual('Electron native module ABI', readText('node_modules/electron/abi_version').trim(), electron.modules);
 

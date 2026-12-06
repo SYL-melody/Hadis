@@ -10,6 +10,7 @@ import {
 import { z } from "zod";
 import type { WorkspaceGrant } from "../contracts/desktop.js";
 import { readAuthorizedFile, resolveAuthorizedFile, workspacePath } from "../policy/workspace-read.js";
+import type { ControlledMcpProfile } from "./controlled-mcp.js";
 
 export const HADIS_IDENTITY =
   "You are the assistant in the Hadis desktop app. When asked your assistant or app name, identify yourself as Hadis. Pi is the underlying agent engine.";
@@ -42,6 +43,7 @@ export async function workspaceResourceLoader(
   agentDir: string,
   settingsManager: SettingsManager,
   enableCodemode: boolean,
+  mcp?: ControlledMcpProfile,
 ) {
   let instructions = await loadAuthorizedInstructions(grant);
   const loader = new DefaultResourceLoader({
@@ -53,10 +55,16 @@ export async function workspaceResourceLoader(
     noPromptTemplates: true,
     noThemes: true,
     noContextFiles: true,
-    extensionFactories: enableCodemode
-      ? [{ name: "codemode", builtin: true, factory: createCodemodeExtension({ mode: "on", models: false }) }]
-      : [],
-    additionalExtensionPaths: enableCodemode ? ["builtin:codemode"] : [],
+    extensionFactories: [
+      ...(enableCodemode
+        ? [{ name: "codemode", builtin: true, factory: createCodemodeExtension({ mode: "on", models: false }) }]
+        : []),
+      ...(mcp ? [{ name: "mcp", builtin: true, factory: mcp.extension() }] : []),
+    ],
+    additionalExtensionPaths: [
+      ...(enableCodemode ? ["builtin:codemode"] : []),
+      ...(mcp ? ["builtin:mcp"] : []),
+    ],
     // Disable filesystem discovery for project prompt inputs. The approved files are read above.
     systemPrompt: "",
     appendSystemPrompt: [],

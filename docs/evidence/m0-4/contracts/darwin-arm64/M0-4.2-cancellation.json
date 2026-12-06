@@ -1,0 +1,48 @@
+{
+  "case": "M0-4.2-cancellation",
+  "layer": "contracts",
+  "result": "passed",
+  "environment": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "release": "24.6.0",
+    "node": "24.23.0"
+  },
+  "observations": {
+    "observations": [
+      {
+        "protocol": "2025-11-25",
+        "modelCallId": "call_97a026d490324781b2249d45ee23be7b",
+        "serverCallId": 3,
+        "serverMethods": [
+          "initialize",
+          "notifications/initialized",
+          "tools/list",
+          "tools/call",
+          "notifications/cancelled"
+        ],
+        "cancelNotifications": [
+          3
+        ],
+        "closedRequests": [],
+        "modelRequests": 1
+      },
+      {
+        "protocol": "2026-07-28",
+        "modelCallId": "call_98c3a555bc3d437c9124702c0d0538b9",
+        "serverCallId": 4,
+        "serverMethods": [
+          "initialize",
+          "server/discover",
+          "tools/list",
+          "tools/call"
+        ],
+        "cancelNotifications": [],
+        "closedRequests": [
+          4
+        ],
+        "modelRequests": 1
+      }
+    ]
+  }
+}

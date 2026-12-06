@@ -1,0 +1,72 @@
+{
+  "case": "M0-4.6-system-storage",
+  "layer": "platform",
+  "result": "passed",
+  "environment": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "release": "24.6.0",
+    "node": "24.23.0"
+  },
+  "observations": {
+    "launches": [
+      {
+        "pid": 15577,
+        "supported": true,
+        "existingSealedKey": false,
+        "profile": "configured",
+        "electron": "45.6.1",
+        "runtimeNode": "24.23.0",
+        "backend": "Keychain",
+        "usesMockKeychain": false,
+        "run": "completed",
+        "modelToolCallId": "call_4ad19a6bbc974d50a64521b618b6ff2a",
+        "modelToolResult": "MCP_PROFILE_SEALED"
+      },
+      {
+        "pid": 15581,
+        "supported": true,
+        "existingSealedKey": true,
+        "profile": "configured",
+        "electron": "45.6.1",
+        "runtimeNode": "24.23.0",
+        "backend": "Keychain",
+        "usesMockKeychain": false,
+        "run": "completed",
+        "modelToolCallId": "call_a9473a603160473689f4470a044f6f40",
+        "modelToolResult": "MCP_PROFILE_REOPENED"
+      }
+    ],
+    "serviceCounts": {
+      "authorizeCount": 1,
+      "exchanges": 1,
+      "refreshes": 0,
+      "maxRefreshActive": 0,
+      "rejected": 0
+    },
+    "calls": [
+      {
+        "id": 3,
+        "name": "echo",
+        "tokenGeneration": 1
+      },
+      {
+        "id": 3,
+        "name": "echo",
+        "tokenGeneration": 1
+      }
+    ],
+    "vault": {
+      "scannedFiles": 14,
+      "vaultFiles": [
+        "credential-lock.anchor",
+        "mcp-credentials.v1",
+        "profile-key.sealed"
+      ],
+      "characterMarkersChecked": 6,
+      "envelopeBytes": 1157,
+      "plaintextMatches": 0,
+      "profileKeySealed": true
+    }
+  }
+}

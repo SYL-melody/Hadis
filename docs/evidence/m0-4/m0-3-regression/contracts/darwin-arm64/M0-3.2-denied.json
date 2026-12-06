@@ -1,0 +1,32 @@
+{
+  "case": "M0-3.2-denied",
+  "layer": "contracts",
+  "result": "passed",
+  "environment": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "release": "24.6.0",
+    "node": "24.23.0"
+  },
+  "observations": {
+    "preview": {
+      "operation": "file.edit",
+      "path": "sample.txt",
+      "sourceId": "call_e73fffe5adfe415e9c9a1f24996f008d",
+      "beforeSha256": "39547f077fe2d6a8b99af1b8cc78376ba46873d3154b595c9b24cd20755e2b38",
+      "afterSha256": "1c3e8e9830d7ef77e63af48c2ad9840f0828154ebaacd0ecbe93e9fb2c2b4e3a",
+      "effectDigest": "e684112e7119dce646b61f76558819b7b2c9d74965cae311d2ed7f5ad6f322c6"
+    },
+    "returned": {
+      "declared": [
+        "read",
+        "edit",
+        "codemode"
+      ],
+      "callId": "call_e73fffe5adfe415e9c9a1f24996f008d",
+      "result": "Edit denied by the user."
+    },
+    "decision": "deny",
+    "finalSha256": "39547f077fe2d6a8b99af1b8cc78376ba46873d3154b595c9b24cd20755e2b38"
+  }
+}

@@ -3,8 +3,11 @@ import type { ApprovalScope, EditApproval, EditDecision } from "../../../../pack
 import { sameApprovalScope } from "../../../../packages/contracts/approval.js";
 import type { DesktopRequest, DesktopState, WorkspaceGrant } from "../../../../packages/contracts/desktop.js";
 import { initialState } from "../../../../packages/contracts/desktop.js";
+import { localMcpEndpoint, type TrustedMcpSetup } from "../../../../packages/contracts/mcp.js";
+import { ControlledMcpProfile } from "../../../../packages/pi-adapter/controlled-mcp.js";
 import { PiWorkspace, type PiSession } from "../../../../packages/pi-adapter/session.js";
 import { EditApprovals } from "../../../../packages/policy/edit-approvals.js";
+import { mcpProfileDirectory } from "../../../../packages/policy/mcp-profile-key.js";
 
 type ScopedRequest = Extract<DesktopRequest, { sessionId: string; generation: number }>;
 
@@ -12,6 +15,7 @@ export class WorkbenchEngine {
   private state: DesktopState;
   private workspace?: PiWorkspace;
   private session?: PiSession;
+  private mcp?: ControlledMcpProfile;
   private operation?: Promise<unknown>;
   private running?: { id: string; abort: AbortController; done?: Promise<void> };
   private generation = 0;
@@ -25,8 +29,9 @@ export class WorkbenchEngine {
     private readonly endpoint: string,
     private readonly publish: (state: DesktopState) => void,
     presentEdit?: (approval: EditApproval) => void,
+    private readonly mcpEndpoint?: string,
   ) {
-    this.state = initialState(Boolean(endpoint));
+    this.state = initialState(Boolean(endpoint), Boolean(mcpEndpoint));
     this.approvals = new EditApprovals(
       presentEdit ??
         (() => {
@@ -65,11 +70,51 @@ export class WorkbenchEngine {
     return this.exclusive(async () => {
       const next = await PiWorkspace.bind(grant, this.dataDir, this.endpoint);
       const savedSessions = await next.savedSessions();
-      this.session?.dispose();
+      await this.session?.dispose();
+      this.mcp?.close();
+      this.mcp = undefined;
       this.session = undefined;
       this.workspace = next;
       this.requests.clear();
-      this.update({ workspace: grant, savedSessions, session: null, lastRun: null, error: null });
+      this.update({ workspace: grant, savedSessions, session: null, lastRun: null, error: null, mcpProfile: "disabled" });
+    });
+  }
+
+  private requireMcpSetup(workspaceId: string): PiWorkspace {
+    const workspace = this.requireWorkspace(workspaceId);
+    if (!this.mcpEndpoint || this.session || this.mcp) {
+      throw new Error("Connect the offered MCP fixture before opening a session.");
+    }
+    return workspace;
+  }
+
+  async configureMcp(setup: TrustedMcpSetup): Promise<DesktopState> {
+    try {
+      return await this.exclusive(async () => {
+        const { grant } = this.requireMcpSetup(setup.workspaceId);
+        const endpoint = localMcpEndpoint(setup.endpoint).href;
+        if (endpoint !== this.mcpEndpoint) throw new Error("MCP fixture endpoint changed.");
+        const profile = new ControlledMcpProfile(grant.root, mcpProfileDirectory(this.dataDir, grant.root, endpoint),
+          endpoint, setup.key);
+        setup.key.fill(0);
+        try {
+          await profile.signIn();
+        } catch (error) {
+          profile.close();
+          throw error;
+        }
+        this.mcp = profile;
+        this.update({ mcpProfile: "configured" });
+      });
+    } finally {
+      setup.key.fill(0);
+    }
+  }
+
+  reportMcpStorageUnavailable(workspaceId: string): Promise<DesktopState> {
+    return this.exclusive(async () => {
+      this.requireMcpSetup(workspaceId);
+      this.update({ mcpProfile: "secure-storage-unavailable" });
     });
   }
 
@@ -91,8 +136,13 @@ export class WorkbenchEngine {
   }
 
   private async replaceSession(workspace: PiWorkspace, id?: string, fileEdits = false): Promise<void> {
-    const next = await workspace.open(id, fileEdits);
-    this.session?.dispose();
+    const next = await workspace.open(id, fileEdits, this.mcp);
+    try {
+      await this.session?.dispose();
+    } catch (error) {
+      await next.dispose();
+      throw error;
+    }
     this.session = next;
     this.needsReload = false;
     this.generation += 1;
@@ -203,6 +253,7 @@ export class WorkbenchEngine {
         return this.state;
       case "pickWorkspace":
       case "compatibilityProbe":
+      case "configureMcp":
         throw new Error("This operation requires the main process.");
       case "newSession":
         return this.exclusive(() =>
@@ -249,7 +300,12 @@ export class WorkbenchEngine {
     this.running?.abort.abort();
     await this.running?.done;
     await this.operation?.catch(() => undefined);
-    this.session?.dispose();
-    this.session = undefined;
+    try {
+      await this.session?.dispose();
+    } finally {
+      this.session = undefined;
+      this.mcp?.close();
+      this.mcp = undefined;
+    }
   }
 }

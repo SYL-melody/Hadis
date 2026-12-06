@@ -100,12 +100,7 @@ export async function startFakeProvider() {
     });
   }
 
-  function planTool(
-    name: string,
-    input: object,
-    response = "Hadis processed the fixture.",
-    gate?: Promise<void>,
-  ) {
+  function planToolCall(name: string, input: object) {
     const id = ["call", randomUUID().replaceAll("-", "")].join("_");
     const position = requests.length;
     steps.push((res) => {
@@ -116,14 +111,20 @@ export async function startFakeProvider() {
       });
       complete(res, "tool_calls");
     });
+    return { id, position };
+  }
+
+  function planTool(name: string, input: object, response = "Hadis processed the fixture.", gate?: Promise<void>) {
+    const call = planToolCall(name, input);
     planText(response, gate);
-    return { id, position, response };
+    return { ...call, response };
   }
 
   return {
     endpoint: ["http://127.0.0.1:", address.port, "/v1"].join(""),
     requests,
     planText,
+    planToolCall,
     planTool,
     planRead(path: string, response = "Hadis verified the fixture.", gate?: Promise<void>) {
       return { ...planTool("read", { path }, response, gate), path };

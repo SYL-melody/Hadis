@@ -1,0 +1,22 @@
+{
+  "case": "M0-4.4-secure-storage-unavailable",
+  "layer": "contracts",
+  "result": "passed",
+  "environment": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "release": "24.6.0",
+    "node": "24.23.0"
+  },
+  "observations": {
+    "status": "secure-storage-unavailable",
+    "mainToEngineCommands": [
+      "mcpStorageUnavailable"
+    ],
+    "serverRequestCount": 0,
+    "vaultCreated": false,
+    "declaredTools": [
+      "read"
+    ]
+  }
+}
