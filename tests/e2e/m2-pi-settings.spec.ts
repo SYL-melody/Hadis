@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { completed, editMonaco, evidence, m1Desktop, send } from "../support/m1-desktop.js";
+import { startFakeProvider } from "../support/fake-provider.js";
 import { assertRoundAndSave } from "../support/pa11.js";
 
 test("P-A04 previews a mixed Pi configuration import without reading credentials or activating resources", async () => {
@@ -196,5 +197,47 @@ test("P-A05 Pi uses the per-model compaction budget and applies the automatic th
     await expect(tree.getByTestId("tree-node").filter({ hasText: "P08 automatic threshold summary" })).toBeVisible();
     await evidence(test.info(), { globalKeepRecent: 20_000, modelKeepRecent: 64, messagesBeforeCompaction: 10,
       initiallyDisabledAutomaticCompaction: true, manualModelRequests: 1, automaticAfterReload: true });
+  });
+});
+
+test("P08 recovers a real provider overflow and keeps the loopback model on its HTTP streaming route", async () => {
+  await m1Desktop(async ({ fixture, provider, launch }) => {
+    const proxy = await startFakeProvider();
+    try {
+      const profile = join(fixture.appData, "m0-2", "pi-agent");
+      await mkdir(profile, { recursive: true });
+      await writeFile(join(profile, "settings.json"), JSON.stringify({
+        httpProxy: new URL(proxy.endpoint).origin,
+        transport: "websocket-cached",
+        cacheWarming: "idle",
+        compaction: { enabled: true, reserveTokens: 1024, keepRecentTokens: 96 },
+      }));
+      const { page } = await launch();
+      await page.getByTestId("new").click();
+      await expect(page.getByTestId("status")).toHaveAttribute("data-session-id", /[0-9a-f-]{36}/);
+      for (let round = 0; round < 4; round++) {
+        provider.planText(`P08 network seed reply ${round}`);
+        await send(page, `P08 seed ${round} ${"older test context ".repeat(70)}`);
+        await completed(page, `P08 network seed reply ${round}`);
+      }
+      expect(provider.requests).toHaveLength(4);
+      provider.planError(400, "The request exceeds the model's maximum context length of 32768 tokens.");
+      provider.planText("P08 overflow compaction summary");
+      provider.planText("P08 overflow recovered");
+      await send(page, "P08 question after the older turns");
+      await completed(page, "P08 overflow recovered");
+      expect(provider.requests).toHaveLength(7);
+      const [, summary, retry] = provider.requests.slice(4);
+      expect(JSON.stringify(summary.messages)).toContain("P08 seed 0");
+      expect(JSON.stringify(retry.messages)).toContain("P08 overflow compaction summary");
+      expect(JSON.stringify(retry.messages)).toContain("P08 question after the older turns");
+      expect(JSON.stringify(retry.messages)).not.toContain("P08 seed 0");
+      proxy.assertDrained();
+      expect(proxy.requests).toHaveLength(0);
+      await evidence(test.info(), { transportSetting: "websocket-cached", modelRoute: "POST /v1/chat/completions (SSE)",
+        overflowStatus: 400, compactionCalls: 1, retryCalls: 1, matchedCurrentQuestion: true, proxyHttpRequests: 0 });
+    } finally {
+      await proxy.close();
+    }
   });
 });

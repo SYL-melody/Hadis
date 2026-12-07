@@ -231,3 +231,33 @@ Windows x64、Intel x64 与远程 CI 对 P11 当前候选仍为「未验证」�
 从干净的 `codex/m2-session-config` 开始，已测本地代码候选为 `c9d9b45`，验收记录为 `faeddca`。按维护者确认，仅同仓库 PR #5 从该分支指向 `main` 时选用 macOS arm64 和原生 Intel x64。其它 PR 和手动工作流沿用原范围。两种架构以 `HADIS_PACKAGE_STAGE=m2` 生成独立的 DMG 与 ZIP，安装在临时应用目录并确认系统 PATH 上没有 Node 或 npm。源码与安装态均验收 P-A03 至 P-A05、P-A10 本地导出、原生 Keychain 配置恢复和 H08／P-A11；汇总检查逐一核验同候选、同运行尝试的回归结果及工件摘要。
 
 每次本机复跑选用新的 `test-results/m2/pr5/` 子目录。CI 证据目录包含运行 ID、尝试号和目标架构。Windows x64 安装、桌面核心路径、P-A11 和 DPAPI 继续标为「未验证」，正式应用更新归 M4。[Draft PR #5](https://github.com/SYL-melody/Hadis/pull/5)
+
+### P08 扩展网络补测
+
+| 场景 | 当前证据与剩余条件 |
+|---|---|
+| 模型上下文溢出 | macOS arm64 本地通过。替身实际返回 HTTP 400，Pi 发送一次摘要请求及一次重试。替身在重试收到原问题和摘要标记，旧首轮上下文已压缩 |
+| WebSocket 传输 | 在 `websocket-cached` 设置下，当前 `openai-completions` 回环适配器完成真实 HTTP SSE 对话。真正 WebSocket 握手、断线及回退为「未验证」，补测需支持该能力且获准的提供方 |
+| HTTP 代理 | 受控回环模型直接使用绑定的模型 URL，独立代理替身未收到 HTTP 请求。真实转发为「未验证」。当前受控进程没有接入 `httpProxy`，补测需要支持代理的独立运行配置及可记录 CONNECT／HTTP 请求的代理替身 |
+| 缓存保温及额外用量 | 用固定 Pi 策略核对当前模型无缓存 TTL、零价格，空闲保温判定为 `stop`，且目录声明流式用量为 false。真实保温请求、额外用量和费用显示为「未验证」，补测需提供可控 TTL、价格和用量的提供方替身 |
+
+本地命令为锁定 Node 执行 `node node_modules/@playwright/test/cli.js test --grep 'recovers a real provider overflow' --output test-results/m2/pr5/p08-network-first/electron`。回归报告 SHA-256 为 `280ac1e79efec489028d7d4e88e492cd2124023e27cee47350e14549f78c16e1`，另用固定 SDK 的 `getPromptCacheTtlMs` 和 `evaluateCacheWarming` 写入同目录 `cache-policy.json`。
+
+### P12 原生输入法与旁白补测
+
+| 场景 | macOS 15.6 arm64 实测与剩余条件 |
+|---|---|
+| P-A07 系统拼音与组合键 | 在 `189e973` 的 m2 打包应用里通过 macOS 系统拼音键入，英文和简体中文界面分别发出 `你好` 和 `测试`。组合态及候选确认未发请求，完成选字后单独按 Return 才发送。HTTP 接收端只记两次发送，证据 `test-results/m2/pr5/p12-native/receiver.json`，SHA-256 `b4e14c91a3d04b00b7bf5cda311627ac1a076024c31fee74ed789d2af32d6223` |
+| P-A07 VoiceOver | 在系统设置启用旁白，原生辅助功能树公开消息列表、输入区、发送和 Pi 设置控件，输入区可取得焦点。已尝试旁白方向键，未能采集语音或确认旁白光标移动。完整读屏路径和 Intel 主机输入法为「未验证」，补测在目标 Mac 录制 VoiceOver 语音或字幕面板，连续验证设置、输入、发送和回复朗读。系统旁白已恢复原有关闭状态 |
+| 安装及应用更新 | DMG 安装纳入本次验收。正式更新及失败恢复按 M4 验收 |
+
+### macOS arm64 本机安装预检
+
+在干净候选 `189e973c96fa4f547d0ab58c7b02232289f5aa956a5a2d792d45c80abff1f192` 上运行 `HADIS_PACKAGE_STAGE=m2 npm run package:mac` 和 `HADIS_PACKAGE_STAGE=m2 npm run package:smoke`，使用锁定 Node 24.23.0、npm 11.21.3。macOS 15.6 (24G84) 下挂载 DMG、复制到临时应用目录、卸载镜像后启动。系统 PATH 无 Node 或 npm。内置 Pi CLI、PTY 和 16 项安装态桌面回归通过，覆盖核心路径、原生 Keychain 和 P-A11.1 至 P-A11.3。日志与 Playwright 报告在 `test-results/m2/pr5/arm64-install-189e973/`，`installed-smoke.json` SHA-256 为 `2c7a26d6b5cfadbd33f577e16d99af90db9851ec25649f7eb48aac3cbe8430ce`。
+
+| 工件 | SHA-256 |
+|---|---|
+| `release/m2/darwin-arm64/Hadis-0.0.0-macos-arm64.dmg` | `22901be71ecc57397471bbb6d0fde00d9f22fd713ad6ce3c85d9262cf636d824` |
+| `release/m2/darwin-arm64/Hadis-0.0.0-macos-arm64.zip` | `01594a5241c143fe362a5f6eeff2b633b96e644f3af41cfd58e11c412a58bbc1` |
+
+下一步核对 PR 最新候选的双架构 CI 和分支必需检查。此处保留本机预检的独立候选和证据。
