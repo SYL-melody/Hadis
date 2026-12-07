@@ -193,6 +193,17 @@ function checkM2() {
     'M2: missing native configuration recovery trace');
 }
 
+function checkM3() {
+  const progress = read('docs/M3_VALIDATION.md');
+  const sequence = [...progress.matchAll(/^\| M3-\d (P\d\d) /gm)].map((match) => match[1]);
+  assert.deepEqual(sequence, ['P06', 'P09', 'P10', 'P13', 'P14'], 'M3 progress must follow the PRD sequence');
+  checkReference('docs/M3_VALIDATION.md#m3-p06');
+  const test = 'tests/e2e/m3-terminal.spec.ts';
+  checkReference(test);
+  assert.ok(progress.includes(`(../${test})`) && read(test).includes('P-A08 launches the approved native Pi'),
+    'P06: missing F01 and P-A08 native terminal regression');
+}
+
 try {
   const source = process.argv[2];
   const { workItems, pa11, installation } = JSON.parse(source ? readFileSync(source, 'utf8') : read('docs/m0-traceability.json'));
@@ -201,9 +212,11 @@ try {
   checkInstallation(installation);
   checkM1();
   checkM2();
+  checkM3();
   console.log('Traceability verified for M0-1 through M0-6, all P-A11 cases/targets and all installation targets');
   console.log('Traceability verified for M1 P01, P02, P03, P07 and P-A01 through P-A03');
   console.log('Traceability verified for the M2 work order and local P04, P05, P08, P11, P12 and P13 scenarios');
+  console.log('Traceability verified for the M3 work order and P06 native TUI scenario');
 } catch (error) {
   console.error(`Hadis traceability: ${error.message}`);
   process.exitCode = 1;

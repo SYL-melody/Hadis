@@ -80,6 +80,9 @@ test("P13 renderer export requests cannot substitute a filename, digest or snaps
 test("compatibility terminal IPC accepts a workspace and bounded terminal commands", () => {
   const start = { v: 1, requestId: randomUUID(), workspaceId: randomUUID(), action: "openCompatibilityTerminal" };
   assert.ok(desktopRequest.safeParse(start).success);
+  assert.ok(desktopRequest.safeParse({ ...start, mode: "regular" }).success);
+  assert.ok(desktopRequest.safeParse({ ...start, mode: "fullscreen" }).success);
+  assert.ok(!desktopRequest.safeParse({ ...start, mode: "unsupported" }).success);
   assert.ok(!desktopRequest.safeParse({ ...start, executable: "/bin/sh" }).success);
   assert.ok(terminalCommand.safeParse({ action: "input", text: "hello\r" }).success);
   assert.ok(terminalCommand.safeParse({ action: "resize", cols: 90, rows: 30 }).success);

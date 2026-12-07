@@ -1,6 +1,6 @@
 import { realpath } from "node:fs/promises";
 import type { PiAppearance } from "../contracts/appearance.js";
-import type { TerminalEvent } from "../contracts/terminal.js";
+import type { PiTuiMode, TerminalEvent } from "../contracts/terminal.js";
 import { type PiCliHost, piCliRuntime, prepareCompatibilityProfile } from "../pi-adapter/cli-runtime.js";
 
 function signalGroup(pid: number, signal: NodeJS.Signals) {
@@ -19,18 +19,18 @@ export async function startCompatibilityPty(options: PiCliHost & {
   dataDir: string;
   modelEndpoint: string;
   appearance?: PiAppearance;
+  mode: PiTuiMode;
   assertCurrent: () => void;
   publish: (event: TerminalEvent) => void;
 }) {
   if (process.platform !== "darwin") throw new Error("The Pi compatibility terminal is available on macOS.");
   const { spawn } = await import("node-pty");
-  const profile = await prepareCompatibilityProfile(options.dataDir, options.modelEndpoint, options.appearance);
+  const profile = await prepareCompatibilityProfile(options.dataDir, options.modelEndpoint, options.appearance, options.mode);
   const { node, cli, env } = piCliRuntime(options);
   try {
     if (await realpath(options.workspace) !== options.workspace) throw new Error("The compatibility workspace changed.");
     options.assertCurrent();
-    const pty = spawn(node, [cli, ...profile.modelArgs, ...profile.themeArgs, "--no-session", "--no-extensions", "--no-skills", "--no-mcp",
-      "--no-context-files", "--no-prompt-templates"], {
+    const pty = spawn(node, [cli, ...profile.tuiArgs], {
       cwd: options.workspace,
       name: "xterm-256color",
       cols: 80,

@@ -4,12 +4,12 @@ M2 从已合并 M1 的 `origin/main` 开始，合并 SHA 为 `67041b61978c2efd97
 
 | 记录 | 当前值 |
 |---|---|
-| 当前工作项 | M2 macOS 双架构合并验收，[Draft PR #5](https://github.com/SYL-melody/Hadis/pull/5) 已创建 |
-| 分支与候选 | `codex/m2-session-config`，实际结项复验候选 `c9d9b459327a02240599fc711f14144b98a1d966321e487b0b56a6a9ed732128`。P04 为 `9d7366e`，P05 为 `8b6fe28`，P08 为 `ca92ca3`，P11 为 `c7d028b`，P12 为 `ff7bab5`，P13 为 `d0084fa`。本记录的提交通过 `git log -1 -- docs/M2_VALIDATION.md` 核对 |
+| 当前工作项 | M2 macOS 双架构验收通过，[PR #5](https://github.com/SYL-melody/Hadis/pull/5) 已合入 `main` |
+| 分支与候选 | `codex/m2-session-config`，PR 候选 `50da90e`。首个本机结项候选 `c9d9b45`，验收记录提交 `faeddca`。P04 为 `9d7366e`，P05 为 `8b6fe28`，P08 为 `ca92ca3`，P11 为 `c7d028b`，P12 为 `ff7bab5`，P13 为 `d0084fa` |
 | 规格 | [M2 退出条件](PRD.md#5-实施顺序与发布条件) · [流程验收](PRD.md#4-跨页面流程验收) · [会话存储](ARCHITECTURE.md#4-存储事务与迁移) |
-| 验证状态 | macOS 15.6 arm64 的 P-A03、P-A04、P-A05、P-A10 本地部分、配置迁移恢复及 H08／P-A11 通过。[M2 结项复验](#m2-local-closure) · [M1 双架构合并证据](M1_VALIDATION.md#m1-installation) |
-| 待补测 | M1 Windows x64 安装、桌面核心路径、P-A11 和 DPAPI 为「未验证」，双平台正式结项保留待补测。M2 的 Windows x64、Intel x64 和远程 CI 同样为「未验证」 |
-| 下一步 | 核验 PR #5 最新候选、两种原生架构的安装与回归证据及 `required-checks`。合并后从 `origin/main` 开始 M3 P06 |
+| 验证状态 | `50da90e` 的两种原生 macOS 真实 DMG 安装、核心路径、原生 Keychain、H08／P-A11 和 `required-checks` 全部通过。[最终验收](#m2-merged) |
+| 待补测 | Windows x64 安装、桌面核心路径、P-A11 和 DPAPI 继续「未验证」。P08 网络及 P12 实机补测见下方 PR 验收。 |
+| 下一步 | 已核对 `origin/main` 为 `f801ce8`，从该基线接续 [M3 P06](M3_VALIDATION.md#m3-p06) |
 
 | 工作项 | 对应需求与验收 | 状态 |
 |---|---|---|
@@ -232,6 +232,8 @@ Windows x64、Intel x64 与远程 CI 对 P11 当前候选仍为「未验证」�
 
 每次本机复跑选用新的 `test-results/m2/pr5/` 子目录。CI 证据目录包含运行 ID、尝试号和目标架构。Windows x64 安装、桌面核心路径、P-A11 和 DPAPI 继续标为「未验证」，正式应用更新归 M4。[Draft PR #5](https://github.com/SYL-melody/Hadis/pull/5)
 
+Draft 创建时旧配置自动调度过 Windows 源码作业。该旧候选的 `test:mcp-platform` 启动 Electron 替身失败，未产出 Windows 验收证据。PR 范围配置生效后的候选仅调度两种原生 macOS。补测 Windows 时需要复跑系统存储和同候选源码、安装态路径，保留独立证据。[历史 Windows 日志](https://github.com/SYL-melody/Hadis/actions/runs/47874825939/job/146823752041#step:15:50)
+
 ### P08 扩展网络补测
 
 | 场景 | 当前证据与剩余条件 |
@@ -241,14 +243,14 @@ Windows x64、Intel x64 与远程 CI 对 P11 当前候选仍为「未验证」�
 | HTTP 代理 | 受控回环模型直接使用绑定的模型 URL，独立代理替身未收到 HTTP 请求。真实转发为「未验证」。当前受控进程没有接入 `httpProxy`，补测需要支持代理的独立运行配置及可记录 CONNECT／HTTP 请求的代理替身 |
 | 缓存保温及额外用量 | 用固定 Pi 策略核对当前模型无缓存 TTL、零价格，空闲保温判定为 `stop`，且目录声明流式用量为 false。真实保温请求、额外用量和费用显示为「未验证」，补测需提供可控 TTL、价格和用量的提供方替身 |
 
-本地命令为锁定 Node 执行 `node node_modules/@playwright/test/cli.js test --grep 'recovers a real provider overflow' --output test-results/m2/pr5/p08-network-first/electron`。回归报告 SHA-256 为 `280ac1e79efec489028d7d4e88e492cd2124023e27cee47350e14549f78c16e1`，另用固定 SDK 的 `getPromptCacheTtlMs` 和 `evaluateCacheWarming` 写入同目录 `cache-policy.json`。
+本地命令为锁定 Node 执行 `node node_modules/@playwright/test/cli.js test --grep 'recovers a real provider overflow' --output test-results/m2/pr5/p08-network-first/electron`。回归报告 SHA-256 为 `280ac1e79efec489028d7d4e88e492cd2124023e27cee47350e14549f78c16e1`，另用固定 SDK 的 `getPromptCacheTtlMs` 和 `evaluateCacheWarming` 写入同目录 `cache-policy.json`，SHA-256 `7f5ea6038c79a067fc729ecc4fba0c51d4060fbddd94c480c1d06b2cc1004d1a`。
 
 ### P12 原生输入法与旁白补测
 
 | 场景 | macOS 15.6 arm64 实测与剩余条件 |
 |---|---|
 | P-A07 系统拼音与组合键 | 在 `189e973` 的 m2 打包应用里通过 macOS 系统拼音键入，英文和简体中文界面分别发出 `你好` 和 `测试`。组合态及候选确认未发请求，完成选字后单独按 Return 才发送。HTTP 接收端只记两次发送，证据 `test-results/m2/pr5/p12-native/receiver.json`，SHA-256 `b4e14c91a3d04b00b7bf5cda311627ac1a076024c31fee74ed789d2af32d6223` |
-| P-A07 VoiceOver | 在系统设置启用旁白，原生辅助功能树公开消息列表、输入区、发送和 Pi 设置控件，输入区可取得焦点。已尝试旁白方向键，未能采集语音或确认旁白光标移动。完整读屏路径和 Intel 主机输入法为「未验证」，补测在目标 Mac 录制 VoiceOver 语音或字幕面板，连续验证设置、输入、发送和回复朗读。系统旁白已恢复原有关闭状态 |
+| P-A07 VoiceOver | 在系统设置启用旁白，原生辅助功能树公开消息列表、输入区、发送和 Pi 设置控件，输入区可取得焦点。已尝试旁白方向键。第二次独立运行确认系统字幕面板选项已启用，读取字幕窗口超时。完整读屏路径和 Intel 主机输入法为「未验证」，补测在目标 Mac 录制 VoiceOver 语音或字幕面板，连续验证设置、输入、发送和回复朗读。系统旁白已恢复原有关闭状态 |
 | 安装及应用更新 | DMG 安装纳入本次验收。正式更新及失败恢复按 M4 验收 |
 
 ### macOS arm64 本机安装预检
@@ -265,3 +267,32 @@ Windows x64、Intel x64 与远程 CI 对 P11 当前候选仍为「未验证」�
 ### P-A07 干净开发安装的 PTY 修复
 
 `189e973` 的 Intel 源码回归在 P-A07 终端启动处超时，其余 30 项已执行用例通过。使用独立目录执行锁定工具链的 `npm ci --offline --no-audit --no-fund`，本机复现 `node-pty` 包内 `spawn-helper` 权限为 `0644`、实际 PTY 启动报 `posix_spawnp failed.`。将原打包阶段的执行权限设置移至 `npm run build` 的 `prebuild`，覆盖从源码启动和分发构建。独立副本应用脚本后主机架构助手为 `0755`，用 PTY 启动真实子进程并以状态 `0` 退出。安装与前后对照证据见 `test-results/m2/pr5/pty-clean-repro/`。[Intel 失败日志](https://github.com/SYL-melody/Hadis/actions/runs/47875644128/job/146826700715)
+
+### 双架构 CI 尝试与本地复验
+
+此前 PR 候选 `d115b340bb07510f92fd9a35c6c2b3d33dd07f614840cd281e2c1f4b0e88e2af` 在 macOS 15.6 arm64 使用锁定工具链运行 `npm run test:e2e -- --output test-results/m2/pr5/arm64-source-d115b34/electron`，32 项通过。报告 SHA-256 `f9d8c88c8ece89b8ad434561daf9afe9a85add954648381071a63a3992df3934`。在同目录对接收端原始观测独立复核 P-A11.1、P-A11.2、P-A11.3 及重载前对照，核对初始和回传两请求中身份和各指令标记的出现次数、实际读取字节和调用 ID。`receiver-audit.json` SHA-256 `f3c374347d8e5823069e84b9434acf9154d50c9b9c1892e2f5beb2308576a640`。此前 `0a6cd75` 的 macOS arm64 单元 17 项、合约 31 项、系统安全存储 1 项和桌面 32 项通过，证据位于独立目录 `test-results/m2/pr5/arm64-source-0a6cd75/`。
+
+另在 `test-results/m2/pr5/arm64-package-d115b34/checkout/` 干净检出 `d115b34`，执行 `npm ci --offline --no-audit --no-fund`、锁定 Electron 的安装脚本、`HADIS_PACKAGE_STAGE=m2 npm run package:mac` 和 `HADIS_PACKAGE_STAGE=m2 npm run package:smoke`。macOS 15.6 (24G84) arm64 的安装、内置资源、原生 Keychain 和 16 项桌面用例通过。安装证据为同一目录组下 `m2/darwin-arm64/installed-smoke.json`，SHA-256 `3279c434dc6d9690556f11e5311978b6c5d62559c9dc5f4bceee4197a1c9a9a0`。DMG 和 ZIP 保留在该检出目录的 `release/m2/darwin-arm64/`，对应 SHA-256 分别为 `b9e988c9caf3c88392024cd1b14b64ba836b6d780b137f50733ca2903821415e` 和 `05f850b35ddf4fafe4d9f267df70571d1304961522b137f606fdf86d66e3b173`。
+
+首次 CI 尝试的 Intel `package:mac` 在制作 DMG 时因 `hdiutil` 无法卸载构建用设备而失败，`Resource busy` 发生在安装冒烟前。两个架构的源码回归已通过并上传证据。arm64 安装等待托管 runner 超过 16 分钟，首次尝试结束后保留日志和工件，使用 GitHub 的 `Re-run all jobs` 在同一候选启动第二次完整尝试。`required-checks` 要求同一尝试的全部证据。[第二次 CI](https://github.com/SYL-melody/Hadis/actions/runs/47878709413/attempts/2) · [Intel 首次打包日志](https://github.com/SYL-melody/Hadis/actions/runs/47878709413/job/146837432736)
+
+第二次尝试的双架构源码和 arm64 安装通过，三个证据归档保存在 `test-results/m2/pr5/ci-47878709413-2/`。独立复核 28 份真实 HTTP 接收端记录及其摘要，`receiver-audit.json` SHA-256 为 `8c37ec829aec88eb82549f8599c39daa2ffafa44a1afc7c9991ff432d795b2d9`。Intel 的 `package:mac` 通过，安装冒烟从挂载的 DMG 复制应用超过了 `ditto` 的 45 秒时限，被测试以 `SIGTERM` 结束，汇总检查按设计失败。`50da90e` 将复制这一步的时限调整为 150 秒，记录实际耗时，同时保留 DMG、二进制架构和安装后启动的所有要求。CI 增加带独立运行标识的失败报告归档。[Intel 安装日志](https://github.com/SYL-melody/Hadis/actions/runs/47878709413/job/146849598253)
+
+修复后 PR head 为 `50da90ef8fa023b0dce90353ad97bc09a414b3a25fa2010ee829b71918171096`，远程 `refs/pull/5/merge` 为 `97cb4e6f970cff7459a24d6a1bdbe64a6362f9f3e042d0e1f0294a9042052de9`。已运行锁定工具链的 `npm run lint`、`npm run typecheck` 和 `npm run check:traceability`，均通过。相同候选的远程结果已记录在[最终验收](#m2-merged)。
+
+本机用 `50da90e` 的测试代码对已归档的 `d115b34` arm64 DMG 复跑 `HADIS_PACKAGE_STAGE=m2 npm run package:smoke`。复制耗时 10.844 秒，16 项桌面与完整安装冒烟通过。证据和报告在 `test-results/m2/pr5/install-copy-precheck/`，本次复验沿用 `d115b34` 安装包。
+
+<a id="m2-merged"></a>
+
+### 双架构验收与合并
+
+[PR #5](https://github.com/SYL-melody/Hadis/pull/5) 的 [CI](https://github.com/SYL-melody/Hadis/actions/runs/47885269444) 第一次尝试通过全部六项检查，验证 PR head `50da90ef8fa023b0dce90353ad97bc09a414b3a25fa2010ee829b71918171096` 与实际检出 `97cb4e6f970cff7459a24d6a1bdbe64a6362f9f3e042d0e1f0294a9042052de9`。两架构均以 `HADIS_PACKAGE_STAGE=m2` 构建 DMG，并在系统 PATH 无 Node/npm 时实际安装和启动。源码各 32 项桌面用例、安装态各 16 项，P-A03 至 P-A05、P-A10 本地导出、原生 Keychain 回写备份解封及配置字节恢复、H08／P-A11 通过。适用通用检查、七项 P-A11 合约和原生系统安全存储检查通过。
+
+| 实测环境 | 安装复制 | DMG SHA-256 | ZIP SHA-256 |
+|---|---|---|---|
+| macOS 15.8.2 (24H232) arm64 | 13.114 秒 | `7721134307e38d710837d65e5b17b70162ea15815c7b62ce3458212dba831da5` | `d0583b3a054a2d4dd6ad3b148ff6c9fa4cfc124c1f092050e7eb4dca9ded6f91` |
+| macOS 15.7.9 (24G830) Intel x64，Core i7-8700B，Rosetta 为 false | 32.476 秒 | `5d738bcf4a050d5166e3583d881564edcd2040b760795b05659b732466ba03ad` | `7eac85e81a33620153107470ca874409ddff4816e34e529f1459e6dc7936e60f` |
+
+四份证据 ZIP、Playwright 报告及原始接收端记录在 `test-results/m2/pr5/ci-47885269444-1/`。使用锁定 Node 执行 `node scripts/check-ci.mjs verify test-results/m2/pr5/ci-47885269444-1/proofs` 核查候选、尝试及全部证据 SHA-256，输出在 `verify.log`。另独立复核 32 份接收端观测，确认初始与回传各含一次 Hadis 身份、当前获准的工作区指令，以及真实 Pi `read` 的调用 ID 与结果。重载替换旧标记，关闭披露及越界拒绝的反例通过。`receiver-audit.json` SHA-256 为 `3b16fa39f6ab539c48240e6f9482f72d69856028f2600ab8df550702fd873076`。
+
+GitHub 用 merge commit 合并 12 个独立提交。已从 `origin` 拉取并核对 `main` 合并 SHA `f801ce884292fbd042fc638aa7d90ce5b56f5845b47fe9b2d2a63c075c16ead8`、双父提交及候选树一致。Windows x64 与上文 P08、P12 缺少实测的项目继续按各自条款补测。[合并提交](https://github.com/SYL-melody/Hadis/commit/f801ce884292fbd042fc638aa7d90ce5b56f5845b47fe9b2d2a63c075c16ead8)

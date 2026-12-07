@@ -24,7 +24,7 @@ import { EDIT_APPROVAL_TTL_MS, type ApprovalScope, type EditProposal } from "../
 import type { FileChange } from "../../../../packages/contracts/chat.js";
 import type { ConfigScope, PiSettingsView } from "../../../../packages/contracts/pi-config.js";
 import type { PermissionAuditFilter, PermissionEvent, PermissionResult, WorkspacePermissionsView } from "../../../../packages/contracts/permissions.js";
-import { terminalCommand } from "../../../../packages/contracts/terminal.js";
+import { type PiTuiMode, terminalCommand } from "../../../../packages/contracts/terminal.js";
 import { instructionFilenames } from "../../../../packages/contracts/workspace-files.js";
 import type { WorkbenchPreferences } from "../../../../packages/contracts/workspace.js";
 import { probeCompatibility } from "../../../../packages/pi-adapter/compatibility-probe.js";
@@ -872,7 +872,7 @@ async function runApp() {
     }
   }
 
-  async function openCompatibilityTerminal(workspaceId: string): Promise<DesktopReply> {
+  async function openCompatibilityTerminal(workspaceId: string, mode: PiTuiMode = "fullscreen"): Promise<DesktopReply> {
     const workspace = engine.state.workspace;
     if (process.platform !== "darwin" || !workspace || workspace.id !== workspaceId) {
       return { ok: false, error: "The Pi compatibility terminal is unavailable for this workspace." };
@@ -887,9 +887,10 @@ async function runApp() {
     assertCurrent();
     choosing = true;
     try {
+      const layout = zh ? `Pi TUI 启动布局 ${mode}` : `Pi TUI startup layout ${mode}`;
       const allowed = await ask(
         zh ? "以 Pi 兼容模式打开终端？" : "Open a terminal in Pi compatibility mode?",
-        `${workspace.root}\n\n${zh
+        `${workspace.root}\n${layout}\n\n${zh
           ? "Pi 以本机账户权限运行，可访问此目录及账户可访问的文件并执行本机命令。此次使用独立的临时 Pi 配置。"
           : "Pi runs with your local account permissions. It can access files available to that account and run local commands. This session uses a separate, temporary Pi profile."}`,
       );
@@ -903,6 +904,7 @@ async function runApp() {
           workspace: workspace.root,
           dataDir,
           modelEndpoint,
+          mode,
           appearance: store.appearance().settings.pi,
           assertCurrent,
           publish: (event) => {
@@ -998,7 +1000,9 @@ async function runApp() {
       }
       if (request.data.action === "send" && settingsPending) throw new Error("Reload the saved Pi settings before starting a new turn.");
       if (request.data.action === "compatibilityProbe") return await compatibility(request.data.workspaceId);
-      if (request.data.action === "openCompatibilityTerminal") return await openCompatibilityTerminal(request.data.workspaceId);
+      if (request.data.action === "openCompatibilityTerminal") {
+        return await openCompatibilityTerminal(request.data.workspaceId, request.data.mode);
+      }
       if (request.data.action === "configureMcp") return await connectMcp(request.data.workspaceId);
       return await engine.send({ kind: "command", command: request.data });
     } catch (cause) {
