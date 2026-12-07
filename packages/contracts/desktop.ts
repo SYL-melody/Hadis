@@ -1,8 +1,9 @@
 import { z } from "zod";
 import { type EditApproval, editDecision } from "./approval.js";
+import { attachment, emptyQueue, type FileChange, type QueueState, type ToolActivity } from "./chat.js";
 import { type McpProfileStatus, trustedMcpSetup } from "./mcp.js";
 import type { CompatibilityTerminal } from "./terminal.js";
-import { importField, type PiImportPreview, type WorkspaceLibrary, workbenchPreferences } from "./workspace.js";
+import { importField, type PiImportPreview, queueMode, type WorkspaceLibrary, workbenchPreferences } from "./workspace.js";
 
 const meta = { v: z.literal(1), requestId: z.uuid() };
 const workspace = { workspaceId: z.uuid() };
@@ -21,6 +22,7 @@ export const desktopRequest = z.discriminatedUnion("action", [
     ...workspace,
     action: z.literal("newSession"),
     fileEdits: z.boolean().optional(),
+    temporary: z.boolean().optional(),
   }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("compatibilityProbe") }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("openCompatibilityTerminal") }),
@@ -32,7 +34,13 @@ export const desktopRequest = z.discriminatedUnion("action", [
     ...session,
     action: z.literal("send"),
     text: z.string().trim().min(1).max(32_768),
+    attachments: z.array(attachment).max(4).optional(),
   }),
+  z.strictObject({ ...meta, ...session, action: z.literal("enqueue"), runId: z.uuid(),
+    intent: z.enum(["steering", "followUp"]), text: z.string().trim().min(1).max(32_768) }),
+  z.strictObject({ ...meta, ...session, action: z.literal("clearQueue"), runId: z.uuid() }),
+  z.strictObject({ ...meta, ...session, action: z.literal("setQueueMode"), queue: z.enum(["steering", "followUp"]), mode: queueMode }),
+  z.strictObject({ ...meta, ...session, action: z.literal("undoFileChange"), changeId: z.uuid() }),
   z.strictObject({ ...meta, ...session, action: z.literal("stop"), runId: z.uuid() }),
 ]);
 
@@ -65,6 +73,7 @@ export interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   text: string;
+  thinking?: string;
 }
 
 export interface DesktopState {
@@ -72,8 +81,15 @@ export interface DesktopState {
   modelConfigured: boolean;
   workspace: WorkspaceGrant | null;
   savedSessions: { id: string; label: string }[];
-  session: { id: string; generation: number; messages: ChatMessage[]; fileEdits: boolean } | null;
+  session: { id: string; generation: number; messages: ChatMessage[]; fileEdits: boolean; temporary?: boolean } | null;
   streamingText: string;
+  streamingThinking: string;
+  queue: QueueState;
+  returnedDraft: { id: string; text: string } | null;
+  tools: ToolActivity[];
+  changes: FileChange[];
+  activity: "approval" | "retrying" | null;
+  retryCount: number;
   status: "idle" | "running" | "stopping";
   runId: string | null;
   lastRun: "completed" | "cancelled" | "failed" | null;
@@ -91,6 +107,13 @@ export function initialState(modelConfigured: boolean, mcpFixtureOffered = false
     savedSessions: [],
     session: null,
     streamingText: "",
+    streamingThinking: "",
+    queue: emptyQueue,
+    returnedDraft: null,
+    tools: [],
+    changes: [],
+    activity: null,
+    retryCount: 0,
     status: "idle",
     runId: null,
     lastRun: null,

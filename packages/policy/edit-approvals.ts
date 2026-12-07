@@ -17,16 +17,18 @@ export class EditApprovals {
 
   async wait(scope: ApprovalScope, proposal: EditProposal, signal: AbortSignal): Promise<void> {
     signal.throwIfAborted();
+    const operation = proposal.operation ?? "file.edit";
     const approval: EditApproval = {
       id: randomUUID(),
       challenge: randomUUID(),
-      operation: "file.edit",
+      ...proposal,
+      operation,
       scope,
       expiresAt: Date.now() + this.ttlMs,
       effectDigest: createHash("sha256")
         .update(
           JSON.stringify([
-            "file.edit",
+            operation,
             scope.workspaceId,
             scope.sessionId,
             scope.generation,
@@ -35,10 +37,10 @@ export class EditApprovals {
             proposal.path,
             proposal.beforeSha256,
             proposal.afterSha256,
+            proposal.creates === true,
           ]),
         )
         .digest("hex"),
-      ...proposal,
     };
     await new Promise<void>((resolve, reject) => {
       const abort = () => settle(new Error("Edit approval cancelled."));

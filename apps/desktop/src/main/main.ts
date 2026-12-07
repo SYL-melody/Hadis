@@ -107,10 +107,10 @@ async function runApp() {
     (approval, signal) => {
       const detail = [
         JSON.stringify(approval.path),
-        (zh ? "原内容 " : "Before ") + JSON.stringify(approval.before),
+        approval.creates ? (zh ? "新建文件" : "Create a file") : (zh ? "原内容 " : "Before ") + JSON.stringify(approval.before),
         (zh ? "改后内容 " : "After ") + JSON.stringify(approval.after),
       ].join("\n\n");
-      return ask(zh ? "仅批准此文件编辑一次？" : "Allow this file edit once?", detail, signal);
+      return ask(zh ? "仅批准此文件变更一次？" : "Allow this file change once?", detail, signal);
     },
     mcpEndpoint,
   );

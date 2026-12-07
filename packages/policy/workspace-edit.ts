@@ -6,6 +6,7 @@ import {
   fchmodSync,
   fstatSync,
   fsyncSync,
+  linkSync,
   lstatSync,
   openSync,
   readSync,
@@ -121,18 +122,82 @@ export interface FileEditAccess {
   signal: AbortSignal;
   approve(proposal: EditProposal, signal: AbortSignal): Promise<void>;
   assertCurrent(): void;
+  applied?(change: AppliedFileChange): void;
 }
 
-export function prepareWorkspaceEdit(root: string, input: string) {
+export interface AppliedFileChange {
+  path: string;
+  before: string | null;
+  after: string;
+  undo(): void;
+}
+
+function installBytes(target: string, bytes: Buffer, mode: number, validate: () => void, create = false): NodeIdentity {
+  validate();
+  const temporary = join(dirname(target), `.hadis-edit-${randomUUID()}.tmp`);
+  const fd = openSync(temporary, "wx", 0o600);
+  let stagedId: NodeIdentity | undefined;
+  try {
+    try {
+      stagedId = identity(fstatSync(fd, { bigint: true }));
+      writeFileSync(fd, bytes);
+      fchmodSync(fd, mode);
+      fsyncSync(fd);
+    } finally {
+      closeSync(fd);
+    }
+    if (!sameNode(stagedId, identity(lstatSync(temporary, { bigint: true })))) throw new Error(changed);
+    validate();
+    if (create) linkSync(temporary, target);
+    else renameSync(temporary, target);
+    return stagedId;
+  } finally {
+    if (stagedId) {
+      try {
+        if (sameNode(stagedId, identity(lstatSync(temporary, { bigint: true })))) unlinkSync(temporary);
+      } catch {
+        // A successful rename removes the staging path.
+      }
+    }
+  }
+}
+
+function absentTarget(root: string, target: string) {
+  const parent = dirname(target);
+  const rootId = identity(statSync(root, { bigint: true }));
+  const parentId = identity(statSync(parent, { bigint: true }));
+  const verify = () => {
+    if (realpathSync(root) !== root || realpathSync(parent) !== parent ||
+        !sameNode(rootId, identity(statSync(root, { bigint: true }))) ||
+        !sameNode(parentId, identity(statSync(parent, { bigint: true })))) throw new Error(changed);
+    try {
+      lstatSync(target);
+    } catch (error) {
+      if (error instanceof Error && "code" in error && error.code === "ENOENT") return;
+      throw error;
+    }
+    throw new Error(changed);
+  };
+  verify();
+  return verify;
+}
+
+export function prepareWorkspaceEdit(root: string, input: string, operation: "file.edit" | "file.write" = "file.edit") {
   const target = workspacePath(root, input);
-  const original = snapshot(root, target);
-  accessSync(target, constants.W_OK);
+  let original: EditSnapshot | undefined;
+  try {
+    original = snapshot(root, target);
+    accessSync(target, constants.W_OK);
+  } catch (error) {
+    if (operation !== "file.write" || !(error instanceof Error && "code" in error && error.code === "ENOENT")) throw error;
+  }
+  const validate = original ? () => assertUnchanged(original) : absentTarget(root, target);
   const path = relative(root, target);
   let used = false;
   return {
     target,
     path,
-    original: () => Buffer.from(original.content),
+    original: () => Buffer.from(original?.content ?? []),
     async commit(content: string, sourceId: string, access: FileEditAccess, signal: AbortSignal) {
       if (used) throw new Error("Edit plan already used.");
       used = true;
@@ -141,42 +206,28 @@ export function prepareWorkspaceEdit(root: string, input: string) {
       const afterSha256 = digest(bytes);
       access.assertCurrent();
       await access.approve(
-        { path, before: original.text, after, beforeSha256: original.sha256, afterSha256, sourceId },
+        { path, before: original?.text ?? "", after, beforeSha256: original?.sha256 ?? digest(Buffer.alloc(0)),
+          afterSha256, sourceId, operation, ...(original ? {} : { creates: true }) },
         signal,
       );
-      signal.throwIfAborted();
-      access.assertCurrent();
-      assertUnchanged(original);
-      const temporary = join(original.parent, `.hadis-edit-${randomUUID()}.tmp`);
-      const fd = openSync(temporary, "wx", 0o600);
-      let stagedId: NodeIdentity | undefined;
-      let installed = false;
-      try {
-        try {
-          stagedId = identity(fstatSync(fd, { bigint: true }));
-          writeFileSync(fd, bytes);
-          fchmodSync(fd, original.mode);
-          fsyncSync(fd);
-        } finally {
-          closeSync(fd);
-        }
-        // The native edit tool holds its file mutation queue for this entire operation.
-        // Recheck immediately before replacing the directory entry.
+      const installed = installBytes(target, bytes, original?.mode ?? 0o600, () => {
         signal.throwIfAborted();
         access.assertCurrent();
-        if (!sameNode(stagedId, identity(lstatSync(temporary, { bigint: true })))) throw new Error(changed);
-        assertUnchanged(original);
-        renameSync(temporary, original.path);
-        installed = true;
-      } finally {
-        if (!installed && stagedId) {
-          try {
-            if (sameNode(stagedId, identity(lstatSync(temporary, { bigint: true })))) unlinkSync(temporary);
-          } catch {
-            // The file may have been removed or its directory renamed by another process.
-          }
-        }
-      }
+        validate();
+      }, !original);
+      if (!access.applied) return;
+      // The write is complete. If another process changed the file, it cannot be offered for undo.
+      let result: EditSnapshot;
+      try { result = snapshot(root, target); } catch { return; }
+      if (!sameNode(installed, result.id) || result.sha256 !== afterSha256) return;
+      access.applied({ path, before: original?.text ?? null, after, undo() {
+        const check = () => {
+          try { assertUnchanged(result); }
+          catch { throw new Error("Undo conflict: the applied version has changed."); }
+        };
+        if (original) installBytes(target, original.content, original.mode, check);
+        else { check(); unlinkSync(target); }
+      } });
     },
   };
 }

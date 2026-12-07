@@ -200,21 +200,70 @@ button:not(:disabled) {
 }
 .composer {
   display: flex;
+  flex-direction: column;
   gap: 10px;
-  align-items: end;
-  padding: 12px 26px 24px;
+  margin: 8px clamp(16px, 5vw, 72px) 20px;
+  padding: 10px 14px;
+  border: 1px solid #bfccc5;
+  border-radius: 14px;
+  background: #fffefc;
 }
 .composer textarea {
+  width: 100%;
   resize: vertical;
   min-height: 66px;
   max-height: 240px;
-  flex: 1;
-  border: 1px solid #bfc7be;
-  border-radius: 10px;
-  background: #fffefb;
-  padding: 10px 12px;
+  border: 0;
+  background: transparent;
+  padding: 8px 4px;
   color: #242927;
 }
+.composer-actions, .queues, .attachments {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.composer-actions .quiet { margin-right: auto; }
+.queues { align-items: start; }
+.queues section { flex: 1 1 150px; }
+.queues label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.queues pre, .attachments pre, .activities pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 4px 0;
+  max-height: 140px;
+  overflow: auto;
+}
+.attachments { padding: 0; margin: 0; }
+.attachments li, .activities details {
+  background: #edf3ef;
+  border-radius: 8px;
+  padding: 3px 8px;
+}
+.attachments li { display: flex; align-items: start; gap: 4px; }
+.attachments button { padding: 0 4px; }
+.activities { display: grid; gap: 5px; margin: 10px 0; }
+.activities small { color: #4a6458; }
+.activities summary, .attachments summary { cursor: pointer; }
+.file-change .before { background: #f9ebea; }
+.file-change .after { background: #e6f5e9; }
+.temporary-note { font-size: 13px; color: #536059; }
+.tail { align-self: center; }
+.command-palette {
+  position: fixed;
+  inset: 12vh 12px auto;
+  margin: auto;
+  width: min(560px, calc(100% - 24px));
+  max-height: 66vh;
+  overflow: auto;
+  border: 1px solid #bfccc5;
+  border-radius: 14px;
+  background: #fffefc;
+  box-shadow: 0 14px 40px #23393427;
+}
+.command-palette > button { display: block; width: 100%; margin-top: 6px; text-align: start; }
+.command-palette input { min-width: 0; flex: 1; }
 .primary, .composer button.primary {
   background: #234b4d;
   border-color: #234b4d;

@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { ApprovalScope, EditApproval, EditDecision } from "../../../../packages/contracts/approval.js";
 import { sameApprovalScope } from "../../../../packages/contracts/approval.js";
+import { type Attachment, emptyQueue, type FileChange } from "../../../../packages/contracts/chat.js";
 import type { DesktopRequest, DesktopState, WorkspaceGrant } from "../../../../packages/contracts/desktop.js";
 import { initialState } from "../../../../packages/contracts/desktop.js";
 import { localMcpEndpoint, type TrustedMcpSetup } from "../../../../packages/contracts/mcp.js";
@@ -9,6 +10,7 @@ import { ControlledMcpProfile } from "../../../../packages/pi-adapter/controlled
 import { PiWorkspace, type PiSession } from "../../../../packages/pi-adapter/session.js";
 import { EditApprovals } from "../../../../packages/policy/edit-approvals.js";
 import { mcpProfileDirectory } from "../../../../packages/policy/mcp-profile-key.js";
+import type { AppliedFileChange } from "../../../../packages/policy/workspace-edit.js";
 
 type ScopedRequest = Extract<DesktopRequest, { sessionId: string; generation: number }>;
 
@@ -23,6 +25,8 @@ export class WorkbenchEngine {
   private closed = false;
   private needsReload = false;
   private preferences: WorkbenchPreferences = {};
+  private readonly queueOperations = new Set<Promise<void>>();
+  private readonly undo = new Map<string, AppliedFileChange>();
   private readonly approvals: EditApprovals;
   private readonly requests = new Map<string, { digest: string; result: Promise<void> }>();
 
@@ -74,7 +78,8 @@ export class WorkbenchEngine {
       const savedSessions = await next.savedSessions();
       await this.detachWorkspace();
       this.workspace = next;
-      this.update({ workspace: grant, savedSessions, session: null, lastRun: null, error: null, mcpProfile: "disabled" });
+      this.update({ workspace: grant, savedSessions, session: null, lastRun: null, error: null, mcpProfile: "disabled",
+        queue: emptyQueue, returnedDraft: null, tools: [], changes: [], retryCount: 0 });
     });
   }
 
@@ -84,6 +89,7 @@ export class WorkbenchEngine {
     this.mcp = undefined;
     this.session = undefined;
     this.requests.clear();
+    this.undo.clear();
   }
 
   unbindWorkspace(workspaceId: string): Promise<DesktopState> {
@@ -91,7 +97,8 @@ export class WorkbenchEngine {
       this.requireWorkspace(workspaceId);
       await this.detachWorkspace();
       this.workspace = undefined;
-      this.update({ workspace: null, savedSessions: [], session: null, lastRun: null, error: null, mcpProfile: "disabled" });
+      this.update({ workspace: null, savedSessions: [], session: null, lastRun: null, error: null, mcpProfile: "disabled",
+        queue: emptyQueue, returnedDraft: null, tools: [], changes: [], retryCount: 0 });
     });
   }
 
@@ -154,8 +161,8 @@ export class WorkbenchEngine {
     return this.session;
   }
 
-  private async replaceSession(workspace: PiWorkspace, id?: string, fileEdits = false): Promise<void> {
-    const next = await workspace.open(id, fileEdits, this.mcp, this.preferences);
+  private async replaceSession(workspace: PiWorkspace, id?: string, fileEdits = false, temporary = false): Promise<void> {
+    const next = await workspace.open({ sessionId: id, fileEdits, mcp: this.mcp, preferences: this.preferences, temporary });
     try {
       await this.session?.dispose();
     } catch (error) {
@@ -163,11 +170,19 @@ export class WorkbenchEngine {
       throw error;
     }
     this.session = next;
+    this.undo.clear();
     this.needsReload = false;
     this.generation += 1;
     this.update({
-      session: { id: next.id, generation: this.generation, messages: next.messages(), fileEdits },
+      session: { id: next.id, generation: this.generation, messages: next.messages(), fileEdits, temporary },
       streamingText: "",
+      streamingThinking: "",
+      queue: next.queue(),
+      returnedDraft: null,
+      tools: next.toolHistory(),
+      changes: [],
+      retryCount: 0,
+      activity: null,
       lastRun: null,
       error: null,
     });
@@ -193,23 +208,41 @@ export class WorkbenchEngine {
     return this.state;
   }
 
+  private recordChange(change: AppliedFileChange) {
+    const { path, before, after } = change;
+    const view: FileChange = { id: randomUUID(), path, before, after, undone: false };
+    const changes = [...this.state.changes.slice(-31), view];
+    for (const previous of this.undo.keys()) {
+      if (!changes.some(({ id }) => id === previous)) this.undo.delete(previous);
+    }
+    this.undo.set(view.id, change);
+    this.update({ changes });
+  }
+
+  private returnQueue(session: PiSession, id: string) {
+    const pending = session.clearQueue();
+    const text = [...pending.steering, ...pending.followUp].join("\n\n");
+    this.update({ queue: session.queue(), ...(text ? { returnedDraft: { id, text } } : {}) });
+  }
+
   private send(request: Extract<DesktopRequest, { action: "send" }>): DesktopState {
     this.requireIdle();
     const session = this.requireSession(request);
     if (this.needsReload) throw new Error("Reload the workspace resources before sending another message.");
+    session.checkAttachments(request.attachments ?? []);
     const run = {
       id: randomUUID(),
       abort: new AbortController(),
       done: undefined as Promise<void> | undefined,
     };
     this.running = run;
-    this.update({ status: "running", runId: run.id, lastRun: null, error: null, streamingText: "" });
+    this.update({ status: "running", runId: run.id, lastRun: null, error: null, streamingText: "", streamingThinking: "", retryCount: 0, activity: null });
     run.done = this.finishTurn(session, request.text, run, {
       workspaceId: request.workspaceId,
       sessionId: request.sessionId,
       generation: request.generation,
       runId: run.id,
-    });
+    }, request.attachments);
     return this.state;
   }
 
@@ -218,6 +251,7 @@ export class WorkbenchEngine {
     text: string,
     run: NonNullable<WorkbenchEngine["running"]>,
     scope: ApprovalScope,
+    attachments: Attachment[] | undefined,
   ) {
     let lastRun: DesktopState["lastRun"] = "failed";
     let error: string | null = null;
@@ -230,28 +264,46 @@ export class WorkbenchEngine {
           const view = this.state.session;
           if (this.running !== run || !view) return;
           if (event.type === "delta" && !run.abort.signal.aborted) {
-            this.update({ streamingText: event.text });
+            this.update({ streamingText: event.text, streamingThinking: event.thinking ?? "" });
           } else if (event.type === "messageEnd") {
             this.update({
               session: { ...view, messages: [...view.messages, event.message] },
               streamingText: "",
+              streamingThinking: "",
             });
+          } else if (event.type === "queue") {
+            this.update({ queue: session.queue() });
+          } else if (event.type === "retry" && !run.abort.signal.aborted) {
+            this.update({ retryCount: event.attempt, activity: event.active ? "retrying" : null, streamingText: "", streamingThinking: "" });
+          } else if (event.type === "tool") {
+            const existing = this.state.tools.find(({ id }) => id === event.activity.id);
+            const next = { ...existing, ...event.activity };
+            const tools = existing ? this.state.tools.map((item) => item.id === next.id ? next : item) : [...this.state.tools, next];
+            this.update({ tools });
           }
         },
         {
           signal: run.abort.signal,
-          approve: (proposal, signal) => this.approvals.wait(scope, proposal, signal),
+          approve: async (proposal, signal) => {
+            this.update({ activity: "approval" });
+            try { await this.approvals.wait(scope, proposal, signal); }
+            finally { if (this.running === run) this.update({ activity: null }); }
+          },
+          applied: (change) => this.recordChange(change),
           assertCurrent: () => {
             if (!sameApprovalScope(scope, this.approvalScope()))
               throw new Error("Edit approval scope changed.");
           },
         },
+        attachments,
       );
       if (this.workspace) savedSessions = await this.workspace.savedSessions();
     } catch (cause) {
       lastRun = run.abort.signal.aborted ? "cancelled" : "failed";
       if (lastRun === "failed") error = cause instanceof Error ? cause.message : "The turn failed.";
     } finally {
+      await Promise.allSettled(this.queueOperations);
+      if (run.abort.signal.aborted || lastRun === "failed") this.returnQueue(session, run.id);
       const view = this.state.session;
       this.running = undefined;
       this.update({
@@ -259,6 +311,9 @@ export class WorkbenchEngine {
         status: "idle",
         runId: null,
         streamingText: "",
+        streamingThinking: "",
+        activity: null,
+        queue: session.queue(),
         lastRun,
         error,
         savedSessions,
@@ -282,7 +337,7 @@ export class WorkbenchEngine {
         throw new Error("This operation requires the main process.");
       case "newSession":
         return this.exclusive(() =>
-          this.replaceSession(this.requireWorkspace(request.workspaceId), undefined, request.fileEdits),
+          this.replaceSession(this.requireWorkspace(request.workspaceId), undefined, request.fileEdits, request.temporary),
         );
       case "restoreSession":
         return this.exclusive(() =>
@@ -297,11 +352,43 @@ export class WorkbenchEngine {
         });
       case "send":
         return this.send(request);
+      case "enqueue": {
+        const session = this.requireSession(request);
+        const run = this.running;
+        if (run?.id !== request.runId || run.abort.signal.aborted) throw new Error("The requested run is no longer active.");
+        const operation = session.enqueue(request.intent, request.text);
+        this.queueOperations.add(operation);
+        try { await operation; } finally { this.queueOperations.delete(operation); }
+        return this.state;
+      }
+      case "clearQueue": {
+        const session = this.requireSession(request);
+        if (this.running?.id !== request.runId || this.running.abort.signal.aborted) throw new Error("The requested run is no longer active.");
+        await Promise.allSettled(this.queueOperations);
+        if (this.running?.id !== request.runId || this.running.abort.signal.aborted) throw new Error("The requested run is no longer active.");
+        this.returnQueue(session, request.requestId);
+        return this.state;
+      }
+      case "setQueueMode": {
+        const session = this.requireSession(request);
+        session.setQueueMode(request.queue, request.mode);
+        this.update({ queue: session.queue() });
+        return this.state;
+      }
+      case "undoFileChange":
+        return this.exclusive(async () => {
+          this.requireSession(request);
+          const change = this.undo.get(request.changeId);
+          if (!change) throw new Error("This file change can no longer be undone.");
+          change.undo();
+          this.undo.delete(request.changeId);
+          this.update({ changes: this.state.changes.map((item) => item.id === request.changeId ? { ...item, undone: true } : item) });
+        });
       case "stop": {
         this.requireSession(request);
         if (this.running?.id !== request.runId) throw new Error("The requested run is no longer active.");
         this.running.abort.abort();
-        this.update({ status: "stopping", streamingText: "" });
+        this.update({ status: "stopping", streamingText: "", streamingThinking: "", activity: null });
         return this.state;
       }
     }

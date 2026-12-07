@@ -6,12 +6,12 @@ M1 从 `origin/main` 的 M0 合并提交 `2148644dfcf0da399a8d028aa71c896cfbf4fb
 
 | 记录 | 当前值 |
 |---|---|
-| 工作项 | M1-2，P02 聊天工作台与工具审批 |
-| 分支与 HEAD | `codex/m1-workbench`，`2148644`，M1 本地开发 |
+| 工作项 | M1-3，基础 P03 会话库 |
+| 分支与 HEAD | `codex/m1-workbench`，M1-2 为上一验收提交，基线与检查见下文 |
 | 规格 | [PRD 流程验收](PRD.md#4-跨页面流程验收) · [进程边界](ARCHITECTURE.md#1-架构决定) · [身份契约](ARCHITECTURE.md#assistant-identity) |
 | 验收基线 | macOS 15.6 arm64，Node 24.23.0，npm 11.21.3，Electron 45.6.1 |
 | 待补测 | M0 的 Windows x64 新候选 P-A11、DPAPI 与安装态实测仍未验证。M1 双平台安装待本阶段候选 |
-| 下一步 | 接入 Pi 原生队列与临时会话，完成写入审批和撤销，复跑 P-A02、P-A03 和 P-A11 |
+| 下一步 | 给当前工作区提供持久会话的查找与恢复入口，验证普通会话与临时会话重启后的差异 |
 | 更新 | 2026-12-07（Asia/Shanghai） |
 
 ## 实施顺序
@@ -19,8 +19,8 @@ M1 从 `origin/main` 的 M0 合并提交 `2148644dfcf0da399a8d028aa71c896cfbf4fb
 | 工作项 | 关联 | 独立验收 | 状态 |
 |---|---|---|---|
 | M1-1 工作区和首次启动 | P01、H01–H03 | 选取与恢复最近目录、重定位和移出、独立读与披露授权、安全配置导入预览、未连接时保留草稿 | macOS arm64 本地通过 |
-| M1-2 聊天工作台与审批 | P02、F05–F10、F13、F14、F20、H02、H08、P-A02、P-A03 | 流式与最终校正、临时会话、steering/follow-up、重试停止与重连、附件、读写审批和撤销的核心路径 | 进行中 |
-| M1-3 基础会话库 | P03、F31、P-A01、P-A11 | 从 Pi JSONL 查找、搜索和恢复归属当前工作区的会话，普通与临时会话跨重启有实测 | 待办 |
+| M1-2 聊天工作台与审批 | P02、F05–F10、F13、F14、F20、H02、H08、P-A02、P-A03 | 流式与最终校正、临时会话、steering/follow-up、重试停止与重连、附件、读写审批和撤销的核心路径 | macOS arm64 核心路径通过 |
+| M1-3 基础会话库 | P03、F31、P-A01、P-A11 | 从 Pi JSONL 查找、搜索和恢复归属当前工作区的会话，普通与临时会话跨重启有实测 | 进行中 |
 | M1-4 模型连接和选择 | P07、F25、H06、P-A01 | 连接 Fake Provider 或配置模型，选择模型与思考级别，凭据状态隔离，恢复和失败保留原配置 | 待办 |
 | M1 结项 | P-A01 至 P-A03、H08／P-A11 | 核对核心路径和 macOS／Windows 内部安装，逐环境记录实际候选和证据 | 未验证 |
 
@@ -31,3 +31,18 @@ M1 从 `origin/main` 的 M0 合并提交 `2148644dfcf0da399a8d028aa71c896cfbf4fb
 macOS 15.6 arm64 上从 `2148644` 验证 P01 修改，使用锁定工具链。`lint`、`typecheck`、`check:upstream`、`check:config`、`check:traceability` 均通过，`test:unit` 12 项、`test:contracts` 21 项、`test:e2e` 8 项全部通过。首次桌面跑查到测试定位器错误，修正后复跑全套。记录在 `test-results/m1/p01/logs/`。[P01 桌面用例](../tests/e2e/m1-workspace.spec.ts)
 
 主进程 SQLite 维护最近目录及安全设置。重启后可从最近目录重新授权，校验目录身份，支持重定位与移除索引。移除后原工作区文件仍可读。配置导入核对来源和设置修订，仅应用用户选择的白名单字段。测试验证源文件版本变化被拒绝、合成凭据未进入 SQLite、隐去的配置留在原文件。本轮复验 P-A11 七项合约和三项桌面场景，接收端证据在 `test-results/m1/p01/pa11/`。Windows 未验证。
+
+## M1-2 本地验收
+
+候选为 `codex/m1-workbench` 的 M1-2 工作树，在 `a440727` 上验证。系统为 macOS 15.6 (24G84) arm64，使用 Node 24.23.0、npm 11.21.3 与 Electron 45.6.1。
+
+| 验收 | 实测与证据 |
+|---|---|
+| P-A02 | Pi 的队列先送 steering、再送 follow-up。对 follow-up 返回 overloaded 并观察到一次重试，HTTP 接收端的两次投递共享同一条历史。刷新 Renderer 后可重新取得队列及工具结果。停止后可取回排队文本，迟到分片未进入新的运行或请求。 |
+| P-A03 | 在批准对话框期间外部修改后，旧预览失效。拒绝保持磁盘原样，批准只应用预览字节。撤销恢复获批前内容，出现外部写入时报告冲突并保留外部字节。新建文件后可以撤销。持续保留 M0-3 的外部并发风险记录。 |
+| F20 | 用真实文件选择控件预览 UTF-8 文本。文本模型对图片在请求发出前拒绝，草稿仍可编辑。移除图片后由模型接收实际文本。支持图片的模型与级别选择由 M1-4 验证。 |
+| H08／P-A11 | 合约 1–7、桌面 1–3 通过。模型接收端核对初始与回传请求的 Hadis 身份、当前已授权指令和使用同一调用 ID 的真实 Pi `read`，重载时核对新旧标记。 |
+
+`npm run lint`、`typecheck`、`check:upstream`、`check:config`、`check:traceability` 通过。`npm run test:unit` 通过 12 项，`npm run test:contracts` 通过 21 项，`npm run test:e2e -- --output test-results/m1/p02/e2e` 通过 11 项。首次桌面聚焦运行发现两处对模型消息格式的断言错误，按 OpenAI 内容数组格式修正后复跑全套。检验日志、Playwright 报告、用例观测和 P-A11 HTTP 证据在 `test-results/m1/p02/`。[桌面用例](../tests/e2e/m1-chat.spec.ts)
+
+Windows x64 未验证。使用对应环境、M1 候选和相同的合成服务重跑桌面与合约检查，并保留接收端输出。本轮没有 Windows CI 或安装态实测。

@@ -1,4 +1,4 @@
-import { type FormEvent, useCallback, useEffect, useState } from "react";
+import { type FormEvent, lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import type {
   CompatibilityProbe,
@@ -7,10 +7,13 @@ import type {
   DesktopState,
 } from "../../../../packages/contracts/desktop.js";
 import type { CompatibilityTerminal } from "../../../../packages/contracts/terminal.js";
+import type { Attachment } from "../../../../packages/contracts/chat.js";
 import type { PiImportPreview, WorkspaceLibrary as Library } from "../../../../packages/contracts/workspace.js";
-import { CompatibilityTerminalPane } from "./compatibility-terminal.js";
+import { ActivityPanel, Queues, stageAttachment } from "./chat-controls.js";
 import { ImportEntry, ImportReview, WorkspaceLibrary } from "./workspace-library.js";
 import "./style.css";
+
+const CompatibilityTerminalPane = lazy(async () => ({ default: (await import("./compatibility-terminal.js")).CompatibilityTerminalPane }));
 
 declare global {
   interface Window {
@@ -94,10 +97,24 @@ function App() {
   const [importPreview, setImportPreview] = useState<PiImportPreview>();
   const [saved, setSaved] = useState("");
   const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [files, setFiles] = useState<Record<string, { id: string; attachment: Attachment }[]>>({});
+  const returned = useRef<string>(undefined);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const messages = useRef<HTMLElement>(null);
+  const [followTail, setFollowTail] = useState(true);
+  const observeMessages = useCallback((body: HTMLDivElement | null) => {
+    if (!followTail || !body?.parentElement) return;
+    const container = body.parentElement;
+    const observer = new ResizeObserver(() => { container.scrollTop = container.scrollHeight; });
+    observer.observe(body);
+    return () => observer.disconnect();
+  }, [followTail]);
   const [error, setError] = useState("");
   const [waiting, setWaiting] = useState(false);
   const [compat, setCompat] = useState<CompatibilityProbe>();
   const [terminal, setTerminal] = useState<CompatibilityTerminal>();
+  const [palette, setPalette] = useState<string>();
+  const paletteInput = useRef<HTMLInputElement>(null);
 
   const apply = useCallback((next: DesktopState) => {
     setState((current) => (!current || next.revision > current.revision ? next : current));
@@ -115,6 +132,39 @@ function App() {
     );
     return () => { unsubscribeTerminal(); unsubscribe(); };
   }, [apply]);
+
+  useEffect(() => {
+    const key = (event: KeyboardEvent) => {
+      if (event.isComposing) return;
+      if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
+        event.preventDefault();
+        setPalette("");
+      } else if (event.key === "Escape") setPalette(undefined);
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, []);
+
+  const paletteOpen = palette !== undefined;
+  useEffect(() => { if (paletteOpen) paletteInput.current?.focus(); }, [paletteOpen]);
+
+  const temporaryKey = state?.session?.temporary ? state.session.id : undefined;
+  const draftKey = temporaryKey ?? state?.workspace?.id ?? "";
+  useEffect(() => () => {
+    if (!temporaryKey) return;
+    setDrafts(({ [temporaryKey]: _draft, ...remaining }) => remaining);
+    setFiles(({ [temporaryKey]: _files, ...remaining }) => remaining);
+  }, [temporaryKey]);
+
+  const returnedDraft = state?.returnedDraft;
+  useEffect(() => {
+    if (!returnedDraft || returned.current === returnedDraft.id) return;
+    returned.current = returnedDraft.id;
+    setDrafts((previous) => ({
+      ...previous,
+      [draftKey]: [previous[draftKey], returnedDraft.text].filter(Boolean).join("\n\n"),
+    }));
+  }, [draftKey, returnedDraft]);
 
   async function invoke(action: DesktopAction) {
     setError("");
@@ -145,9 +195,9 @@ function App() {
     );
   const workspace = state.workspace;
   const session = state.session;
-  const draftKey = workspace?.id ?? "";
   const text = drafts[draftKey] ?? "";
   const setText = (value: string) => setDrafts((previous) => ({ ...previous, [draftKey]: value }));
+  const attachments = files[draftKey] ?? [];
   const idle = state.status === "idle" && !waiting && !terminal;
   const canRun = idle && state.modelConfigured;
   const selected =
@@ -163,8 +213,41 @@ function App() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (scope && text.trim() && canRun && (await invoke({ ...scope, action: "send", text }))) setText("");
+    if (!scope || !text.trim() || !canRun) return;
+    if (await invoke({ ...scope, action: "send", text, attachments: attachments.map(({ attachment }) => attachment) })) {
+      setText("");
+      setFiles((previous) => ({ ...previous, [draftKey]: [] }));
+    }
   }
+
+  async function addFiles(incoming: FileList | File[]) {
+    if (!workspace || terminal) return;
+    const selected = [...incoming];
+    if (selected.length + attachments.length > 4) { setError(zh ? "每条消息最多四个附件。" : "Attach up to four files per message."); return; }
+    try {
+      const staged = await Promise.all(selected.map(async (file) => ({
+        id: crypto.randomUUID(),
+        attachment: await stageAttachment(file),
+      })));
+      setFiles((previous) => ({ ...previous, [draftKey]: [...(previous[draftKey] ?? []), ...staged].slice(0, 4) }));
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
+    }
+  }
+
+  async function queue(intent: "steering" | "followUp") {
+    if (!scope || !state?.runId || !text.trim() || attachments.length) return;
+    if (await invoke({ action: "enqueue", ...scope, runId: state.runId, intent, text })) setText("");
+  }
+
+  const commands: { label: string; action: DesktopAction }[] = [];
+  if (idle) commands.push({ label: copy.choose, action: { action: "pickWorkspace" } });
+  if (workspace && canRun) commands.push(
+    { label: copy.newSession, action: { action: "newSession", workspaceId: workspace.id } },
+    { label: zh ? "临时会话" : "Temporary session", action: { action: "newSession", workspaceId: workspace.id, temporary: true } },
+  );
+  if (scope && canRun) commands.push({ label: copy.reload, action: { action: "reloadResources", ...scope } });
+  if (scope && state.runId && state.status === "running") commands.push({ label: copy.stop, action: { action: "stop", ...scope, runId: state.runId } });
 
   return (
     <div className="workbench">
@@ -206,6 +289,9 @@ function App() {
             >
               {copy.newSession}
             </button>
+            <button data-testid="new-temporary" type="button" disabled={!canRun} onClick={() => {
+              void invoke({ action: "newSession", workspaceId: workspace.id, temporary: true });
+            }}>{zh ? "临时会话" : "Temporary session"}</button>
             <button
               data-testid="new-edit"
               type="button"
@@ -287,8 +373,10 @@ function App() {
         )}
       </aside>
       {terminal ? (
-        <CompatibilityTerminalPane connection={terminal} label={copy.terminal} closeLabel={copy.closeTerminal}
-          exitLabel={copy.terminalExit} onClose={() => setTerminal(undefined)} />
+        <Suspense fallback={<main className="startup">{copy.waiting}</main>}>
+          <CompatibilityTerminalPane connection={terminal} label={copy.terminal} closeLabel={copy.closeTerminal}
+            exitLabel={copy.terminalExit} onClose={() => setTerminal(undefined)} />
+        </Suspense>
       ) : <main className="conversation">
         <header className="conversation-header">
           <span
@@ -297,11 +385,16 @@ function App() {
             data-phase={state.status}
             data-result={state.lastRun ?? ""}
             data-session-id={session?.id}
+            data-activity={state.activity ?? ""}
+            data-retries={state.retryCount}
           >
-            {state.status === "idle" && (state.lastRun === "cancelled" || state.lastRun === "failed")
+            {state.activity === "retrying" ? (zh ? "正在重试" : "Retrying")
+              : state.activity === "approval" ? (zh ? "等待审批" : "Waiting for approval")
+              : state.status === "idle" && (state.lastRun === "cancelled" || state.lastRun === "failed")
               ? copy[state.lastRun]
               : copy[state.status]}
           </span>
+          <button type="button" className="quiet" onClick={() => setPalette("")}>{zh ? "命令" : "Commands"}</button>
           {scope && (
             <button
               data-testid="reload"
@@ -315,24 +408,38 @@ function App() {
             </button>
           )}
         </header>
-        <section className="messages" aria-live="polite" aria-label={copy.message}>
+        <section className="messages" ref={messages} onScroll={(event) => {
+          const panel = event.currentTarget;
+          setFollowTail(panel.scrollHeight - panel.scrollTop - panel.clientHeight < 48);
+        }} aria-live="polite" aria-label={copy.message}>
           {!workspace && <p className="empty">{copy.absentWorkspace}</p>}
           {workspace && !session && (
             <p className="empty">{state.modelConfigured ? copy.absentSession : copy.absentModel}</p>
           )}
+          <div ref={observeMessages}>
+          {session?.temporary && <p className="temporary-note" data-testid="temporary-note">
+            {zh ? "临时会话仅在内存中保留。工作区变更及模型服务可能留有记录。" : "This session stays in memory. File changes and model service activity can persist."}
+          </p>}
           {session?.messages.map((message) => (
             <article className={["message", message.role].join(" ")} key={message.id} data-testid="message">
               <strong>{message.role === "user" ? copy.you : "Hadis"}</strong>
+              {message.thinking && <details><summary>{zh ? "思考" : "Thinking"}</summary><p>{message.thinking}</p></details>}
               <p>{message.text}</p>
             </article>
           ))}
-          {state.streamingText && (
+          {(state.streamingText || state.streamingThinking) && (
             <article className="message assistant" data-testid="stream">
               <strong>Hadis</strong>
+              {state.streamingThinking && <details><summary>{zh ? "思考" : "Thinking"}</summary><p>{state.streamingThinking}</p></details>}
               <p>{state.streamingText}</p>
             </article>
           )}
+          <ActivityPanel tools={state.tools} changes={state.changes} zh={zh} canUndo={Boolean(scope) && idle} undo={(changeId) => {
+            if (scope) void invoke({ action: "undoFileChange", ...scope, changeId });
+          }} />
+          </div>
         </section>
+        {!followTail && <button className="tail" type="button" onClick={() => setFollowTail(true)}>{zh ? "回到底部" : "Back to bottom"}</button>}
         {importPreview && <ImportReview key={importPreview.id} preview={importPreview} zh={zh} idle={idle} invoke={invoke} close={() => setImportPreview(undefined)} />}
         {(error || state.error) && (
           <p role="alert" className="error">
@@ -344,7 +451,35 @@ function App() {
           onSubmit={(event) => {
             void submit(event);
           }}
+          onDragOver={(event) => event.preventDefault()}
+          onDrop={(event) => { event.preventDefault(); void addFiles(event.dataTransfer.files); }}
         >
+          {scope && state.runId && state.status === "running" && <Queues queue={state.queue} zh={zh} clear={() => {
+            if (state.runId) void invoke({ ...scope, runId: state.runId, action: "clearQueue" });
+          }} change={(queue, mode) => { void invoke({ ...scope, action: "setQueueMode", queue, mode }); }} />}
+          {(state.lastRun === "failed" || state.lastRun === "cancelled") && !text && session?.messages.some(({ role }) => role === "user") && (
+            <button type="button" onClick={() => setText(session.messages.findLast(({ role }) => role === "user")?.text ?? "")}>
+              {zh ? "编辑后重发" : "Edit and resend"}
+            </button>
+          )}
+          <input ref={fileInput} type="file" data-testid="attachment-input" hidden multiple onChange={({ target }) => {
+            if (target.files) void addFiles(target.files);
+            target.value = "";
+          }} />
+          {attachments.length > 0 && <ul className="attachments" aria-label={zh ? "附件" : "Attachments"}>
+            {attachments.map(({ id, attachment }) => <li key={id}>
+              <details>
+                <summary>{attachment.name}</summary>
+                {attachment.kind === "image" ? (
+                  <span>{attachment.mimeType}</span>
+                ) : (
+                  <pre>{attachment.text}</pre>
+                )}
+              </details><button type="button" aria-label={`${zh ? "移除" : "Remove"} ${attachment.name}`} onClick={() => {
+                setFiles((previous) => ({ ...previous, [draftKey]: (previous[draftKey] ?? []).filter((item) => item.id !== id) }));
+              }}>×</button>
+            </li>)}
+          </ul>}
           <textarea
             aria-label={copy.message}
             data-testid="prompt"
@@ -353,8 +488,28 @@ function App() {
             maxLength={32768}
             disabled={!workspace || Boolean(terminal)}
             onChange={(event) => setText(event.target.value)}
+            onPaste={(event) => { if (event.clipboardData.files.length) { event.preventDefault(); void addFiles(event.clipboardData.files); } }}
+            onKeyDown={(event) => {
+              if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+              if (event.key === "Enter" && !event.shiftKey && canRun) {
+                event.preventDefault();
+                event.currentTarget.form?.requestSubmit();
+              } else if (event.key === "/" && !text) { event.preventDefault(); setPalette(""); }
+              else if (event.key === "@" && !text) { event.preventDefault(); fileInput.current?.click(); }
+            }}
           />
+          <div className="composer-actions">
+          <button type="button" className="quiet" disabled={!workspace} onClick={() => fileInput.current?.click()}>
+            {zh ? "添加附件" : "Attach file"}
+          </button>
           {scope && state.runId && state.status !== "idle" ? (
+            <>
+            <button type="button" data-testid="steer" disabled={!text.trim() || waiting || state.status === "stopping" || attachments.length > 0} onClick={() => void queue("steering")}>
+              {zh ? "插入当前轮" : "Steer"}
+            </button>
+            <button type="button" data-testid="follow-up" disabled={!text.trim() || waiting || state.status === "stopping" || attachments.length > 0} onClick={() => void queue("followUp")}>
+              {zh ? "整轮后发送" : "Follow up"}
+            </button>
             <button
               type="button"
               className="primary"
@@ -366,6 +521,7 @@ function App() {
             >
               {copy.stop}
             </button>
+            </>
           ) : (
             <button
               type="submit"
@@ -376,7 +532,15 @@ function App() {
               {copy.send}
             </button>
           )}
+          </div>
         </form>
+        {palette !== undefined && <dialog open className="command-palette" aria-label={zh ? "命令面板" : "Command palette"}>
+          <div className="action-row"><input ref={paletteInput} aria-label={zh ? "搜索命令" : "Search commands"} value={palette}
+            onChange={({ target }) => setPalette(target.value)} /><button type="button" onClick={() => setPalette(undefined)}>{zh ? "关闭" : "Close"}</button></div>
+          {commands.filter(({ label }) => label.toLowerCase().includes(palette.toLowerCase())).map(({ label, action }) => (
+            <button type="button" key={label} onClick={() => { setPalette(undefined); void invoke(action); }}>{label}</button>
+          ))}
+        </dialog>}
       </main>}
     </div>
   );
