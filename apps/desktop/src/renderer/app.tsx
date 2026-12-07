@@ -7,7 +7,9 @@ import type {
   DesktopState,
 } from "../../../../packages/contracts/desktop.js";
 import type { CompatibilityTerminal } from "../../../../packages/contracts/terminal.js";
+import type { PiImportPreview, WorkspaceLibrary as Library } from "../../../../packages/contracts/workspace.js";
 import { CompatibilityTerminalPane } from "./compatibility-terminal.js";
+import { ImportEntry, ImportReview, WorkspaceLibrary } from "./workspace-library.js";
 import "./style.css";
 
 declare global {
@@ -49,7 +51,7 @@ const copy = zh
       waiting: "正在启动 Hadis",
       absentWorkspace: "请选择工作区。",
       absentSession: "新建会话或恢复已有会话。",
-      absentModel: "请用 HADIS_MODEL_URL 配置本地测试模型后重启。",
+      absentModel: "尚未连接模型。可以先起草消息。",
     }
   : {
       workspace: "Workspace",
@@ -82,14 +84,16 @@ const copy = zh
       waiting: "Starting Hadis",
       absentWorkspace: "Choose a workspace to get started.",
       absentSession: "Start a new session or restore a saved one.",
-      absentModel: "Set HADIS_MODEL_URL to a local test model endpoint and restart.",
+      absentModel: "No model is connected. You can draft a message now.",
     };
 document.documentElement.lang = zh ? "zh-CN" : "en";
 
 function App() {
   const [state, setState] = useState<DesktopState>();
+  const [library, setLibrary] = useState<Library>();
+  const [importPreview, setImportPreview] = useState<PiImportPreview>();
   const [saved, setSaved] = useState("");
-  const [text, setText] = useState("");
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
   const [waiting, setWaiting] = useState(false);
   const [compat, setCompat] = useState<CompatibilityProbe>();
@@ -104,7 +108,7 @@ function App() {
     const unsubscribeTerminal = window.hadis.subscribeCompatibilityTerminal(setTerminal);
     void window.hadis.invoke({ action: "snapshot" }).then(
       (reply) => {
-        if (reply.ok) apply(reply.state);
+        if (reply.ok) { apply(reply.state); if (reply.library) setLibrary(reply.library); }
         else setError(reply.error);
       },
       (reason: unknown) => setError(String(reason)),
@@ -120,6 +124,8 @@ function App() {
       const reply = await window.hadis.invoke(action);
       if (reply.ok) {
         apply(reply.state);
+        if (reply.library) setLibrary(reply.library);
+        if (action.action === "previewPiImport") setImportPreview(reply.importPreview);
         if (reply.compatibility) setCompat(reply.compatibility);
       } else setError(reply.error);
       return reply.ok;
@@ -139,6 +145,9 @@ function App() {
     );
   const workspace = state.workspace;
   const session = state.session;
+  const draftKey = workspace?.id ?? "";
+  const text = drafts[draftKey] ?? "";
+  const setText = (value: string) => setDrafts((previous) => ({ ...previous, [draftKey]: value }));
   const idle = state.status === "idle" && !waiting && !terminal;
   const canRun = idle && state.modelConfigured;
   const selected =
@@ -160,7 +169,7 @@ function App() {
   return (
     <div className="workbench">
       <aside className="workspace-pane" aria-label={copy.workspace}>
-        <h1>Hadis</h1>
+        <div className="brand"><span aria-hidden="true">H</span><h1>Hadis</h1></div>
         <button
           data-testid="pick"
           type="button"
@@ -171,6 +180,8 @@ function App() {
         >
           {copy.choose}
         </button>
+        <WorkspaceLibrary library={library} zh={zh} idle={idle} invoke={invoke} />
+        <ImportEntry zh={zh} idle={idle} invoke={invoke} />
         {workspace && (
           <p className="workspace-path" data-testid="workspace" title={workspace.root}>
             {workspace.root}
@@ -178,6 +189,13 @@ function App() {
         )}
         {workspace && (
           <div className="session-actions">
+            <details className="workspace-access">
+              <summary>{zh ? "工作区权限" : "Workspace permissions"}</summary>
+              <small>{workspace.readFiles ? (zh ? "允许读取" : "Read allowed") : (zh ? "已禁止读取" : "Read denied")}</small>
+              <small>{workspace.discloseInstructions ? (zh ? "允许发送指令" : "Instruction disclosure allowed") : (zh ? "已禁止发送指令" : "Instruction disclosure denied")}</small>
+              <small>{zh ? "写入需逐次审批" : "Each write requires approval"}</small>
+              {(library?.resources.length ?? 0) > 0 && <ul>{library?.resources.map((path) => <li key={path}><code>{path}</code></li>)}</ul>}
+            </details>
             <button
               data-testid="new"
               type="button"
@@ -315,6 +333,7 @@ function App() {
             </article>
           )}
         </section>
+        {importPreview && <ImportReview key={importPreview.id} preview={importPreview} zh={zh} idle={idle} invoke={invoke} close={() => setImportPreview(undefined)} />}
         {(error || state.error) && (
           <p role="alert" className="error">
             {error || state.error}
@@ -332,7 +351,7 @@ function App() {
             placeholder={copy.message}
             value={text}
             maxLength={32768}
-            disabled={!scope || !canRun}
+            disabled={!workspace || Boolean(terminal)}
             onChange={(event) => setText(event.target.value)}
           />
           {scope && state.runId && state.status !== "idle" ? (

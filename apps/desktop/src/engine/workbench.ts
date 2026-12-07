@@ -4,6 +4,7 @@ import { sameApprovalScope } from "../../../../packages/contracts/approval.js";
 import type { DesktopRequest, DesktopState, WorkspaceGrant } from "../../../../packages/contracts/desktop.js";
 import { initialState } from "../../../../packages/contracts/desktop.js";
 import { localMcpEndpoint, type TrustedMcpSetup } from "../../../../packages/contracts/mcp.js";
+import type { WorkbenchPreferences } from "../../../../packages/contracts/workspace.js";
 import { ControlledMcpProfile } from "../../../../packages/pi-adapter/controlled-mcp.js";
 import { PiWorkspace, type PiSession } from "../../../../packages/pi-adapter/session.js";
 import { EditApprovals } from "../../../../packages/policy/edit-approvals.js";
@@ -21,6 +22,7 @@ export class WorkbenchEngine {
   private generation = 0;
   private closed = false;
   private needsReload = false;
+  private preferences: WorkbenchPreferences = {};
   private readonly approvals: EditApprovals;
   private readonly requests = new Map<string, { digest: string; result: Promise<void> }>();
 
@@ -70,14 +72,31 @@ export class WorkbenchEngine {
     return this.exclusive(async () => {
       const next = await PiWorkspace.bind(grant, this.dataDir, this.endpoint);
       const savedSessions = await next.savedSessions();
-      await this.session?.dispose();
-      this.mcp?.close();
-      this.mcp = undefined;
-      this.session = undefined;
+      await this.detachWorkspace();
       this.workspace = next;
-      this.requests.clear();
       this.update({ workspace: grant, savedSessions, session: null, lastRun: null, error: null, mcpProfile: "disabled" });
     });
+  }
+
+  private async detachWorkspace() {
+    await this.session?.dispose();
+    this.mcp?.close();
+    this.mcp = undefined;
+    this.session = undefined;
+    this.requests.clear();
+  }
+
+  unbindWorkspace(workspaceId: string): Promise<DesktopState> {
+    return this.exclusive(async () => {
+      this.requireWorkspace(workspaceId);
+      await this.detachWorkspace();
+      this.workspace = undefined;
+      this.update({ workspace: null, savedSessions: [], session: null, lastRun: null, error: null, mcpProfile: "disabled" });
+    });
+  }
+
+  setPreferences(settings: WorkbenchPreferences): Promise<DesktopState> {
+    return this.exclusive(async () => { this.preferences = settings; });
   }
 
   private requireMcpSetup(workspaceId: string): PiWorkspace {
@@ -136,7 +155,7 @@ export class WorkbenchEngine {
   }
 
   private async replaceSession(workspace: PiWorkspace, id?: string, fileEdits = false): Promise<void> {
-    const next = await workspace.open(id, fileEdits, this.mcp);
+    const next = await workspace.open(id, fileEdits, this.mcp, this.preferences);
     try {
       await this.session?.dispose();
     } catch (error) {
@@ -252,6 +271,11 @@ export class WorkbenchEngine {
       case "snapshot":
         return this.state;
       case "pickWorkspace":
+      case "openRecentWorkspace":
+      case "relocateWorkspace":
+      case "removeWorkspace":
+      case "previewPiImport":
+      case "commitPiImport":
       case "compatibilityProbe":
       case "openCompatibilityTerminal":
       case "configureMcp":

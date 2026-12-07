@@ -2,6 +2,7 @@ import { z } from "zod";
 import { type EditApproval, editDecision } from "./approval.js";
 import { type McpProfileStatus, trustedMcpSetup } from "./mcp.js";
 import type { CompatibilityTerminal } from "./terminal.js";
+import { importField, type PiImportPreview, type WorkspaceLibrary, workbenchPreferences } from "./workspace.js";
 
 const meta = { v: z.literal(1), requestId: z.uuid() };
 const workspace = { workspaceId: z.uuid() };
@@ -10,6 +11,11 @@ const session = { ...workspace, sessionId: z.uuid(), generation: z.int().positiv
 export const desktopRequest = z.discriminatedUnion("action", [
   z.strictObject({ ...meta, action: z.literal("snapshot") }),
   z.strictObject({ ...meta, action: z.literal("pickWorkspace") }),
+  z.strictObject({ ...meta, ...workspace, action: z.literal("openRecentWorkspace") }),
+  z.strictObject({ ...meta, ...workspace, action: z.literal("relocateWorkspace") }),
+  z.strictObject({ ...meta, ...workspace, action: z.literal("removeWorkspace") }),
+  z.strictObject({ ...meta, action: z.literal("previewPiImport"), directory: z.boolean() }),
+  z.strictObject({ ...meta, action: z.literal("commitPiImport"), previewId: z.uuid(), fields: z.array(importField).min(1).max(7) }),
   z.strictObject({
     ...meta,
     ...workspace,
@@ -43,6 +49,8 @@ export const workspaceGrant = z.strictObject({
 
 export const engineRequest = z.discriminatedUnion("kind", [
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("bindWorkspace"), grant: workspaceGrant }),
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("unbindWorkspace"), ...workspace }),
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("preferences"), settings: workbenchPreferences }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("command"), command: desktopRequest }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("editDecision"), decision: editDecision }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("configureMcp"), setup: trustedMcpSetup }),
@@ -98,7 +106,7 @@ export type CompatibilityProbe =
   | { mode: "compatibility"; status: "completed"; piVersion: string };
 
 export type DesktopReply =
-  | { ok: true; state: DesktopState; compatibility?: CompatibilityProbe }
+  | { ok: true; state: DesktopState; compatibility?: CompatibilityProbe; library?: WorkspaceLibrary; importPreview?: PiImportPreview }
   | { ok: false; error: string };
 export type EngineMessage =
   | { v: 1; kind: "hello" }

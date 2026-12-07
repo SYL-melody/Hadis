@@ -9,6 +9,7 @@ import {
   SettingsManager,
 } from "@earendil-works/pi-coding-agent";
 import type { ChatMessage, WorkspaceGrant } from "../contracts/desktop.js";
+import type { WorkbenchPreferences } from "../contracts/workspace.js";
 import type { FileEditAccess } from "../policy/workspace-edit.js";
 import { isWithin, readAuthorizedFile, resolveAuthorizedFile } from "../policy/workspace-read.js";
 import { checkShellIsolation, unmediatedTools } from "../runner/controlled-shell.js";
@@ -159,7 +160,7 @@ export class PiWorkspace {
     return SessionManager.open(file, this.sessionDir, this.grant.root);
   }
 
-  async open(sessionId?: string, fileEdits = false, mcp?: ControlledMcpProfile): Promise<PiSession> {
+  async open(sessionId?: string, fileEdits = false, mcp?: ControlledMcpProfile, preferences: WorkbenchPreferences = {}): Promise<PiSession> {
     if (!this.endpoint)
       throw new Error("Set HADIS_MODEL_URL to a local test model endpoint and restart Hadis.");
     if (fileEdits && !this.grant.readFiles)
@@ -172,6 +173,9 @@ export class PiWorkspace {
         cacheWarming: "off",
         compaction: { enabled: false },
         retry: { enabled: false },
+        steeringMode: preferences.steeringMode,
+        followUpMode: preferences.followUpMode,
+        images: preferences.images,
       },
       { projectTrusted: false },
     );
@@ -185,7 +189,7 @@ export class PiWorkspace {
       resourceLoader: resources.loader,
       modelRuntime: runtime,
       model,
-      thinkingLevel: "off",
+      thinkingLevel: preferences.defaultThinkingLevel ?? "off",
       tools: [...(read ? ["read"] : []), ...(fileEdits ? ["edit", "codemode"] : []), ...(mcp ? mcpFixtureTools : [])],
       customTools: [
         ...(read ? [authorizedRead(this.grant)] : []),

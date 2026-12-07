@@ -6,6 +6,7 @@
 - 根据 Issue 或进度表的当前工作项明确 F/H/P ID、范围和验收。M0 标为「未开始」时从 M0-1 开始，Issue 可随后补录。
 - 浏览 [PRD](docs/PRD.md)、[架构](docs/ARCHITECTURE.md)、[功能矩阵](docs/FEATURE_MATRIX.md) 和 [配置映射](docs/CONFIG_MAPPING.md) 的相关章节。
 - 从 [M0 进度与验收](docs/M0_VALIDATION.md) 选择当前工作项，按 [M0 退出条件](docs/PRD.md#m0-exit) 和 [启动提示词](docs/M0_CODEX_PROMPT.md) 执行。P05 身份来源界面按 M2 交付，正式发布按 M4 验收。
+- M0 合并后，从 [M1 进度与验收](docs/M1_VALIDATION.md) 接续最小工作台，按 PRD 的 M1 实施顺序及退出条件验证。
 - 用固定 Pi 源码核对上游行为。真实的范围或验收变更由维护者裁定，获批后同步规格、追踪和测试。
 
 ## 任务接续

@@ -21,6 +21,8 @@ async function handle(input: unknown): Promise<void> {
     let state: ReturnType<WorkbenchEngine["snapshot"]>;
     switch (request.kind) {
       case "bindWorkspace": state = await engine.bindWorkspace(request.grant); break;
+      case "unbindWorkspace": state = await engine.unbindWorkspace(request.workspaceId); break;
+      case "preferences": state = await engine.setPreferences(request.settings); break;
       case "command": state = await engine.command(request.command); break;
       case "editDecision": state = engine.decideEdit(request.decision); break;
       case "configureMcp": state = await engine.configureMcp(request.setup); break;
