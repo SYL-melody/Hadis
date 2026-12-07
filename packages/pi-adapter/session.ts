@@ -1,11 +1,10 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { mkdir, realpath, stat } from "node:fs/promises";
 import { join } from "node:path";
 import type { ImageContent } from "@earendil-works/pi-ai/compat";
 import {
   type AgentSession,
   createAgentSession,
-  CURRENT_SESSION_VERSION,
   SessionManager,
   SettingsManager,
 } from "@earendil-works/pi-coding-agent";
@@ -13,13 +12,15 @@ import type { Attachment, QueueState, ToolActivity } from "../contracts/chat.js"
 import type { ChatMessage, WorkspaceGrant } from "../contracts/desktop.js";
 import type { WorkbenchPreferences } from "../contracts/workspace.js";
 import type { FileEditAccess } from "../policy/workspace-edit.js";
-import { isWithin, readAuthorizedFile, resolveAuthorizedFile } from "../policy/workspace-read.js";
 import { checkShellIsolation, unmediatedTools } from "../runner/controlled-shell.js";
 import { controlledEdit } from "./controlled-edit.js";
 import { controlledWrite } from "./controlled-write.js";
 import { type ControlledMcpProfile, mcpFixtureTools } from "./controlled-mcp.js";
 import { createLocalModel } from "./local-model.js";
+import { listOwnedSessions, readOwnedSession, resolveSessionLocator, workspaceSessionDirectory } from "./session-history.js";
 import { authorizedRead, workspaceResourceLoader } from "./workspace-resources.js";
+
+export { workspaceSessionDirectory } from "./session-history.js";
 
 type PiMessage = AgentSession["messages"][number];
 
@@ -57,6 +58,7 @@ export interface PiSession {
   messages(): ChatMessage[];
   toolHistory(): ToolActivity[];
   checkAttachments(attachments: Attachment[]): void;
+  nameSession(name: string): void;
   queue(): QueueState;
   enqueue(intent: "steering" | "followUp", text: string): Promise<void>;
   clearQueue(): { steering: string[]; followUp: string[] };
@@ -70,11 +72,6 @@ export interface PiSession {
   ): Promise<"completed" | "cancelled">;
   reload(): Promise<void>;
   dispose(): Promise<void>;
-}
-
-export function workspaceSessionDirectory(dataDir: string, workspace: string): string {
-  const key = createHash("sha256").update(workspace).digest("hex");
-  return join(dataDir, "sessions", key);
 }
 
 async function runTurn(
@@ -161,35 +158,17 @@ export class PiWorkspace {
     return new PiWorkspace(grant, agentDir, sessionDir, endpoint);
   }
 
-  async savedSessions() {
-    const items = await SessionManager.list(this.grant.root, this.sessionDir);
-    return items
-      .filter((item) => item.cwd === this.grant.root && isWithin(this.sessionDir, item.path))
-      .map((item) => ({ id: item.id, label: (item.name || item.firstMessage || item.id).slice(0, 120) }));
+  savedSessions() {
+    return listOwnedSessions(this.sessionDir, this.grant.root);
   }
 
-  private async sessionManager(sessionId?: string): Promise<SessionManager> {
-    if (!sessionId) return SessionManager.create(this.grant.root, this.sessionDir);
-    const file = SessionManager.findById(this.grant.root, sessionId, this.sessionDir);
-    if (!file || (await resolveAuthorizedFile(this.sessionDir, file)) !== file) {
-      throw new Error("Session not found in this workspace.");
-    }
-    // Check the header before opening. The Pi session loader can migrate older formats in place.
-    const fileStat = await stat(file);
-    if (!fileStat.isFile()) throw new Error("The saved session must be a regular file.");
-    const bytes = await readAuthorizedFile(this.sessionDir, file, 16 * 1024 * 1024);
-    const newline = bytes.indexOf(10);
-    if (newline < 0) throw new Error("The saved session has no JSONL header.");
-    const header = JSON.parse(bytes.subarray(0, newline).toString("utf8"));
-    if (
-      header.type !== "session" ||
-      header.id !== sessionId ||
-      header.cwd !== this.grant.root ||
-      header.version !== CURRENT_SESSION_VERSION
-    ) {
-      throw new Error("The saved session is not an owned Pi JSONL v3 session.");
-    }
-    return SessionManager.open(file, this.sessionDir, this.grant.root);
+  private async sessionManager(locator?: string): Promise<SessionManager> {
+    if (!locator) return SessionManager.create(this.grant.root, this.sessionDir);
+    const item = resolveSessionLocator(await this.savedSessions(), locator);
+    // Revalidate before opening since Pi can migrate an older file in place.
+    const { header } = await readOwnedSession(this.sessionDir, this.grant.root, item.path);
+    if (header.id !== item.id) throw new Error("The selected session changed before it could be opened.");
+    return SessionManager.open(item.path, this.sessionDir, this.grant.root);
   }
 
   async open({ sessionId, fileEdits = false, mcp, preferences = {}, temporary = false }: {
@@ -266,6 +245,7 @@ export class PiWorkspace {
         ? [{ id: message.toolCallId, name: message.toolName, outcome: message.isError ? "failed" : "completed", summary: toolSummary(message.content) }]
         : []),
       checkAttachments,
+      nameSession: (name) => session.setSessionName(name),
       queue: () => ({ steering: [...session.getSteeringMessages()], followUp: [...session.getFollowUpMessages()],
         steeringMode: settingsManager.getSteeringMode(), followUpMode: settingsManager.getFollowUpMode() }),
       async enqueue(intent, text) {

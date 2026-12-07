@@ -6,12 +6,12 @@ M1 从 `origin/main` 的 M0 合并提交 `2148644dfcf0da399a8d028aa71c896cfbf4fb
 
 | 记录 | 当前值 |
 |---|---|
-| 工作项 | M1-3，基础 P03 会话库 |
-| 分支与 HEAD | `codex/m1-workbench`，M1-2 为上一验收提交，基线与检查见下文 |
+| 工作项 | M1-4，P07 模型连接与选择 |
+| 分支与 HEAD | `codex/m1-workbench`，M1-3 为上一验收提交，基线与检查见下文 |
 | 规格 | [PRD 流程验收](PRD.md#4-跨页面流程验收) · [进程边界](ARCHITECTURE.md#1-架构决定) · [身份契约](ARCHITECTURE.md#assistant-identity) |
 | 验收基线 | macOS 15.6 arm64，Node 24.23.0，npm 11.21.3，Electron 45.6.1 |
 | 待补测 | M0 的 Windows x64 新候选 P-A11、DPAPI 与安装态实测仍未验证。M1 双平台安装待本阶段候选 |
-| 下一步 | 给当前工作区提供持久会话的查找与恢复入口，验证普通会话与临时会话重启后的差异 |
+| 下一步 | 接入已明确授权的本地模型配置和 Pi 原生选择与思考级别，随后进行 M1 安装态验收 |
 | 更新 | 2026-12-07（Asia/Shanghai） |
 
 ## 实施顺序
@@ -20,8 +20,8 @@ M1 从 `origin/main` 的 M0 合并提交 `2148644dfcf0da399a8d028aa71c896cfbf4fb
 |---|---|---|---|
 | M1-1 工作区和首次启动 | P01、H01–H03 | 选取与恢复最近目录、重定位和移出、独立读与披露授权、安全配置导入预览、未连接时保留草稿 | macOS arm64 本地通过 |
 | M1-2 聊天工作台与审批 | P02、F05–F10、F13、F14、F20、H02、H08、P-A02、P-A03 | 流式与最终校正、临时会话、steering/follow-up、重试停止与重连、附件、读写审批和撤销的核心路径 | macOS arm64 核心路径通过 |
-| M1-3 基础会话库 | P03、F31、P-A01、P-A11 | 从 Pi JSONL 查找、搜索和恢复归属当前工作区的会话，普通与临时会话跨重启有实测 | 进行中 |
-| M1-4 模型连接和选择 | P07、F25、H06、P-A01 | 连接 Fake Provider 或配置模型，选择模型与思考级别，凭据状态隔离，恢复和失败保留原配置 | 待办 |
+| M1-3 基础会话库 | P03、F31、P-A01、P-A11 | 从 Pi JSONL 查找、搜索和恢复归属当前工作区的会话，普通与临时会话跨重启有实测 | macOS arm64 源码运行通过 |
+| M1-4 模型连接和选择 | P07、F25、H06、P-A01 | 连接 Fake Provider 或配置模型，选择模型与思考级别，凭据状态隔离，恢复和失败保留原配置 | 进行中 |
 | M1 结项 | P-A01 至 P-A03、H08／P-A11 | 核对核心路径和 macOS／Windows 内部安装，逐环境记录实际候选和证据 | 未验证 |
 
 逐项记录检查命令、环境、候选和结果。H08 的接收端依 [P-A11 契约](ARCHITECTURE.md#assistant-identity) 核对两次生效系统提示、项目指令和真实 Pi `read`。P05 的上下文来源界面按 M2 验收。
@@ -46,3 +46,13 @@ macOS 15.6 arm64 上从 `2148644` 验证 P01 修改，使用锁定工具链。`l
 `npm run lint`、`typecheck`、`check:upstream`、`check:config`、`check:traceability` 通过。`npm run test:unit` 通过 12 项，`npm run test:contracts` 通过 21 项，`npm run test:e2e -- --output test-results/m1/p02/e2e` 通过 11 项。首次桌面聚焦运行发现两处对模型消息格式的断言错误，按 OpenAI 内容数组格式修正后复跑全套。检验日志、Playwright 报告、用例观测和 P-A11 HTTP 证据在 `test-results/m1/p02/`。[桌面用例](../tests/e2e/m1-chat.spec.ts)
 
 Windows x64 未验证。使用对应环境、M1 候选和相同的合成服务重跑桌面与合约检查，并保留接收端输出。本轮没有 Windows CI 或安装态实测。
+
+## M1-3 本地验收
+
+在 `9884405` 上使用 M1-3 工作树与锁定工具链，macOS 15.6 arm64 的 `lint`、`typecheck`、`check:upstream`、`check:config`、`check:traceability` 通过。单元 12 项、合约 21 项、桌面 13 项通过。
+
+- P-A01 源码运行验证了分段回复被最后一条完整消息校正，普通会话首次对话后落盘、可命名及重启恢复。一次临时对话与草稿在重启后均查不到，检查了会话目录与 SQLite 文件。两平台干净安装验收见结项记录。
+- P03 从当前目录及最近目录的 Hadis 自有 Pi JSONL v3 搜索会话。短 ID 冲突提示、用绝对路径消歧、外部文件保持原样。跨工作区恢复先通过两个原生授权，目录移动后显示不可恢复并提供重新定位入口。会话的跨目录分叉及外部导入按后续会话里程碑实施。
+- P-A11 合约 1–7 与桌面 1–3 通过。保留初始及回传请求的 Hadis 身份、已授权资源与对应调用 ID 的实际 Pi `read` 证据。
+
+执行 `npm run test:contracts` 与 `npm run test:e2e -- --output test-results/m1/p03/e2e`，日志及证据在 `test-results/m1/p03/`。Windows x64 的同版桌面、P-A11 与安装态未验证。[会话库用例](../tests/e2e/m1-history.spec.ts)

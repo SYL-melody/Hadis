@@ -20,6 +20,11 @@ async function handle(input: unknown): Promise<void> {
   try {
     let state: ReturnType<WorkbenchEngine["snapshot"]>;
     switch (request.kind) {
+      case "listWorkspaceSessions": {
+        const workspaceSessions = await engine.listWorkspaceSessions(request.workspaces);
+        send({ v: 1, kind: "reply", id: request.id, reply: { ok: true, state: engine.snapshot(), workspaceSessions } });
+        return;
+      }
       case "bindWorkspace": state = await engine.bindWorkspace(request.grant); break;
       case "unbindWorkspace": state = await engine.unbindWorkspace(request.workspaceId); break;
       case "preferences": state = await engine.setPreferences(request.settings); break;

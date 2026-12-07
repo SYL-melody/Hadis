@@ -178,6 +178,15 @@ async function runApp() {
     });
   }
 
+  async function listWorkspaceSessions(): Promise<DesktopReply> {
+    const workspaces = await Promise.all(store.list().map(async ({ id, root }) => {
+      const saved = store.require(id);
+      const current = await workspaceDirectory(root).catch(() => undefined);
+      return { id, root, available: current?.root === root && current.identity === saved.identity };
+    }));
+    return engine.send({ kind: "listWorkspaceSessions", workspaces });
+  }
+
   function removeWorkspace(workspaceId: string): Promise<DesktopReply> {
     return localChange(async () => {
       const saved = store.require(workspaceId);
@@ -350,6 +359,7 @@ async function runApp() {
     try {
       if (request.data.action === "pickWorkspace") return await pickWorkspace();
       if (request.data.action === "openRecentWorkspace") return await openRecent(request.data.workspaceId);
+      if (request.data.action === "listWorkspaceSessions") return await listWorkspaceSessions();
       if (request.data.action === "relocateWorkspace") return await pickWorkspace(request.data.workspaceId);
       if (request.data.action === "removeWorkspace") return await removeWorkspace(request.data.workspaceId);
       if (request.data.action === "previewPiImport") return await pickPiImport(request.data.directory);

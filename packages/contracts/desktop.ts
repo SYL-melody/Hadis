@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { type EditApproval, editDecision } from "./approval.js";
 import { attachment, emptyQueue, type FileChange, type QueueState, type ToolActivity } from "./chat.js";
+import type { SavedSession, WorkspaceSession } from "./session-history.js";
 import { type McpProfileStatus, trustedMcpSetup } from "./mcp.js";
 import type { CompatibilityTerminal } from "./terminal.js";
 import { importField, type PiImportPreview, queueMode, type WorkspaceLibrary, workbenchPreferences } from "./workspace.js";
@@ -28,6 +29,9 @@ export const desktopRequest = z.discriminatedUnion("action", [
   z.strictObject({ ...meta, ...workspace, action: z.literal("openCompatibilityTerminal") }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("configureMcp") }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("restoreSession"), sessionId: z.uuid() }),
+  z.strictObject({ ...meta, ...workspace, action: z.literal("restoreSessionAt"), locator: z.string().trim().min(1).max(4096) }),
+  z.strictObject({ ...meta, ...session, action: z.literal("nameSession"), name: z.string().trim().max(120) }),
+  z.strictObject({ ...meta, action: z.literal("listWorkspaceSessions") }),
   z.strictObject({ ...meta, ...session, action: z.literal("reloadResources") }),
   z.strictObject({
     ...meta,
@@ -59,6 +63,8 @@ export const engineRequest = z.discriminatedUnion("kind", [
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("bindWorkspace"), grant: workspaceGrant }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("unbindWorkspace"), ...workspace }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("preferences"), settings: workbenchPreferences }),
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("listWorkspaceSessions"),
+    workspaces: z.array(z.strictObject({ id: z.uuid(), root: z.string().min(1), available: z.boolean() })).max(30) }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("command"), command: desktopRequest }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("editDecision"), decision: editDecision }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("configureMcp"), setup: trustedMcpSetup }),
@@ -80,7 +86,7 @@ export interface DesktopState {
   revision: number;
   modelConfigured: boolean;
   workspace: WorkspaceGrant | null;
-  savedSessions: { id: string; label: string }[];
+  savedSessions: SavedSession[];
   session: { id: string; generation: number; messages: ChatMessage[]; fileEdits: boolean; temporary?: boolean } | null;
   streamingText: string;
   streamingThinking: string;
@@ -129,7 +135,8 @@ export type CompatibilityProbe =
   | { mode: "compatibility"; status: "completed"; piVersion: string };
 
 export type DesktopReply =
-  | { ok: true; state: DesktopState; compatibility?: CompatibilityProbe; library?: WorkspaceLibrary; importPreview?: PiImportPreview }
+  | { ok: true; state: DesktopState; compatibility?: CompatibilityProbe; library?: WorkspaceLibrary;
+      importPreview?: PiImportPreview; workspaceSessions?: WorkspaceSession[] }
   | { ok: false; error: string };
 export type EngineMessage =
   | { v: 1; kind: "hello" }

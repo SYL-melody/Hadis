@@ -95,6 +95,16 @@ button:not(:disabled) {
   font-size: 13px;
   font-weight: 600;
 }
+.session-library { display: grid; gap: 6px; margin: 6px 0; }
+.session-library input:where(:not([type="checkbox"])) { min-width: 0; width: 100%; }
+.session-library .library-filter, .session-title { display: flex; gap: 5px; }
+.library-filter button[aria-pressed="true"] { background: #d5e5df; border-color: #a6bcb2; }
+.session-title input { min-width: 0; max-width: 160px; }
+.session-library input, .session-title input { padding: 4px 7px; border: 1px solid #bfc7be; border-radius: 7px; }
+.session-library label.named-filter { margin: 0; font-weight: 400; }
+.session-metadata { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 5px; margin: 0; font-size: 11px; }
+.session-metadata dd { margin: 0; overflow-wrap: anywhere; }
+.session-library :where(details form) input { margin: 4px 0; }
 .workspace-pane details {
   margin: 7px 0;
   font-size: 13px;

@@ -2,12 +2,14 @@ import { createHash, randomUUID } from "node:crypto";
 import type { ApprovalScope, EditApproval, EditDecision } from "../../../../packages/contracts/approval.js";
 import { sameApprovalScope } from "../../../../packages/contracts/approval.js";
 import { type Attachment, emptyQueue, type FileChange } from "../../../../packages/contracts/chat.js";
-import type { DesktopRequest, DesktopState, WorkspaceGrant } from "../../../../packages/contracts/desktop.js";
+import type { DesktopRequest, DesktopState, EngineRequest, WorkspaceGrant } from "../../../../packages/contracts/desktop.js";
+import type { WorkspaceSession } from "../../../../packages/contracts/session-history.js";
 import { initialState } from "../../../../packages/contracts/desktop.js";
 import { localMcpEndpoint, type TrustedMcpSetup } from "../../../../packages/contracts/mcp.js";
 import type { WorkbenchPreferences } from "../../../../packages/contracts/workspace.js";
 import { ControlledMcpProfile } from "../../../../packages/pi-adapter/controlled-mcp.js";
 import { PiWorkspace, type PiSession } from "../../../../packages/pi-adapter/session.js";
+import { listOwnedSessions, workspaceSessionDirectory } from "../../../../packages/pi-adapter/session-history.js";
 import { EditApprovals } from "../../../../packages/policy/edit-approvals.js";
 import { mcpProfileDirectory } from "../../../../packages/policy/mcp-profile-key.js";
 import type { AppliedFileChange } from "../../../../packages/policy/workspace-edit.js";
@@ -104,6 +106,15 @@ export class WorkbenchEngine {
 
   setPreferences(settings: WorkbenchPreferences): Promise<DesktopState> {
     return this.exclusive(async () => { this.preferences = settings; });
+  }
+
+  async listWorkspaceSessions(workspaces: Extract<EngineRequest, { kind: "listWorkspaceSessions" }>["workspaces"]): Promise<WorkspaceSession[]> {
+    const sessions: WorkspaceSession[] = [];
+    for (const { id, root, available } of workspaces) {
+      const items = await listOwnedSessions(workspaceSessionDirectory(this.dataDir, root), root);
+      sessions.push(...items.map((item) => ({ ...item, workspaceId: id, workspaceRoot: root, available })));
+    }
+    return sessions.sort((a, b) => b.updatedAt - a.updatedAt || a.path.localeCompare(b.path));
   }
 
   private requireMcpSetup(workspaceId: string): PiWorkspace {
@@ -331,6 +342,7 @@ export class WorkbenchEngine {
       case "removeWorkspace":
       case "previewPiImport":
       case "commitPiImport":
+      case "listWorkspaceSessions":
       case "compatibilityProbe":
       case "openCompatibilityTerminal":
       case "configureMcp":
@@ -343,6 +355,20 @@ export class WorkbenchEngine {
         return this.exclusive(() =>
           this.replaceSession(this.requireWorkspace(request.workspaceId), request.sessionId),
         );
+      case "restoreSessionAt":
+        return this.exclusive(() =>
+          this.replaceSession(this.requireWorkspace(request.workspaceId), request.locator),
+        );
+      case "nameSession":
+        return this.exclusive(async () => {
+          const workspace = this.requireWorkspace(request.workspaceId);
+          const session = this.requireSession(request);
+          if (this.state.session?.temporary || !this.state.savedSessions.some(({ id }) => id === session.id)) {
+            throw new Error("Send a message in a normal session before naming it.");
+          }
+          session.nameSession(request.name);
+          this.update({ savedSessions: await workspace.savedSessions() });
+        });
       case "reloadResources":
         return this.exclusive(async () => {
           const session = this.requireSession(request);

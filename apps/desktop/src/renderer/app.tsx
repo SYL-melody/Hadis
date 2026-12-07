@@ -9,7 +9,9 @@ import type {
 import type { CompatibilityTerminal } from "../../../../packages/contracts/terminal.js";
 import type { Attachment } from "../../../../packages/contracts/chat.js";
 import type { PiImportPreview, WorkspaceLibrary as Library } from "../../../../packages/contracts/workspace.js";
+import type { WorkspaceSession } from "../../../../packages/contracts/session-history.js";
 import { ActivityPanel, Queues, stageAttachment } from "./chat-controls.js";
+import { SessionLibrary } from "./session-library.js";
 import { ImportEntry, ImportReview, WorkspaceLibrary } from "./workspace-library.js";
 import "./style.css";
 
@@ -39,8 +41,6 @@ const copy = zh
       connectMcp: "连接本地 MCP 测试服务",
       mcpConfigured: "本地 MCP 已获准",
       mcpUnavailable: "系统安全存储不可用，MCP 已关闭",
-      restore: "恢复",
-      saved: "已保存会话",
       reload: "重载资源",
       message: "消息",
       send: "发送",
@@ -72,8 +72,6 @@ const copy = zh
       connectMcp: "Connect local MCP test service",
       mcpConfigured: "Local MCP approved",
       mcpUnavailable: "MCP disabled because system secure storage is unavailable",
-      restore: "Restore",
-      saved: "Saved sessions",
       reload: "Reload resources",
       message: "Message",
       send: "Send",
@@ -95,7 +93,7 @@ function App() {
   const [state, setState] = useState<DesktopState>();
   const [library, setLibrary] = useState<Library>();
   const [importPreview, setImportPreview] = useState<PiImportPreview>();
-  const [saved, setSaved] = useState("");
+  const [workspaceSessions, setWorkspaceSessions] = useState<WorkspaceSession[]>();
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [files, setFiles] = useState<Record<string, { id: string; attachment: Attachment }[]>>({});
   const returned = useRef<string>(undefined);
@@ -175,6 +173,7 @@ function App() {
       if (reply.ok) {
         apply(reply.state);
         if (reply.library) setLibrary(reply.library);
+        if (reply.workspaceSessions) setWorkspaceSessions(reply.workspaceSessions);
         if (action.action === "previewPiImport") setImportPreview(reply.importPreview);
         if (reply.compatibility) setCompat(reply.compatibility);
       } else setError(reply.error);
@@ -200,8 +199,7 @@ function App() {
   const attachments = files[draftKey] ?? [];
   const idle = state.status === "idle" && !waiting && !terminal;
   const canRun = idle && state.modelConfigured;
-  const selected =
-    state.savedSessions.find((item) => item.id === saved)?.id || state.savedSessions[0]?.id || "";
+  const activeSaved = state.savedSessions.find(({ id }) => session?.id === id);
   const scope =
     workspace && session
       ? {
@@ -302,31 +300,8 @@ function App() {
             >
               {copy.newEdit}
             </button>
-            <label htmlFor="saved">{copy.saved}</label>
-            <select
-              id="saved"
-              data-testid="saved"
-              value={selected}
-              disabled={!idle || !selected}
-              onChange={(event) => setSaved(event.target.value)}
-            >
-              {!selected && <option value="">—</option>}
-              {state.savedSessions.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.label}
-                </option>
-              ))}
-            </select>
-            <button
-              data-testid="restore"
-              type="button"
-              disabled={!canRun || !selected}
-              onClick={() => {
-                void invoke({ action: "restoreSession", workspaceId: workspace.id, sessionId: selected });
-              }}
-            >
-              {copy.restore}
-            </button>
+            <SessionLibrary key={workspace.id} current={workspace} saved={state.savedSessions} other={workspaceSessions}
+              idle={idle} canRun={canRun} zh={zh} invoke={invoke} />
             <button
               data-testid="compatibility"
               type="button"
@@ -394,6 +369,16 @@ function App() {
               ? copy[state.lastRun]
               : copy[state.status]}
           </span>
+          {session && !session.temporary && !activeSaved && <small data-testid="not-saved">{zh ? "尚未保存" : "Unsaved"}</small>}
+          {scope && activeSaved && <form className="session-title" key={session?.id} onSubmit={(event) => {
+            event.preventDefault();
+            const name = new FormData(event.currentTarget).get("session-name");
+            if (typeof name === "string") void invoke({ action: "nameSession", ...scope, name });
+          }}>
+            <input name="session-name" data-testid="session-name" aria-label={zh ? "会话名称" : "Session name"}
+              defaultValue={activeSaved.named ? activeSaved.label : ""} maxLength={120} disabled={!idle} />
+            <button data-testid="name-session" type="submit" disabled={!idle}>{zh ? "保存名称" : "Save name"}</button>
+          </form>}
           <button type="button" className="quiet" onClick={() => setPalette("")}>{zh ? "命令" : "Commands"}</button>
           {scope && (
             <button
