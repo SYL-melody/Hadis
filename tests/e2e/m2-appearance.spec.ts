@@ -112,6 +112,9 @@ test("P-A07 imports and exports Pi colors and applies a separate binding in the 
 
     await page.getByTestId("open-compatibility-terminal").click();
     const screen = page.getByTestId("compatibility-screen");
+    const launchError = page.locator(".error[role=alert]");
+    await expect(screen.or(launchError)).toBeVisible({ timeout: 15_000 });
+    expect(await launchError.allTextContents(), "Pi compatibility terminal startup errors").toEqual([]);
     await expect(screen).toContainText(/Trust project folder\?|1\.8\.0/, { timeout: 15_000 });
     if ((await screen.textContent())?.includes("Trust project folder?")) {
       for (let index = 0; index < 4; index += 1) await page.keyboard.press("ArrowDown");

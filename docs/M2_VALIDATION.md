@@ -261,3 +261,7 @@ Windows x64、Intel x64 与远程 CI 对 P11 当前候选仍为「未验证」�
 | `release/m2/darwin-arm64/Hadis-0.0.0-macos-arm64.zip` | `01594a5241c143fe362a5f6eeff2b633b96e644f3af41cfd58e11c412a58bbc1` |
 
 下一步核对 PR 最新候选的双架构 CI 和分支必需检查。此处保留本机预检的独立候选和证据。
+
+### P-A07 干净开发安装的 PTY 修复
+
+`189e973` 的 Intel 源码回归在 P-A07 终端启动处超时，其余 30 项已执行用例通过。使用独立目录执行锁定工具链的 `npm ci --offline --no-audit --no-fund`，本机复现 `node-pty` 包内 `spawn-helper` 权限为 `0644`、实际 PTY 启动报 `posix_spawnp failed.`。将原打包阶段的执行权限设置移至 `npm run build` 的 `prebuild`，覆盖从源码启动和分发构建。独立副本应用脚本后主机架构助手为 `0755`，用 PTY 启动真实子进程并以状态 `0` 退出。安装与前后对照证据见 `test-results/m2/pr5/pty-clean-repro/`。[Intel 失败日志](https://github.com/SYL-melody/Hadis/actions/runs/47875644128/job/146826700715)
