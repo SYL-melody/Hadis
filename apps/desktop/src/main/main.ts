@@ -18,6 +18,7 @@ import { type LocalModelProfile, localModelEndpoint, localModelProfiles } from "
 import { localMcpEndpoint } from "../../../../packages/contracts/mcp.js";
 import { terminalCommand } from "../../../../packages/contracts/terminal.js";
 import { probeCompatibility } from "../../../../packages/pi-adapter/compatibility-probe.js";
+import { readSessionImport } from "../../../../packages/pi-adapter/session-import.js";
 import { startCompatibilityPty } from "../../../../packages/runner/compatibility-pty.js";
 import { EngineClient } from "./engine-client.js";
 import { configureMcpFixture } from "./mcp-fixture.js";
@@ -87,6 +88,7 @@ async function runApp() {
   let activeTerminal: Awaited<ReturnType<typeof startCompatibilityPty>> | undefined;
   let resources: string[] = [];
   let importPlan: Awaited<ReturnType<typeof previewPiImport>> | undefined;
+  let sessionImport: { workspaceId: string; path: string; previewId: string; sourceSha256: string } | undefined;
   const zh = app.getLocale().toLowerCase().startsWith("zh");
   const piHost = {
     execPath: process.execPath,
@@ -149,7 +151,7 @@ async function runApp() {
     }
   }
 
-  async function openWorkspace(id: string, folder: Awaited<ReturnType<typeof workspaceDirectory>>): Promise<DesktopReply> {
+  async function authorizeWorkspace(id: string, folder: Awaited<ReturnType<typeof workspaceDirectory>>) {
     const { root, identity } = folder;
     const found = await inspectWorkspace(root);
     const instructions = found.filter((path) => ["AGENTS.md", ".pi/SYSTEM.md", ".pi/APPEND_SYSTEM.md"].includes(path));
@@ -163,15 +165,88 @@ async function runApp() {
     );
     const current = await workspaceDirectory(root);
     if (closing || window.isDestroyed() || current.root !== root || current.identity !== identity) {
-      return { ok: false, error: "The selected directory changed before it could be opened." };
+      throw new Error("The selected directory changed before it could be opened.");
     }
+    return { found, grant: { id, root, discloseInstructions, readFiles } };
+  }
+
+  async function openWorkspace(id: string, folder: Awaited<ReturnType<typeof workspaceDirectory>>): Promise<DesktopReply> {
+    const { found, grant } = await authorizeWorkspace(id, folder);
     const settings = await engine.send({ kind: "preferences", settings: store.preferences().settings });
     if (!settings.ok) return settings;
-    const bound = await engine.send({ kind: "bindWorkspace", grant: { id, root, discloseInstructions, readFiles } });
+    const bound = await engine.send({ kind: "bindWorkspace", grant });
     if (!bound.ok) return bound;
-    store.remember({ id, root, identity });
+    sessionImport = undefined;
+    store.remember({ id, ...folder });
     resources = found;
     return libraryReply(bound.state);
+  }
+
+  async function requireCurrentFolder(workspaceId: string) {
+    const { workspace } = engine.state;
+    if (!workspace || workspace.id !== workspaceId || closing) throw new Error("Workspace ownership changed.");
+    const saved = store.require(workspaceId);
+    const current = await workspaceDirectory(saved.root);
+    if (saved.root !== workspace.root || current.root !== saved.root || current.identity !== saved.identity) {
+      throw new Error("The current workspace changed. Select it again to continue.");
+    }
+    return workspace;
+  }
+
+  function pickSessionImport(workspaceId: string): Promise<DesktopReply> {
+    return localChange(async () => {
+      sessionImport = undefined;
+      await requireCurrentFolder(workspaceId);
+      const selected = await dialog.showOpenDialog(window, {
+        title: zh ? "导入 Pi 会话副本" : "Import a Pi session copy",
+        properties: ["openFile"], filters: [{ name: "Pi JSONL", extensions: ["jsonl"] }],
+      });
+      if (selected.canceled || selected.filePaths.length !== 1) return libraryReply();
+      const path = await realpath(selected.filePaths[0]);
+      const { view, sourceSha256 } = await readSessionImport(path);
+      sessionImport = { workspaceId, path, previewId: view.id, sourceSha256 };
+      return { ok: true, state: engine.state, sessionImport: view };
+    });
+  }
+
+  function commitSessionImport(request: Extract<DesktopRequest, { action: "commitSessionImport" }>): Promise<DesktopReply> {
+    return localChange(async () => {
+      const plan = sessionImport;
+      if (!plan || plan.workspaceId !== request.workspaceId || plan.previewId !== request.previewId) {
+        throw new Error("The session import preview expired.");
+      }
+      sessionImport = undefined;
+      await requireCurrentFolder(request.workspaceId);
+      return engine.send({ kind: "importSession", workspaceId: request.workspaceId, path: plan.path, sourceSha256: plan.sourceSha256 });
+    });
+  }
+
+  function forkSessionToFolder(request: Extract<DesktopRequest, { action: "forkSessionToFolder" }>): Promise<DesktopReply> {
+    return localChange(async () => {
+      const { workspaceId, sessionId, generation, treeRevision, requestId, v } = request;
+      const source = await requireCurrentFolder(workspaceId);
+      const inspected = await engine.send({ kind: "command", command: { action: "inspectSessionTree", workspaceId, sessionId, generation, requestId, v } });
+      if (!inspected.ok) return inspected;
+      const tree = inspected.sessionTree;
+      if (!tree?.copyable || tree.revision !== treeRevision) throw new Error("The source session changed. Review its tree again.");
+      const selected = await dialog.showOpenDialog(window, {
+        title: zh ? "选择整树副本的目标工作区" : "Choose a workspace for the full session tree",
+        properties: ["openDirectory"],
+      });
+      if (selected.canceled || selected.filePaths.length !== 1) return libraryReply();
+      const target = await workspaceDirectory(selected.filePaths[0]);
+      if (target.root === source.root) throw new Error("Choose a different workspace to copy the session tree.");
+      const detail = [source.root, target.root, zh ? `完整会话树，${tree.entries.length} 个条目` : `Full session tree, ${tree.entries.length} entries`].join("\n");
+      if (!(await ask(zh ? "在目标工作区打开整树副本？" : "Open a full session tree copy in the destination workspace?", detail))) return libraryReply();
+      const id = store.identify(target.root);
+      const { found, grant } = await authorizeWorkspace(id, target);
+      const result = await engine.send({ kind: "forkSessionAcrossFolders", workspaceId, sessionId, generation, treeRevision, target: grant });
+      if (!result.ok) return result;
+      sessionImport = undefined;
+      store.remember({ id, ...target });
+      resources = found;
+      return libraryReply(result.state);
+    });
   }
 
   function pickWorkspace(relocateId?: string): Promise<DesktopReply> {
@@ -458,6 +533,9 @@ async function runApp() {
       if (request.data.action === "removeWorkspace") return await removeWorkspace(request.data.workspaceId);
       if (request.data.action === "previewPiImport") return await pickPiImport(request.data.directory);
       if (request.data.action === "commitPiImport") return await importPreferences(request.data);
+      if (request.data.action === "previewSessionImport") return await pickSessionImport(request.data.workspaceId);
+      if (request.data.action === "commitSessionImport") return await commitSessionImport(request.data);
+      if (request.data.action === "forkSessionToFolder") return await forkSessionToFolder(request.data);
       if (request.data.action === "compatibilityProbe") return await compatibility(request.data.workspaceId);
       if (request.data.action === "openCompatibilityTerminal") return await openCompatibilityTerminal(request.data.workspaceId);
       if (request.data.action === "configureMcp") return await connectMcp(request.data.workspaceId);

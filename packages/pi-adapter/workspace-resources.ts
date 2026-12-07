@@ -56,12 +56,19 @@ export async function workspaceResourceLoader(
     noThemes: true,
     noContextFiles: true,
     extensionFactories: [
+      { name: "hadis-workbench-context", builtin: true, factory(api) {
+        // Pi replaces named prompt sections at run start. Bare text from imported system entries
+        // is historical transcript data and must not carry into the controlled workbench prompt.
+        api.on("context_with_system", ({ messages }) => ({ messages: messages.map((message) =>
+          message.role === "system" ? { ...message, content: "" } : message) }));
+      } },
       ...(enableCodemode
         ? [{ name: "codemode", builtin: true, factory: createCodemodeExtension({ mode: "on", models: false }) }]
         : []),
       ...(mcp ? [{ name: "mcp", builtin: true, factory: mcp.extension() }] : []),
     ],
     additionalExtensionPaths: [
+      "builtin:hadis-workbench-context",
       ...(enableCodemode ? ["builtin:codemode"] : []),
       ...(mcp ? ["builtin:mcp"] : []),
     ],

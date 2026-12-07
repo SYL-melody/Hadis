@@ -19,6 +19,8 @@ import { controlledWrite } from "./controlled-write.js";
 import { type ControlledMcpProfile, mcpFixtureTools } from "./controlled-mcp.js";
 import { localModelCatalog } from "./local-model.js";
 import { listOwnedSessions, readOwnedSession, resolveSessionLocator, sessionModelReference, workspaceSessionDirectory } from "./session-history.js";
+import { importSessionCopy } from "./session-import.js";
+import { sessionTreeControls } from "./session-tree.js";
 import { authorizedRead, workspaceResourceLoader } from "./workspace-resources.js";
 
 export { workspaceSessionDirectory } from "./session-history.js";
@@ -56,6 +58,7 @@ export type TurnEvent =
 
 export interface PiSession {
   id: string;
+  tree: ReturnType<typeof sessionTreeControls>;
   messages(): ChatMessage[];
   toolHistory(): ToolActivity[];
   checkAttachments(attachments: Attachment[]): void;
@@ -169,6 +172,14 @@ export class PiWorkspace {
     return listOwnedSessions(this.sessionDir, this.grant.root);
   }
 
+  importSession(path: string, expected: string) {
+    return importSessionCopy(path, expected, this.grant.root, this.sessionDir);
+  }
+
+  receiveFork(session: PiSession, expected: string) {
+    return session.tree.forkTo(expected, this.grant.root, this.sessionDir);
+  }
+
   private async sessionManager(locator?: string): Promise<SessionManager> {
     if (!locator) return SessionManager.create(this.grant.root, this.sessionDir);
     const item = resolveSessionLocator(await this.savedSessions(), locator);
@@ -178,9 +189,9 @@ export class PiWorkspace {
     return SessionManager.open(item.path, this.sessionDir, this.grant.root);
   }
 
-  async open({ sessionId, fileEdits = false, mcp, preferences = {}, temporary = false, profiles }: {
+  async open({ sessionId, fileEdits = false, mcp, preferences = {}, temporary = false, profiles, prepared }: {
     sessionId?: string; fileEdits?: boolean; mcp?: ControlledMcpProfile; preferences?: WorkbenchPreferences; temporary?: boolean;
-    profiles?: LocalModelProfile[];
+    profiles?: LocalModelProfile[]; prepared?: SessionManager;
   } = {}): Promise<PiSession> {
     const fixture = startupModelProfile(this.endpoint);
     const models = profiles ?? (fixture ? [fixture] : []);
@@ -189,7 +200,7 @@ export class PiWorkspace {
       throw new Error("Authorize workspace reads before proposing file edits.");
     const isolation = await checkShellIsolation();
     if (isolation.status !== "disabled") throw new Error("This build has no controlled Shell executor.");
-    const sessionManager = temporary ? SessionManager.inMemory(this.grant.root) : await this.sessionManager(sessionId);
+    const sessionManager = prepared ?? (temporary ? SessionManager.inMemory(this.grant.root) : await this.sessionManager(sessionId));
     const settingsManager = SettingsManager.inMemory(
       {
         cacheWarming: "off",
@@ -213,12 +224,13 @@ export class PiWorkspace {
         catalog.find({ provider: prefs.defaultProvider, modelId: prefs.defaultModel });
       return configured || scope.models[0]?.model;
     }
-    const storedModel = sessionId ? sessionModelReference(sessionManager.buildSessionContext()) : null;
+    const restoring = Boolean(sessionId || prepared?.getLeafId());
+    const storedModel = restoring ? sessionModelReference(sessionManager.buildSessionContext()) : null;
     const restorable = storedModel && catalog.find(storedModel);
     let modelNotice = storedModel && !restorable ? `Could not restore model ${storedModel.provider}/${storedModel.modelId}. Using the selected local fallback.` : null;
     const initial = preferred(preferences);
     const scopedLevel = scope.models.find(({ model }) => model.provider === initial?.provider && model.id === initial.id)?.thinkingLevel;
-    const initialThinking = !sessionId && initial
+    const initialThinking = !restoring && initial
       ? preferences.modelThinkingLevels?.[`${initial.provider}/${initial.id}`] ?? scopedLevel
       : undefined;
     let currentPreferences = preferences;
@@ -269,6 +281,7 @@ export class PiWorkspace {
     }
     return {
       id: sessionManager.getSessionId(),
+      tree: sessionTreeControls(session, sessionManager, this.sessionDir, this.grant.root),
       messages: () => session.messages.flatMap((message) => chatMessage(message, ids) ?? []),
       toolHistory: () => session.messages.flatMap((message): ToolActivity[] => message.role === "toolResult"
         ? [{ id: message.toolCallId, name: message.toolName, outcome: message.isError ? "failed" : "completed", summary: toolSummary(message.content) }]

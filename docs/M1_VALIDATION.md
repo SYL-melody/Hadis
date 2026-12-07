@@ -6,12 +6,12 @@ M1 从 `origin/main` 的 M0 合并提交 `2148644dfcf0da399a8d028aa71c896cfbf4fb
 
 | 记录 | 当前值 |
 |---|---|
-| 工作项 | M1 通过 [PR #4](https://github.com/SYL-melody/Hadis/pull/4) 复核 macOS。双平台正式结项待补测 |
-| 分支与 HEAD | `codex/m1-workbench`，arm64 已测应用候选 `e39ae76`，本地验收记录提交 `c72495c`。远程被测版本以最新候选的 Actions 任务为准 |
+| 工作项 | M1 macOS 验收通过，[PR #4](https://github.com/SYL-melody/Hadis/pull/4) 已合入 `main`。双平台正式结项待补测 |
+| 分支与 HEAD | `codex/m1-workbench` 源提交 `3654bc9`，`main` 的 M1 合并提交 `67041b6` |
 | 规格 | [PRD 流程验收](PRD.md#4-跨页面流程验收) · [进程边界](ARCHITECTURE.md#1-架构决定) · [身份契约](ARCHITECTURE.md#assistant-identity) |
 | 验收基线 | macOS 15.6 arm64，Node 24.23.0，npm 11.21.3，Electron 45.6.1 |
-| 待补测 | Windows x64 安装、桌面核心路径、P-A11 和 DPAPI 均为「未验证」。PR #4 最新候选须完成两种原生 macOS 架构的安装及适用回归 |
-| 下一步 | 核对 [PR #4 检查](https://github.com/SYL-melody/Hadis/pull/4/checks) 和两个安装包的证据。macOS 验收与必需检查通过后用 merge commit 合入 `main`，再从 M2 P04 接续 |
+| 待补测 | Windows x64 安装、桌面核心路径、P-A11 和 DPAPI 均为「未验证」 |
+| 下一步 | 从已合并基线接续 [M2 P04](M2_VALIDATION.md#m2-p04)。保留 Windows 补测 |
 | 更新 | 2026-12-07（Asia/Shanghai） |
 
 ## 实施顺序
@@ -22,7 +22,7 @@ M1 从 `origin/main` 的 M0 合并提交 `2148644dfcf0da399a8d028aa71c896cfbf4fb
 | M1-2 聊天工作台与审批 | P02、F05–F10、F13、F14、F20、H02、H08、P-A02、P-A03 | 流式与最终校正、临时会话、steering/follow-up、重试停止与重连、附件、读写审批和撤销的核心路径 | macOS arm64 核心路径通过 | `9884405` |
 | M1-3 基础会话库 | P03、F31、P-A01、P-A11 | 从 Pi JSONL 查找、搜索和恢复归属当前工作区的会话，普通与临时会话跨重启有实测 | macOS arm64 源码运行通过 | `63def70` |
 | M1-4 模型连接和选择 | P07、F25、H06、P-A01 | 连接 Fake Provider 或配置模型，选择模型与思考级别，凭据状态隔离，恢复和失败保留原配置 | macOS arm64 本地通过 | `21bdd92` |
-| M1 结项 | P-A01 至 P-A03、H08／P-A11 | 核对核心路径和 macOS／Windows 内部安装，逐环境记录实际候选和证据 | macOS arm64 通过，双平台结项待补测 | 安装候选 `e39ae76` |
+| M1 结项 | P-A01 至 P-A03、H08／P-A11 | 核对核心路径和 macOS／Windows 内部安装，逐环境记录实际候选和证据 | macOS arm64、原生 Intel x64 通过，双平台结项待补测 | PR #4 候选 `b62c71a` |
 
 逐项记录检查命令、环境、候选和结果。H08 的接收端依 [P-A11 契约](ARCHITECTURE.md#assistant-identity) 核对两次生效系统提示、项目指令和真实 Pi `read`。P05 的上下文来源界面按 M2 验收。
 
@@ -85,7 +85,7 @@ Windows x64 未验证。使用对应环境、M1 候选和相同的合成服务�
 | P-A02 | [队列、重试、重连与停止](../tests/e2e/m1-chat.spec.ts) |
 | P-A03 | [审批失效、拒绝、应用与撤销冲突](../tests/e2e/m1-chat.spec.ts) |
 
-| 环境 | P-A01 安装态 | P-A11 |
+| 本地候选 `e39ae76` 环境 | P-A01 安装态 | P-A11 |
 |---|---|---|
 | darwin-arm64 | 通过，macOS 15.6 (24G84) 安装 DMG、断开镜像后启动，系统 PATH 找不到全局 Node 或 npm，普通会话重启恢复，临时对话与草稿未进入历史 | 候选合约 1–7、桌面 1–3 通过 |
 | darwin-x64 | 未验证，缺少原生 Intel 环境。使用锁定的 x64 工具链和同一候选构建后重跑 | M1 候选未验证 |
@@ -105,6 +105,17 @@ macOS arm64 构建使用干净候选 `e39ae76c5490b9c2b25e0e8d2f561a003aea0aae92
 维护者确认 PR #4 的合并范围为 macOS arm64 和原生 Intel x64。范围配置依据该 PR 的编号、源分支、目标分支和同仓库身份，同时用于安排回归矩阵及核验结果。两种架构均用 `HADIS_PACKAGE_STAGE=m1` 构建并冒烟，保留 P-A01 的安装、对话、普通会话恢复与临时会话检查。原生主机记录使用机器架构和 Rosetta 状态，x64 核对 Intel CPU。两种架构的回归均覆盖 P-A02、P-A03 和 H08／P-A11。汇总任务核对 PR head、实际检出的候选、运行次数和工件校验和。源码候选和安装包 SHA-256 以 [PR #4 最新检查](https://github.com/SYL-melody/Hadis/pull/4/checks) 对应的 Actions 汇总为准。
 
 Windows x64 安装、桌面核心路径、P-A11 和 DPAPI 保留「未验证」，双平台正式结项待补测。其他 PR 和手动运行沿用原矩阵，历史 PR #3 的范围单独保留。
+
+### PR #4 实测和合并记录
+
+PR head 为 `3654bc9ecf28c8fa023d68918ff8742d6f193984f36bc72be77efbd5c1f0069b`。Actions 实际检出 `b62c71a9b3ff486a9841860ddc547a0526c4adcffde5d538ad1dea63409f3fc2`。两种架构的 `HADIS_PACKAGE_STAGE=m1 npm run package:mac` 与 `HADIS_PACKAGE_STAGE=m1 npm run package:smoke` 通过。均在系统 PATH 查不到 Node 和 npm 时启动，实测对话、普通会话重启恢复及临时对话和草稿未进入历史。各架构的 14 项桌面用例、P-A11 七项合约与 `required-checks` 通过。[CI 运行和校验和](https://github.com/SYL-melody/Hadis/actions/runs/47848229159)
+
+| 实测架构和系统 | DMG SHA-256 | ZIP SHA-256 |
+|---|---|---|
+| arm64 · macOS 15.8.2 (24H232) | `f4151245a0600a09d68a5d86dbab3aaf85a97f8299216e79b8f7ece48da86d48` | `a0df0c493467c958938a216fa98d216898d9eb2d5f04010b8a81954be9cf9005` |
+| 原生 Intel x64 · macOS 15.7.9 (24G830) | `98f44fad608c5cdd95cdad2abd251bd82c3a6658063341d3bd9e7c21da83d4f5` | `b40274b1687df56582f463053bdb8bc1a65927efb2a1d07da91434d4ae475b56` |
+
+已独立复核下载的四份 CI 验收工件及 SHA-256，Intel 主机为 Core i7-8700B，Rosetta 状态为 false。两种架构共复核 24 份 HTTP 接收端观测，涵盖初始和回传提示中的身份、获准指令、重载及真实 Pi `read` 的调用 ID。工件和接收端复核汇总保存在本地 `test-results/m1/pr4-ci/`。GitHub 用 merge commit 合并七个独立提交，`origin/main` 已核实为 `67041b61978c2efd977aa3c3390c5a8ed826743fb90ce70e8f608bbdd13a144e`。[PR #4](https://github.com/SYL-melody/Hadis/pull/4)
 
 ### 本地 arm64 安装实测
 

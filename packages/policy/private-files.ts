@@ -44,7 +44,7 @@ export function readPrivateFile(path: string, limit: number): Buffer | undefined
   }
 }
 
-/** Write only encrypted payloads or sealed keys. Publish the completed file atomically. */
+/** Publish bytes atomically from a staging file restricted to the current account. */
 export function writePrivateFile(path: string, bytes: Buffer, mode: "create" | "replace"): boolean {
   const directory = dirname(path);
   const temporary = join(directory, [".hadis-vault", randomUUID()].join("-"));
@@ -71,7 +71,7 @@ export function writePrivateFile(path: string, bytes: Buffer, mode: "create" | "
     try {
       unlinkSync(temporary);
     } catch {
-      // A successful rename already removed the staging file. Failed cleanup leaves only sealed bytes.
+      // A successful rename already removed the staging file.
     }
   }
 }

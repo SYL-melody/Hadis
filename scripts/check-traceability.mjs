@@ -146,6 +146,23 @@ function checkM1() {
   }
 }
 
+function checkM2() {
+  const prd = read('docs/PRD.md');
+  const progress = read('docs/M2_VALIDATION.md');
+  const sequence = ['P04', 'P05', 'P08', 'P11', 'P12', 'P13'];
+  const tracked = [...progress.matchAll(/^\| M2-\d (P\d\d) /gm)].map((match) => match[1]);
+  assert.deepEqual(tracked, sequence, 'M2 progress must follow the PRD sequence');
+  for (const item of sequence) assert.ok(prd.includes(`### ${item} `), `${item}: missing PRD section`);
+  checkReference('docs/M2_VALIDATION.md#m2-p04');
+  const desktop = 'tests/e2e/m2-session-tree.spec.ts';
+  const contracts = 'tests/contracts/session-import.test.ts';
+  for (const path of [desktop, contracts]) {
+    checkReference(path);
+    assert.ok(progress.includes(`(../${path})`), `P04: missing evidence link for ${path}`);
+  }
+  assert.ok(read(desktop).includes('test("P-A05 ') && progress.includes('| P-A05 |'), 'P04: missing P-A05 scenario');
+}
+
 try {
   const source = process.argv[2];
   const { workItems, pa11, installation } = JSON.parse(source ? readFileSync(source, 'utf8') : read('docs/m0-traceability.json'));
@@ -153,8 +170,10 @@ try {
   checkPa11(pa11);
   checkInstallation(installation);
   checkM1();
+  checkM2();
   console.log('Traceability verified for M0-1 through M0-6, all P-A11 cases/targets and all installation targets');
   console.log('Traceability verified for M1 P01, P02, P03, P07 and P-A01 through P-A03');
+  console.log('Traceability verified for the M2 work order and P04/P-A05');
 } catch (error) {
   console.error(`Hadis traceability: ${error.message}`);
   process.exitCode = 1;

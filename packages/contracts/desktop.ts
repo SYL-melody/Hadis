@@ -3,6 +3,7 @@ import { type EditApproval, editDecision } from "./approval.js";
 import { attachment, emptyQueue, type FileChange, type QueueState, type ToolActivity } from "./chat.js";
 import { localModelDraft, localModelProfile, localModelProfiles, localModelProvider, modelChoice, type LocalModelProfile, type SessionModel } from "./local-model.js";
 import type { SavedSession, WorkspaceSession } from "./session-history.js";
+import { type SessionImportPreview, type SessionTree, summaryInstructions, treeEntryId, treeRevision } from "./session-tree.js";
 import { type McpProfileStatus, trustedMcpSetup } from "./mcp.js";
 import type { CompatibilityTerminal } from "./terminal.js";
 import { importField, modelName, type PiImportPreview, queueMode, thinkingLevels, type WorkspaceLibrary, workbenchPreferences } from "./workspace.js";
@@ -10,6 +11,7 @@ import { importField, modelName, type PiImportPreview, queueMode, thinkingLevels
 const meta = { v: z.literal(1), requestId: z.uuid() };
 const workspace = { workspaceId: z.uuid() };
 const session = { ...workspace, sessionId: z.uuid(), generation: z.int().positive() };
+const tree = { ...session, treeRevision };
 
 export const desktopRequest = z.discriminatedUnion("action", [
   z.strictObject({ ...meta, action: z.literal("snapshot") }),
@@ -33,6 +35,17 @@ export const desktopRequest = z.discriminatedUnion("action", [
   z.strictObject({ ...meta, ...workspace, action: z.literal("restoreSessionAt"), locator: z.string().trim().min(1).max(4096) }),
   z.strictObject({ ...meta, ...session, action: z.literal("nameSession"), name: z.string().trim().max(120) }),
   z.strictObject({ ...meta, action: z.literal("listWorkspaceSessions") }),
+  z.strictObject({ ...meta, ...session, action: z.literal("inspectSessionTree"), entryId: treeEntryId.optional() }),
+  z.strictObject({ ...meta, ...tree, action: z.literal("navigateSessionTree"), entryId: treeEntryId,
+    summary: z.strictObject({ instructions: summaryInstructions }).optional() }),
+  z.strictObject({ ...meta, ...tree, action: z.literal("labelSessionEntry"), entryId: treeEntryId, label: z.string().trim().max(120) }),
+  z.strictObject({ ...meta, ...tree, action: z.literal("forkSessionBranch"), entryId: treeEntryId }),
+  z.strictObject({ ...meta, ...tree, action: z.literal("cloneSessionBranch") }),
+  z.strictObject({ ...meta, ...tree, action: z.literal("forkSessionToFolder") }),
+  z.strictObject({ ...meta, ...tree, action: z.literal("compactSession"), instructions: summaryInstructions }),
+  z.strictObject({ ...meta, ...session, action: z.literal("cancelSessionTreeOperation") }),
+  z.strictObject({ ...meta, ...workspace, action: z.literal("previewSessionImport") }),
+  z.strictObject({ ...meta, ...workspace, action: z.literal("commitSessionImport"), previewId: z.uuid() }),
   z.strictObject({ ...meta, action: z.literal("connectModel"), provider: localModelProvider.optional(), profile: localModelDraft }),
   z.strictObject({ ...meta, action: z.literal("removeModel"), provider: localModelProvider }),
   z.strictObject({ ...meta, ...session, action: z.literal("chooseModel"), model: modelChoice }),
@@ -78,6 +91,9 @@ export const engineRequest = z.discriminatedUnion("kind", [
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("listWorkspaceSessions"),
     workspaces: z.array(z.strictObject({ id: z.uuid(), root: z.string().min(1), available: z.boolean() })).max(30) }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("command"), command: desktopRequest }),
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("importSession"), ...workspace,
+    path: z.string().min(1).max(4096), sourceSha256: treeRevision }),
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("forkSessionAcrossFolders"), ...tree, target: workspaceGrant }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("editDecision"), decision: editDecision }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("configureMcp"), setup: trustedMcpSetup }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("mcpStorageUnavailable"), ...workspace }),
@@ -156,7 +172,8 @@ export type CompatibilityProbe =
 
 export type DesktopReply =
   | { ok: true; state: DesktopState; compatibility?: CompatibilityProbe; library?: WorkspaceLibrary;
-      importPreview?: PiImportPreview; workspaceSessions?: WorkspaceSession[] }
+      importPreview?: PiImportPreview; workspaceSessions?: WorkspaceSession[];
+      sessionTree?: SessionTree; sessionImport?: SessionImportPreview }
   | { ok: false; error: string };
 export type EngineMessage =
   | { v: 1; kind: "hello" }

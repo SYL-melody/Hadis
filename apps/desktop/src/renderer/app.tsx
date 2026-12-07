@@ -13,6 +13,8 @@ import type { WorkspaceSession } from "../../../../packages/contracts/session-hi
 import { ActivityPanel, Queues, stageAttachment } from "./chat-controls.js";
 import { ModelControls, ModelSettings } from "./model-settings.js";
 import { SessionLibrary } from "./session-library.js";
+import { SessionImportDialog, SessionTreePane } from "./session-tree.js";
+import type { SessionImportPreview } from "../../../../packages/contracts/session-tree.js";
 import { ImportEntry, ImportReview, WorkspaceLibrary } from "./workspace-library.js";
 import "./style.css";
 
@@ -95,6 +97,8 @@ function App() {
   const [library, setLibrary] = useState<Library>();
   const [importPreview, setImportPreview] = useState<PiImportPreview>();
   const [workspaceSessions, setWorkspaceSessions] = useState<WorkspaceSession[]>();
+  const [sessionImport, setSessionImport] = useState<SessionImportPreview>();
+  const [showTree, setShowTree] = useState(false);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [files, setFiles] = useState<Record<string, { id: string; attachment: Attachment }[]>>({});
   const returned = useRef<string>(undefined);
@@ -176,6 +180,7 @@ function App() {
         if (reply.library) setLibrary(reply.library);
         if (reply.workspaceSessions) setWorkspaceSessions(reply.workspaceSessions);
         if (action.action === "previewPiImport") setImportPreview(reply.importPreview);
+        if (action.action === "previewSessionImport") setSessionImport(reply.sessionImport);
         if (reply.compatibility) setCompat(reply.compatibility);
       } else setError(reply.error);
       return reply.ok;
@@ -305,6 +310,9 @@ function App() {
             </button>
             <SessionLibrary key={workspace.id} current={workspace} saved={state.savedSessions} other={workspaceSessions}
               idle={idle} canRun={canRun} zh={zh} invoke={invoke} />
+            <button type="button" disabled={!canRun} onClick={() => void invoke({ action: "previewSessionImport", workspaceId: workspace.id })}>
+              {zh ? "导入会话 JSONL" : "Import session JSONL"}
+            </button>
             <button
               data-testid="compatibility"
               type="button"
@@ -383,6 +391,9 @@ function App() {
             <button data-testid="name-session" type="submit" disabled={!idle}>{zh ? "保存名称" : "Save name"}</button>
           </form>}
           <button type="button" className="quiet" onClick={() => setPalette("")}>{zh ? "命令" : "Commands"}</button>
+          {scope && <button type="button" disabled={!idle} onClick={() => { setError(""); setShowTree(true); }}>
+            {zh ? "会话树" : "Session tree"}
+          </button>}
           {scope && (
             <button
               data-testid="reload"
@@ -396,6 +407,10 @@ function App() {
             </button>
           )}
         </header>
+        {scope && showTree && <SessionTreePane key={`${scope.sessionId}/${scope.generation}`} scope={scope} zh={zh}
+          operationError={error} close={() => setShowTree(false)} invoke={invoke} />}
+        {workspace && sessionImport && <SessionImportDialog preview={sessionImport} root={workspace.root} zh={zh}
+          close={() => setSessionImport(undefined)} commit={() => invoke({ action: "commitSessionImport", workspaceId: workspace.id, previewId: sessionImport.id })} />}
         <section className="messages" ref={messages} onScroll={(event) => {
           const panel = event.currentTarget;
           setFollowTail(panel.scrollHeight - panel.scrollTop - panel.clientHeight < 48);
