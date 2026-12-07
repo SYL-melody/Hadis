@@ -1,5 +1,6 @@
 import { type FormEvent, lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { type AppearanceProfile, defaultUiAppearance, guiActions } from "../../../../packages/contracts/appearance.js";
 import type {
   CompatibilityProbe,
   DesktopAction,
@@ -12,11 +13,13 @@ import type { Attachment } from "../../../../packages/contracts/chat.js";
 import type { PiImportPreview, WorkspaceLibrary as Library } from "../../../../packages/contracts/workspace.js";
 import type { WorkspaceSession } from "../../../../packages/contracts/session-history.js";
 import { ActivityPanel, Queues, stageAttachment } from "./chat-controls.js";
+import { AppearancePane } from "./appearance.js";
 import { ModelControls, ModelSettings } from "./model-settings.js";
 import { PiSettingsPane } from "./pi-settings.js";
 import { PermissionsPane } from "./permissions.js";
 import { SessionLibrary } from "./session-library.js";
 import { SessionImportDialog, SessionTreePane } from "./session-tree.js";
+import { guiChord } from "./shortcuts.js";
 import type { SessionImportPreview } from "../../../../packages/contracts/session-tree.js";
 import { ImportEntry, ImportReview, WorkspaceLibrary } from "./workspace-library.js";
 import { WorkspaceContextPane } from "./workspace-context.js";
@@ -31,8 +34,7 @@ declare global {
   }
 }
 
-const zh = navigator.language.toLowerCase().startsWith("zh");
-const copy = zh
+const workbenchCopy = (zh: boolean) => zh
   ? {
       workspace: "工作区",
       choose: "打开工作区",
@@ -95,10 +97,13 @@ const copy = zh
       absentSession: "Start a new session or restore a saved one.",
       absentModel: "No model is connected. You can draft a message now.",
     };
-document.documentElement.lang = zh ? "zh-CN" : "en";
-
 function App() {
   const [state, setState] = useState<DesktopState>();
+  const [appearance, setAppearance] = useState<AppearanceProfile>();
+  const [showAppearance, setShowAppearance] = useState(false);
+  const ui = appearance?.settings.ui ?? defaultUiAppearance;
+  const zh = ui.locale === "system" ? navigator.language.toLowerCase().startsWith("zh") : ui.locale === "zh-CN";
+  const copy = workbenchCopy(zh);
   const [library, setLibrary] = useState<Library>();
   const [importPreview, setImportPreview] = useState<PiImportPreview>();
   const [workspaceSessions, setWorkspaceSessions] = useState<WorkspaceSession[]>();
@@ -126,7 +131,8 @@ function App() {
   const [compat, setCompat] = useState<CompatibilityProbe>();
   const [terminal, setTerminal] = useState<CompatibilityTerminal>();
   const [palette, setPalette] = useState<string>();
-  const paletteInput = useRef<HTMLInputElement>(null);
+  const paletteDialog = useRef<HTMLDialogElement>(null);
+  const promptInput = useRef<HTMLTextAreaElement>(null);
 
   const apply = useCallback((next: DesktopState) => {
     setState((current) => (!current || next.revision > current.revision ? next : current));
@@ -135,6 +141,8 @@ function App() {
   const receiveSettings = useCallback((reply: Extract<DesktopReply, { ok: true }>) => {
     apply(reply.state);
     if (reply.library) setLibrary(reply.library);
+    const next = reply.appearance;
+    if (next) setAppearance((current) => !current || next.revision >= current.revision ? next : current);
   }, [apply]);
 
   useEffect(() => {
@@ -142,28 +150,51 @@ function App() {
     const unsubscribeTerminal = window.hadis.subscribeCompatibilityTerminal(setTerminal);
     void window.hadis.invoke({ action: "snapshot" }).then(
       (reply) => {
-        if (reply.ok) { apply(reply.state); if (reply.library) setLibrary(reply.library); }
+        if (reply.ok) receiveSettings(reply);
         else setError(reply.error);
       },
       (reason: unknown) => setError(String(reason)),
     );
     return () => { unsubscribeTerminal(); unsubscribe(); };
-  }, [apply]);
+  }, [apply, receiveSettings]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const system = window.matchMedia("(prefers-color-scheme: dark)");
+    const refresh = () => { root.dataset.theme = ui.theme === "system" ? system.matches ? "dark" : "light" : ui.theme; };
+    root.lang = zh ? "zh-CN" : "en";
+    root.dataset.motion = ui.reduceMotion ? "reduced" : "system";
+    root.style.setProperty("--ui-font-scale", String(ui.fontScale));
+    refresh();
+    system.addEventListener("change", refresh);
+    return () => system.removeEventListener("change", refresh);
+  }, [ui, zh]);
 
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
-      if (event.isComposing) return;
-      if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
+      if (terminal || event.defaultPrevented || event.repeat || document.querySelector("dialog[open]")) return;
+      const chord = guiChord(event);
+      if (!chord || (event.target instanceof Element && event.target.closest(".monaco-editor, .xterm"))) return;
+      const action = guiActions.find((id) => ui.bindings[id].includes(chord));
+      if (action === "palette") { event.preventDefault(); setPalette(""); }
+      if (action === "focusComposer" && promptInput.current && !promptInput.current.disabled) {
         event.preventDefault();
-        setPalette("");
-      } else if (event.key === "Escape") setPalette(undefined);
+        promptInput.current.focus();
+      }
+      if (action === "send" && event.target === promptInput.current) {
+        const form = promptInput.current?.form;
+        const send = form?.querySelector<HTMLButtonElement>("button[type=submit]:enabled");
+        if (!form || !send) return;
+        event.preventDefault();
+        form.requestSubmit(send);
+      }
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, []);
+  }, [terminal, ui.bindings]);
 
   const paletteOpen = palette !== undefined;
-  useEffect(() => { if (paletteOpen) paletteInput.current?.focus(); }, [paletteOpen]);
+  useEffect(() => { if (paletteOpen) paletteDialog.current?.showModal(); }, [paletteOpen]);
 
   const temporaryKey = state?.session?.temporary ? state.session.id : undefined;
   const draftKey = temporaryKey ?? state?.workspace?.id ?? "";
@@ -190,8 +221,7 @@ function App() {
     try {
       const reply = await window.hadis.invoke(action);
       if (reply.ok) {
-        apply(reply.state);
-        if (reply.library) setLibrary(reply.library);
+        receiveSettings(reply);
         if (reply.workspaceSessions) setWorkspaceSessions(reply.workspaceSessions);
         if (action.action === "previewPiImport") setImportPreview(reply.importPreview);
         if (action.action === "previewSessionImport") setSessionImport(reply.sessionImport);
@@ -274,6 +304,9 @@ function App() {
         <div className="brand"><span aria-hidden="true">H</span><h1>Hadis</h1></div>
         <ModelSettings profiles={state.modelProfiles} patterns={library?.preferences.enabledModels ?? []} idle={idle} zh={zh} invoke={invoke} />
         <button type="button" disabled={!idle} onClick={() => setShowPiSettings(true)}>{zh ? "Pi 设置" : "Pi settings"}</button>
+        <button type="button" disabled={!idle || !appearance} onClick={() => setShowAppearance(true)}>
+          {zh ? "外观与快捷键" : "Appearance and shortcuts"}
+        </button>
         <button
           data-testid="pick"
           type="button"
@@ -442,6 +475,7 @@ function App() {
           } : undefined} />}
         {showPiSettings && <PiSettingsPane key={workspace?.id ?? "user"} workspaceId={workspace?.id} zh={zh}
           close={() => setShowPiSettings(false)} receive={receiveSettings} />}
+        {showAppearance && appearance && <AppearancePane profile={appearance} zh={zh} close={() => setShowAppearance(false)} receive={receiveSettings} />}
         {workspace && showPermissions && <PermissionsPane key={workspace.id} workspaceId={workspace.id} sessionId={session?.id} zh={zh}
           close={() => setShowPermissions(false)} receive={receiveSettings} />}
         <section className="messages" ref={messages} onScroll={(event) => {
@@ -522,6 +556,7 @@ function App() {
             </li>)}
           </ul>}
           <textarea
+            ref={promptInput}
             aria-label={copy.message}
             data-testid="prompt"
             placeholder={copy.message}
@@ -532,10 +567,7 @@ function App() {
             onPaste={(event) => { if (event.clipboardData.files.length) { event.preventDefault(); void addFiles(event.clipboardData.files); } }}
             onKeyDown={(event) => {
               if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-              if (event.key === "Enter" && !event.shiftKey && canRun) {
-                event.preventDefault();
-                event.currentTarget.form?.requestSubmit();
-              } else if (event.key === "/" && !text) { event.preventDefault(); setPalette(""); }
+              if (event.key === "/" && !text) { event.preventDefault(); setPalette(""); }
               else if (event.key === "@" && !text) { event.preventDefault(); fileInput.current?.click(); }
             }}
           />
@@ -575,8 +607,11 @@ function App() {
           )}
           </div>
         </form>
-        {palette !== undefined && <dialog open className="command-palette" aria-label={zh ? "命令面板" : "Command palette"}>
-          <div className="action-row"><input ref={paletteInput} aria-label={zh ? "搜索命令" : "Search commands"} value={palette}
+        {palette !== undefined && <dialog ref={paletteDialog} className="command-palette" aria-label={zh ? "命令面板" : "Command palette"} onCancel={(event) => {
+          event.preventDefault();
+          setPalette(undefined);
+        }}>
+          <div className="action-row"><input aria-label={zh ? "搜索命令" : "Search commands"} value={palette}
             onChange={({ target }) => setPalette(target.value)} /><button type="button" onClick={() => setPalette(undefined)}>{zh ? "关闭" : "Close"}</button></div>
           {commands.filter(({ label }) => label.toLowerCase().includes(palette.toLowerCase())).map(({ label, action }) => (
             <button type="button" key={label} onClick={() => { setPalette(undefined); void invoke(action); }}>{label}</button>

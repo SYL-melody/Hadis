@@ -177,6 +177,13 @@ function checkM2() {
   const permissions = 'tests/e2e/m2-permissions.spec.ts';
   checkReference(permissions);
   assert.ok(progress.includes(`(../${permissions})`) && read(permissions).includes('test("P-A03 '), 'P11: missing desktop permission trace');
+  checkReference('docs/M2_VALIDATION.md#m2-p12');
+  const appearance = 'tests/e2e/m2-appearance.spec.ts';
+  for (const path of [appearance, 'tests/contracts/pi-appearance.test.ts']) {
+    checkReference(path);
+    assert.ok(progress.includes(`(../${path})`), `P12: missing evidence link for ${path}`);
+  }
+  assert.ok(read(appearance).includes('test("P-A07 '), 'P12: missing P-A07 scenario');
 }
 
 try {
@@ -189,7 +196,7 @@ try {
   checkM2();
   console.log('Traceability verified for M0-1 through M0-6, all P-A11 cases/targets and all installation targets');
   console.log('Traceability verified for M1 P01, P02, P03, P07 and P-A01 through P-A03');
-  console.log('Traceability verified for the M2 work order and the P04, P05, P08 and P11 desktop cases');
+  console.log('Traceability verified for the M2 work order and the P04, P05, P08, P11 and P12 desktop cases');
 } catch (error) {
   console.error(`Hadis traceability: ${error.message}`);
   process.exitCode = 1;

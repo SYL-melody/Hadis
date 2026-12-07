@@ -4,12 +4,12 @@ M2 从已合并 M1 的 `origin/main` 开始，合并 SHA 为 `67041b61978c2efd97
 
 | 记录 | 当前值 |
 |---|---|
-| 当前工作项 | P11 受控权限通过本地验收，接续 M2-5 P12 |
-| 分支与候选 | `codex/m2-session-config`，P11 检查点以 `git log -1 -- packages/contracts/permissions.ts` 核对。P04 为 `9d7366e`，P05 为 `8b6fe28`，P08 为 `ca92ca3` |
+| 当前工作项 | M2-5 P12 本地验收通过，接续 M2-6 P13 |
+| 分支与候选 | `codex/m2-session-config`。P04 为 `9d7366e`，P05 为 `8b6fe28`，P08 为 `ca92ca3`，P11 为 `c7d028b`。P12 检查点用 `git log -1 -- packages/contracts/appearance.ts` 核对 |
 | 规格 | [M2 退出条件](PRD.md#5-实施顺序与发布条件) · [流程验收](PRD.md#4-跨页面流程验收) · [会话存储](ARCHITECTURE.md#4-存储事务与迁移) |
-| 验证状态 | P04、P05、P08 核心路径和 P11 受控权限在 macOS 15.6 arm64 本地通过。M1 的 macOS 合并证据见 [M1 记录](M1_VALIDATION.md#m1-installation) |
+| 验证状态 | P04、P05、P08 核心路径、P11 受控权限及 P12 工作台和 Pi TUI 路径在 macOS 15.6 arm64 本地通过。M1 的 macOS 合并证据见 [M1 记录](M1_VALIDATION.md#m1-installation) |
 | 待补测 | M1 Windows x64 安装、桌面核心路径、P-A11 和 DPAPI 未验证，双平台正式结项保留待补测 |
-| 下一步 | P12 实施界面外观、语言和快捷键，分别核对 Hadis GUI 与 Pi TUI 配置，并保留 P08 的扩展实测项 |
+| 下一步 | P13 本地导出按 P-A10 验证当前分支、落盘整树和原生 HTML，保留 P08 的扩展实测项 |
 
 | 工作项 | 对应需求与验收 | 状态 |
 |---|---|---|
@@ -17,7 +17,7 @@ M2 从已合并 M1 的 `origin/main` 开始，合并 SHA 为 `67041b61978c2efd97
 | M2-2 P05 文件、差异与上下文 | F13–F17、F43、H08、P-A03、P-A11。校验文件权限、审批与撤销，展示实际上下文来源 | macOS arm64 本地通过 |
 | M2-3 P08 设置 | F35、F41、F54、P-A04、P-A05。按作用域编辑和回写，测试外部冲突、迁移与重载 | macOS arm64 核心路径通过，扩展场景待验收 |
 | M2-4 P11 权限与审计 | F42、P-A03、P-A09 受控权限部分。验证作用域、撤销、超时和审计脱敏 | macOS arm64 受控权限本地通过 |
-| M2-5 P12 外观与快捷键 | P-A07 的语言、主题、快捷键与输入法路径 | 待办 |
+| M2-5 P12 外观与快捷键 | H03、H05、F46、F47、P-A07 的语言、主题、快捷键与输入法路径 | macOS arm64 工作台及 Pi TUI 本地通过，P-A07 完整跨平台流程待验收 |
 | M2-6 P13 本地导出 | F38、P-A10 本地部分。验证活动分支 JSONL、整树备份、HTML 的范围及预览 | 待办 |
 
 每项验收后记录候选提交、锁定工具链、实际命令与证据路径。按 [接续流程](ARCHITECTURE.md#codex-resume) 核对 Git 状态后再推进下一项。
@@ -137,3 +137,28 @@ M2 从已合并 M1 的 `origin/main` 开始，合并 SHA 为 `67041b61978c2efd97
 - 单次票据在取消或到期时消费并写脱敏事件，旧票据复用、目标变化和 Codemode 间接调用回归通过。兼容入口记录审批与执行状态，受控 Shell 继续按隔离自检关闭。
 
 Windows x64、Intel x64 与远程 CI 对 P11 当前候选仍为「未验证」。P-A09 的实际第三方扩展和包以及 Pi 原生 `trust.json` 进程覆盖按兼容入口验收，P11 本地证据覆盖 Hadis 的动作级规则和现有受控入口。
+
+<a id="m2-p12"></a>
+
+## M2-5 P12 外观与快捷键
+
+基线 `c7d028b`。Hadis 的语言、主题、字号、减少动画和 GUI 快捷键属于本机工作台。Pi 的颜色及快捷键使用固定版格式，仅在独立兼容终端中应用。
+
+| 验收 | 实现与用例 | 命令和证据位置 |
+|---|---|---|
+| P-A07／H05 | [外观与快捷键面板](../apps/desktop/src/renderer/appearance.tsx) · [双语、焦点、终端和组合事件桌面用例](../tests/e2e/m2-appearance.spec.ts) | `npm run test:e2e`，证据在 `test-results/m2/p12/` |
+| H03／F46／F47 | [Pi 外观适配](../packages/pi-adapter/appearance.ts) · [主题和快捷键合约](../tests/contracts/pi-appearance.test.ts) | `npm run test:contracts` |
+
+2026-12-08 使用 macOS 15.6 (24G84) arm64、Node 24.23.0、npm 11.21.3、Pi 1.8.0。
+
+| 命令 | 实测结果 |
+|---|---|
+| `npm ci --prefer-offline --no-audit --no-fund` | 通过，安装 423 个包。因 npm 跳过了 node-pty 安装脚本，对开发安装的 `spawn-helper` 补了执行权限。 |
+| `npm run lint`、`npm run typecheck`、`npm run check:upstream`、`npm run check:config`、`npm run check:traceability` | 通过。新增直接使用的 Pi TUI 依赖与锁定 Pi 同为 1.8.0，五份 schema 校验一致。 |
+| `npm run test:unit`、`npm run test:contracts` | 分别 14、31 项通过，含七项 P-A11 与两项外观合约。 |
+| `npm run test:e2e -- --output test-results/m2/p12/e2e` | 全量复跑 27 项通过，含两项新增 P-A07 与三项 P-A11。报告 `e2e-report.json` 的 SHA-256 为 `71be9b39a60f7f6f6348b6265cf637d7457d680b79d0ce70bbc0d13180ca4a9f`。 |
+
+- 界面中英文及原生菜单切换、字号、深色和减少动画重启后保留。GUI 录制冲突被拒绝，合成组合输入事件未触发发送，真实按下备用键后测试模型收到消息。
+- 在独立 Pi TUI 导入并导出自定义 JSON，修改颜色变量后实测渲染为 `rgb(51, 204, 153)`。备用绑定在原生终端发起一轮真实模型交互，正常退出后临时 profile 已清理。聚焦实测的报告和观测在 `test-results/m2/p12/fourth/`。更早的定位失败日志保存在 `first/`、`second/`、`third/` 和 `initial-suite/`。
+- H08 的模型接收端记录位于 `test-results/m2/p12/pa11/`。应用配置与独立 Pi TUI 文件分别持久化和加载，未修改锁定 Pi 的发行内容。
+- P-A07 的 macOS 实体输入法、系统读屏、Windows Git Bash 与 PowerShell、安装与更新流程在本轮仍为「未验证」。在目标环境用相同候选切换两种语言，按 P-A07 手工走完对应路径。完整更新流程按 M4，扩展自定义动作在其实际注册后按 M3 验收。

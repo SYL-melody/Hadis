@@ -519,6 +519,10 @@ export class WorkbenchEngine {
       case "snapshot":
         return this.state;
       case "pickWorkspace":
+      case "previewPiAppearance":
+      case "saveAppearance":
+      case "importPiTheme":
+      case "exportPiTheme":
       case "openRecentWorkspace":
       case "relocateWorkspace":
       case "removeWorkspace":

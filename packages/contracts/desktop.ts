@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { type EditApproval, editDecision } from "./approval.js";
+import { appearanceSettings, type AppearanceProfile, piAppearance, type PiAppearanceReview } from "./appearance.js";
 import { attachment, emptyQueue, type FileChange, type QueueState, type ToolActivity } from "./chat.js";
 import { localModelDraft, localModelProfile, localModelProfiles, localModelProvider, modelChoice, type LocalModelProfile, type SessionModel } from "./local-model.js";
 import type { SavedSession, WorkspaceSession } from "./session-history.js";
@@ -19,6 +20,10 @@ const tree = { ...session, treeRevision };
 
 export const desktopRequest = z.discriminatedUnion("action", [
   z.strictObject({ ...meta, action: z.literal("snapshot") }),
+  z.strictObject({ ...meta, action: z.literal("previewPiAppearance"), settings: piAppearance }),
+  z.strictObject({ ...meta, action: z.literal("saveAppearance"), revision: z.int().nonnegative(), settings: appearanceSettings }),
+  z.strictObject({ ...meta, action: z.literal("importPiTheme") }),
+  z.strictObject({ ...meta, action: z.literal("exportPiTheme"), revision: z.int().nonnegative() }),
   z.strictObject({ ...meta, action: z.literal("pickWorkspace") }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("openRecentWorkspace") }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("relocateWorkspace") }),
@@ -207,7 +212,8 @@ export type DesktopReply =
       importPreview?: PiImportPreview; workspaceSessions?: WorkspaceSession[];
       sessionTree?: SessionTree; sessionImport?: SessionImportPreview; files?: WorkspaceFileList; file?: WorkspaceFile;
       fileChange?: FileChange; workspaceContext?: WorkspaceContext; piSettings?: PiSettingsView; workspacePermissions?: WorkspacePermissionsView;
-      auditExported?: boolean }
+      auditExported?: boolean; appearance?: AppearanceProfile; piAppearance?: PiAppearanceReview; importedPiTheme?: string;
+      themeExported?: boolean }
   | { ok: false; error: string };
 export type EngineMessage =
   | { v: 1; kind: "hello" }

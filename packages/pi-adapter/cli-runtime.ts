@@ -2,6 +2,8 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { localModelEndpoint, localModelId, localModelKey, localProviderId } from "../contracts/local-model.js";
+import type { PiAppearance } from "../contracts/appearance.js";
+import { inspectPiTheme, normalizePiAppearance } from "./appearance.js";
 
 export interface PiCliHost {
   execPath: string;
@@ -29,7 +31,7 @@ export function piCliRuntime(host: PiCliHost) {
   return { node, cli, env };
 }
 
-export async function prepareCompatibilityProfile(dataDir: string, endpoint?: string) {
+export async function prepareCompatibilityProfile(dataDir: string, endpoint?: string, appearance?: PiAppearance) {
   const baseUrl = endpoint ? localModelEndpoint(endpoint).href : undefined;
   const path = await mkdtemp(join(dataDir, "compatibility-tui-"));
   const close = () => rm(path, { recursive: true, force: true });
@@ -43,7 +45,20 @@ export async function prepareCompatibilityProfile(dataDir: string, endpoint?: st
       await writeFile(join(path, "models.json"), JSON.stringify(models), { mode: 0o600 });
       modelArgs = ["--provider", localProviderId, "--model", localModelId, "--thinking", "off"];
     }
-    return { path, modelArgs, close };
+    const themeArgs = ["--no-themes"];
+    if (appearance) {
+      const reviewed = normalizePiAppearance(appearance);
+      await writeFile(join(path, "keybindings.json"), reviewed.keybindings, { mode: 0o600 });
+      if (reviewed.theme === "custom") {
+        const themePath = join(path, "previewed-theme.json");
+        const name = inspectPiTheme(reviewed.customTheme, true).raw?.name as string;
+        await writeFile(themePath, reviewed.customTheme, { mode: 0o600 });
+        themeArgs.push("--theme", themePath, "--use-theme", name);
+      } else {
+        themeArgs.push("--use-theme", reviewed.theme);
+      }
+    }
+    return { path, modelArgs, themeArgs, close };
   } catch (error) {
     await close();
     throw error;

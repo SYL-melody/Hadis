@@ -35,18 +35,27 @@ export default function CodeEditor({ path, value, before, label, onChange }: {
   useEffect(() => {
     const host = container.current;
     if (!host) return;
+    const appearance = document.documentElement;
+    const fontSize = () => Math.round(13 * (Number(appearance.style.getPropertyValue("--ui-font-scale")) || 1));
+    const theme = () => appearance.dataset.theme === "dark" ? "vs-dark" : "vs";
     const current = editor.createModel(valueRef.current, syntax(path));
     model.current = current;
     const options = { automaticLayout: true, ariaLabel: label, minimap: { enabled: false },
-      readOnly: !editable, fontSize: 13, links: false, scrollBeyondLastLine: false,
+      readOnly: !editable, fontSize: fontSize(), theme: theme(), links: false, scrollBeyondLastLine: false,
       wordWrap: "on" as const, contextmenu: false, autoSurround: "never" as const };
     const native = before === undefined ? editor.create(host, { ...options, model: current })
       : editor.createDiffEditor(host, { ...options, originalEditable: false, renderSideBySide: true, diffAlgorithm: "advanced" });
     const original = before === undefined ? undefined : editor.createModel(before, syntax(path));
     if (original && "getModifiedEditor" in native) native.setModel({ original, modified: current });
+    const preferences = new MutationObserver(() => {
+      editor.setTheme(theme());
+      native.updateOptions({ fontSize: fontSize() });
+    });
+    preferences.observe(appearance, { attributes: true, attributeFilter: ["data-theme", "style"] });
     const subscription = editable ? current.onDidChangeContent(() => update.current?.(current.getValue(undefined, true))) : undefined;
     return () => {
       subscription?.dispose();
+      preferences.disconnect();
       native.dispose();
       original?.dispose();
       current.dispose();

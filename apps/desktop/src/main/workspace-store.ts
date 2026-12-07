@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { lstat, realpath, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { type AppearanceProfile, type AppearanceSettings, appearanceSettings, defaultAppearance } from "../../../../packages/contracts/appearance.js";
 import { type LocalModelProfile, localModelProfiles } from "../../../../packages/contracts/local-model.js";
 import type { PermissionAuditFilter, PermissionAuditRecord, PermissionEvent, WorkspacePermission } from "../../../../packages/contracts/permissions.js";
 import { type RecentWorkspace, type WorkbenchPreferences, workbenchPreferences } from "../../../../packages/contracts/workspace.js";
@@ -44,6 +45,9 @@ export class WorkspaceStore {
         singleton INTEGER PRIMARY KEY CHECK (singleton = 1), payload TEXT NOT NULL
       );
       INSERT OR IGNORE INTO workbench_preferences VALUES (1, '{}');
+      CREATE TABLE IF NOT EXISTS workbench_appearance (
+        singleton INTEGER PRIMARY KEY CHECK (singleton = 1), payload TEXT NOT NULL, revision INTEGER NOT NULL
+      );
       CREATE TABLE IF NOT EXISTS workbench_models (
         singleton INTEGER PRIMARY KEY CHECK (singleton = 1), payload TEXT NOT NULL
       );
@@ -59,6 +63,7 @@ export class WorkspaceStore {
       );
       CREATE INDEX IF NOT EXISTS permission_audit_workspace ON permission_audit (workspace_id, ts DESC, id DESC);
     `);
+    db.prepare("INSERT OR IGNORE INTO workbench_appearance VALUES (1, ?, 0)").run(JSON.stringify(defaultAppearance));
   }
 
   static async open(dataDir: string) {
@@ -149,6 +154,18 @@ export class WorkspaceStore {
     const payload = JSON.stringify(workbenchPreferences.parse(next));
     const result = this.db.prepare("UPDATE workbench_preferences SET payload = ? WHERE singleton = 1 AND payload = ?").run(payload, revision);
     if (result.changes !== 1) throw new Error("Settings changed since the preview. Preview the import again.");
+  }
+
+  appearance(): AppearanceProfile {
+    const row = this.db.prepare("SELECT payload, revision FROM workbench_appearance WHERE singleton = 1").get() as { payload: string; revision: number };
+    return { revision: row.revision, settings: appearanceSettings.parse(JSON.parse(row.payload)) };
+  }
+
+  saveAppearance(revision: number, next: AppearanceSettings) {
+    const payload = JSON.stringify(appearanceSettings.parse(next));
+    const result = this.db.prepare("UPDATE workbench_appearance SET payload = ?, revision = revision + 1 WHERE singleton = 1 AND revision = ?")
+      .run(payload, revision);
+    if (result.changes !== 1) throw new Error("Appearance changed since this settings pane opened.");
   }
 
   models() {

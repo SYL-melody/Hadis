@@ -10,10 +10,13 @@ import {
   ipcMain,
   type IpcMainEvent,
   type IpcMainInvokeEvent,
+  Menu,
   MessageChannelMain,
   type MessagePortMain,
+  nativeTheme,
   shell,
 } from "electron";
+import { guiConflicts, type UiAppearance } from "../../../../packages/contracts/appearance.js";
 import { type DesktopReply, type DesktopRequest, desktopRequest, type WorkspaceGrant } from "../../../../packages/contracts/desktop.js";
 import { type LocalModelProfile, localModelEndpoint, localModelProfiles } from "../../../../packages/contracts/local-model.js";
 import { localMcpEndpoint } from "../../../../packages/contracts/mcp.js";
@@ -25,9 +28,10 @@ import { terminalCommand } from "../../../../packages/contracts/terminal.js";
 import { instructionFilenames } from "../../../../packages/contracts/workspace-files.js";
 import type { WorkbenchPreferences } from "../../../../packages/contracts/workspace.js";
 import { probeCompatibility } from "../../../../packages/pi-adapter/compatibility-probe.js";
+import { inspectPiTheme, normalizePiAppearance, reviewPiAppearance } from "../../../../packages/pi-adapter/appearance.js";
 import { readSessionImport } from "../../../../packages/pi-adapter/session-import.js";
 import { controlledPiPreferences, redactPiSettings, resolvePiSettings } from "../../../../packages/pi-adapter/settings-layers.js";
-import { privateDirectory, writePrivateFile } from "../../../../packages/policy/private-files.js";
+import { privateDirectory, readPrivateFile, writePrivateFile } from "../../../../packages/policy/private-files.js";
 import { type AppliedFileChange, prepareWorkspaceEdit } from "../../../../packages/policy/workspace-edit.js";
 import { listWorkspaceFiles, openWorkspaceFile, resolveWorkspaceEntry } from "../../../../packages/policy/workspace-files.js";
 import { matchingPermissions } from "../../../../packages/policy/workspace-permissions.js";
@@ -65,6 +69,34 @@ async function runApp() {
   const dataDir = await realpath(appData);
   const profileDir = privateDirectory(join(dataDir, "pi-agent"));
   const store = await WorkspaceStore.open(dataDir);
+  let zh: boolean;
+  function applyAppearance(ui: UiAppearance) {
+    zh = ui.locale === "system" ? app.getLocale().toLowerCase().startsWith("zh") : ui.locale === "zh-CN";
+    nativeTheme.themeSource = ui.theme;
+    Menu.setApplicationMenu(Menu.buildFromTemplate([
+      ...(process.platform === "darwin" ? [{ label: "Hadis", submenu: [
+        { role: "about", label: zh ? "关于 Hadis" : "About Hadis" },
+        { type: "separator" },
+        { role: "hide", label: zh ? "隐藏 Hadis" : "Hide Hadis" },
+        { role: "quit", label: zh ? "退出 Hadis" : "Quit Hadis" },
+      ] } satisfies Electron.MenuItemConstructorOptions] : []),
+      { label: zh ? "编辑" : "Edit", submenu: [
+        { role: "undo", label: zh ? "撤销" : "Undo" },
+        { role: "redo", label: zh ? "重做" : "Redo" },
+        { type: "separator" },
+        { role: "cut", label: zh ? "剪切" : "Cut" },
+        { role: "copy", label: zh ? "复制" : "Copy" },
+        { role: "paste", label: zh ? "粘贴" : "Paste" },
+        { role: "selectAll", label: zh ? "全选" : "Select All" },
+      ] },
+      { label: zh ? "窗口" : "Window", submenu: [
+        { role: "minimize", label: zh ? "最小化" : "Minimize" },
+        { role: "togglefullscreen", label: zh ? "全屏" : "Full Screen" },
+        { role: "close", label: zh ? "关闭窗口" : "Close Window" },
+      ] },
+    ]));
+  }
+  applyAppearance(store.appearance().settings.ui);
   let modelEndpoint = "";
   if (process.env.HADIS_MODEL_URL) {
     try { modelEndpoint = localModelEndpoint(process.env.HADIS_MODEL_URL).href; }
@@ -112,7 +144,6 @@ async function runApp() {
   window.once("closed", () => windowLifetime.abort());
   let auditSession: string | undefined;
   const auditedChanges = new Set<string>();
-  const zh = app.getLocale().toLowerCase().startsWith("zh");
   const piHost = {
     execPath: process.execPath,
     electron: true,
@@ -180,7 +211,8 @@ async function runApp() {
   }
 
   function libraryReply(state = engine.state): DesktopReply {
-    return { ok: true, state, library: { recents: store.list(), resources, preferences: store.preferences().settings } };
+    return { ok: true, state, appearance: store.appearance(),
+      library: { recents: store.list(), resources, preferences: store.preferences().settings } };
   }
 
   async function loadSettings(workspace: WorkspaceGrant | null, baseline = store.preferences().settings) {
@@ -223,6 +255,33 @@ async function runApp() {
     } finally {
       choosing = false;
     }
+  }
+
+  function themeFile(request: Extract<DesktopRequest, { action: "importPiTheme" | "exportPiTheme" }>): Promise<DesktopReply> {
+    const filters = [{ name: "Pi theme JSON", extensions: ["json"] }];
+    return localChange(async () => {
+      if (request.action === "importPiTheme") {
+        const result = await dialog.showOpenDialog(window, { properties: ["openFile"], filters });
+        if (result.canceled || !result.filePaths[0]) return { ok: true, state: engine.state };
+        if (windowLifetime.signal.aborted) throw new Error("The workbench closed before theme import.");
+        const text = readPrivateFile(await realpath(result.filePaths[0]), 128 * 1024)?.toString("utf8");
+        if (!text) throw new Error("Choose a readable Pi theme JSON file.");
+        const { errors } = inspectPiTheme(text, true);
+        if (errors[0]) throw new Error(errors[0]);
+        return { ok: true, state: engine.state, importedPiTheme: text };
+      }
+
+      const saved = store.appearance();
+      if (saved.revision !== request.revision) throw new Error("Appearance changed. Open this settings pane again.");
+      const { themeJson } = reviewPiAppearance(saved.settings.pi);
+      if (!themeJson) throw new Error("Choose a file-based theme to export.");
+      const result = await dialog.showSaveDialog(window, { defaultPath: "hadis-pi-theme.json", filters });
+      if (result.canceled || !result.filePath) return { ok: true, state: engine.state };
+      const target = join(await realpath(dirname(result.filePath)), basename(result.filePath));
+      if (windowLifetime.signal.aborted || store.appearance().revision !== saved.revision) throw new Error("The theme export is out of date.");
+      if (!writePrivateFile(target, Buffer.from(themeJson), "create")) throw new Error("Choose a new filename for the theme export.");
+      return { ok: true, state: engine.state, themeExported: true };
+    });
   }
 
   async function authorizeWorkspace(id: string, folder: Awaited<ReturnType<typeof workspaceDirectory>>) {
@@ -841,6 +900,7 @@ async function runApp() {
           workspace: workspace.root,
           dataDir,
           modelEndpoint,
+          appearance: store.appearance().settings.pi,
           assertCurrent,
           publish: (event) => {
             if (event.type === "exit") audit(workspaceId, "compatibility", event.code === 0 ? "applied" : "failed", sessionId);
@@ -884,6 +944,18 @@ async function runApp() {
     if (choosing) return { ok: false, error: "A workspace selection is already in progress." };
     if (activeTerminal) return { ok: false, error: "Close the Pi compatibility terminal before continuing in Hadis." };
     try {
+      if (request.data.action === "previewPiAppearance") {
+        return { ok: true, state: engine.state, piAppearance: reviewPiAppearance(request.data.settings) };
+      }
+      if (request.data.action === "saveAppearance") {
+        const { settings, revision } = request.data;
+        if (guiConflicts(settings.ui.bindings).length) throw new Error("Resolve the workbench shortcut conflicts first.");
+        const next = { ...settings, pi: normalizePiAppearance(settings.pi) };
+        store.saveAppearance(revision, next);
+        applyAppearance(next.ui);
+        return libraryReply();
+      }
+      if (request.data.action === "importPiTheme" || request.data.action === "exportPiTheme") return await themeFile(request.data);
       if (request.data.action === "pickWorkspace") return await pickWorkspace();
       if (request.data.action === "openRecentWorkspace") return await openRecent(request.data.workspaceId);
       if (request.data.action === "listWorkspaceSessions") return await listWorkspaceSessions();
