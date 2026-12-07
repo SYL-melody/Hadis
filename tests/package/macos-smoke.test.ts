@@ -31,13 +31,21 @@ function processExists(pid: number) {
   }
 }
 
-async function findPty(parent: number, cli: string) {
+async function findPty(parent: number, runtime: ReturnType<typeof installedRuntime>) {
   const { stdout } = await run("/bin/ps", ["-axww", "-o", "pid=,ppid=,tty=,command="]);
   for (const line of stdout.split("\n")) {
     const match = line.match(/^\s*(\d+)\s+(\d+)\s+((?:tty)?s[0-9]+)\s+(.+)$/);
-    if (match && Number(match[2]) === parent && match[4].includes(cli)) {
-      return { pid: Number(match[1]), tty: `/dev/${match[3].startsWith("tty") ? match[3] : `tty${match[3]}`}` };
-    }
+    if (!match || Number(match[2]) !== parent) continue;
+    const pid = Number(match[1]);
+    const tty = `/dev/${match[3].startsWith("tty") ? match[3] : `tty${match[3]}`}`;
+    if (match[4].includes(runtime.cli)) return { pid, tty, matchedBy: "cli-argument" };
+    // Pi can set its process title before the renderer has mounted the terminal.
+    const files = await run("/usr/sbin/lsof", ["-nP", "-a", "-p", String(pid), "-d", "txt", "-Fn"])
+      .then(({ stdout }) => stdout.split("\n"), (error: unknown): string[] => {
+        if (error instanceof Error && "code" in error && error.code === 1) return [];
+        throw error;
+      });
+    if (files.includes(`n${runtime.node}`)) return { pid, tty, matchedBy: "bundled-node-executable" };
   }
 }
 
@@ -174,12 +182,12 @@ test("M0-5 install and exercise the macOS DMG with no Node on PATH", { timeout: 
     await openTerminal.click();
     await expect(openTerminal).toBeEnabled();
     await expect(win.getByTestId("compatibility-screen")).toHaveCount(0);
-    assert.equal(await findPty(processId, runtime.cli), undefined);
+    assert.equal(await findPty(processId, runtime), undefined);
     await openTerminal.click();
     const screen = win.getByTestId("compatibility-screen");
     await expect(screen).toBeVisible();
-    await expect.poll(() => findPty(processId, runtime.cli)).toBeTruthy();
-    const terminal = await findPty(processId, runtime.cli);
+    await expect.poll(() => findPty(processId, runtime), { timeout: 12_000 }).toBeTruthy();
+    const terminal = await findPty(processId, runtime);
     assert.ok(terminal);
     const competingRequest = await win.evaluate(() => window.hadis.invoke({ action: "pickWorkspace" }));
     assert.equal(competingRequest.ok, false);
@@ -233,6 +241,7 @@ test("M0-5 install and exercise the macOS DMG with no Node on PATH", { timeout: 
       cli, assets, keychain: storage, m1,
       desktop: { response: "M05_INSTALLED_DESKTOP_REPLY", provider: desktopRequest?.model, persisted },
       pty: { wrongWorkspaceRejected: true, competingWorkspaceSwitchRejected: true,
+        matchedBy: terminal.matchedBy,
         confirmationDeniedBeforeApprovedLaunch: true, piProjectTrust: "denied for this session", before, after,
         response: "M05_REAL_TUI_REPLY", exitCode: 0,
         piProcessGone: true, detachedShellChildGone: true, temporaryPiProfileRemoved: true, controlledShell: "disabled" },

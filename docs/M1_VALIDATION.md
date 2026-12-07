@@ -6,23 +6,23 @@ M1 从 `origin/main` 的 M0 合并提交 `2148644dfcf0da399a8d028aa71c896cfbf4fb
 
 | 记录 | 当前值 |
 |---|---|
-| 工作项 | M1 结项，候选安装和核心路径复核 |
-| 分支与 HEAD | `codex/m1-workbench`，`21bdd92` 为 M1-4 提交，安装冒烟和验收追踪在工作树 |
+| 工作项 | M1 结项待双平台补测，macOS arm64 安装态通过 |
+| 分支与 HEAD | `codex/m1-workbench`，已验证应用候选 `e39ae76`，随后的提交保存冒烟测试修正和验收记录 |
 | 规格 | [PRD 流程验收](PRD.md#4-跨页面流程验收) · [进程边界](ARCHITECTURE.md#1-架构决定) · [身份契约](ARCHITECTURE.md#assistant-identity) |
 | 验收基线 | macOS 15.6 arm64，Node 24.23.0，npm 11.21.3，Electron 45.6.1 |
-| 待补测 | M0 的 Windows x64 新候选 P-A11、DPAPI 与安装态实测仍未验证。M1 双平台安装待本阶段候选 |
-| 下一步 | 构建 M1 候选安装包，在无全局 Node 的环境验证 P-A01，补齐双平台证据 |
+| 待补测 | M1 Windows x64 安装、桌面核心路径、P-A11 和 DPAPI；M1 macOS x64 原生安装；当前候选远程 CI 未验证 |
+| 下一步 | 用同一候选和锁定工具链在目标环境执行下述补测。复核证据后再判定 M1 退出条件 |
 | 更新 | 2026-12-07（Asia/Shanghai） |
 
 ## 实施顺序
 
-| 工作项 | 关联 | 独立验收 | 状态 |
-|---|---|---|---|
-| M1-1 工作区和首次启动 | P01、H01–H03 | 选取与恢复最近目录、重定位和移出、独立读与披露授权、安全配置导入预览、未连接时保留草稿 | macOS arm64 本地通过 |
-| M1-2 聊天工作台与审批 | P02、F05–F10、F13、F14、F20、H02、H08、P-A02、P-A03 | 流式与最终校正、临时会话、steering/follow-up、重试停止与重连、附件、读写审批和撤销的核心路径 | macOS arm64 核心路径通过 |
-| M1-3 基础会话库 | P03、F31、P-A01、P-A11 | 从 Pi JSONL 查找、搜索和恢复归属当前工作区的会话，普通与临时会话跨重启有实测 | macOS arm64 源码运行通过 |
-| M1-4 模型连接和选择 | P07、F25、H06、P-A01 | 连接 Fake Provider 或配置模型，选择模型与思考级别，凭据状态隔离，恢复和失败保留原配置 | macOS arm64 本地通过 |
-| M1 结项 | P-A01 至 P-A03、H08／P-A11 | 核对核心路径和 macOS／Windows 内部安装，逐环境记录实际候选和证据 | 未验证 |
+| 工作项 | 关联 | 独立验收 | 状态 | 提交 |
+|---|---|---|---|---|
+| M1-1 工作区和首次启动 | P01、H01–H03 | 选取与恢复最近目录、重定位和移出、独立读与披露授权、安全配置导入预览、未连接时保留草稿 | macOS arm64 本地通过 | `a440727` |
+| M1-2 聊天工作台与审批 | P02、F05–F10、F13、F14、F20、H02、H08、P-A02、P-A03 | 流式与最终校正、临时会话、steering/follow-up、重试停止与重连、附件、读写审批和撤销的核心路径 | macOS arm64 核心路径通过 | `9884405` |
+| M1-3 基础会话库 | P03、F31、P-A01、P-A11 | 从 Pi JSONL 查找、搜索和恢复归属当前工作区的会话，普通与临时会话跨重启有实测 | macOS arm64 源码运行通过 | `63def70` |
+| M1-4 模型连接和选择 | P07、F25、H06、P-A01 | 连接 Fake Provider 或配置模型，选择模型与思考级别，凭据状态隔离，恢复和失败保留原配置 | macOS arm64 本地通过 | `21bdd92` |
+| M1 结项 | P-A01 至 P-A03、H08／P-A11 | 核对核心路径和 macOS／Windows 内部安装，逐环境记录实际候选和证据 | macOS arm64 通过，双平台结项待补测 | 安装候选 `e39ae76` |
 
 逐项记录检查命令、环境、候选和结果。H08 的接收端依 [P-A11 契约](ARCHITECTURE.md#assistant-identity) 核对两次生效系统提示、项目指令和真实 Pi `read`。P05 的上下文来源界面按 M2 验收。
 
@@ -87,8 +87,34 @@ Windows x64 未验证。使用对应环境、M1 候选和相同的合成服务�
 
 | 环境 | P-A01 安装态 | P-A11 |
 |---|---|---|
-| darwin-arm64 | 未验证，待构建 M1 候选并运行安装冒烟 | M1-4 合约及桌面已通过 |
+| darwin-arm64 | 通过，macOS 15.6 (24G84) 安装 DMG、断开镜像后启动，系统 PATH 找不到全局 Node 或 npm，普通会话重启恢复，临时对话与草稿未进入历史 | 候选合约 1–7、桌面 1–3 通过 |
 | darwin-x64 | 未验证，缺少原生 Intel 环境。使用锁定的 x64 工具链和同一候选构建后重跑 | M1 候选未验证 |
 | win32-x64 | 未验证，缺少目标环境。按下述命令构建 NSIS 并在 Windows 测试账户验证 | M1 候选未验证，旧候选见 M0 记录 |
 
 macOS 使用 `HADIS_PACKAGE_STAGE=m1 npm run package:mac` 及 `HADIS_PACKAGE_STAGE=m1 npm run package:smoke`。Windows x64 原生环境使用 `npm run package:win` 及 `npm run package:smoke`。使用独立 Windows 测试账户运行 NSIS 安装和卸载，并用 `npm run test:mcp-platform` 补测真机 DPAPI。测试启动已安装程序时使用系统 PATH 和空应用数据，验证实际找不到全局 Node、npm。按目标记录 `release/m1/<平台>-<架构>/SHA256SUMS` 与 `test-results/m1/<平台>-<架构>/installed-smoke.json`。
+
+macOS arm64 构建使用干净候选 `e39ae76c5490b9c2b25e0e8d2f561a003aea0aae92fb3a1a93d27c427c460b8a`，`hadis-build.json` 记录 `dirty: false`。DMG 和 ZIP 保存在 `release/m1/darwin-arm64/`，构建日志在 `test-results/m1/closure/logs/package-mac.log`。
+
+| 构建产物 | SHA-256 |
+|---|---|
+| `Hadis-0.0.0-macos-arm64.dmg` | `2e4c48b92090081a4fc57e33068e87a85792da040e3ff25ce0d7a925f7b8672b` |
+| `Hadis-0.0.0-macos-arm64.zip` | `7a393c35dd926e70d16661d4e8941e61158d8ec2e06808986ca821d219e6fbe4` |
+
+`HADIS_PACKAGE_STAGE=m1 npm run package:smoke` 通过。测试以只读方式挂载 DMG、复制 `Hadis.app` 到临时 Applications 并卸载磁盘镜像。验证 Pi Print、JSON、RPC 均退出 0，真实 TUI 接收按键、返回模型回复、调整 PTY 尺寸及清理子进程。包内 PTY 架构为 arm64，WASM、worker、Pi 主题和资源可加载，原生 Keychain 合成凭据封存及解封成功。P-A01 安装态收到两次模型请求，普通回合以最终文本收敛，重启恢复 JSONL v3，临时会话未生成文件或搜索索引。证据在 `test-results/m1/darwin-arm64/installed-smoke.json`。
+
+两次早期安装冒烟停在 PTY 进程查找。Pi 启动后会调整进程标题，原测试只匹配命令行参数。测试补充核对实际内置 Node 可执行路径，并保留进程、终端、运行时和退出校验。在相同 DMG 上复跑后实测使用了可执行路径匹配。原日志位于 `test-results/m1/closure/logs/package-smoke.attempt1.log` 与 `package-smoke.attempt2.log`，成功日志在同目录的 `package-smoke.log`。[macOS 冒烟](../tests/package/macos-smoke.test.ts) · [Windows 冒烟](../tests/package/windows-smoke.test.ts)
+
+### 候选源码检查
+
+| 命令 | macOS 15.6 arm64 实测 |
+|---|---|
+| `npm run lint` · `npm run typecheck` | 通过 |
+| `npm run check:upstream` · `npm run check:config` · `npm run check:traceability` | 通过，锁定版本、五份 schema 与 M0／M1 追踪 |
+| `npm run test:unit` | 12 项通过 |
+| `npm run test:contracts` | 21 项通过，含 P-A11.1 至 P-A11.7 及 M0-3、M0-4 回归 |
+| `npm run test:e2e -- --output test-results/m1/closure/e2e` | 14 项通过，含 P-A01 源码路径、P-A02、P-A03 及 P-A11.1 至 P-A11.3 |
+| `npm run test:mcp-platform` | 1 项通过，原生 Electron Keychain 封存、重启解封及凭据文件扫描 |
+
+H08 接收端复核了 `test-results/m1/closure/pa11/` 中的 7 项合约、3 项桌面及两份重载前对照。逐份统计初始与回传系统提示。各出现一次 Hadis 身份和当前获准的两份工作区标记，禁止披露时标记为零，重载时旧标记为零。Pi `read` 的结果与被发出的调用 ID 一致，越界场景返回拒绝。汇总在 `test-results/m1/closure/pa11/receiver-audit.json`，逐用例原证据在同目录下的 `contracts/darwin-arm64/` 与 `e2e/darwin-arm64/`。命令日志及 Playwright 报告在 `test-results/m1/closure/`。
+
+当前候选的 Windows x64 P-A11.1 至 P-A11.3、DPAPI 与安装实测均为「未验证」。在 Windows x64 上以同一代码候选运行 `npm run test:contracts`、`npm run test:e2e`、`npm run test:mcp-platform` 及上文安装流程，保留合约与桌面接收端证据。待验证的 macOS x64 使用原生 Intel 环境执行同样的构建和冒烟命令。本分支仅本地提交，M1 候选尚无远程 CI 结果。
