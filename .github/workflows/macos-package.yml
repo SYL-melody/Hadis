@@ -50,6 +50,13 @@ jobs:
         run: npm run package:mac
       - id: smoke
         run: npm run package:smoke
+      - name: Archive failed installed desktop regression
+        if: ${{ failure() && inputs.package-stage == 'm2' && steps.smoke.outcome == 'failure' }}
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: m2-install-diagnostics-darwin-${{ matrix.arch }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ env.HADIS_M05_EVIDENCE_DIR }}/darwin-${{ matrix.arch }}/desktop/
+          if-no-files-found: ignore
       - name: Upload DMG and ZIP
         id: installers
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0

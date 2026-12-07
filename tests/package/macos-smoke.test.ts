@@ -125,8 +125,13 @@ test("Install and exercise the macOS DMG with no Node on PATH", {
     await Promise.all([mount, applications, home, temp].map((path) => mkdir(path, { recursive: true })));
     const bundle = join(applications, "Hadis.app");
     await run("/usr/bin/hdiutil", ["attach", "-readonly", "-nobrowse", "-mountpoint", mount, dmg], { timeout: 45_000 });
+    const copyStarted = performance.now();
+    let copyDurationMs: number;
     try {
-      await run("/usr/bin/ditto", [join(mount, "Hadis.app"), bundle], { timeout: 45_000 });
+      // Copying the unpacked resources from a compressed image can exceed 45s on Intel runners.
+      await run("/usr/bin/ditto", [join(mount, "Hadis.app"), bundle], { timeout: 150_000 });
+      copyDurationMs = Math.round(performance.now() - copyStarted);
+      console.log(`Copied the installed application in ${copyDurationMs}ms.`);
     } finally {
       await run("/usr/bin/hdiutil", ["detach", mount], { timeout: 20_000 });
     }
@@ -268,7 +273,7 @@ test("Install and exercise the macOS DMG with no Node on PATH", {
     await writeFile(evidence, `${JSON.stringify({
       result: keychainPassed ? "passed" : "keychain-unverified", os: os.trim(), osBuild: osBuild.trim(), build,
       artifacts: [{ file: basename(dmg), sha256: digest }, { file: basename(zip), sha256: zipDigest }],
-      installation: { method: "read-only DMG mount + ditto", detachedBeforeLaunch: true,
+      installation: { method: "read-only DMG mount + ditto", copyDurationMs, detachedBeforeLaunch: true,
         freshHome: true, path: env.PATH, nodeOrNpmOnPath: false, app: { ...actualApp, path: "<installation>/Hadis.app/Contents/Resources/app" } },
       installedRuntime: { node: installedNode, npm: npm.stdout.trim(), pi: pi.stdout.trim(), nativeArch, lipoArch },
       cli, assets, keychain: storage, m1, nativeHost,
