@@ -44,3 +44,23 @@ export const ciJobs = {
 export function pa11Evidence(layer, target) {
   return [...pa11Layers[layer].cases, 'P-A11.3-before'].map((id) => `pa11/${layer}/${target}/${id}.json`);
 }
+
+const desktopRunners = {
+  'darwin-arm64': 'macos-15',
+  'darwin-x64': 'macos-15-intel',
+  'win32-x64': 'windows-2025',
+};
+
+export function acceptanceScope(event, repository, pullRequest) {
+  const sameRepositoryPr = event === 'pull_request' && repository === 'SYL-melody/Hadis' &&
+    pullRequest?.head?.repo?.full_name === repository && pullRequest?.base?.repo?.full_name === repository &&
+    pullRequest?.base?.ref === 'main';
+  const m1 = sameRepositoryPr && pullRequest.number === 4 && pullRequest.head.ref === 'codex/m1-workbench';
+  const m0Mac = sameRepositoryPr && pullRequest.number === 3 && pullRequest.head.ref === 'codex/m0-5-macos-packaging';
+  const desktopTargets = m1 ? ciJobs['macos-package'].targets : m0Mac ? ['darwin-arm64'] : ciJobs.pa11.targets;
+  return {
+    packageStage: m1 ? 'm1' : 'm0-5',
+    desktopTargets,
+    regressionMatrix: { include: desktopTargets.map((target) => ({ os: desktopRunners[target], target })) },
+  };
+}

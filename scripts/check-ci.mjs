@@ -1,16 +1,22 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { createReadStream, copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, createReadStream, copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { arch, platform, release } from 'node:os';
 import { basename, dirname, join } from 'node:path';
-import { ciJobs, pa11Evidence } from './m0-checks.mjs';
+import { acceptanceScope, ciJobs, pa11Evidence } from './m0-checks.mjs';
 
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const manifest = readJson(new URL('../package.json', import.meta.url));
 const shaPattern = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/;
 const sha256Pattern = /^[a-f0-9]{64}$/;
+
+function scopeFromEnv() {
+  const { GITHUB_EVENT_NAME: event, GITHUB_REPOSITORY: repository, GITHUB_EVENT_PATH: path } = process.env;
+  const pullRequest = event === 'pull_request' && path ? readJson(path).pull_request : undefined;
+  return acceptanceScope(event, repository, pullRequest);
+}
 
 function candidateFromEnv() {
   const { GITHUB_SHA: testedSha, HADIS_HEAD_SHA: headSha, GITHUB_RUN_ID: runId, GITHUB_RUN_ATTEMPT: attempt } = process.env;
@@ -20,14 +26,14 @@ function candidateFromEnv() {
 }
 
 function checkJobOutcomes(needs) {
-  for (const job of Object.keys(ciJobs)) {
+  for (const job of ['scope', ...Object.keys(ciJobs)]) {
     const result = needs[job]?.result ?? 'missing';
     assert.ok(result === 'success', `Required job ${job} returned ${result}`);
   }
 }
 
-function proofFiles(job, target) {
-  if (job === 'macos-package') return [`m0-5/${target}/installed-smoke.json`, 'SHA256SUMS'];
+function proofFiles(job, target, scope) {
+  if (job === 'macos-package') return [`${scope.packageStage}/${target}/installed-smoke.json`, 'SHA256SUMS'];
   return [
     ...pa11Evidence('contracts', target),
     ...pa11Evidence('e2e', target),
@@ -51,7 +57,7 @@ function acceptedChecks(job) {
   return Object.entries(ciJobs[job].steps).map(([step, command]) => ({ step, command, outcome: 'success' }));
 }
 
-function checkReceiver(report, file) {
+function checkReceiver(report, file, scope) {
   const { initial, toolReturn, issuedToolCall } = report.receiver ?? {};
   assert.ok(typeof initial?.system === 'string' && initial.system.length > 0, `${file}: missing initial system field`);
   assert.ok(typeof toolReturn?.system === 'string' && toolReturn.system.length > 0, `${file}: missing return system field`);
@@ -60,6 +66,23 @@ function checkReceiver(report, file) {
   assert.ok(issuedToolCall?.name === 'read' && issuedToolCall.id && toolReturn.role === 'tool' &&
     toolReturn.toolCallId === issuedToolCall.id && typeof toolReturn.content === 'string' && toolReturn.content.length > 0,
   `${file}: missing correlated Pi read result`);
+  if (scope.packageStage === 'm1') {
+    const identity = 'You are the assistant in the Hadis desktop app. When asked your assistant or app name, identify yourself as Hadis. Pi is the underlying agent engine.';
+    const reloaded = report.case === 'P-A11.3';
+    const disclosed = report.case !== 'P-A11.6';
+    const markers = ['AGENTS_INITIAL', 'APPEND_INITIAL', 'AGENTS_RELOADED', 'APPEND_RELOADED'];
+    const expected = !disclosed ? [0, 0, 0, 0] : reloaded ? [0, 0, 1, 1] : [1, 1, 0, 0];
+    for (const prompt of [initial.system, toolReturn.system]) {
+      assert.equal(prompt.split(identity).length - 1, 1, `${file}: exactly one Hadis identity`);
+      assert.deepEqual(markers.map((marker) => prompt.split(`HADIS_FIXTURE_${marker}`).length - 1), expected,
+        `${file}: current authorized workspace markers`);
+    }
+    if (report.case === 'P-A11.7') {
+      assert.match(toolReturn.content, /outside the authorized workspace/, `${file}: Pi read denial`);
+    } else {
+      assert.equal(toolReturn.content.trim(), 'HADIS_FIXTURE_READ_CONTENT', `${file}: actual fixture read`);
+    }
+  }
   if (report.layer === 'e2e') {
     const { platform, arch, node } = report.environment;
     assert.deepEqual(
@@ -69,13 +92,27 @@ function checkReceiver(report, file) {
   }
 }
 
-function checkDesktopEvidence(directory, target) {
+function playwrightSpecs(suites) {
+  return suites.flatMap((suite) => [...(suite.specs ?? []), ...playwrightSpecs(suite.suites ?? [])]);
+}
+
+function checkDesktopEvidence(directory, target, scope) {
   const [platformName, archName] = target.split('-');
-  for (const file of proofFiles('pa11', target)) {
+  for (const file of proofFiles('pa11', target, scope)) {
     const report = readJson(join(directory, file));
     if (file === 'pa11/e2e-report.json') {
       assert.ok(report.stats?.expected >= 3 && report.stats.skipped === 0 && report.stats.unexpected === 0 &&
         report.stats.flaky === 0, `${file}: expected completed Playwright tests`);
+      if (scope.packageStage === 'm1') {
+        const specs = playwrightSpecs(report.suites ?? []);
+        for (const id of ['P-A02', 'P-A03']) {
+          const spec = specs.find(({ title }) => title.startsWith(`${id} `));
+          assert.ok(spec?.ok && spec.tests.length && spec.tests.every(({ results, status }) =>
+            status === 'expected' && results.length === 1 && results[0].status === 'passed' &&
+            results[0].attachments?.some(({ name }) => name === 'observations')),
+          `${target}: missing successful ${id} desktop regression and observations`);
+        }
+      }
       continue;
     }
     const [suite, layer] = file.split('/');
@@ -84,7 +121,7 @@ function checkDesktopEvidence(directory, target) {
     assert.equal(report.layer, layer, `${file}: test layer`);
     const { platform, arch, node } = report.environment;
     assert.deepEqual([platform, arch, node], [platformName, archName, manifest.engines.node], `${file}: test runtime`);
-    if (suite === 'pa11') checkReceiver(report, file);
+    if (suite === 'pa11') checkReceiver(report, file, scope);
     if (report.case === 'M0-4.6-system-storage') {
       const { launches, vault } = report.observations;
       assert.deepEqual(launches.map((entry) => entry.existingSealedKey), [false, true], `${file}: seal and reopen`);
@@ -95,15 +132,27 @@ function checkDesktopEvidence(directory, target) {
   }
 }
 
-function checkInstalledEvidence(directory, target, candidate) {
+function checkInstalledEvidence(directory, target, candidate, scope) {
   const archName = target.split('-')[1];
-  const smoke = readJson(join(directory, `m0-5/${target}/installed-smoke.json`));
+  const smoke = readJson(join(directory, `${scope.packageStage}/${target}/installed-smoke.json`));
   const { build, installation, keychain, cli, pty } = smoke;
   assert.equal(smoke.result, 'passed', `${target}: installed smoke result`);
   assert.deepEqual([build.sourceCommit, build.dirty, build.platform, build.arch],
     [candidate.testedSha, false, 'darwin', archName], `${target}: packaged candidate and architecture`);
   assert.ok(installation.app.packaged && installation.freshHome && installation.detachedBeforeLaunch &&
     installation.nodeOrNpmOnPath === false, `${target}: clean DMG installation`);
+  if (scope.packageStage === 'm1') {
+    assert.equal(build.stage, 'm1', `${target}: M1 installer stage`);
+    const host = smoke.nativeHost;
+    assert.deepEqual([host?.machine, host?.translated], [archName === 'x64' ? 'x86_64' : 'arm64', false],
+      `${target}: native installation host`);
+    if (archName === 'x64') assert.match(host.cpu, /Intel/i, `${target}: native Intel CPU`);
+    const workbench = smoke.m1;
+    assert.deepEqual([workbench?.result, workbench?.case, workbench?.resumed?.version,
+      workbench?.temporarySessionIndexed, workbench?.temporaryDraftRestored, workbench?.received?.length],
+    ['passed', 'P-A01', 3, false, false, 2], `${target}: installed conversation, restore and temporary session`);
+    assert.ok(workbench.resumed.id && workbench.final, `${target}: saved session and final reply`);
+  }
   assert.deepEqual([smoke.installedRuntime.node.arch, smoke.installedRuntime.nativeArch, installation.app.arch],
     [archName, archName, archName], `${target}: installed runtime and native module architecture`);
   assert.ok(['print', 'json', 'rpc'].every((mode) => cli[mode]?.exitCode === 0), `${target}: Pi CLI interactions`);
@@ -116,15 +165,16 @@ function checkInstalledEvidence(directory, target, candidate) {
   for (const { file, sha256 } of smoke.artifacts) {
     assert.ok(sha256Pattern.test(sha256) && sums.includes(`${sha256}  ${file}`), `${target}: missing checksum for ${file}`);
   }
-  return smoke.artifacts;
+  return smoke;
 }
 
 function artifactName(job, target, candidate) {
   return `m0-ci-${job}-${target}-${candidate.testedSha}-${candidate.attempt}`;
 }
 
-async function record(job, target, candidate) {
-  assert.ok(ciJobs[job]?.targets.includes(target), `Unknown job or platform: ${job}/${target}`);
+async function record(job, target, candidate, scope) {
+  const targets = job === 'pa11' ? scope.desktopTargets : ciJobs[job]?.targets;
+  assert.ok(targets?.includes(target), `Unexpected job or platform for this PR: ${job}/${target}`);
   assert.equal(`${platform()}-${arch()}`, target, 'Producer architecture');
   assert.equal(execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), candidate.testedSha, 'Producer HEAD');
   assert.equal(execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim(), '', 'Producer worktree must be clean');
@@ -137,22 +187,24 @@ async function record(job, target, candidate) {
   const directory = join('test-results', 'm0-ci', `${job}-${target}`);
   mkdirSync(dirname(directory), { recursive: true });
   mkdirSync(directory);
-  const packageDir = join('release', 'm0-5', arch());
+  const packageDir = join('release', scope.packageStage, scope.packageStage === 'm1' ? target : arch());
   const files = {};
-  for (const file of proofFiles(job, target)) {
+  for (const file of proofFiles(job, target, scope)) {
     const output = join(directory, file);
     mkdirSync(dirname(output), { recursive: true });
     copyFileSync(file === 'SHA256SUMS' ? join(packageDir, file) : join('test-results', file), output);
     files[file] = digest(readFileSync(output));
   }
   if (job === 'macos-package') {
-    for (const { file, sha256 } of checkInstalledEvidence(directory, target, candidate)) {
+    assert.equal(process.env.HADIS_PACKAGE_STAGE, scope.packageStage, 'Producer package stage');
+    const smoke = checkInstalledEvidence(directory, target, candidate, scope);
+    for (const { file, sha256 } of smoke.artifacts) {
       const hash = createHash('sha256');
       for await (const chunk of createReadStream(join(packageDir, file))) hash.update(chunk);
       assert.equal(hash.digest('hex'), sha256, `${file}: actual installer digest`);
     }
   } else {
-    checkDesktopEvidence(directory, target);
+    checkDesktopEvidence(directory, target, scope);
   }
   const environment = { platform: platform(), arch: arch(), release: release(), node: process.versions.node };
   const proof = { version: 1, candidate, job, target, environment, checks, files };
@@ -160,11 +212,10 @@ async function record(job, target, candidate) {
   console.log(`Recorded ${artifactName(job, target, candidate)} for source ${candidate.headSha}`);
 }
 
-function verify(directory, candidate) {
-  const macosOnly = process.env.GITHUB_EVENT_NAME === 'pull_request' && process.env.HADIS_PR_NUMBER === '3';
+function verify(directory, candidate, scope) {
+  const summary = [];
   for (const [job, { targets }] of Object.entries(ciJobs)) {
-    for (const target of targets) {
-      if (macosOnly && job === 'pa11' && target === 'win32-x64') continue;
+    for (const target of job === 'pa11' ? scope.desktopTargets : targets) {
       const name = artifactName(job, target, candidate);
       const path = join(directory, name);
       const proof = readJson(join(path, 'verification.json'));
@@ -174,32 +225,52 @@ function verify(directory, candidate) {
       assert.equal(`${proof.environment.platform}-${proof.environment.arch}`, target, `${name}: producer architecture`);
       assert.equal(proof.environment.node, manifest.engines.node, `${name}: producer Node version`);
       assert.deepEqual(proof.checks, acceptedChecks(job), `${name}: required command results`);
-      const files = proofFiles(job, target);
+      const files = proofFiles(job, target, scope);
       assert.deepEqual(Object.keys(proof.files).sort(), files.toSorted(), `${name}: required evidence files`);
       for (const file of files) {
         assert.equal(digest(readFileSync(join(path, file))), proof.files[file], `${name}: ${file} digest`);
       }
-      if (job === 'macos-package') checkInstalledEvidence(path, target, candidate);
-      else checkDesktopEvidence(path, target);
+      if (job === 'macos-package') {
+        const smoke = checkInstalledEvidence(path, target, candidate, scope);
+        for (const { file, sha256 } of smoke.artifacts) {
+          summary.push(`| ${target} | ${smoke.os} (${smoke.osBuild}) | \`${file}\` | \`${sha256}\` |`);
+          console.log(`${target} ${file} SHA-256 ${sha256}`);
+        }
+      } else checkDesktopEvidence(path, target, scope);
       console.log(`Verified ${name}`);
     }
+  }
+  if (scope.packageStage === 'm1' && process.env.GITHUB_STEP_SUMMARY) {
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, [
+      '## M1 macOS acceptance', '',
+      `PR head \`${candidate.headSha}\``,
+      `Checked-out candidate \`${candidate.testedSha}\``, '',
+      'P-A01 installation, desktop P-A02 and P-A03, and H08/P-A11 passed on both native macOS targets.', '',
+      '| Target | macOS | Artifact | SHA-256 |',
+      '|---|---|---|---|',
+      ...summary, '',
+    ].join('\n'));
   }
 }
 
 try {
   const [mode, first, second] = process.argv.slice(2);
-  if (mode === 'record' && first && second) {
-    await record(first, second, candidateFromEnv());
+  const scope = scopeFromEnv();
+  if (mode === 'scope' && !first) {
+    appendFileSync(process.env.GITHUB_OUTPUT,
+      `regression-matrix=${JSON.stringify(scope.regressionMatrix)}\npackage-stage=${scope.packageStage}\n`);
+  } else if (mode === 'record' && first && second) {
+    await record(first, second, candidateFromEnv(), scope);
   } else if (mode === 'jobs' && !first) {
     checkJobOutcomes(JSON.parse(process.env.HADIS_CI_NEEDS));
     console.log('All required CI jobs succeeded');
   } else if (mode === 'verify' && first && !second) {
     checkJobOutcomes(JSON.parse(process.env.HADIS_CI_NEEDS));
-    verify(first, candidateFromEnv());
+    verify(first, candidateFromEnv(), scope);
   } else {
-    throw new Error('Use check-ci.mjs record <job> <target>, jobs, or verify <download-directory>');
+    throw new Error('Use check-ci.mjs scope, record <job> <target>, jobs, or verify <download-directory>');
   }
 } catch (error) {
-  console.error(`M0 CI: ${error.message}`);
+  console.error(`Hadis CI: ${error.message}`);
   process.exitCode = 1;
 }

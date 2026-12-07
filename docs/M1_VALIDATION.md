@@ -6,12 +6,12 @@ M1 从 `origin/main` 的 M0 合并提交 `2148644dfcf0da399a8d028aa71c896cfbf4fb
 
 | 记录 | 当前值 |
 |---|---|
-| 工作项 | M1 结项待双平台补测，macOS arm64 安装态通过 |
-| 分支与 HEAD | `codex/m1-workbench`，已验证应用候选 `e39ae76`，随后的提交保存冒烟测试修正和验收记录 |
+| 工作项 | M1 通过 [PR #4](https://github.com/SYL-melody/Hadis/pull/4) 复核 macOS。双平台正式结项待补测 |
+| 分支与 HEAD | `codex/m1-workbench`，arm64 已测应用候选 `e39ae76`，本地验收记录提交 `c72495c`。远程被测版本以最新候选的 Actions 任务为准 |
 | 规格 | [PRD 流程验收](PRD.md#4-跨页面流程验收) · [进程边界](ARCHITECTURE.md#1-架构决定) · [身份契约](ARCHITECTURE.md#assistant-identity) |
 | 验收基线 | macOS 15.6 arm64，Node 24.23.0，npm 11.21.3，Electron 45.6.1 |
-| 待补测 | M1 Windows x64 安装、桌面核心路径、P-A11 和 DPAPI；M1 macOS x64 原生安装；当前候选远程 CI 未验证 |
-| 下一步 | 用同一候选和锁定工具链在目标环境执行下述补测。复核证据后再判定 M1 退出条件 |
+| 待补测 | Windows x64 安装、桌面核心路径、P-A11 和 DPAPI 均为「未验证」。PR #4 最新候选须完成两种原生 macOS 架构的安装及适用回归 |
+| 下一步 | 核对 [PR #4 检查](https://github.com/SYL-melody/Hadis/pull/4/checks) 和两个安装包的证据。macOS 验收与必需检查通过后用 merge commit 合入 `main`，再从 M2 P04 接续 |
 | 更新 | 2026-12-07（Asia/Shanghai） |
 
 ## 实施顺序
@@ -100,6 +100,14 @@ macOS arm64 构建使用干净候选 `e39ae76c5490b9c2b25e0e8d2f561a003aea0aae92
 | `Hadis-0.0.0-macos-arm64.dmg` | `2e4c48b92090081a4fc57e33068e87a85792da040e3ff25ce0d7a925f7b8672b` |
 | `Hadis-0.0.0-macos-arm64.zip` | `7a393c35dd926e70d16661d4e8941e61158d8ec2e06808986ca821d219e6fbe4` |
 
+### PR #4 macOS 验收范围
+
+维护者确认 PR #4 的合并范围为 macOS arm64 和原生 Intel x64。范围配置依据该 PR 的编号、源分支、目标分支和同仓库身份，同时用于安排回归矩阵及核验结果。两种架构均用 `HADIS_PACKAGE_STAGE=m1` 构建并冒烟，保留 P-A01 的安装、对话、普通会话恢复与临时会话检查。原生主机记录使用机器架构和 Rosetta 状态，x64 核对 Intel CPU。两种架构的回归均覆盖 P-A02、P-A03 和 H08／P-A11。汇总任务核对 PR head、实际检出的候选、运行次数和工件校验和。源码候选和安装包 SHA-256 以 [PR #4 最新检查](https://github.com/SYL-melody/Hadis/pull/4/checks) 对应的 Actions 汇总为准。
+
+Windows x64 安装、桌面核心路径、P-A11 和 DPAPI 保留「未验证」，双平台正式结项待补测。其他 PR 和手动运行沿用原矩阵，历史 PR #3 的范围单独保留。
+
+### 本地 arm64 安装实测
+
 `HADIS_PACKAGE_STAGE=m1 npm run package:smoke` 通过。测试以只读方式挂载 DMG、复制 `Hadis.app` 到临时 Applications 并卸载磁盘镜像。验证 Pi Print、JSON、RPC 均退出 0，真实 TUI 接收按键、返回模型回复、调整 PTY 尺寸及清理子进程。包内 PTY 架构为 arm64，WASM、worker、Pi 主题和资源可加载，原生 Keychain 合成凭据封存及解封成功。P-A01 安装态收到两次模型请求，普通回合以最终文本收敛，重启恢复 JSONL v3，临时会话未生成文件或搜索索引。证据在 `test-results/m1/darwin-arm64/installed-smoke.json`。
 
 两次早期安装冒烟停在 PTY 进程查找。Pi 启动后会调整进程标题，原测试只匹配命令行参数。测试补充核对实际内置 Node 可执行路径，并保留进程、终端、运行时和退出校验。在相同 DMG 上复跑后实测使用了可执行路径匹配。原日志位于 `test-results/m1/closure/logs/package-smoke.attempt1.log` 与 `package-smoke.attempt2.log`，成功日志在同目录的 `package-smoke.log`。[macOS 冒烟](../tests/package/macos-smoke.test.ts) · [Windows 冒烟](../tests/package/windows-smoke.test.ts)
@@ -117,4 +125,4 @@ macOS arm64 构建使用干净候选 `e39ae76c5490b9c2b25e0e8d2f561a003aea0aae92
 
 H08 接收端复核了 `test-results/m1/closure/pa11/` 中的 7 项合约、3 项桌面及两份重载前对照。逐份统计初始与回传系统提示。各出现一次 Hadis 身份和当前获准的两份工作区标记，禁止披露时标记为零，重载时旧标记为零。Pi `read` 的结果与被发出的调用 ID 一致，越界场景返回拒绝。汇总在 `test-results/m1/closure/pa11/receiver-audit.json`，逐用例原证据在同目录下的 `contracts/darwin-arm64/` 与 `e2e/darwin-arm64/`。命令日志及 Playwright 报告在 `test-results/m1/closure/`。
 
-当前候选的 Windows x64 P-A11.1 至 P-A11.3、DPAPI 与安装实测均为「未验证」。在 Windows x64 上以同一代码候选运行 `npm run test:contracts`、`npm run test:e2e`、`npm run test:mcp-platform` 及上文安装流程，保留合约与桌面接收端证据。待验证的 macOS x64 使用原生 Intel 环境执行同样的构建和冒烟命令。本分支仅本地提交，M1 候选尚无远程 CI 结果。
+Windows x64 的桌面核心路径、P-A11.1 至 P-A11.3、DPAPI 与安装实测仍为「未验证」。补测时使用同一代码候选运行 `npm run test:contracts`、`npm run test:e2e`、`npm run test:mcp-platform` 及上文 Windows 安装流程，保留合约与桌面接收端证据。

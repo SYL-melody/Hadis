@@ -56,6 +56,23 @@ async function terminalSize(tty: string) {
   return { rows, cols };
 }
 
+async function verifyNativeHost() {
+  const [machine, cpu] = await Promise.all([
+    run("/usr/bin/uname", ["-m"]).then(({ stdout }) => stdout.trim()),
+    run("/usr/sbin/sysctl", ["-n", "machdep.cpu.brand_string"]).then(({ stdout }) => stdout.trim()),
+  ]);
+  const translation = await run("/usr/sbin/sysctl", ["-n", "sysctl.proc_translated"])
+    .then(({ stdout }) => stdout.trim(), (error: unknown) => {
+      // Native Intel systems can lack the Rosetta sysctl.
+      if (error instanceof Error && /unknown oid|no such file or directory/i.test(error.message)) return "0";
+      throw error;
+    });
+  assert.equal(translation, "0", "M1 requires a native macOS runner.");
+  assert.equal(machine, process.arch === "x64" ? "x86_64" : "arm64");
+  if (process.arch === "x64") assert.match(cpu, /Intel/i, "The x64 installation requires an Intel host.");
+  return { machine, cpu, translated: false };
+}
+
 async function verifyInstalledKeychain(executablePath: string, env: NodeJS.ProcessEnv, cwd: string) {
   // Keychain belongs to the logged-in OS account. Keep the empty application profile and system-only PATH.
   const app = await electron.launch({ executablePath, env: { ...env, HOME: homedir() }, cwd, timeout: 23_000 });
@@ -79,10 +96,11 @@ async function verifyInstalledKeychain(executablePath: string, env: NodeJS.Proce
   }
 }
 
-test("M0-5 install and exercise the macOS DMG with no Node on PATH", { timeout: 220_000 }, async () => {
+test("Install and exercise the macOS DMG with no Node on PATH", { timeout: 220_000 }, async () => {
   assert.equal(process.platform, "darwin", "Use a matching macOS machine for this smoke test.");
   const { version } = JSON.parse(await readFile("package.json", "utf8"));
   const stage = process.env.HADIS_PACKAGE_STAGE ?? "m0-5";
+  const nativeHost = stage === "m1" ? await verifyNativeHost() : undefined;
   const output = stage === "m1" ? `release/m1/darwin-${process.arch}` : `release/m0-5/${process.arch}`;
   const dmg = await realpath(process.env.HADIS_M05_DMG ?? `${output}/Hadis-${version}-macos-${process.arch}.dmg`);
   const digest = await sha256(dmg);
@@ -119,6 +137,7 @@ test("M0-5 install and exercise the macOS DMG with no Node on PATH", { timeout: 
     const build = JSON.parse(await readFile(join(resources, "hadis-build.json"), "utf8"));
     assert.equal(build.arch, process.arch);
     assert.equal(build.platform, "darwin");
+    if (stage === "m1") assert.equal(build.stage, stage, "Use an M1 installation package.");
     const runtime = installedRuntime(resources, env);
     const nodeVersion = await run(runtime.node, ["-p", "JSON.stringify({version:process.versions.node,arch:process.arch})"], { env });
     const installedNode = JSON.parse(nodeVersion.stdout);
@@ -238,7 +257,7 @@ test("M0-5 install and exercise the macOS DMG with no Node on PATH", { timeout: 
       installation: { method: "read-only DMG mount + ditto", detachedBeforeLaunch: true,
         freshHome: true, path: env.PATH, nodeOrNpmOnPath: false, app: { ...actualApp, path: "<installation>/Hadis.app/Contents/Resources/app" } },
       installedRuntime: { node: installedNode, npm: npm.stdout.trim(), pi: pi.stdout.trim(), nativeArch, lipoArch },
-      cli, assets, keychain: storage, m1,
+      cli, assets, keychain: storage, m1, nativeHost,
       desktop: { response: "M05_INSTALLED_DESKTOP_REPLY", provider: desktopRequest?.model, persisted },
       pty: { wrongWorkspaceRejected: true, competingWorkspaceSwitchRejected: true,
         matchedBy: terminal.matchedBy,
@@ -246,7 +265,7 @@ test("M0-5 install and exercise the macOS DMG with no Node on PATH", { timeout: 
         response: "M05_REAL_TUI_REPLY", exitCode: 0,
         piProcessGone: true, detachedShellChildGone: true, temporaryPiProfileRemoved: true, controlledShell: "disabled" },
     }, null, 2)}\n`);
-    console.log(`M0-5 install evidence: ${evidence}`);
+    console.log(`${stage} install evidence: ${evidence}`);
     assert.ok(keychainPassed, storage.error ?? "Installed app Keychain round trip could not be verified.");
   } finally {
     try { await app?.close(); } finally {
