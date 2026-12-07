@@ -260,6 +260,24 @@ export class WorkbenchEngine {
     return tree;
   }
 
+  inspectWorkspaceContext(request: Extract<DesktopRequest, { action: "inspectWorkspaceContext" }>) {
+    this.requireIdle();
+    return this.requireSession(request).context();
+  }
+
+  setInstructionAccess(request: Extract<EngineRequest, { kind: "instructionAccess" }>) {
+    return this.exclusive(async () => {
+      const workspace = this.requireWorkspace(request.workspaceId);
+      const session = this.requireSession(request);
+      const grant = { ...workspace.grant, discloseInstructions: request.discloseInstructions, instructionRoots: request.instructionRoots };
+      this.needsReload = true;
+      await session.reload(grant);
+      this.needsReload = false;
+      workspace.grant = grant;
+      this.update({ workspace: grant });
+    });
+  }
+
   importSession(request: Extract<EngineRequest, { kind: "importSession" }>) {
     return this.exclusive(async () => {
       const workspace = this.requireWorkspace(request.workspaceId);
@@ -462,6 +480,13 @@ export class WorkbenchEngine {
       case "previewSessionImport":
       case "commitSessionImport":
       case "forkSessionToFolder":
+      case "setInstructionDisclosure":
+      case "allowInstructionRoot":
+      case "listFiles":
+      case "openFile":
+      case "revealFile":
+      case "saveFile":
+      case "undoWorkspaceFile":
       case "listWorkspaceSessions":
       case "connectModel":
       case "removeModel":
@@ -473,6 +498,7 @@ export class WorkbenchEngine {
       case "configureMcp":
         throw new Error("This operation requires the main process.");
       case "inspectSessionTree":
+      case "inspectWorkspaceContext":
         throw new Error("Use the session tree preview request.");
       case "newSession":
         return this.exclusive(() =>

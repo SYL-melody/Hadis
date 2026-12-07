@@ -16,6 +16,8 @@ import { SessionLibrary } from "./session-library.js";
 import { SessionImportDialog, SessionTreePane } from "./session-tree.js";
 import type { SessionImportPreview } from "../../../../packages/contracts/session-tree.js";
 import { ImportEntry, ImportReview, WorkspaceLibrary } from "./workspace-library.js";
+import { WorkspaceContextPane } from "./workspace-context.js";
+import { WorkspaceFilesPane } from "./workspace-files.js";
 import "./style.css";
 
 const CompatibilityTerminalPane = lazy(async () => ({ default: (await import("./compatibility-terminal.js")).CompatibilityTerminalPane }));
@@ -99,6 +101,8 @@ function App() {
   const [workspaceSessions, setWorkspaceSessions] = useState<WorkspaceSession[]>();
   const [sessionImport, setSessionImport] = useState<SessionImportPreview>();
   const [showTree, setShowTree] = useState(false);
+  const [showContext, setShowContext] = useState(false);
+  const [filesPane, setFilesPane] = useState<{ workspaceId: string; path?: string }>();
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [files, setFiles] = useState<Record<string, { id: string; attachment: Attachment }[]>>({});
   const returned = useRef<string>(undefined);
@@ -285,6 +289,9 @@ function App() {
               <small>{zh ? "写入需逐次审批" : "Each write requires approval"}</small>
               {(library?.resources.length ?? 0) > 0 && <ul>{library?.resources.map((path) => <li key={path}><code>{path}</code></li>)}</ul>}
             </details>
+            <button type="button" disabled={!idle} onClick={() => setFilesPane({ workspaceId: workspace.id })}>
+              {zh ? "文件" : "Files"}
+            </button>
             <button
               data-testid="new"
               type="button"
@@ -394,6 +401,9 @@ function App() {
           {scope && <button type="button" disabled={!idle} onClick={() => { setError(""); setShowTree(true); }}>
             {zh ? "会话树" : "Session tree"}
           </button>}
+          {scope && <button type="button" disabled={!idle} onClick={() => setShowContext(true)}>
+            {zh ? "查看上下文" : "View context"}
+          </button>}
           {scope && (
             <button
               data-testid="reload"
@@ -411,6 +421,13 @@ function App() {
           operationError={error} close={() => setShowTree(false)} invoke={invoke} />}
         {workspace && sessionImport && <SessionImportDialog preview={sessionImport} root={workspace.root} zh={zh}
           close={() => setSessionImport(undefined)} commit={() => invoke({ action: "commitSessionImport", workspaceId: workspace.id, previewId: sessionImport.id })} />}
+        {workspace && filesPane?.workspaceId === workspace.id && <WorkspaceFilesPane key={workspace.id} workspaceId={workspace.id}
+          initialPath={filesPane.path} enabled={workspace.readFiles} zh={zh} close={() => setFilesPane(undefined)} />}
+        {scope && showContext && <WorkspaceContextPane key={`${scope.sessionId}/${scope.generation}`} scope={scope} zh={zh} receive={apply}
+          close={() => setShowContext(false)} openFile={workspace?.readFiles ? (path) => {
+            setShowContext(false);
+            setFilesPane({ workspaceId: scope.workspaceId, path });
+          } : undefined} />}
         <section className="messages" ref={messages} onScroll={(event) => {
           const panel = event.currentTarget;
           setFollowTail(panel.scrollHeight - panel.scrollTop - panel.clientHeight < 48);

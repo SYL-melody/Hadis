@@ -133,6 +133,15 @@ button:not(:disabled) {
 .tree-preview { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
 .tree-preview p { margin: 4px 0; white-space: pre-wrap; }
 .tree-preview textarea { resize: vertical; }
+.files-columns { grid-template-columns: minmax(150px, 1fr) minmax(300px, 2.7fr); }
+.files-columns .tree-preview { max-height: 63vh; }
+.file-list { max-height: 33vh; }
+.file-list small { display: block; overflow-wrap: anywhere; }
+.code-editor { min-height: 200px; height: min(34vh, 410px); border: 1px solid #d8dcd4; }
+.context-sources { padding-inline-start: 22px; }
+.context-sources li { margin-block: 10px; overflow-wrap: anywhere; }
+.context-sources code { display: block; white-space: pre-wrap; }
+.context-sources pre { white-space: pre-wrap; max-height: 27vh; overflow: auto; }
 .model-settings :is(form, label) { display: grid; gap: 4px; }
 .model-settings form { margin: 8px 0 12px; }
 .model-settings label.model-check { display: flex; align-items: center; }

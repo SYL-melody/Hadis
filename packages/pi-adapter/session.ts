@@ -12,6 +12,7 @@ import type { Attachment, QueueState, ToolActivity } from "../contracts/chat.js"
 import type { ChatMessage, WorkspaceGrant } from "../contracts/desktop.js";
 import { type LocalModelProfile, type ModelChoice, type SessionModel, startupModelProfile } from "../contracts/local-model.js";
 import type { WorkbenchPreferences } from "../contracts/workspace.js";
+import type { WorkspaceContext } from "../contracts/workspace-files.js";
 import type { FileEditAccess } from "../policy/workspace-edit.js";
 import { checkShellIsolation, unmediatedTools } from "../runner/controlled-shell.js";
 import { controlledEdit } from "./controlled-edit.js";
@@ -80,7 +81,8 @@ export interface PiSession {
     access?: FileEditAccess,
     attachments?: Attachment[],
   ): Promise<"completed" | "cancelled">;
-  reload(): Promise<void>;
+  context(): WorkspaceContext;
+  reload(grant?: WorkspaceGrant): Promise<void>;
   dispose(): Promise<void>;
 }
 
@@ -146,7 +148,7 @@ async function runTurn(
 
 export class PiWorkspace {
   private constructor(
-    readonly grant: WorkspaceGrant,
+    public grant: WorkspaceGrant,
     private readonly agentDir: string,
     private readonly sessionDir: string,
     private readonly endpoint: string,
@@ -357,7 +359,8 @@ export class PiWorkspace {
           turnAccess = undefined;
         }
       },
-      reload: () => resources.reloadWith(() => session.reload()),
+      context: resources.context,
+      reload: (grant) => resources.reloadWith(() => session.reload(), grant),
       dispose,
     };
   }

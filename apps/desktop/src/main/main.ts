@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { mkdir, realpath } from "node:fs/promises";
 import { join, resolve } from "node:path";
@@ -12,13 +12,20 @@ import {
   type IpcMainInvokeEvent,
   MessageChannelMain,
   type MessagePortMain,
+  shell,
 } from "electron";
-import { type DesktopReply, type DesktopRequest, desktopRequest } from "../../../../packages/contracts/desktop.js";
+import { type DesktopReply, type DesktopRequest, desktopRequest, type WorkspaceGrant } from "../../../../packages/contracts/desktop.js";
 import { type LocalModelProfile, localModelEndpoint, localModelProfiles } from "../../../../packages/contracts/local-model.js";
 import { localMcpEndpoint } from "../../../../packages/contracts/mcp.js";
+import { EDIT_APPROVAL_TTL_MS, type EditProposal } from "../../../../packages/contracts/approval.js";
+import type { FileChange } from "../../../../packages/contracts/chat.js";
 import { terminalCommand } from "../../../../packages/contracts/terminal.js";
+import { instructionFilenames } from "../../../../packages/contracts/workspace-files.js";
 import { probeCompatibility } from "../../../../packages/pi-adapter/compatibility-probe.js";
 import { readSessionImport } from "../../../../packages/pi-adapter/session-import.js";
+import { type AppliedFileChange, prepareWorkspaceEdit } from "../../../../packages/policy/workspace-edit.js";
+import { listWorkspaceFiles, openWorkspaceFile, resolveWorkspaceEntry } from "../../../../packages/policy/workspace-files.js";
+import { isWithin } from "../../../../packages/policy/workspace-read.js";
 import { startCompatibilityPty } from "../../../../packages/runner/compatibility-pty.js";
 import { EngineClient } from "./engine-client.js";
 import { configureMcpFixture } from "./mcp-fixture.js";
@@ -89,6 +96,9 @@ async function runApp() {
   let resources: string[] = [];
   let importPlan: Awaited<ReturnType<typeof previewPiImport>> | undefined;
   let sessionImport: { workspaceId: string; path: string; previewId: string; sourceSha256: string } | undefined;
+  const fileUndo = new Map<string, { workspaceId: string; identity: string | undefined; change: AppliedFileChange }>();
+  const windowLifetime = new AbortController();
+  window.once("closed", () => windowLifetime.abort());
   const zh = app.getLocale().toLowerCase().startsWith("zh");
   const piHost = {
     execPath: process.execPath,
@@ -113,16 +123,18 @@ async function runApp() {
     dataDir,
     modelEndpoint,
     (state) => stream?.postMessage(state),
-    (approval, signal) => {
-      const detail = [
-        JSON.stringify(approval.path),
-        approval.creates ? (zh ? "新建文件" : "Create a file") : (zh ? "原内容 " : "Before ") + JSON.stringify(approval.before),
-        (zh ? "改后内容 " : "After ") + JSON.stringify(approval.after),
-      ].join("\n\n");
-      return ask(zh ? "仅批准此文件变更一次？" : "Allow this file change once?", detail, signal);
-    },
+    confirmEdit,
     mcpEndpoint,
   );
+
+  function confirmEdit(approval: EditProposal, signal: AbortSignal) {
+    const detail = [
+      JSON.stringify(approval.path),
+      approval.creates ? (zh ? "新建文件" : "Create a file") : (zh ? "原内容 " : "Before ") + JSON.stringify(approval.before),
+      (zh ? "改后内容 " : "After ") + JSON.stringify(approval.after),
+    ].join("\n\n");
+    return ask(zh ? "仅批准此文件变更一次？" : "Allow this file change once?", detail, signal);
+  }
 
   function libraryReply(state = engine.state): DesktopReply {
     return { ok: true, state, library: { recents: store.list(), resources, preferences: store.preferences().settings } };
@@ -154,20 +166,21 @@ async function runApp() {
   async function authorizeWorkspace(id: string, folder: Awaited<ReturnType<typeof workspaceDirectory>>) {
     const { root, identity } = folder;
     const found = await inspectWorkspace(root);
-    const instructions = found.filter((path) => ["AGENTS.md", ".pi/SYSTEM.md", ".pi/APPEND_SYSTEM.md"].includes(path));
+    const names: readonly string[] = [...instructionFilenames, ".pi/SYSTEM.md", ".pi/APPEND_SYSTEM.md"];
+    const instructions = found.filter((path) => names.includes(path));
     const discloseInstructions = await ask(
       zh ? "允许将工作区指令发送给所选模型？" : "Send workspace instructions to the selected model?",
       [root, ...instructions].join("\n"),
     );
     const readFiles = await ask(
-      zh ? "允许 Pi 的 read 工具读取此工作区内的文件？" : "Allow the Pi read tool to read files inside this workspace?",
+      zh ? "允许 Hadis 文件浏览器和 Pi read 工具读取此工作区？" : "Allow the Hadis file browser and Pi read tool to read this workspace?",
       root,
     );
     const current = await workspaceDirectory(root);
     if (closing || window.isDestroyed() || current.root !== root || current.identity !== identity) {
       throw new Error("The selected directory changed before it could be opened.");
     }
-    return { found, grant: { id, root, discloseInstructions, readFiles } };
+    return { found, grant: { id, root, identity, discloseInstructions, readFiles } };
   }
 
   async function openWorkspace(id: string, folder: Awaited<ReturnType<typeof workspaceDirectory>>): Promise<DesktopReply> {
@@ -177,6 +190,7 @@ async function runApp() {
     const bound = await engine.send({ kind: "bindWorkspace", grant });
     if (!bound.ok) return bound;
     sessionImport = undefined;
+    fileUndo.clear();
     store.remember({ id, ...folder });
     resources = found;
     return libraryReply(bound.state);
@@ -191,6 +205,118 @@ async function runApp() {
       throw new Error("The current workspace changed. Select it again to continue.");
     }
     return workspace;
+  }
+
+  async function requireFileAccess(workspaceId: string) {
+    const workspace = await requireCurrentFolder(workspaceId);
+    if (!workspace.readFiles) throw new Error(zh ? "此工作区未授权读取文件。" : "Workspace file reads have not been authorized.");
+    return workspace;
+  }
+
+  function ownsFileAccess(workspace: WorkspaceGrant) {
+    const current = engine.state.workspace;
+    return !closing && current?.id === workspace.id && current.root === workspace.root && current.identity === workspace.identity && current.readFiles;
+  }
+
+  async function fileCommand(request: Extract<DesktopRequest, { action: "listFiles" | "openFile" | "revealFile" }>): Promise<DesktopReply> {
+    const workspace = await requireFileAccess(request.workspaceId);
+    const state = engine.state;
+    if (request.action === "listFiles") {
+      const files = await listWorkspaceFiles(workspace.root, request.directory, request.search);
+      if (!ownsFileAccess(workspace)) throw new Error("Workspace ownership changed.");
+      return { ok: true, state, files };
+    }
+    if (request.action === "openFile") {
+      const file = await openWorkspaceFile(workspace.root, request.path);
+      if (!ownsFileAccess(workspace)) throw new Error("Workspace ownership changed.");
+      return { ok: true, state, file };
+    }
+    const { candidate } = await resolveWorkspaceEntry(workspace.root, request.path);
+    if (!ownsFileAccess(workspace)) throw new Error("Workspace ownership changed.");
+    shell.showItemInFolder(candidate);
+    return { ok: true, state };
+  }
+
+  function saveFile(request: Extract<DesktopRequest, { action: "saveFile" }>): Promise<DesktopReply> {
+    return localChange(async () => {
+      const workspace = await requireFileAccess(request.workspaceId);
+      const plan = prepareWorkspaceEdit(workspace.root, request.path, "file.write");
+      const currentDigest = plan.exists ? createHash("sha256").update(plan.original()).digest("hex") : null;
+      if (currentDigest !== request.digest) throw new Error(zh ? "文件已在外部更改。重新读取后再预览。" : "The file changed on disk. Reload it before reviewing the edit.");
+      const signal = AbortSignal.any([windowLifetime.signal, AbortSignal.timeout(EDIT_APPROVAL_TTL_MS)]);
+      const assertCurrent = () => {
+        signal.throwIfAborted();
+        if (!ownsFileAccess(workspace) || engine.state.status !== "idle") throw new Error("The file edit scope changed.");
+      };
+      let receipt: FileChange | undefined;
+      await plan.commit(request.text, request.requestId, {
+        signal,
+        assertCurrent,
+        async approve(proposal, decisionSignal) {
+          if (!(await confirmEdit(proposal, decisionSignal))) throw new Error(zh ? "已拒绝文件变更。" : "File change declined.");
+          await requireFileAccess(request.workspaceId);
+          assertCurrent();
+        },
+        applied(change) {
+          const id = randomUUID();
+          fileUndo.set(id, { workspaceId: request.workspaceId, identity: workspace.identity, change });
+          if (fileUndo.size > 50) fileUndo.delete(fileUndo.keys().next().value ?? "");
+          receipt = { id, path: change.path, before: change.before, after: change.after, undone: false };
+        },
+      }, signal);
+      const file = await openWorkspaceFile(workspace.root, request.path);
+      return { ok: true, state: engine.state, file, fileChange: receipt };
+    });
+  }
+
+  function undoWorkspaceFile(request: Extract<DesktopRequest, { action: "undoWorkspaceFile" }>): Promise<DesktopReply> {
+    return localChange(async () => {
+      const workspace = await requireFileAccess(request.workspaceId);
+      const receipt = fileUndo.get(request.changeId);
+      if (receipt?.workspaceId !== workspace.id || receipt.identity !== workspace.identity) throw new Error("This workspace file change can no longer be undone.");
+      receipt.change.undo();
+      fileUndo.delete(request.changeId);
+      return { ok: true, state: engine.state };
+    });
+  }
+
+  function changeInstructions(request: Extract<DesktopRequest, { action: "setInstructionDisclosure" | "allowInstructionRoot" }>): Promise<DesktopReply> {
+    return localChange(async () => {
+      const { workspaceId, sessionId, generation } = request;
+      const workspace = await requireCurrentFolder(workspaceId);
+      let roots = workspace.instructionRoots ?? [];
+      let enabled = workspace.discloseInstructions;
+      if (request.action === "setInstructionDisclosure") {
+        enabled = request.enabled;
+        if (enabled && !workspace.discloseInstructions && !(await ask(
+          zh ? "允许发送获准目录中的指令？" : "Send instructions from the approved directories?",
+          [workspace.root, ...roots.map(({ root }) => root)].join("\n"), windowLifetime.signal,
+        ))) return libraryReply();
+      } else {
+        if (!enabled) throw new Error("Enable instruction disclosure before approving another source.");
+        const selected = await dialog.showOpenDialog(window, {
+          title: request.source === "user" ? (zh ? "选择用户指令目录" : "Choose a user instruction directory")
+            : (zh ? "选择工作区祖先目录" : "Choose a workspace ancestor"), properties: ["openDirectory"],
+        });
+        if (selected.canceled || selected.filePaths.length !== 1) return libraryReply();
+        const folder = await workspaceDirectory(selected.filePaths[0]);
+        if (folder.root === workspace.root || (request.source === "ancestor" && !isWithin(folder.root, workspace.root))) {
+          throw new Error("Choose a different directory with the requested scope.");
+        }
+        const candidates = [...instructionFilenames, ...(request.source === "user" ? ["SYSTEM.md", "APPEND_SYSTEM.md"] : [])];
+        if (!(await ask(zh ? "允许此目录的指令发送给模型？" : "Send instructions from this directory to the model?",
+          [folder.root, ...candidates].join("\n"), windowLifetime.signal))) return libraryReply();
+        const current = await workspaceDirectory(folder.root);
+        if (current.root !== folder.root || current.identity !== folder.identity) throw new Error("The approved directory changed.");
+        roots = roots.filter((item) => item.root !== folder.root && !(item.kind === "user" && request.source === "user"));
+        if (roots.length >= 4) throw new Error("At most four extra instruction directories can be approved.");
+        roots.push({ kind: request.source, ...folder });
+      }
+      await requireCurrentFolder(workspaceId);
+      const result = await engine.send({ kind: "instructionAccess", workspaceId, sessionId, generation,
+        discloseInstructions: enabled, instructionRoots: roots });
+      return result.ok ? libraryReply(result.state) : result;
+    });
   }
 
   function pickSessionImport(workspaceId: string): Promise<DesktopReply> {
@@ -536,6 +662,10 @@ async function runApp() {
       if (request.data.action === "previewSessionImport") return await pickSessionImport(request.data.workspaceId);
       if (request.data.action === "commitSessionImport") return await commitSessionImport(request.data);
       if (request.data.action === "forkSessionToFolder") return await forkSessionToFolder(request.data);
+      if (request.data.action === "setInstructionDisclosure" || request.data.action === "allowInstructionRoot") return await changeInstructions(request.data);
+      if (request.data.action === "listFiles" || request.data.action === "openFile" || request.data.action === "revealFile") return await fileCommand(request.data);
+      if (request.data.action === "saveFile") return await saveFile(request.data);
+      if (request.data.action === "undoWorkspaceFile") return await undoWorkspaceFile(request.data);
       if (request.data.action === "compatibilityProbe") return await compatibility(request.data.workspaceId);
       if (request.data.action === "openCompatibilityTerminal") return await openCompatibilityTerminal(request.data.workspaceId);
       if (request.data.action === "configureMcp") return await connectMcp(request.data.workspaceId);

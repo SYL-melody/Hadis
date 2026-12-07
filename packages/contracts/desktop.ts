@@ -7,6 +7,8 @@ import { type SessionImportPreview, type SessionTree, summaryInstructions, treeE
 import { type McpProfileStatus, trustedMcpSetup } from "./mcp.js";
 import type { CompatibilityTerminal } from "./terminal.js";
 import { importField, modelName, type PiImportPreview, queueMode, thinkingLevels, type WorkspaceLibrary, workbenchPreferences } from "./workspace.js";
+import { directoryIdentity, directoryPath, editPreviewBytes, fileDigest, filePath, instructionRootKind, instructionRoots,
+  type WorkspaceContext, type WorkspaceFile, type WorkspaceFileList } from "./workspace-files.js";
 
 const meta = { v: z.literal(1), requestId: z.uuid() };
 const workspace = { workspaceId: z.uuid() };
@@ -46,6 +48,16 @@ export const desktopRequest = z.discriminatedUnion("action", [
   z.strictObject({ ...meta, ...session, action: z.literal("cancelSessionTreeOperation") }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("previewSessionImport") }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("commitSessionImport"), previewId: z.uuid() }),
+  z.strictObject({ ...meta, ...workspace, action: z.literal("listFiles"), directory: directoryPath,
+    search: z.strictObject({ mode: z.enum(["name", "content"]), value: z.string().trim().min(1).max(256) }).optional() }),
+  z.strictObject({ ...meta, ...workspace, action: z.literal("openFile"), path: filePath }),
+  z.strictObject({ ...meta, ...workspace, action: z.literal("revealFile"), path: filePath }),
+  z.strictObject({ ...meta, ...workspace, action: z.literal("saveFile"), path: filePath,
+    digest: fileDigest.nullable(), text: z.string().max(editPreviewBytes) }),
+  z.strictObject({ ...meta, ...workspace, action: z.literal("undoWorkspaceFile"), changeId: z.uuid() }),
+  z.strictObject({ ...meta, ...session, action: z.literal("inspectWorkspaceContext") }),
+  z.strictObject({ ...meta, ...session, action: z.literal("setInstructionDisclosure"), enabled: z.boolean() }),
+  z.strictObject({ ...meta, ...session, action: z.literal("allowInstructionRoot"), source: instructionRootKind }),
   z.strictObject({ ...meta, action: z.literal("connectModel"), provider: localModelProvider.optional(), profile: localModelDraft }),
   z.strictObject({ ...meta, action: z.literal("removeModel"), provider: localModelProvider }),
   z.strictObject({ ...meta, ...session, action: z.literal("chooseModel"), model: modelChoice }),
@@ -77,8 +89,10 @@ export type DesktopAction = WithoutMeta<DesktopRequest>;
 export const workspaceGrant = z.strictObject({
   id: z.uuid(),
   root: z.string().min(1),
+  identity: directoryIdentity.optional(),
   discloseInstructions: z.boolean(),
   readFiles: z.boolean(),
+  instructionRoots: instructionRoots.optional(),
 });
 
 export const engineRequest = z.discriminatedUnion("kind", [
@@ -94,6 +108,8 @@ export const engineRequest = z.discriminatedUnion("kind", [
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("importSession"), ...workspace,
     path: z.string().min(1).max(4096), sourceSha256: treeRevision }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("forkSessionAcrossFolders"), ...tree, target: workspaceGrant }),
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("instructionAccess"), ...session,
+    discloseInstructions: z.boolean(), instructionRoots }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("editDecision"), decision: editDecision }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("configureMcp"), setup: trustedMcpSetup }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("mcpStorageUnavailable"), ...workspace }),
@@ -173,7 +189,8 @@ export type CompatibilityProbe =
 export type DesktopReply =
   | { ok: true; state: DesktopState; compatibility?: CompatibilityProbe; library?: WorkspaceLibrary;
       importPreview?: PiImportPreview; workspaceSessions?: WorkspaceSession[];
-      sessionTree?: SessionTree; sessionImport?: SessionImportPreview }
+      sessionTree?: SessionTree; sessionImport?: SessionImportPreview; files?: WorkspaceFileList; file?: WorkspaceFile;
+      fileChange?: FileChange; workspaceContext?: WorkspaceContext }
   | { ok: false; error: string };
 export type EngineMessage =
   | { v: 1; kind: "hello" }

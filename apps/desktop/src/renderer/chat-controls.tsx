@@ -40,6 +40,7 @@ export function Queues({ queue, zh, clear, change }: { queue: QueueState; zh: bo
 
 export function ActivityPanel({ tools, changes, zh, canUndo, undo }: { tools: ToolActivity[]; changes: FileChange[];
   zh: boolean; canUndo: boolean; undo: (id: string) => void }) {
+  const [diffId, setDiffId] = useState<string>();
   if (!tools.length && !changes.length) return null;
   const states = zh ? { running: "运行中", completed: "完成", failed: "失败" } : { running: "Running", completed: "Completed", failed: "Failed" };
   return <section className="activities" data-testid="tool-activity" aria-label={zh ? "工具记录" : "Tool activity"}>
@@ -51,9 +52,15 @@ export function ActivityPanel({ tools, changes, zh, canUndo, undo }: { tools: To
       <summary>{change.path} · {change.undone ? (zh ? "已撤销" : "Undone") : (zh ? "已批准并应用" : "Approved and applied")}</summary>
       {change.before !== null && <pre className="before">{change.before}</pre>}
       <pre className="after">{change.after}</pre>
+      <button type="button" aria-expanded={diffId === change.id} onClick={() => setDiffId(diffId === change.id ? undefined : change.id)}>
+        {zh ? "查看工具变更差异" : "View tool change diff"}
+      </button>
+      {diffId === change.id && <FileDiff change={change} zh={zh} />}
       {!change.undone && <button type="button" data-testid="undo-change" disabled={!canUndo} onClick={() => undo(change.id)}>
         {zh ? "撤销这次更改" : "Undo this change"}
       </button>}
     </details>)}
   </section>;
 }
+import { useState } from "react";
+import { FileDiff } from "./workspace-files.js";

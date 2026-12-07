@@ -37,10 +37,16 @@ async function handle(input: unknown): Promise<void> {
           send({ v: 1, kind: "reply", id: request.id, reply: { ok: true, state: engine.snapshot(), sessionTree } });
           return;
         }
+        if (request.command.action === "inspectWorkspaceContext") {
+          const workspaceContext = engine.inspectWorkspaceContext(request.command);
+          send({ v: 1, kind: "reply", id: request.id, reply: { ok: true, state: engine.snapshot(), workspaceContext } });
+          return;
+        }
         state = await engine.command(request.command);
         break;
       case "importSession": state = await engine.importSession(request); break;
       case "forkSessionAcrossFolders": state = await engine.forkSessionAcrossFolders(request); break;
+      case "instructionAccess": state = await engine.setInstructionAccess(request); break;
       case "editDecision": state = engine.decideEdit(request.decision); break;
       case "configureMcp": state = await engine.configureMcp(request.setup); break;
       case "mcpStorageUnavailable": state = await engine.reportMcpStorageUnavailable(request.workspaceId); break;

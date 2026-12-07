@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { type LocalModelProfile, localModelProfiles } from "../../../../packages/contracts/local-model.js";
 import { type RecentWorkspace, type WorkbenchPreferences, workbenchPreferences } from "../../../../packages/contracts/workspace.js";
+import { instructionFilenames } from "../../../../packages/contracts/workspace-files.js";
 import { isWithin } from "../../../../packages/policy/workspace-read.js";
 
 export async function workspaceDirectory(path: string) {
@@ -13,7 +14,7 @@ export async function workspaceDirectory(path: string) {
   return { root, identity: `${info.dev}:${info.ino}` };
 }
 
-const resources = ["AGENTS.md", ".pi/SYSTEM.md", ".pi/APPEND_SYSTEM.md", ".pi/settings.json", ".pi/mcp.json",
+const resources = [...instructionFilenames, ".pi/SYSTEM.md", ".pi/APPEND_SYSTEM.md", ".pi/settings.json", ".pi/mcp.json",
   ".pi/extensions", ".pi/prompts", ".pi/skills", ".pi/themes"];
 
 export async function inspectWorkspace(root: string): Promise<string[]> {

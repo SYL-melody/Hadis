@@ -18,9 +18,10 @@ import {
 } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import type { EditProposal } from "../contracts/approval.js";
+import { editPreviewBytes } from "../contracts/workspace-files.js";
 import { isWithin, workspacePath } from "./workspace-read.js";
 
-const previewLimit = 8192;
+const previewLimit = editPreviewBytes;
 const noFollow = constants.O_NOFOLLOW ?? 0;
 const nonBlocking = constants.O_NONBLOCK ?? 0;
 const changed = "Edit rejected: the approved file or directory version has changed.";
@@ -197,6 +198,7 @@ export function prepareWorkspaceEdit(root: string, input: string, operation: "fi
   return {
     target,
     path,
+    exists: Boolean(original),
     original: () => Buffer.from(original?.content ?? []),
     async commit(content: string, sourceId: string, access: FileEditAccess, signal: AbortSignal) {
       if (used) throw new Error("Edit plan already used.");
