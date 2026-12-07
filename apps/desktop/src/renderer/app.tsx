@@ -1,9 +1,11 @@
 import { type FormEvent, lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { type AppearanceProfile, defaultUiAppearance, guiActions } from "../../../../packages/contracts/appearance.js";
 import type {
   CompatibilityProbe,
   DesktopAction,
   DesktopBridge,
+  DesktopReply,
   DesktopState,
 } from "../../../../packages/contracts/desktop.js";
 import type { CompatibilityTerminal } from "../../../../packages/contracts/terminal.js";
@@ -11,9 +13,18 @@ import type { Attachment } from "../../../../packages/contracts/chat.js";
 import type { PiImportPreview, WorkspaceLibrary as Library } from "../../../../packages/contracts/workspace.js";
 import type { WorkspaceSession } from "../../../../packages/contracts/session-history.js";
 import { ActivityPanel, Queues, stageAttachment } from "./chat-controls.js";
+import { AppearancePane } from "./appearance.js";
 import { ModelControls, ModelSettings } from "./model-settings.js";
+import { PiSettingsPane } from "./pi-settings.js";
+import { PermissionsPane } from "./permissions.js";
+import { SessionExportDialog } from "./session-export.js";
 import { SessionLibrary } from "./session-library.js";
+import { SessionImportDialog, SessionTreePane } from "./session-tree.js";
+import { guiChord } from "./shortcuts.js";
+import type { SessionImportPreview } from "../../../../packages/contracts/session-tree.js";
 import { ImportEntry, ImportReview, WorkspaceLibrary } from "./workspace-library.js";
+import { WorkspaceContextPane } from "./workspace-context.js";
+import { WorkspaceFilesPane } from "./workspace-files.js";
 import "./style.css";
 
 const CompatibilityTerminalPane = lazy(async () => ({ default: (await import("./compatibility-terminal.js")).CompatibilityTerminalPane }));
@@ -24,8 +35,7 @@ declare global {
   }
 }
 
-const zh = navigator.language.toLowerCase().startsWith("zh");
-const copy = zh
+const workbenchCopy = (zh: boolean) => zh
   ? {
       workspace: "工作区",
       choose: "打开工作区",
@@ -88,13 +98,23 @@ const copy = zh
       absentSession: "Start a new session or restore a saved one.",
       absentModel: "No model is connected. You can draft a message now.",
     };
-document.documentElement.lang = zh ? "zh-CN" : "en";
-
 function App() {
   const [state, setState] = useState<DesktopState>();
+  const [appearance, setAppearance] = useState<AppearanceProfile>();
+  const [showAppearance, setShowAppearance] = useState(false);
+  const ui = appearance?.settings.ui ?? defaultUiAppearance;
+  const zh = ui.locale === "system" ? navigator.language.toLowerCase().startsWith("zh") : ui.locale === "zh-CN";
+  const copy = workbenchCopy(zh);
   const [library, setLibrary] = useState<Library>();
   const [importPreview, setImportPreview] = useState<PiImportPreview>();
   const [workspaceSessions, setWorkspaceSessions] = useState<WorkspaceSession[]>();
+  const [sessionImport, setSessionImport] = useState<SessionImportPreview>();
+  const [showTree, setShowTree] = useState(false);
+  const [showContext, setShowContext] = useState(false);
+  const [showPiSettings, setShowPiSettings] = useState(false);
+  const [showPermissions, setShowPermissions] = useState(false);
+  const [exportScope, setExportScope] = useState<string>();
+  const [filesPane, setFilesPane] = useState<{ workspaceId: string; path?: string }>();
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [files, setFiles] = useState<Record<string, { id: string; attachment: Attachment }[]>>({});
   const returned = useRef<string>(undefined);
@@ -113,39 +133,70 @@ function App() {
   const [compat, setCompat] = useState<CompatibilityProbe>();
   const [terminal, setTerminal] = useState<CompatibilityTerminal>();
   const [palette, setPalette] = useState<string>();
-  const paletteInput = useRef<HTMLInputElement>(null);
+  const paletteDialog = useRef<HTMLDialogElement>(null);
+  const promptInput = useRef<HTMLTextAreaElement>(null);
 
   const apply = useCallback((next: DesktopState) => {
     setState((current) => (!current || next.revision > current.revision ? next : current));
   }, []);
+
+  const receiveSettings = useCallback((reply: Extract<DesktopReply, { ok: true }>) => {
+    apply(reply.state);
+    if (reply.library) setLibrary(reply.library);
+    const next = reply.appearance;
+    if (next) setAppearance((current) => !current || next.revision >= current.revision ? next : current);
+  }, [apply]);
 
   useEffect(() => {
     const unsubscribe = window.hadis.subscribe(apply);
     const unsubscribeTerminal = window.hadis.subscribeCompatibilityTerminal(setTerminal);
     void window.hadis.invoke({ action: "snapshot" }).then(
       (reply) => {
-        if (reply.ok) { apply(reply.state); if (reply.library) setLibrary(reply.library); }
+        if (reply.ok) receiveSettings(reply);
         else setError(reply.error);
       },
       (reason: unknown) => setError(String(reason)),
     );
     return () => { unsubscribeTerminal(); unsubscribe(); };
-  }, [apply]);
+  }, [apply, receiveSettings]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const system = window.matchMedia("(prefers-color-scheme: dark)");
+    const refresh = () => { root.dataset.theme = ui.theme === "system" ? system.matches ? "dark" : "light" : ui.theme; };
+    root.lang = zh ? "zh-CN" : "en";
+    root.dataset.motion = ui.reduceMotion ? "reduced" : "system";
+    root.style.setProperty("--ui-font-scale", String(ui.fontScale));
+    refresh();
+    system.addEventListener("change", refresh);
+    return () => system.removeEventListener("change", refresh);
+  }, [ui, zh]);
 
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
-      if (event.isComposing) return;
-      if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
+      if (terminal || event.defaultPrevented || event.repeat || document.querySelector("dialog[open]")) return;
+      const chord = guiChord(event);
+      if (!chord || (event.target instanceof Element && event.target.closest(".monaco-editor, .xterm"))) return;
+      const action = guiActions.find((id) => ui.bindings[id].includes(chord));
+      if (action === "palette") { event.preventDefault(); setPalette(""); }
+      if (action === "focusComposer" && promptInput.current && !promptInput.current.disabled) {
         event.preventDefault();
-        setPalette("");
-      } else if (event.key === "Escape") setPalette(undefined);
+        promptInput.current.focus();
+      }
+      if (action === "send" && event.target === promptInput.current) {
+        const form = promptInput.current?.form;
+        const send = form?.querySelector<HTMLButtonElement>("button[type=submit]:enabled");
+        if (!form || !send) return;
+        event.preventDefault();
+        form.requestSubmit(send);
+      }
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, []);
+  }, [terminal, ui.bindings]);
 
   const paletteOpen = palette !== undefined;
-  useEffect(() => { if (paletteOpen) paletteInput.current?.focus(); }, [paletteOpen]);
+  useEffect(() => { if (paletteOpen) paletteDialog.current?.showModal(); }, [paletteOpen]);
 
   const temporaryKey = state?.session?.temporary ? state.session.id : undefined;
   const draftKey = temporaryKey ?? state?.workspace?.id ?? "";
@@ -172,10 +223,10 @@ function App() {
     try {
       const reply = await window.hadis.invoke(action);
       if (reply.ok) {
-        apply(reply.state);
-        if (reply.library) setLibrary(reply.library);
+        receiveSettings(reply);
         if (reply.workspaceSessions) setWorkspaceSessions(reply.workspaceSessions);
         if (action.action === "previewPiImport") setImportPreview(reply.importPreview);
+        if (action.action === "previewSessionImport") setSessionImport(reply.sessionImport);
         if (reply.compatibility) setCompat(reply.compatibility);
       } else setError(reply.error);
       return reply.ok;
@@ -209,6 +260,7 @@ function App() {
           generation: session.generation,
         }
       : undefined;
+  const exportKey = scope ? `${scope.workspaceId}/${scope.sessionId}/${scope.generation}` : undefined;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -254,6 +306,10 @@ function App() {
       <aside className="workspace-pane" aria-label={copy.workspace}>
         <div className="brand"><span aria-hidden="true">H</span><h1>Hadis</h1></div>
         <ModelSettings profiles={state.modelProfiles} patterns={library?.preferences.enabledModels ?? []} idle={idle} zh={zh} invoke={invoke} />
+        <button type="button" disabled={!idle} onClick={() => setShowPiSettings(true)}>{zh ? "Pi 设置" : "Pi settings"}</button>
+        <button type="button" disabled={!idle || !appearance} onClick={() => setShowAppearance(true)}>
+          {zh ? "外观与快捷键" : "Appearance and shortcuts"}
+        </button>
         <button
           data-testid="pick"
           type="button"
@@ -279,7 +335,11 @@ function App() {
               <small>{workspace.discloseInstructions ? (zh ? "允许发送指令" : "Instruction disclosure allowed") : (zh ? "已禁止发送指令" : "Instruction disclosure denied")}</small>
               <small>{zh ? "写入需逐次审批" : "Each write requires approval"}</small>
               {(library?.resources.length ?? 0) > 0 && <ul>{library?.resources.map((path) => <li key={path}><code>{path}</code></li>)}</ul>}
+              <button type="button" disabled={!idle} onClick={() => setShowPermissions(true)}>{zh ? "管理权限与审计" : "Manage permissions and audit"}</button>
             </details>
+            <button type="button" disabled={!idle} onClick={() => setFilesPane({ workspaceId: workspace.id })}>
+              {zh ? "文件" : "Files"}
+            </button>
             <button
               data-testid="new"
               type="button"
@@ -305,6 +365,9 @@ function App() {
             </button>
             <SessionLibrary key={workspace.id} current={workspace} saved={state.savedSessions} other={workspaceSessions}
               idle={idle} canRun={canRun} zh={zh} invoke={invoke} />
+            <button type="button" disabled={!canRun} onClick={() => void invoke({ action: "previewSessionImport", workspaceId: workspace.id })}>
+              {zh ? "导入会话 JSONL" : "Import session JSONL"}
+            </button>
             <button
               data-testid="compatibility"
               type="button"
@@ -383,6 +446,15 @@ function App() {
             <button data-testid="name-session" type="submit" disabled={!idle}>{zh ? "保存名称" : "Save name"}</button>
           </form>}
           <button type="button" className="quiet" onClick={() => setPalette("")}>{zh ? "命令" : "Commands"}</button>
+          {scope && <button type="button" disabled={!idle} onClick={() => { setError(""); setShowTree(true); }}>
+            {zh ? "会话树" : "Session tree"}
+          </button>}
+          {scope && <button type="button" disabled={!idle} onClick={() => setShowContext(true)}>
+            {zh ? "查看上下文" : "View context"}
+          </button>}
+          {exportKey && <button type="button" disabled={!idle || !session?.messages.length} onClick={() => setExportScope(exportKey)}>
+            {zh ? "会话导出" : "Export session"}
+          </button>}
           {scope && (
             <button
               data-testid="reload"
@@ -396,6 +468,26 @@ function App() {
             </button>
           )}
         </header>
+        {scope && showTree && <SessionTreePane key={`${scope.sessionId}/${scope.generation}`} scope={scope} zh={zh}
+          operationError={error} close={() => setShowTree(false)} invoke={invoke} />}
+        {workspace && sessionImport && <SessionImportDialog preview={sessionImport} root={workspace.root} zh={zh}
+          close={() => setSessionImport(undefined)} commit={() => invoke({ action: "commitSessionImport", workspaceId: workspace.id, previewId: sessionImport.id })} />}
+        {workspace && filesPane?.workspaceId === workspace.id && <WorkspaceFilesPane key={workspace.id} workspaceId={workspace.id}
+          initialPath={filesPane.path} enabled={workspace.readFiles} zh={zh} close={() => setFilesPane(undefined)} />}
+        {scope && showContext && <WorkspaceContextPane key={`${scope.sessionId}/${scope.generation}`} scope={scope} zh={zh} receive={apply}
+          close={() => setShowContext(false)} openFile={workspace?.readFiles ? (path) => {
+            setShowContext(false);
+            setFilesPane({ workspaceId: scope.workspaceId, path });
+          } : undefined} />}
+        {showPiSettings && <PiSettingsPane key={workspace?.id ?? "user"} workspaceId={workspace?.id} zh={zh}
+          close={() => setShowPiSettings(false)} receive={receiveSettings} />}
+        {showAppearance && appearance && <AppearancePane profile={appearance} zh={zh} close={() => setShowAppearance(false)} receive={receiveSettings} />}
+        {workspace && showPermissions && <PermissionsPane key={workspace.id} workspaceId={workspace.id} sessionId={session?.id} zh={zh}
+          close={() => setShowPermissions(false)} receive={receiveSettings} />}
+        {scope && exportKey === exportScope && <SessionExportDialog key={exportKey} scope={scope} zh={zh}
+          persisted={Boolean(activeSaved && !session?.temporary)}
+          canCopy={session?.messages.some(({ role, text }) => role === "assistant" && Boolean(text)) ?? false}
+          close={() => setExportScope(undefined)} />}
         <section className="messages" ref={messages} onScroll={(event) => {
           const panel = event.currentTarget;
           setFollowTail(panel.scrollHeight - panel.scrollTop - panel.clientHeight < 48);
@@ -474,6 +566,7 @@ function App() {
             </li>)}
           </ul>}
           <textarea
+            ref={promptInput}
             aria-label={copy.message}
             data-testid="prompt"
             placeholder={copy.message}
@@ -484,10 +577,7 @@ function App() {
             onPaste={(event) => { if (event.clipboardData.files.length) { event.preventDefault(); void addFiles(event.clipboardData.files); } }}
             onKeyDown={(event) => {
               if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-              if (event.key === "Enter" && !event.shiftKey && canRun) {
-                event.preventDefault();
-                event.currentTarget.form?.requestSubmit();
-              } else if (event.key === "/" && !text) { event.preventDefault(); setPalette(""); }
+              if (event.key === "/" && !text) { event.preventDefault(); setPalette(""); }
               else if (event.key === "@" && !text) { event.preventDefault(); fileInput.current?.click(); }
             }}
           />
@@ -527,8 +617,11 @@ function App() {
           )}
           </div>
         </form>
-        {palette !== undefined && <dialog open className="command-palette" aria-label={zh ? "命令面板" : "Command palette"}>
-          <div className="action-row"><input ref={paletteInput} aria-label={zh ? "搜索命令" : "Search commands"} value={palette}
+        {palette !== undefined && <dialog ref={paletteDialog} className="command-palette" aria-label={zh ? "命令面板" : "Command palette"} onCancel={(event) => {
+          event.preventDefault();
+          setPalette(undefined);
+        }}>
+          <div className="action-row"><input aria-label={zh ? "搜索命令" : "Search commands"} value={palette}
             onChange={({ target }) => setPalette(target.value)} /><button type="button" onClick={() => setPalette(undefined)}>{zh ? "关闭" : "Close"}</button></div>
           {commands.filter(({ label }) => label.toLowerCase().includes(palette.toLowerCase())).map(({ label, action }) => (
             <button type="button" key={label} onClick={() => { setPalette(undefined); void invoke(action); }}>{label}</button>

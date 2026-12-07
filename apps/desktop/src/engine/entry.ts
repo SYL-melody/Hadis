@@ -11,6 +11,7 @@ const engine = new WorkbenchEngine(
   (state) => send({ v: 1, kind: "state", state }),
   (approval) => send({ v: 1, kind: "editApproval", approval }),
   process.argv[4] || undefined,
+  (event) => send({ v: 1, kind: "permissionAudit", event }),
 );
 
 async function handle(input: unknown): Promise<void> {
@@ -25,13 +26,40 @@ async function handle(input: unknown): Promise<void> {
         send({ v: 1, kind: "reply", id: request.id, reply: { ok: true, state: engine.snapshot(), workspaceSessions } });
         return;
       }
-      case "bindWorkspace": state = await engine.bindWorkspace(request.grant); break;
+      case "bindWorkspace": state = await engine.bindWorkspace(request.grant, request.settings); break;
       case "unbindWorkspace": state = await engine.unbindWorkspace(request.workspaceId); break;
       case "preferences": state = await engine.setPreferences(request.settings); break;
       case "models": state = await engine.setModels(request.profiles); break;
       case "probeModel": state = await engine.probeModel(request.profile); break;
       case "validateModelScope": state = await engine.validateModelScope(request.patterns); break;
-      case "command": state = await engine.command(request.command); break;
+      case "command":
+        if (request.command.action === "inspectSessionTree") {
+          const sessionTree = await engine.inspectSessionTree(request.command);
+          send({ v: 1, kind: "reply", id: request.id, reply: { ok: true, state: engine.snapshot(), sessionTree } });
+          return;
+        }
+        if (request.command.action === "inspectWorkspaceContext") {
+          const workspaceContext = engine.inspectWorkspaceContext(request.command);
+          send({ v: 1, kind: "reply", id: request.id, reply: { ok: true, state: engine.snapshot(), workspaceContext } });
+          return;
+        }
+        state = await engine.command(request.command);
+        break;
+      case "importSession": state = await engine.importSession(request); break;
+      case "forkSessionAcrossFolders": state = await engine.forkSessionAcrossFolders(request); break;
+      case "stageSessionExport": {
+        const sessionArtifact = await engine.stageSessionExport(request);
+        send({ v: 1, kind: "reply", id: request.id, reply: { ok: true, state: engine.snapshot(), sessionArtifact } });
+        return;
+      }
+      case "checkSessionExport": state = await engine.checkSessionExport(request); break;
+      case "lastAssistantText": {
+        const lastAssistantText = engine.lastAssistantText(request);
+        send({ v: 1, kind: "reply", id: request.id, reply: { ok: true, state: engine.snapshot(), lastAssistantText } });
+        return;
+      }
+      case "instructionAccess": state = await engine.setInstructionAccess(request); break;
+      case "workspaceAccess": state = await engine.setWorkspaceAccess(request); break;
       case "editDecision": state = engine.decideEdit(request.decision); break;
       case "configureMcp": state = await engine.configureMcp(request.setup); break;
       case "mcpStorageUnavailable": state = await engine.reportMcpStorageUnavailable(request.workspaceId); break;

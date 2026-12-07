@@ -13,6 +13,7 @@ import {
   type EngineRequest,
   initialState,
 } from "../../../../packages/contracts/desktop.js";
+import type { PermissionEvent } from "../../../../packages/contracts/permissions.js";
 
 type Command<T = EngineRequest> = T extends { v: 1; id: string } ? Omit<T, "v" | "id"> : never;
 
@@ -32,6 +33,7 @@ export class EngineClient {
     private readonly publish: (state: DesktopState) => void,
     private readonly presentEdit: (approval: EditApproval, signal: AbortSignal) => Promise<boolean>,
     mcpEndpoint = "",
+    auditPermission?: (event: PermissionEvent) => void,
   ) {
     this.state = initialState(Boolean(endpoint), Boolean(mcpEndpoint));
     const env: Record<string, string> = {};
@@ -79,6 +81,8 @@ export class EngineClient {
         const parsed = editApproval.safeParse(message.approval);
         if (!parsed.success) return;
         this.reviews = this.reviews.then(() => this.review(parsed.data));
+      } else if (message.kind === "permissionAudit") {
+        auditPermission?.(message.event);
       } else if (message.kind === "reply") {
         const resolve = this.pending.get(message.id);
         this.pending.delete(message.id);

@@ -19,18 +19,24 @@ export function workspaceSessionDirectory(dataDir: string, workspace: string): s
 }
 
 export async function readOwnedSession(directory: string, root: string, path: string) {
-  if (!isWithin(directory, path) || await realpath(directory) !== directory || await realpath(path) !== path ||
-      !(await lstat(path)).isFile()) {
+  if (!isWithin(directory, path)) throw new Error("The saved session is outside Hadis storage.");
+  const initial = await lstat(path, { bigint: true });
+  if (await realpath(directory) !== directory || await realpath(path) !== path || !initial.isFile()) {
     throw new Error("The saved session must be a regular file in Hadis storage.");
   }
   const bytes = await readAuthorizedFile(directory, path, 16 * 1024 * 1024);
+  const current = await lstat(path, { bigint: true });
+  if (current.dev !== initial.dev || current.ino !== initial.ino || current.mtimeNs !== initial.mtimeNs ||
+      current.ctimeNs !== initial.ctimeNs || current.size !== BigInt(bytes.length) || initial.size !== current.size) {
+    throw new Error("The saved session changed while being read.");
+  }
   const entries = parseSessionEntries(bytes.toString("utf8"));
   const header = entries[0];
   if (header?.type !== "session" || header.version !== CURRENT_SESSION_VERSION ||
       header.cwd !== root || !sessionId.safeParse(header.id).success) {
     throw new Error("The saved session is not an owned Pi JSONL v3 session.");
   }
-  return { entries, header };
+  return { entries, header, bytes };
 }
 
 export async function listOwnedSessions(directory: string, root: string): Promise<SavedSession[]> {

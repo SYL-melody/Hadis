@@ -1,11 +1,13 @@
 import { createHash, randomUUID } from "node:crypto";
 import { realpath } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
+import { piConfigName } from "../../../../packages/contracts/pi-config.js";
 import { type PiImportPreview, preferenceFields, type WorkbenchPreferences, workbenchPreferences } from "../../../../packages/contracts/workspace.js";
+import { inspectPiConfiguration } from "../../../../packages/pi-adapter/settings-layers.js";
 import { readAuthorizedFile, resolveAuthorizedFile } from "../../../../packages/policy/workspace-read.js";
 import type { WorkspaceStore } from "./workspace-store.js";
 
-const knownFiles = ["settings.json", "models.json", "auth.json", "mcp.json", "keybindings.json", "extensions", "skills", "prompts", "themes"];
+const knownFiles = ["settings.json", "models.json", "auth.json", "mcp.json", "keybindings.json", "theme.json", "extensions", "skills", "prompts", "themes"];
 type Field = keyof typeof preferenceFields;
 const fields = Object.keys(preferenceFields) as Field[];
 const sha = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
@@ -26,17 +28,20 @@ export async function previewPiImport(selected: string, directory: boolean, stor
       if (!(error instanceof Error && "code" in error && error.code === "ENOENT")) view.files.push({ name, status: "invalid" });
       continue;
     }
-    if (name !== "settings.json") {
+    const key = piConfigName.safeParse(name.endsWith(".json") ? name.slice(0, -5) : "");
+    if (!key.success) {
       view.files.push({ name, status: "manual" });
       continue;
     }
     try {
       const raw = await readAuthorizedFile(sourceRoot, path, 256 * 1024);
-      const input: unknown = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(raw));
-      if (typeof input !== "object" || input === null || Array.isArray(input)) throw new Error("Expected an object.");
+      const validation = inspectPiConfiguration(key.data, new TextDecoder("utf-8", { fatal: true }).decode(raw));
+      if (!validation.normalized || validation.diagnostics.some(({ kind }) => kind === "invalid")) throw new Error("Invalid Pi configuration.");
+      if (key.data !== "settings") { view.files.push({ name, status: "manual" }); continue; }
+      const input = validation.normalized;
       const entries: [Field, unknown][] = [];
       for (const key of fields) {
-        const value = (input as Record<string, unknown>)[key];
+        const value = input[key];
         if (value === undefined) continue;
         const parsed = preferenceFields[key].safeParse(value);
         if (parsed.success) entries.push([key, parsed.data]);

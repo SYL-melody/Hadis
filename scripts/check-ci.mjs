@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { appendFileSync, createReadStream, copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, createReadStream, copyFileSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { arch, platform, release } from 'node:os';
-import { basename, dirname, join } from 'node:path';
-import { acceptanceScope, ciJobs, pa11Evidence } from './m0-checks.mjs';
+import { basename, dirname, isAbsolute, join, relative } from 'node:path';
+import { acceptanceScope, ciJobs, m2DesktopCases, pa11Evidence } from './m0-checks.mjs';
 
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -32,8 +32,7 @@ function checkJobOutcomes(needs) {
   }
 }
 
-function proofFiles(job, target, scope) {
-  if (job === 'macos-package') return [`${scope.packageStage}/${target}/installed-smoke.json`, 'SHA256SUMS'];
+function desktopProofFiles(target) {
   return [
     ...pa11Evidence('contracts', target),
     ...pa11Evidence('e2e', target),
@@ -53,6 +52,26 @@ function proofFiles(job, target, scope) {
   ];
 }
 
+function m2Regression(job, target) {
+  const installed = job === 'macos-package';
+  const base = installed ? `m2/${target}/desktop/` : '';
+  return {
+    report: installed ? `${base}e2e-report.json` : 'pa11/e2e-report.json',
+    observations: m2DesktopCases.map((_, index) => `${base}m2-observations/${index + 1}.json`),
+    receiver: installed ? pa11Evidence('e2e', target).map((file) => base + file) : [],
+    output: `${base}electron`,
+  };
+}
+
+function proofFiles(job, target, scope) {
+  const files = job === 'macos-package' ? [`${scope.packageStage}/${target}/installed-smoke.json`, 'SHA256SUMS'] : desktopProofFiles(target);
+  if (scope.packageStage === 'm2') {
+    const { report, observations, receiver } = m2Regression(job, target);
+    return [...new Set([...files, report, ...observations, ...receiver])];
+  }
+  return files;
+}
+
 function acceptedChecks(job) {
   return Object.entries(ciJobs[job].steps).map(([step, command]) => ({ step, command, outcome: 'success' }));
 }
@@ -66,7 +85,7 @@ function checkReceiver(report, file, scope) {
   assert.ok(issuedToolCall?.name === 'read' && issuedToolCall.id && toolReturn.role === 'tool' &&
     toolReturn.toolCallId === issuedToolCall.id && typeof toolReturn.content === 'string' && toolReturn.content.length > 0,
   `${file}: missing correlated Pi read result`);
-  if (scope.packageStage === 'm1') {
+  if (scope.packageStage !== 'm0-5') {
     const identity = 'You are the assistant in the Hadis desktop app. When asked your assistant or app name, identify yourself as Hadis. Pi is the underlying agent engine.';
     const reloaded = report.case === 'P-A11.3';
     const disclosed = report.case !== 'P-A11.6';
@@ -96,9 +115,53 @@ function playwrightSpecs(suites) {
   return suites.flatMap((suite) => [...(suite.specs ?? []), ...playwrightSpecs(suite.suites ?? [])]);
 }
 
+function m2Observations(report, target) {
+  assert.ok(report.stats?.unexpected === 0 && report.stats.skipped === 0 && report.stats.flaky === 0,
+    `${target}: expected a complete M2 Playwright report`);
+  const specs = playwrightSpecs(report.suites ?? []);
+  return m2DesktopCases.map((title) => {
+    const matches = specs.filter((spec) => spec.title === title);
+    const spec = matches[0];
+    const [test] = spec?.tests ?? [];
+    const [result] = test?.results ?? [];
+    const attachments = result?.attachments?.filter(({ name }) => name === 'observations');
+    assert.ok(matches.length === 1 && spec.ok && spec.tests.length === 1 && test.status === 'expected' &&
+      test.results.length === 1 && result.status === 'passed' && attachments?.length === 1 && attachments[0].path,
+    `${target}: missing successful M2 regression and observations for ${title}`);
+    return attachments[0].path;
+  });
+}
+
+function checkM2Regression(directory, job, target, scope) {
+  const { report, observations, receiver } = m2Regression(job, target);
+  const [expectedPlatform, expectedArch] = target.split('-');
+  m2Observations(readJson(join(directory, report)), target);
+  for (const [index, path] of observations.entries()) {
+    const proof = readJson(join(directory, path));
+    assert.deepEqual(proof.environment, { platform: expectedPlatform, arch: expectedArch, node: `v${manifest.engines.node}` },
+      `${path}: M2 regression runtime`);
+    if (m2DesktopCases[index].includes('real macOS backup')) {
+      assert.ok(proof.nativeKeychain && proof.credentialMasked && proof.restoredLegacyLayerReloaded && proof.reopenedLegacyLayer &&
+        proof.backupBytes > 0 && sha256Pattern.test(proof.backupSha256) && sha256Pattern.test(proof.originalSha256) &&
+        proof.originalSha256 === proof.restoredSha256, `${target}: native Keychain configuration recovery`);
+    }
+    if (m2DesktopCases[index].startsWith('P-A10 exports the active branch')) {
+      assert.ok(proof.backupMatchesDisk && proof.redacted?.hasOriginalMarkers === false && proof.native?.system &&
+        proof.native.tools?.includes('read') && ['branch', 'backup', 'native', 'redacted'].every((key) => sha256Pattern.test(proof.sha256?.[key])),
+      `${target}: local export contents and file checksums`);
+    }
+  }
+  for (const path of receiver) {
+    const proof = readJson(join(directory, path));
+    assert.deepEqual([proof.case, proof.layer, proof.result, proof.desktop?.packaged, proof.environment?.platform, proof.environment?.arch],
+      [basename(path, '.json'), 'e2e', 'passed', true, expectedPlatform, expectedArch], `${path}: installed desktop receiver evidence`);
+    checkReceiver(proof, path, scope);
+  }
+}
+
 function checkDesktopEvidence(directory, target, scope) {
   const [platformName, archName] = target.split('-');
-  for (const file of proofFiles('pa11', target, scope)) {
+  for (const file of desktopProofFiles(target)) {
     const report = readJson(join(directory, file));
     if (file === 'pa11/e2e-report.json') {
       assert.ok(report.stats?.expected >= 3 && report.stats.skipped === 0 && report.stats.unexpected === 0 &&
@@ -130,6 +193,7 @@ function checkDesktopEvidence(directory, target, scope) {
       assert.ok(vault.profileKeySealed && vault.plaintextMatches === 0, `${file}: sealed vault`);
     }
   }
+  if (scope.packageStage === 'm2') checkM2Regression(directory, 'pa11', target, scope);
 }
 
 function checkInstalledEvidence(directory, target, candidate, scope) {
@@ -141,8 +205,8 @@ function checkInstalledEvidence(directory, target, candidate, scope) {
     [candidate.testedSha, false, 'darwin', archName], `${target}: packaged candidate and architecture`);
   assert.ok(installation.app.packaged && installation.freshHome && installation.detachedBeforeLaunch &&
     installation.nodeOrNpmOnPath === false, `${target}: clean DMG installation`);
-  if (scope.packageStage === 'm1') {
-    assert.equal(build.stage, 'm1', `${target}: M1 installer stage`);
+  if (scope.packageStage !== 'm0-5') {
+    assert.equal(build.stage, scope.packageStage, `${target}: selected installer stage`);
     const host = smoke.nativeHost;
     assert.deepEqual([host?.machine, host?.translated], [archName === 'x64' ? 'x86_64' : 'arm64', false],
       `${target}: native installation host`);
@@ -165,6 +229,7 @@ function checkInstalledEvidence(directory, target, candidate, scope) {
   for (const { file, sha256 } of smoke.artifacts) {
     assert.ok(sha256Pattern.test(sha256) && sums.includes(`${sha256}  ${file}`), `${target}: missing checksum for ${file}`);
   }
+  if (scope.packageStage === 'm2') checkM2Regression(directory, 'macos-package', target, scope);
   return smoke;
 }
 
@@ -187,12 +252,25 @@ async function record(job, target, candidate, scope) {
   const directory = join('test-results', 'm0-ci', `${job}-${target}`);
   mkdirSync(dirname(directory), { recursive: true });
   mkdirSync(directory);
-  const packageDir = join('release', scope.packageStage, scope.packageStage === 'm1' ? target : arch());
+  const packageDir = join('release', scope.packageStage, scope.packageStage === 'm0-5' ? arch() : target);
+  const evidenceDir = process.env.HADIS_CI_EVIDENCE_DIR ?? 'test-results';
+  const attachments = new Map();
+  if (scope.packageStage === 'm2') {
+    const regression = m2Regression(job, target);
+    const sources = m2Observations(readJson(join(evidenceDir, regression.report)), target);
+    const outputRoot = realpathSync(join(evidenceDir, regression.output));
+    for (const [index, path] of sources.entries()) {
+      const source = realpathSync(path);
+      const localPath = relative(outputRoot, source);
+      assert.ok(localPath && !isAbsolute(localPath) && !localPath.startsWith('..'), `${target}: observation outside the test output`);
+      attachments.set(regression.observations[index], source);
+    }
+  }
   const files = {};
   for (const file of proofFiles(job, target, scope)) {
     const output = join(directory, file);
     mkdirSync(dirname(output), { recursive: true });
-    copyFileSync(file === 'SHA256SUMS' ? join(packageDir, file) : join('test-results', file), output);
+    copyFileSync(file === 'SHA256SUMS' ? join(packageDir, file) : attachments.get(file) ?? join(evidenceDir, file), output);
     files[file] = digest(readFileSync(output));
   }
   if (job === 'macos-package') {
@@ -240,12 +318,14 @@ function verify(directory, candidate, scope) {
       console.log(`Verified ${name}`);
     }
   }
-  if (scope.packageStage === 'm1' && process.env.GITHUB_STEP_SUMMARY) {
+  if (scope.packageStage !== 'm0-5' && process.env.GITHUB_STEP_SUMMARY) {
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, [
-      '## M1 macOS acceptance', '',
+      `## ${scope.packageStage.toUpperCase()} macOS acceptance`, '',
       `PR head \`${candidate.headSha}\``,
       `Checked-out candidate \`${candidate.testedSha}\``, '',
-      'P-A01 installation, desktop P-A02 and P-A03, and H08/P-A11 passed on both native macOS targets.', '',
+      scope.packageStage === 'm2'
+        ? 'Clean DMG installation, P-A03–P-A05, local P-A10, native Keychain configuration recovery and H08/P-A11 passed on both native macOS targets.'
+        : 'P-A01 installation, desktop P-A02 and P-A03, and H08/P-A11 passed on both native macOS targets.', '',
       '| Target | macOS | Artifact | SHA-256 |',
       '|---|---|---|---|',
       ...summary, '',

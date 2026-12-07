@@ -146,6 +146,53 @@ function checkM1() {
   }
 }
 
+function checkM2() {
+  const prd = read('docs/PRD.md');
+  const progress = read('docs/M2_VALIDATION.md');
+  const sequence = ['P04', 'P05', 'P08', 'P11', 'P12', 'P13'];
+  const tracked = [...progress.matchAll(/^\| M2-\d (P\d\d) /gm)].map((match) => match[1]);
+  assert.deepEqual(tracked, sequence, 'M2 progress must follow the PRD sequence');
+  for (const item of sequence) assert.ok(prd.includes(`### ${item} `), `${item}: missing PRD section`);
+  checkReference('docs/M2_VALIDATION.md#m2-p04');
+  const desktop = 'tests/e2e/m2-session-tree.spec.ts';
+  const contracts = 'tests/contracts/session-import.test.ts';
+  for (const path of [desktop, contracts]) {
+    checkReference(path);
+    assert.ok(progress.includes(`(../${path})`), `P04: missing evidence link for ${path}`);
+  }
+  assert.ok(read(desktop).includes('test("P-A05 ') && progress.includes('| P-A05 |'), 'P04: missing P-A05 scenario');
+  checkReference('docs/M2_VALIDATION.md#m2-p05');
+  const files = 'tests/e2e/m2-workspace-files.spec.ts';
+  checkReference(files);
+  assert.ok(progress.includes(`(../${files})`), 'P05: missing desktop evidence link');
+  for (const id of ['P-A03', 'P-A11']) assert.ok(read(files).includes(`test("${id} `), `P05: missing ${id} scenario`);
+  checkReference('docs/M2_VALIDATION.md#m2-p08');
+  const settings = 'tests/e2e/m2-pi-settings.spec.ts';
+  for (const path of [settings, 'tests/contracts/pi-settings.test.ts']) {
+    checkReference(path);
+    assert.ok(progress.includes(`(../${path})`), `P08: missing evidence link for ${path}`);
+  }
+  for (const id of ['P-A04', 'P-A05']) assert.ok(read(settings).includes(`test("${id} `), `P08: missing ${id} scenario`);
+  checkReference('docs/M2_VALIDATION.md#m2-p11');
+  const permissions = 'tests/e2e/m2-permissions.spec.ts';
+  checkReference(permissions);
+  assert.ok(progress.includes(`(../${permissions})`) && read(permissions).includes('test("P-A03 '), 'P11: missing desktop permission trace');
+  checkReference('docs/M2_VALIDATION.md#m2-p12');
+  const appearance = 'tests/e2e/m2-appearance.spec.ts';
+  for (const path of [appearance, 'tests/contracts/pi-appearance.test.ts']) {
+    checkReference(path);
+    assert.ok(progress.includes(`(../${path})`), `P12: missing evidence link for ${path}`);
+  }
+  assert.ok(read(appearance).includes('test("P-A07 '), 'P12: missing P-A07 scenario');
+  checkReference('docs/M2_VALIDATION.md#m2-p13');
+  const exports = 'tests/e2e/m2-session-export.spec.ts';
+  checkReference(exports);
+  assert.ok(progress.includes(`(../${exports})`) && read(exports).includes('test("P-A10 '), 'P13: missing local export trace');
+  checkReference('docs/M2_VALIDATION.md#m2-local-closure');
+  assert.ok(read(settings).includes('unseals the real macOS backup') && progress.includes('| P-A04 配置升级恢复 |'),
+    'M2: missing native configuration recovery trace');
+}
+
 try {
   const source = process.argv[2];
   const { workItems, pa11, installation } = JSON.parse(source ? readFileSync(source, 'utf8') : read('docs/m0-traceability.json'));
@@ -153,8 +200,10 @@ try {
   checkPa11(pa11);
   checkInstallation(installation);
   checkM1();
+  checkM2();
   console.log('Traceability verified for M0-1 through M0-6, all P-A11 cases/targets and all installation targets');
   console.log('Traceability verified for M1 P01, P02, P03, P07 and P-A01 through P-A03');
+  console.log('Traceability verified for the M2 work order and local P04, P05, P08, P11, P12 and P13 scenarios');
 } catch (error) {
   console.error(`Hadis traceability: ${error.message}`);
   process.exitCode = 1;

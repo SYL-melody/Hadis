@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
-import { chmod, copyFile, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pipeline } from "node:stream/promises";
@@ -31,9 +31,9 @@ async function sha256(path) {
 }
 
 const stage = process.env.HADIS_PACKAGE_STAGE ?? (mac ? "m0-5" : "m1");
-if (stage !== "m1" && !(mac && stage === "m0-5")) throw new Error("The requested package stage is unavailable.");
+if (stage !== "m1" && !(mac && ["m0-5", "m2"].includes(stage))) throw new Error("The requested package stage is unavailable.");
 const staging = await mkdtemp(join(tmpdir(), "hadis-runtime-"));
-const output = join(root, "release", stage, stage === "m1" ? `${platform}-${arch}` : arch);
+const output = join(root, "release", stage, stage === "m0-5" ? arch : `${platform}-${arch}`);
 try {
   let nodeArchive = process.env.HADIS_NODE_ARCHIVE;
   if (!nodeArchive) {
@@ -61,11 +61,6 @@ try {
     nodeArchiveSha256: archive.sha256,
   }, null, 2)}\n`);
 
-  // A dev install may have skipped node-pty's postinstall. Its macOS helper is executable in the app bundle.
-  if (mac) {
-    await chmod(join(root, "node_modules", "node-pty", "prebuilds", `${platform}-${arch}`, "spawn-helper"), 0o755)
-      .catch((error) => { if (error.code !== "ENOENT") throw error; });
-  }
   // Test artifacts use local ad-hoc signatures and never look up a release identity.
   process.env.CSC_IDENTITY_AUTO_DISCOVERY = "false";
   const targets = mac

@@ -18,9 +18,10 @@ import {
 } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import type { EditProposal } from "../contracts/approval.js";
+import { editPreviewBytes } from "../contracts/workspace-files.js";
 import { isWithin, workspacePath } from "./workspace-read.js";
 
-const previewLimit = 8192;
+const previewLimit = editPreviewBytes;
 const noFollow = constants.O_NOFOLLOW ?? 0;
 const nonBlocking = constants.O_NONBLOCK ?? 0;
 const changed = "Edit rejected: the approved file or directory version has changed.";
@@ -126,6 +127,7 @@ export interface FileEditAccess {
 }
 
 export interface AppliedFileChange {
+  operation: "file.edit" | "file.write";
   path: string;
   before: string | null;
   after: string;
@@ -197,6 +199,7 @@ export function prepareWorkspaceEdit(root: string, input: string, operation: "fi
   return {
     target,
     path,
+    exists: Boolean(original),
     original: () => Buffer.from(original?.content ?? []),
     async commit(content: string, sourceId: string, access: FileEditAccess, signal: AbortSignal) {
       if (used) throw new Error("Edit plan already used.");
@@ -220,7 +223,7 @@ export function prepareWorkspaceEdit(root: string, input: string, operation: "fi
       let result: EditSnapshot;
       try { result = snapshot(root, target); } catch { return; }
       if (!sameNode(installed, result.id) || result.sha256 !== afterSha256) return;
-      access.applied({ path, before: original?.text ?? null, after, undo() {
+      access.applied({ operation, path, before: original?.text ?? null, after, undo() {
         const check = () => {
           try { assertUnchanged(result); }
           catch { throw new Error("Undo conflict: the applied version has changed."); }

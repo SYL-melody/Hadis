@@ -67,7 +67,7 @@ async function verifyNativeHost() {
       if (error instanceof Error && /unknown oid|no such file or directory/i.test(error.message)) return "0";
       throw error;
     });
-  assert.equal(translation, "0", "M1 requires a native macOS runner.");
+  assert.equal(translation, "0", "Acceptance requires a native macOS runner.");
   assert.equal(machine, process.arch === "x64" ? "x86_64" : "arm64");
   if (process.arch === "x64") assert.match(cpu, /Intel/i, "The x64 installation requires an Intel host.");
   return { machine, cpu, translated: false };
@@ -96,12 +96,14 @@ async function verifyInstalledKeychain(executablePath: string, env: NodeJS.Proce
   }
 }
 
-test("Install and exercise the macOS DMG with no Node on PATH", { timeout: 220_000 }, async () => {
+test("Install and exercise the macOS DMG with no Node on PATH", {
+  timeout: process.env.HADIS_PACKAGE_STAGE === "m2" ? 480_000 : 220_000,
+}, async () => {
   assert.equal(process.platform, "darwin", "Use a matching macOS machine for this smoke test.");
   const { version } = JSON.parse(await readFile("package.json", "utf8"));
   const stage = process.env.HADIS_PACKAGE_STAGE ?? "m0-5";
-  const nativeHost = stage === "m1" ? await verifyNativeHost() : undefined;
-  const output = stage === "m1" ? `release/m1/darwin-${process.arch}` : `release/m0-5/${process.arch}`;
+  const nativeHost = stage === "m0-5" ? undefined : await verifyNativeHost();
+  const output = stage === "m0-5" ? `release/m0-5/${process.arch}` : `release/${stage}/darwin-${process.arch}`;
   const dmg = await realpath(process.env.HADIS_M05_DMG ?? `${output}/Hadis-${version}-macos-${process.arch}.dmg`);
   const digest = await sha256(dmg);
   const sums = await readFile(join(dirname(dmg), "SHA256SUMS"), "utf8");
@@ -123,8 +125,13 @@ test("Install and exercise the macOS DMG with no Node on PATH", { timeout: 220_0
     await Promise.all([mount, applications, home, temp].map((path) => mkdir(path, { recursive: true })));
     const bundle = join(applications, "Hadis.app");
     await run("/usr/bin/hdiutil", ["attach", "-readonly", "-nobrowse", "-mountpoint", mount, dmg], { timeout: 45_000 });
+    const copyStarted = performance.now();
+    let copyDurationMs: number;
     try {
-      await run("/usr/bin/ditto", [join(mount, "Hadis.app"), bundle], { timeout: 45_000 });
+      // Copying the unpacked resources from a compressed image can exceed 45s on Intel runners.
+      await run("/usr/bin/ditto", [join(mount, "Hadis.app"), bundle], { timeout: 150_000 });
+      copyDurationMs = Math.round(performance.now() - copyStarted);
+      console.log(`Copied the installed application in ${copyDurationMs}ms.`);
     } finally {
       await run("/usr/bin/hdiutil", ["detach", mount], { timeout: 20_000 });
     }
@@ -137,7 +144,7 @@ test("Install and exercise the macOS DMG with no Node on PATH", { timeout: 220_0
     const build = JSON.parse(await readFile(join(resources, "hadis-build.json"), "utf8"));
     assert.equal(build.arch, process.arch);
     assert.equal(build.platform, "darwin");
-    if (stage === "m1") assert.equal(build.stage, stage, "Use an M1 installation package.");
+    if (stage !== "m0-5") assert.equal(build.stage, stage, "Use the selected installation stage.");
     const runtime = installedRuntime(resources, env);
     const nodeVersion = await run(runtime.node, ["-p", "JSON.stringify({version:process.versions.node,arch:process.arch})"], { env });
     const installedNode = JSON.parse(nodeVersion.stdout);
@@ -250,11 +257,23 @@ test("Install and exercise the macOS DMG with no Node on PATH", { timeout: 220_0
     const { stdout: osBuild } = await run("/usr/bin/sw_vers", ["-buildVersion"]);
     const evidenceDirectory = resolve(process.env.HADIS_M05_EVIDENCE_DIR ?? `test-results/${stage}`, `darwin-${process.arch}`);
     await mkdir(evidenceDirectory, { recursive: true });
+    if (stage === "m2") {
+      const desktop = join(evidenceDirectory, "desktop");
+      const { stdout, stderr } = await run(process.execPath, [
+        "node_modules/@playwright/test/cli.js", "test", "--grep", "P-A0[345] |P-A10 |P-A11\\.[123] ",
+        "--output", join(desktop, "electron"),
+      ], { env: { ...env, HADIS_TEST_INSTALLED_APP: executable, HADIS_TEST_KEYCHAIN_HOME: homedir(),
+        HADIS_EVIDENCE_DIR: join(desktop, "pa11"), HADIS_M03_EVIDENCE_DIR: join(desktop, "m0-3"),
+        HADIS_M04_EVIDENCE_DIR: join(desktop, "m0-4"), PLAYWRIGHT_JSON_OUTPUT_FILE: join(desktop, "e2e-report.json"),
+      }, timeout: 240_000, maxBuffer: 1024 * 1024 });
+      process.stdout.write(stdout);
+      process.stderr.write(stderr);
+    }
     const evidence = join(evidenceDirectory, "installed-smoke.json");
     await writeFile(evidence, `${JSON.stringify({
       result: keychainPassed ? "passed" : "keychain-unverified", os: os.trim(), osBuild: osBuild.trim(), build,
       artifacts: [{ file: basename(dmg), sha256: digest }, { file: basename(zip), sha256: zipDigest }],
-      installation: { method: "read-only DMG mount + ditto", detachedBeforeLaunch: true,
+      installation: { method: "read-only DMG mount + ditto", copyDurationMs, detachedBeforeLaunch: true,
         freshHome: true, path: env.PATH, nodeOrNpmOnPath: false, app: { ...actualApp, path: "<installation>/Hadis.app/Contents/Resources/app" } },
       installedRuntime: { node: installedNode, npm: npm.stdout.trim(), pi: pi.stdout.trim(), nativeArch, lipoArch },
       cli, assets, keychain: storage, m1, nativeHost,

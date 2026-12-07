@@ -2,9 +2,13 @@ import { randomUUID } from "node:crypto";
 import { lstat, realpath, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { type AppearanceProfile, type AppearanceSettings, appearanceSettings, defaultAppearance } from "../../../../packages/contracts/appearance.js";
 import { type LocalModelProfile, localModelProfiles } from "../../../../packages/contracts/local-model.js";
+import type { PermissionAuditFilter, PermissionAuditRecord, PermissionEvent, WorkspacePermission } from "../../../../packages/contracts/permissions.js";
 import { type RecentWorkspace, type WorkbenchPreferences, workbenchPreferences } from "../../../../packages/contracts/workspace.js";
+import { instructionFilenames } from "../../../../packages/contracts/workspace-files.js";
 import { isWithin } from "../../../../packages/policy/workspace-read.js";
+import type { StoredPermissionRule } from "../../../../packages/policy/workspace-permissions.js";
 
 export async function workspaceDirectory(path: string) {
   const root = await realpath(path);
@@ -13,7 +17,7 @@ export async function workspaceDirectory(path: string) {
   return { root, identity: `${info.dev}:${info.ino}` };
 }
 
-const resources = ["AGENTS.md", ".pi/SYSTEM.md", ".pi/APPEND_SYSTEM.md", ".pi/settings.json", ".pi/mcp.json",
+const resources = [...instructionFilenames, ".pi/SYSTEM.md", ".pi/APPEND_SYSTEM.md", ".pi/settings.json", ".pi/mcp.json",
   ".pi/extensions", ".pi/prompts", ".pi/skills", ".pi/themes"];
 
 export async function inspectWorkspace(root: string): Promise<string[]> {
@@ -41,11 +45,25 @@ export class WorkspaceStore {
         singleton INTEGER PRIMARY KEY CHECK (singleton = 1), payload TEXT NOT NULL
       );
       INSERT OR IGNORE INTO workbench_preferences VALUES (1, '{}');
+      CREATE TABLE IF NOT EXISTS workbench_appearance (
+        singleton INTEGER PRIMARY KEY CHECK (singleton = 1), payload TEXT NOT NULL, revision INTEGER NOT NULL
+      );
       CREATE TABLE IF NOT EXISTS workbench_models (
         singleton INTEGER PRIMARY KEY CHECK (singleton = 1), payload TEXT NOT NULL
       );
       INSERT OR IGNORE INTO workbench_models VALUES (1, '[]');
+      CREATE TABLE IF NOT EXISTS permission_rules (
+        id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, root TEXT NOT NULL, identity TEXT NOT NULL,
+        kind TEXT NOT NULL CHECK (kind IN ('read', 'instructions')),
+        allow INTEGER NOT NULL CHECK (allow IN (0, 1)), descendants INTEGER NOT NULL CHECK (descendants IN (0, 1)),
+        UNIQUE (workspace_id, kind)
+      );
+      CREATE TABLE IF NOT EXISTS permission_audit (
+        id INTEGER PRIMARY KEY, ts INTEGER NOT NULL, workspace_id TEXT NOT NULL, session_id TEXT, action TEXT NOT NULL, result TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS permission_audit_workspace ON permission_audit (workspace_id, ts DESC, id DESC);
     `);
+    db.prepare("INSERT OR IGNORE INTO workbench_appearance VALUES (1, ?, 0)").run(JSON.stringify(defaultAppearance));
   }
 
   static async open(dataDir: string) {
@@ -90,6 +108,41 @@ export class WorkspaceStore {
 
   remove(id: string) {
     this.db.prepare("DELETE FROM workspaces WHERE id = ?").run(id);
+    this.clearPermissionRules(id);
+  }
+
+  permissionRules(): StoredPermissionRule[] {
+    const rows = this.db.prepare(`SELECT r.id, r.workspace_id AS workspaceId, r.root, r.identity, r.kind, r.allow,
+      r.descendants AS includeDescendants FROM permission_rules r JOIN workspaces w
+      ON w.id = r.workspace_id AND w.root = r.root AND w.identity = r.identity`).all() as unknown as (Omit<StoredPermissionRule, "allow" | "includeDescendants"> & {
+      allow: number; includeDescendants: number;
+    })[];
+    return rows.map((rule) => ({ ...rule, allow: rule.allow === 1, includeDescendants: rule.includeDescendants === 1 }));
+  }
+
+  savePermissionRule(workspace: StoredWorkspace, kind: WorkspacePermission, allow: boolean, descendants: boolean) {
+    this.db.prepare(`INSERT INTO permission_rules (id, workspace_id, root, identity, kind, allow, descendants) VALUES (?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(workspace_id, kind) DO UPDATE SET id = excluded.id, root = excluded.root, identity = excluded.identity,
+      allow = excluded.allow, descendants = excluded.descendants`).run(randomUUID(), workspace.id, workspace.root, workspace.identity,
+    kind, Number(allow), Number(descendants));
+  }
+
+  clearPermissionRules(workspaceId: string, kind?: WorkspacePermission) {
+    if (kind) this.db.prepare("DELETE FROM permission_rules WHERE workspace_id = ? AND kind = ?").run(workspaceId, kind);
+    else this.db.prepare("DELETE FROM permission_rules WHERE workspace_id = ?").run(workspaceId);
+  }
+
+  auditPermission(record: PermissionEvent) {
+    const { at, workspaceId, sessionId, action, result } = record;
+    this.db.prepare("INSERT INTO permission_audit (ts, workspace_id, session_id, action, result) VALUES (?, ?, ?, ?, ?)")
+      .run(at, workspaceId, sessionId, action, result);
+  }
+
+  permissionAudit(workspaceId: string, filter: PermissionAuditFilter = {}, limit = 200): PermissionAuditRecord[] {
+    const { sessionId = null, result = null, since = 0 } = filter;
+    return this.db.prepare(`SELECT id, ts AS at, workspace_id AS workspaceId, session_id AS sessionId, action, result FROM permission_audit
+      WHERE workspace_id = ? AND ts >= ? AND (? IS NULL OR session_id = ?) AND (? IS NULL OR result = ?)
+      ORDER BY ts DESC, id DESC LIMIT ?`).all(workspaceId, since, sessionId, sessionId, result, result, limit) as unknown as PermissionAuditRecord[];
   }
 
   preferences(): { revision: string; settings: WorkbenchPreferences } {
@@ -101,6 +154,18 @@ export class WorkspaceStore {
     const payload = JSON.stringify(workbenchPreferences.parse(next));
     const result = this.db.prepare("UPDATE workbench_preferences SET payload = ? WHERE singleton = 1 AND payload = ?").run(payload, revision);
     if (result.changes !== 1) throw new Error("Settings changed since the preview. Preview the import again.");
+  }
+
+  appearance(): AppearanceProfile {
+    const row = this.db.prepare("SELECT payload, revision FROM workbench_appearance WHERE singleton = 1").get() as { payload: string; revision: number };
+    return { revision: row.revision, settings: appearanceSettings.parse(JSON.parse(row.payload)) };
+  }
+
+  saveAppearance(revision: number, next: AppearanceSettings) {
+    const payload = JSON.stringify(appearanceSettings.parse(next));
+    const result = this.db.prepare("UPDATE workbench_appearance SET payload = ?, revision = revision + 1 WHERE singleton = 1 AND revision = ?")
+      .run(payload, revision);
+    if (result.changes !== 1) throw new Error("Appearance changed since this settings pane opened.");
   }
 
   models() {

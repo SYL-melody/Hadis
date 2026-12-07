@@ -51,15 +51,32 @@ const desktopRunners = {
   'win32-x64': 'windows-2025',
 };
 
+export const m2DesktopCases = [
+  'P-A03 rejects stale and denied writes, applies reviewed bytes and checks undo conflicts',
+  'P-A03 workspace editor previews changes, rejects stale drafts and protects undo',
+  'P-A03 audits a denied and applied file write and exports only the selected redacted records',
+  'P-A04 previews a mixed Pi configuration import without reading credentials or activating resources',
+  'P-A04 keeps project and user tool settings separate, merges a disk conflict and enforces the independent tool shutdown',
+  'P-A04 saves a legacy Pi settings layer, unseals the real macOS backup and reloads the restored bytes',
+  'P-A05 Pi uses the per-model compaction budget and applies the automatic threshold after reload',
+  'P-A05 imports a branched Pi copy, separates active and saved leaves, and sends the selected context',
+  'P-A05 forks before a user message, clones one branch, and copies the full tree with new folder grants',
+  'P-A05 records a Pi branch summary and compacts an imported long active branch',
+  'P-A10 exports the active branch, original tree, native HTML and redacted HTML with matching previews',
+  'P-A10 export handles a cancelled destination, collisions and a changed saved session before publication',
+  'P-A10 exports a temporary branch only after selection and leaves no workbench transcript',
+];
+
 export function acceptanceScope(event, repository, pullRequest) {
   const sameRepositoryPr = event === 'pull_request' && repository === 'SYL-melody/Hadis' &&
     pullRequest?.head?.repo?.full_name === repository && pullRequest?.base?.repo?.full_name === repository &&
     pullRequest?.base?.ref === 'main';
   const m1 = sameRepositoryPr && pullRequest.number === 4 && pullRequest.head.ref === 'codex/m1-workbench';
+  const m2 = sameRepositoryPr && pullRequest.number === 5 && pullRequest.head.ref === 'codex/m2-session-config';
   const m0Mac = sameRepositoryPr && pullRequest.number === 3 && pullRequest.head.ref === 'codex/m0-5-macos-packaging';
-  const desktopTargets = m1 ? ciJobs['macos-package'].targets : m0Mac ? ['darwin-arm64'] : ciJobs.pa11.targets;
+  const desktopTargets = m1 || m2 ? ciJobs['macos-package'].targets : m0Mac ? ['darwin-arm64'] : ciJobs.pa11.targets;
   return {
-    packageStage: m1 ? 'm1' : 'm0-5',
+    packageStage: m2 ? 'm2' : m1 ? 'm1' : 'm0-5',
     desktopTargets,
     regressionMatrix: { include: desktopTargets.map((target) => ({ os: desktopRunners[target], target })) },
   };

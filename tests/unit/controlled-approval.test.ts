@@ -2,14 +2,17 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import type { ApprovalScope, EditApproval, EditProposal } from "../../packages/contracts/approval.js";
+import { EDIT_APPROVAL_TTL_MS } from "../../packages/contracts/approval.js";
+import type { PermissionEvent } from "../../packages/contracts/permissions.js";
 import { EditApprovals } from "../../packages/policy/edit-approvals.js";
 import { checkShellIsolation } from "../../packages/runner/controlled-shell.js";
 
 test("an edit decision is scoped, single-use and revoked when the run is cancelled", async () => {
   let ticket: EditApproval | undefined;
+  const audit: PermissionEvent[] = [];
   const approvals = new EditApprovals((value) => {
     ticket = value;
-  });
+  }, EDIT_APPROVAL_TTL_MS, (event) => audit.push(event));
   const scope: ApprovalScope = {
     workspaceId: randomUUID(),
     sessionId: randomUUID(),
@@ -43,8 +46,11 @@ test("an edit decision is scoped, single-use and revoked when the run is cancell
   await assert.rejects(result, /cancelled/);
   assert.throws(() => approvals.decide(response, scope), /invalid or already consumed/);
 
-  const expiring = new EditApprovals(() => {}, 5);
+  const expiring = new EditApprovals(() => {}, 5, (event) => audit.push(event));
   await assert.rejects(expiring.wait(scope, proposal, new AbortController().signal), /expired/);
+  assert.deepEqual(audit.map(({ result }) => result), ["cancelled", "expired"]);
+  assert.ok(audit.every((event) => event.workspaceId === scope.workspaceId && event.sessionId === scope.sessionId));
+  assert.doesNotMatch(JSON.stringify(audit), /sample\.txt|synthetic-call|effectDigest/);
 });
 
 test("three passing isolation checks cannot enable Shell when the process tree check fails", async () => {
