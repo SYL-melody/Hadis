@@ -2,6 +2,10 @@ name: Hadis macOS installation
 
 on:
   workflow_call:
+    inputs:
+      package-stage:
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -11,6 +15,9 @@ jobs:
     name: Installed DMG (${{ matrix.arch }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
+    env:
+      HADIS_PACKAGE_STAGE: ${{ inputs.package-stage }}
+      PACKAGE_DIR: ${{ inputs.package-stage == 'm1' && format('release/m1/darwin-{0}', matrix.arch) || format('release/m0-5/{0}', matrix.arch) }}
     strategy:
       fail-fast: false
       matrix:
@@ -45,13 +52,13 @@ jobs:
         id: installers
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
-          name: m0-5-darwin-${{ matrix.arch }}-${{ github.sha }}-${{ github.run_attempt }}
+          name: ${{ inputs.package-stage }}-darwin-${{ matrix.arch }}-${{ github.sha }}-${{ github.run_attempt }}
           if-no-files-found: error
           compression-level: 0
           path: |
-            release/m0-5/${{ matrix.arch }}/*.dmg
-            release/m0-5/${{ matrix.arch }}/*.zip
-            release/m0-5/${{ matrix.arch }}/SHA256SUMS
+            ${{ env.PACKAGE_DIR }}/*.dmg
+            ${{ env.PACKAGE_DIR }}/*.zip
+            ${{ env.PACKAGE_DIR }}/SHA256SUMS
       - name: Record candidate evidence
         env:
           HADIS_CI_STEPS: ${{ toJSON(steps) }}

@@ -80,7 +80,7 @@ function section(system: string, name: string): string {
 
 const textParts = z.array(z.object({ type: z.literal("text"), text: z.string() }));
 
-function userText(content: unknown): string | undefined {
+export function userText(content: unknown): string | undefined {
   if (typeof content === "string") return content;
   const parts = textParts.safeParse(content);
   return parts.success ? parts.data.map((part) => part.text).join("") : undefined;

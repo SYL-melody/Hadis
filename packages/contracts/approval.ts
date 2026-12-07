@@ -18,7 +18,7 @@ const ticket = {
 
 export const editApproval = z.strictObject({
   ...ticket,
-  operation: z.literal("file.edit"),
+  operation: z.enum(["file.edit", "file.write"]),
   sourceId: z.string().min(1).max(256),
   expiresAt: z.int().positive(),
   path: z.string().min(1).max(4096),
@@ -26,6 +26,7 @@ export const editApproval = z.strictObject({
   after: z.string().max(8192),
   beforeSha256: digest,
   afterSha256: digest,
+  creates: z.literal(true).optional(),
 });
 
 export const editDecision = z.strictObject({ ...ticket, allow: z.boolean() });
@@ -34,8 +35,8 @@ export type EditApproval = z.infer<typeof editApproval>;
 export type EditDecision = z.infer<typeof editDecision>;
 export type EditProposal = Pick<
   EditApproval,
-  "path" | "before" | "after" | "beforeSha256" | "afterSha256" | "sourceId"
->;
+  "path" | "before" | "after" | "beforeSha256" | "afterSha256" | "sourceId" | "creates"
+> & { operation?: EditApproval["operation"] };
 
 export function sameApprovalScope(first: ApprovalScope, second: ApprovalScope): boolean {
   return (

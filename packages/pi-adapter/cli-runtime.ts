@@ -13,14 +13,18 @@ export function piCliRuntime(host: PiCliHost) {
   const sdk = fileURLToPath(import.meta.resolve("@earendil-works/pi-coding-agent"));
   const cli = join(dirname(sdk), "bundle", "cli.js");
   const node = host.resourcesDirectory
-    ? join(host.resourcesDirectory, "node", "bin", "node")
+    ? join(host.resourcesDirectory, "node", ...(process.platform === "win32" ? ["node.exe"] : ["bin", "node"]))
     : host.execPath;
   const env: NodeJS.ProcessEnv = { PI_OFFLINE: "1" };
   for (const name of ["HOME", "USER", "LOGNAME", "LANG", "LC_ALL", "TMPDIR", "TEMP", "TMP", "SystemRoot", "WINDIR"]) {
     const value = process.env[name];
     if (value !== undefined) env[name] = value;
   }
-  if (host.resourcesDirectory) env.PATH = [dirname(node), "/usr/bin", "/bin", "/usr/sbin", "/sbin"].join(delimiter);
+  if (host.resourcesDirectory) {
+    const windows = env.SystemRoot ?? "C:\\Windows";
+    const system = process.platform === "win32" ? [join(windows, "System32"), windows] : ["/usr/bin", "/bin", "/usr/sbin", "/sbin"];
+    env.PATH = [dirname(node), ...system].join(delimiter);
+  }
   else if (host.electron) env.ELECTRON_RUN_AS_NODE = "1";
   return { node, cli, env };
 }

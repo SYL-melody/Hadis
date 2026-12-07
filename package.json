@@ -21,7 +21,8 @@
     "test:e2e": "npm run build && playwright test",
     "test:mcp-platform": "npm run compile && node --test dist/tests/platform/mcp-storage.test.js",
     "package:mac": "npm run build && node scripts/package-macos.mjs",
-    "package:smoke": "npm run compile && node --test dist/tests/package/macos-smoke.test.js",
+    "package:win": "npm run build && node scripts/package-desktop.mjs win32",
+    "package:smoke": "npm run compile && node scripts/package-smoke.mjs",
     "check:upstream": "node scripts/check-baseline.mjs upstream",
     "check:config": "node scripts/check-baseline.mjs config",
     "check:traceability": "node scripts/check-traceability.mjs"

@@ -6,12 +6,13 @@ Hadis 将 [Pi Coding Agent SDK](https://github.com/earendil-works/pi/releases/ta
 
 ## 当前进度
 
-`main` 已包含 M0-1 至 M0-4 的开发原型。当前可从源码体验流式对话、停止、JSONL v3 会话恢复、工作区资源重载、受控文件编辑和获准的本地 MCP 测试服务。受控 Shell 在当前原型中关闭。独立安装、内置 CLI／PTY 和完整的追踪检查留待 M0-5、M0-6。
+`main` 已合入 M0-1 至 M0-6。本分支的 M1 工作台可选择工作区、连接本地模型、查看流式回复、恢复 Pi 会话，并逐次批准文件改动。安装态与跨平台验证以候选记录为准。[M1 进度与验收](docs/M1_VALIDATION.md)
 
 | 验证范围 | 结果 |
 |---|---|
 | M0-4 本地验收 | macOS 15.6 arm64 已通过，覆盖原生 MCP、合成 OAuth、Keychain 封存与重启解封、跨进程刷新互斥及安全存储不可用时的关闭路径。[验收证据](docs/M0_VALIDATION.md#m0-4-evidence) |
 | H08／P-A11 GitHub Actions | M0-4 PR 的 `macos-15`（arm64）和 `windows-2025`（x64）作业均通过。两组作业覆盖 P-A11.1 至 P-A11.7 合约，以及从桌面触发的新建、恢复和重载。[CI 运行](https://github.com/SYL-melody/Hadis/actions/runs/47676541545) |
+| M0-6 合并候选 | macOS arm64 的 P-A11 和两种 macOS 架构的安装检查通过。Windows x64 延期项目仍按 M0 验收记录补测。[PR #3 CI](https://github.com/SYL-melody/Hadis/actions/runs/47685489396) |
 | Windows x64 平台凭据 | 原生 MCP 与 DPAPI 封存、解封的目标机验收仍未验证。[补测方式](docs/M0_VALIDATION.md#m0-4-evidence) |
 
 ## 开发环境
@@ -30,7 +31,9 @@ node node_modules/electron/install.js
 npm run build
 ```
 
-要创建对话会话，先单独启动本地测试模型服务。`HADIS_MODEL_URL` 使用 `http://127.0.0.1:<端口>/v1`，端口需显式指定。服务应在 `/v1/chat/completions` 接收 POST 请求，并为 `hadis-test` 返回兼容 OpenAI Chat Completions 的 SSE 流。将示例中的 `8000` 换成服务的实际端口。[本地模型适配](packages/pi-adapter/local-model.ts)
+用 `npm start` 打开 Hadis。启动一个兼容 OpenAI Chat Completions SSE 的本地服务后，在「模型连接」填写 `http://127.0.0.1:<端口>/v1` 与服务提供的模型 ID，选择「测试并保存」。批准后 Hadis 发送一条合成测试消息。打开工作区并按需授权读取和披露项目指令，就可新建或继续会话。[本地模型适配](packages/pi-adapter/local-model.ts)
+
+开发时可通过 `HADIS_MODEL_URL` 直接加载使用 `hadis-test` 的测试配置。将示例中的 `8000` 换成服务的实际端口。
 
 macOS（zsh 或 Bash）
 
@@ -45,7 +48,7 @@ $env:HADIS_MODEL_URL = 'http://127.0.0.1:8000/v1'
 npm start
 ```
 
-窗口打开后选择工作区，按需授权读取文件或发送工作区指令，然后新建会话。也可以运行 `npm run test:e2e`，让测试自动启动本地 Fake Provider 并验证桌面交互。[桌面测试](tests/e2e/pa11.spec.ts)
+运行 `npm run test:e2e` 会自动启动本地 Fake Provider，覆盖工作台、模型配置和 P-A11 身份回归。[桌面测试](tests/e2e)
 
 ## 常用检查
 
@@ -57,6 +60,7 @@ npm start
 | `npm run test:e2e` | 构建应用并运行 Electron 桌面端到端测试。 |
 | `npm run test:mcp-platform` | 使用合成凭据验证原生 Electron 系统安全存储。 |
 | `npm run check:upstream`、`npm run check:config` | 核对锁定的引擎、工具链与五份配置 schema。 |
+| `npm run check:traceability` | 核对需求、用例、证据与验收命令。 |
 
 ## 项目文档
 
@@ -64,4 +68,5 @@ npm start
 - [技术架构与交付流程](docs/ARCHITECTURE.md)
 - [Pi 功能对照](docs/FEATURE_MATRIX.md) · [配置映射](docs/CONFIG_MAPPING.md)
 - [M0 进度与验收](docs/M0_VALIDATION.md)
+- [M1 进度与验收](docs/M1_VALIDATION.md)
 - [仓库开发指引](AGENTS.md)

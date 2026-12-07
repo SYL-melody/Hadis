@@ -6,12 +6,24 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { ciJobs } from '../../scripts/m0-checks.mjs';
+import { acceptanceScope, ciJobs } from '../../scripts/m0-checks.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const precheck = join(root, 'docs', 'evidence', 'm0-5');
 const candidate = { testedSha: 'a'.repeat(64), headSha: 'b'.repeat(64), runId: '12', attempt: '1' };
-const needs = { pa11: { result: 'success' }, 'macos-package': { result: 'success' } };
+const needs = { scope: { result: 'success' }, pa11: { result: 'success' }, 'macos-package': { result: 'success' } };
+const repository = 'SYL-melody/Hadis';
+
+function pullRequest(number, head) {
+  return { number, head: { ref: head, repo: { full_name: repository } },
+    base: { ref: 'main', repo: { full_name: repository } } };
+}
+
+function eventFile(directory, pr) {
+  const path = join(directory, 'pull-request.json');
+  writeFileSync(path, JSON.stringify({ pull_request: pr }));
+  return { GITHUB_EVENT_PATH: path };
+}
 
 function tempDirectory(t) {
   const directory = mkdtempSync(join(tmpdir(), 'hadis-ci-exercise-'));
@@ -31,7 +43,9 @@ function run(script, args = [], outcomes = needs, event = {}) {
       GITHUB_RUN_ID: candidate.runId,
       GITHUB_RUN_ATTEMPT: candidate.attempt,
       GITHUB_EVENT_NAME: 'pull_request',
-      HADIS_PR_NUMBER: '4',
+      GITHUB_EVENT_PATH: '',
+      GITHUB_REPOSITORY: repository,
+      GITHUB_STEP_SUMMARY: '',
       ...event,
     },
   });
@@ -39,7 +53,7 @@ function run(script, args = [], outcomes = needs, event = {}) {
   return result;
 }
 
-function writeArtifact(directory, job, target) {
+function writeArtifact(directory, job, target, stage = 'm0-5', overrides = {}) {
   const [platform, arch] = target.split('-');
   const path = join(directory, `m0-ci-${job}-${target}-${candidate.testedSha}-${candidate.attempt}`);
   const files = {};
@@ -59,7 +73,13 @@ function writeArtifact(directory, job, target) {
     report.installedRuntime.nativeArch = arch;
     report.installation.app.arch = arch;
     report.artifacts = report.artifacts.map((artifact) => ({ ...artifact, file: artifact.file.replace('arm64', arch) }));
-    write(`m0-5/${target}/installed-smoke.json`, report);
+    if (stage === 'm1') {
+      report.build.stage = 'm1';
+      report.nativeHost = { machine: arch === 'x64' ? 'x86_64' : 'arm64', cpu: arch === 'x64' ? 'Intel test fixture' : 'Apple test fixture', translated: false };
+      report.m1 = { case: 'P-A01', result: 'passed', resumed: { id: 'fixture', version: 3 },
+        temporarySessionIndexed: false, temporaryDraftRestored: false, final: 'Synthetic reply', received: [{}, {}] };
+    }
+    write(`${stage}/${target}/installed-smoke.json`, { ...report, ...overrides });
     write('SHA256SUMS', report.artifacts.map(({ sha256, file }) => `${sha256}  ${file}`).join('\n'));
   } else {
     const sources = { pa11: 'pa11-regression', 'm0-3': 'm0-3-regression', 'm0-4': 'm0-4-regression' };
@@ -77,7 +97,13 @@ function writeArtifact(directory, job, target) {
         }
       }
     }
-    write('pa11/e2e-report.json', { stats: { expected: 6, skipped: 0, flaky: 0, unexpected: 0 } });
+    const specs = ['P-A02', 'P-A03'].map((id) => ({
+      title: `${id} synthetic fixture`, ok: true, tests: [{ status: 'expected',
+        results: [{ status: 'passed', attachments: [{ name: 'observations' }] }] }],
+    }));
+    write('pa11/e2e-report.json', {
+      stats: { expected: 6, skipped: 0, flaky: 0, unexpected: 0 }, suites: [{ specs }], ...overrides,
+    });
   }
   const checks = Object.entries(ciJobs[job].steps).map(([step, command]) => ({ step, command, outcome: 'success' }));
   const proof = { version: 1, candidate, job, target, environment: { platform, arch, node: process.versions.node }, checks, files };
@@ -145,24 +171,64 @@ test('M0-6 CI requires intact evidence for both desktop platforms and both macOS
 test('PR #3 requires macOS desktop evidence and both installer proofs', (t) => {
   const directory = tempDirectory(t);
   const args = ['verify', directory];
-  const pullRequest = { HADIS_PR_NUMBER: '3' };
+  const event = eventFile(directory, pullRequest(3, 'codex/m0-5-macos-packaging'));
   writeArtifact(directory, 'macos-package', 'darwin-arm64');
 
-  const noDesktop = run('check-ci.mjs', args, needs, pullRequest);
+  const noDesktop = run('check-ci.mjs', args, needs, event);
   assert.equal(noDesktop.status, 1);
   assert.match(noDesktop.stderr, /ENOENT.*m0-ci-pa11-darwin-arm64/);
   writeArtifact(directory, 'pa11', 'darwin-arm64');
 
-  const noIntel = run('check-ci.mjs', args, needs, pullRequest);
+  const noIntel = run('check-ci.mjs', args, needs, event);
   assert.equal(noIntel.status, 1);
   assert.match(noIntel.stderr, /ENOENT.*m0-ci-macos-package-darwin-x64/);
   writeArtifact(directory, 'macos-package', 'darwin-x64');
 
-  const passed = run('check-ci.mjs', args, needs, pullRequest);
+  const passed = run('check-ci.mjs', args, needs, event);
   assert.equal(passed.status, 0, passed.stderr);
   assert.equal(passed.stdout.match(/^Verified m0-ci-/gm)?.length, 3);
 
-  const manual = run('check-ci.mjs', args, needs, { ...pullRequest, GITHUB_EVENT_NAME: 'workflow_dispatch' });
+  const manual = run('check-ci.mjs', args, needs, { ...event, GITHUB_EVENT_NAME: 'workflow_dispatch' });
   assert.equal(manual.status, 1);
   assert.match(manual.stderr, /ENOENT.*m0-ci-pa11-win32-x64/);
+});
+
+test('Only Hadis PR #4 from the M1 branch schedules both macOS regression runners and M1 builds', () => {
+  const pr = pullRequest(4, 'codex/m1-workbench');
+  const scoped = acceptanceScope('pull_request', repository, pr);
+  assert.equal(scoped.packageStage, 'm1');
+  assert.deepEqual(scoped.regressionMatrix, { include: [
+    { os: 'macos-15', target: 'darwin-arm64' }, { os: 'macos-15-intel', target: 'darwin-x64' },
+  ] });
+  const fork = { ...pr, head: { ...pr.head, repo: { full_name: 'fork/Hadis' } } };
+  const anotherBase = { ...pr, base: { ...pr.base, ref: 'release' } };
+  for (const other of [{ ...pr, number: 5 }, pullRequest(4, 'codex/m2'), fork, anotherBase]) {
+    assert.deepEqual(acceptanceScope('pull_request', repository, other).desktopTargets, ciJobs.pa11.targets);
+    assert.equal(acceptanceScope('pull_request', repository, other).packageStage, 'm0-5');
+  }
+  assert.equal(acceptanceScope('workflow_dispatch', repository, pr).packageStage, 'm0-5');
+});
+
+test('M1 merge checks require Intel regressions and native M1 install evidence', (t) => {
+  const directory = tempDirectory(t);
+  const args = ['verify', directory];
+  const event = eventFile(directory, pullRequest(4, 'codex/m1-workbench'));
+  writeArtifact(directory, 'pa11', 'darwin-arm64', 'm1');
+  writeArtifact(directory, 'macos-package', 'darwin-arm64', 'm1');
+  writeArtifact(directory, 'macos-package', 'darwin-x64', 'm1');
+  assert.match(run('check-ci.mjs', args, needs, event).stderr, /ENOENT.*pa11-darwin-x64/);
+
+  writeArtifact(directory, 'pa11', 'darwin-x64', 'm1', { suites: [] });
+  assert.match(run('check-ci.mjs', args, needs, event).stderr, /missing successful P-A02/);
+  writeArtifact(directory, 'pa11', 'darwin-x64', 'm1');
+
+  writeArtifact(directory, 'macos-package', 'darwin-x64', 'm1', { nativeHost: { machine: 'x86_64', translated: true } });
+  assert.match(run('check-ci.mjs', args, needs, event).stderr, /native installation host/);
+  writeArtifact(directory, 'macos-package', 'darwin-x64', 'm1', { m1: null });
+  assert.match(run('check-ci.mjs', args, needs, event).stderr, /installed conversation, restore and temporary session/);
+  writeArtifact(directory, 'macos-package', 'darwin-x64', 'm1');
+
+  const result = run('check-ci.mjs', args, needs, event);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout.match(/^Verified m0-ci-/gm)?.length, 4);
 });

@@ -114,14 +114,48 @@ function checkInstallation(traces) {
   checkReference(windows.validation);
 }
 
+function checkM1() {
+  const prd = read('docs/PRD.md');
+  const validation = read('docs/M1_VALIDATION.md');
+  const work = [
+    ['M1-1', 'P01', 'm1-p01', 'tests/e2e/m1-workspace.spec.ts'],
+    ['M1-2', 'P02', 'm1-p02', 'tests/e2e/m1-chat.spec.ts'],
+    ['M1-3', 'P03', 'm1-p03', 'tests/e2e/m1-history.spec.ts'],
+    ['M1-4', 'P07', 'm1-p07', 'tests/e2e/m1-models.spec.ts'],
+  ];
+  for (const [item, feature, anchor, test] of work) {
+    assert.ok(prd.includes(`### ${feature} `), `${feature}: missing PRD section`);
+    assert.ok(new RegExp(`^\\| ${item} [^|]+\\| ${feature}[、／ ]`, 'm').test(validation), `${item}: missing progress or feature trace`);
+    checkReference(`docs/M1_VALIDATION.md#${anchor}`);
+    assert.ok(validation.includes(`(../${test})`), `${item}: missing test reference`);
+    checkReference(test);
+  }
+  const acceptance = new Map([
+    ['P-A01', ['tests/e2e/m1-history.spec.ts', 'tests/package/installed-workbench.ts', 'tests/package/macos-smoke.test.ts', 'tests/package/windows-smoke.test.ts']],
+    ['P-A02', ['tests/e2e/m1-chat.spec.ts']],
+    ['P-A03', ['tests/e2e/m1-chat.spec.ts']],
+  ]);
+  for (const [id, tests] of acceptance) {
+    assert.ok(prd.includes(`| ${id} |`) && validation.includes(`| ${id} |`), `${id}: missing acceptance record`);
+    for (const test of tests) checkReference(test);
+    assert.ok(read(tests[0]).includes(`test("${id} `), `${id}: missing desktop scenario`);
+  }
+  checkReference('docs/M1_VALIDATION.md#m1-installation');
+  for (const target of ['darwin-arm64', 'darwin-x64', 'win32-x64']) {
+    assert.ok(validation.includes(`| ${target} |`), `${target}: missing M1 installation target`);
+  }
+}
+
 try {
   const source = process.argv[2];
   const { workItems, pa11, installation } = JSON.parse(source ? readFileSync(source, 'utf8') : read('docs/m0-traceability.json'));
   checkWorkItems(workItems);
   checkPa11(pa11);
   checkInstallation(installation);
+  checkM1();
   console.log('Traceability verified for M0-1 through M0-6, all P-A11 cases/targets and all installation targets');
+  console.log('Traceability verified for M1 P01, P02, P03, P07 and P-A01 through P-A03');
 } catch (error) {
-  console.error(`M0 traceability: ${error.message}`);
+  console.error(`Hadis traceability: ${error.message}`);
   process.exitCode = 1;
 }

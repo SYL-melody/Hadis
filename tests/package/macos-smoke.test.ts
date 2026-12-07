@@ -10,6 +10,7 @@ import { promisify } from "node:util";
 import { _electron as electron, type ElectronApplication, expect } from "@playwright/test";
 import { startFakeProvider } from "../support/fake-provider.js";
 import { assertPersisted, createFixture } from "../support/pa11.js";
+import { verifyInstalledWorkbench } from "./installed-workbench.js";
 import { installedRuntime, verifyInstalledAssets, verifyInstalledCli } from "./pi-cli.js";
 
 const run = promisify(execFile);
@@ -30,13 +31,21 @@ function processExists(pid: number) {
   }
 }
 
-async function findPty(parent: number, cli: string) {
+async function findPty(parent: number, runtime: ReturnType<typeof installedRuntime>) {
   const { stdout } = await run("/bin/ps", ["-axww", "-o", "pid=,ppid=,tty=,command="]);
   for (const line of stdout.split("\n")) {
     const match = line.match(/^\s*(\d+)\s+(\d+)\s+((?:tty)?s[0-9]+)\s+(.+)$/);
-    if (match && Number(match[2]) === parent && match[4].includes(cli)) {
-      return { pid: Number(match[1]), tty: `/dev/${match[3].startsWith("tty") ? match[3] : `tty${match[3]}`}` };
-    }
+    if (!match || Number(match[2]) !== parent) continue;
+    const pid = Number(match[1]);
+    const tty = `/dev/${match[3].startsWith("tty") ? match[3] : `tty${match[3]}`}`;
+    if (match[4].includes(runtime.cli)) return { pid, tty, matchedBy: "cli-argument" };
+    // Pi can set its process title before the renderer has mounted the terminal.
+    const files = await run("/usr/sbin/lsof", ["-nP", "-a", "-p", String(pid), "-d", "txt", "-Fn"])
+      .then(({ stdout }) => stdout.split("\n"), (error: unknown): string[] => {
+        if (error instanceof Error && "code" in error && error.code === 1) return [];
+        throw error;
+      });
+    if (files.includes(`n${runtime.node}`)) return { pid, tty, matchedBy: "bundled-node-executable" };
   }
 }
 
@@ -45,6 +54,23 @@ async function terminalSize(tty: string) {
   const [rows, cols] = stdout.trim().split(/\s+/).map(Number);
   assert.ok(rows > 0 && cols > 0);
   return { rows, cols };
+}
+
+async function verifyNativeHost() {
+  const [machine, cpu] = await Promise.all([
+    run("/usr/bin/uname", ["-m"]).then(({ stdout }) => stdout.trim()),
+    run("/usr/sbin/sysctl", ["-n", "machdep.cpu.brand_string"]).then(({ stdout }) => stdout.trim()),
+  ]);
+  const translation = await run("/usr/sbin/sysctl", ["-n", "sysctl.proc_translated"])
+    .then(({ stdout }) => stdout.trim(), (error: unknown) => {
+      // Native Intel systems can lack the Rosetta sysctl.
+      if (error instanceof Error && /unknown oid|no such file or directory/i.test(error.message)) return "0";
+      throw error;
+    });
+  assert.equal(translation, "0", "M1 requires a native macOS runner.");
+  assert.equal(machine, process.arch === "x64" ? "x86_64" : "arm64");
+  if (process.arch === "x64") assert.match(cpu, /Intel/i, "The x64 installation requires an Intel host.");
+  return { machine, cpu, translated: false };
 }
 
 async function verifyInstalledKeychain(executablePath: string, env: NodeJS.ProcessEnv, cwd: string) {
@@ -70,10 +96,13 @@ async function verifyInstalledKeychain(executablePath: string, env: NodeJS.Proce
   }
 }
 
-test("M0-5 install and exercise the macOS DMG with no Node on PATH", { timeout: 220_000 }, async () => {
+test("Install and exercise the macOS DMG with no Node on PATH", { timeout: 220_000 }, async () => {
   assert.equal(process.platform, "darwin", "Use a matching macOS machine for this smoke test.");
   const { version } = JSON.parse(await readFile("package.json", "utf8"));
-  const dmg = await realpath(process.env.HADIS_M05_DMG ?? `release/m0-5/${process.arch}/Hadis-${version}-macos-${process.arch}.dmg`);
+  const stage = process.env.HADIS_PACKAGE_STAGE ?? "m0-5";
+  const nativeHost = stage === "m1" ? await verifyNativeHost() : undefined;
+  const output = stage === "m1" ? `release/m1/darwin-${process.arch}` : `release/m0-5/${process.arch}`;
+  const dmg = await realpath(process.env.HADIS_M05_DMG ?? `${output}/Hadis-${version}-macos-${process.arch}.dmg`);
   const digest = await sha256(dmg);
   const sums = await readFile(join(dirname(dmg), "SHA256SUMS"), "utf8");
   assert.ok(sums.split("\n").includes(`${digest}  ${basename(dmg)}`), "DMG must match the package build checksums");
@@ -108,6 +137,7 @@ test("M0-5 install and exercise the macOS DMG with no Node on PATH", { timeout: 
     const build = JSON.parse(await readFile(join(resources, "hadis-build.json"), "utf8"));
     assert.equal(build.arch, process.arch);
     assert.equal(build.platform, "darwin");
+    if (stage === "m1") assert.equal(build.stage, stage, "Use an M1 installation package.");
     const runtime = installedRuntime(resources, env);
     const nodeVersion = await run(runtime.node, ["-p", "JSON.stringify({version:process.versions.node,arch:process.arch})"], { env });
     const installedNode = JSON.parse(nodeVersion.stdout);
@@ -171,12 +201,12 @@ test("M0-5 install and exercise the macOS DMG with no Node on PATH", { timeout: 
     await openTerminal.click();
     await expect(openTerminal).toBeEnabled();
     await expect(win.getByTestId("compatibility-screen")).toHaveCount(0);
-    assert.equal(await findPty(processId, runtime.cli), undefined);
+    assert.equal(await findPty(processId, runtime), undefined);
     await openTerminal.click();
     const screen = win.getByTestId("compatibility-screen");
     await expect(screen).toBeVisible();
-    await expect.poll(() => findPty(processId, runtime.cli)).toBeTruthy();
-    const terminal = await findPty(processId, runtime.cli);
+    await expect.poll(() => findPty(processId, runtime), { timeout: 12_000 }).toBeTruthy();
+    const terminal = await findPty(processId, runtime);
     assert.ok(terminal);
     const competingRequest = await win.evaluate(() => window.hadis.invoke({ action: "pickWorkspace" }));
     assert.equal(competingRequest.ok, false);
@@ -214,10 +244,11 @@ test("M0-5 install and exercise the macOS DMG with no Node on PATH", { timeout: 
     assert.ok((await readdir(dataDir)).every((name) => !name.startsWith("compatibility-tui-")));
     const storage = await verifyInstalledKeychain(executable, env, fixture.workspace);
     const keychainPassed = !storage.mock && storage.available && storage.roundTrip && storage.sealedBytes > 0;
+    const m1 = build.stage ? await verifyInstalledWorkbench(executable, env, fixture, provider) : undefined;
 
     const { stdout: os } = await run("/usr/bin/sw_vers", ["-productVersion"]);
     const { stdout: osBuild } = await run("/usr/bin/sw_vers", ["-buildVersion"]);
-    const evidenceDirectory = resolve(process.env.HADIS_M05_EVIDENCE_DIR ?? "test-results/m0-5", `darwin-${process.arch}`);
+    const evidenceDirectory = resolve(process.env.HADIS_M05_EVIDENCE_DIR ?? `test-results/${stage}`, `darwin-${process.arch}`);
     await mkdir(evidenceDirectory, { recursive: true });
     const evidence = join(evidenceDirectory, "installed-smoke.json");
     await writeFile(evidence, `${JSON.stringify({
@@ -226,14 +257,15 @@ test("M0-5 install and exercise the macOS DMG with no Node on PATH", { timeout: 
       installation: { method: "read-only DMG mount + ditto", detachedBeforeLaunch: true,
         freshHome: true, path: env.PATH, nodeOrNpmOnPath: false, app: { ...actualApp, path: "<installation>/Hadis.app/Contents/Resources/app" } },
       installedRuntime: { node: installedNode, npm: npm.stdout.trim(), pi: pi.stdout.trim(), nativeArch, lipoArch },
-      cli, assets, keychain: storage,
+      cli, assets, keychain: storage, m1, nativeHost,
       desktop: { response: "M05_INSTALLED_DESKTOP_REPLY", provider: desktopRequest?.model, persisted },
       pty: { wrongWorkspaceRejected: true, competingWorkspaceSwitchRejected: true,
+        matchedBy: terminal.matchedBy,
         confirmationDeniedBeforeApprovedLaunch: true, piProjectTrust: "denied for this session", before, after,
         response: "M05_REAL_TUI_REPLY", exitCode: 0,
         piProcessGone: true, detachedShellChildGone: true, temporaryPiProfileRemoved: true, controlledShell: "disabled" },
     }, null, 2)}\n`);
-    console.log(`M0-5 install evidence: ${evidence}`);
+    console.log(`${stage} install evidence: ${evidence}`);
     assert.ok(keychainPassed, storage.error ?? "Installed app Keychain round trip could not be verified.");
   } finally {
     try { await app?.close(); } finally {

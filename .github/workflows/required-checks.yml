@@ -9,23 +9,42 @@ permissions:
   contents: read
 
 jobs:
+  scope:
+    name: Acceptance scope
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      regression-matrix: ${{ steps.resolve.outputs.regression-matrix }}
+      package-stage: ${{ steps.resolve.outputs.package-stage }}
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - id: resolve
+        run: node scripts/check-ci.mjs scope
   pa11:
+    needs: scope
     uses: ./.github/workflows/pa11.yml
     with:
-      # The maintainer scoped PR #3 to macOS. Other PRs and manual runs keep both desktop platforms.
-      macos-only: ${{ github.event_name == 'pull_request' && github.event.pull_request.number == 3 }}
+      regression-matrix: ${{ needs.scope.outputs.regression-matrix }}
   macos-package:
+    needs: scope
     uses: ./.github/workflows/macos-package.yml
+    with:
+      package-stage: ${{ needs.scope.outputs.package-stage }}
   required-checks:
     name: required-checks
     if: ${{ always() }}
-    needs: [pa11, macos-package]
+    needs: [scope, pa11, macos-package]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
       HADIS_CI_NEEDS: ${{ toJSON(needs) }}
       HADIS_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-      HADIS_PR_NUMBER: ${{ github.event.pull_request.number }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:

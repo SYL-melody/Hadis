@@ -1,7 +1,11 @@
 import { z } from "zod";
 import { type EditApproval, editDecision } from "./approval.js";
+import { attachment, emptyQueue, type FileChange, type QueueState, type ToolActivity } from "./chat.js";
+import { localModelDraft, localModelProfile, localModelProfiles, localModelProvider, modelChoice, type LocalModelProfile, type SessionModel } from "./local-model.js";
+import type { SavedSession, WorkspaceSession } from "./session-history.js";
 import { type McpProfileStatus, trustedMcpSetup } from "./mcp.js";
 import type { CompatibilityTerminal } from "./terminal.js";
+import { importField, modelName, type PiImportPreview, queueMode, thinkingLevels, type WorkspaceLibrary, workbenchPreferences } from "./workspace.js";
 
 const meta = { v: z.literal(1), requestId: z.uuid() };
 const workspace = { workspaceId: z.uuid() };
@@ -10,23 +14,46 @@ const session = { ...workspace, sessionId: z.uuid(), generation: z.int().positiv
 export const desktopRequest = z.discriminatedUnion("action", [
   z.strictObject({ ...meta, action: z.literal("snapshot") }),
   z.strictObject({ ...meta, action: z.literal("pickWorkspace") }),
+  z.strictObject({ ...meta, ...workspace, action: z.literal("openRecentWorkspace") }),
+  z.strictObject({ ...meta, ...workspace, action: z.literal("relocateWorkspace") }),
+  z.strictObject({ ...meta, ...workspace, action: z.literal("removeWorkspace") }),
+  z.strictObject({ ...meta, action: z.literal("previewPiImport"), directory: z.boolean() }),
+  z.strictObject({ ...meta, action: z.literal("commitPiImport"), previewId: z.uuid(), fields: z.array(importField).min(1).max(7) }),
   z.strictObject({
     ...meta,
     ...workspace,
     action: z.literal("newSession"),
     fileEdits: z.boolean().optional(),
+    temporary: z.boolean().optional(),
   }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("compatibilityProbe") }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("openCompatibilityTerminal") }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("configureMcp") }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("restoreSession"), sessionId: z.uuid() }),
+  z.strictObject({ ...meta, ...workspace, action: z.literal("restoreSessionAt"), locator: z.string().trim().min(1).max(4096) }),
+  z.strictObject({ ...meta, ...session, action: z.literal("nameSession"), name: z.string().trim().max(120) }),
+  z.strictObject({ ...meta, action: z.literal("listWorkspaceSessions") }),
+  z.strictObject({ ...meta, action: z.literal("connectModel"), provider: localModelProvider.optional(), profile: localModelDraft }),
+  z.strictObject({ ...meta, action: z.literal("removeModel"), provider: localModelProvider }),
+  z.strictObject({ ...meta, ...session, action: z.literal("chooseModel"), model: modelChoice }),
+  z.strictObject({ ...meta, ...session, action: z.literal("cycleModel") }),
+  z.strictObject({ ...meta, ...session, action: z.literal("setThinking"), thinking: z.enum(thinkingLevels) }),
+  z.strictObject({ ...meta, ...session, action: z.literal("saveModelDefault"), model: modelChoice }),
+  z.strictObject({ ...meta, ...session, action: z.literal("saveModelThinking"), model: modelChoice, thinking: z.enum(thinkingLevels) }),
+  z.strictObject({ ...meta, action: z.literal("saveModelScope"), patterns: z.array(modelName).max(128) }),
   z.strictObject({ ...meta, ...session, action: z.literal("reloadResources") }),
   z.strictObject({
     ...meta,
     ...session,
     action: z.literal("send"),
     text: z.string().trim().min(1).max(32_768),
+    attachments: z.array(attachment).max(4).optional(),
   }),
+  z.strictObject({ ...meta, ...session, action: z.literal("enqueue"), runId: z.uuid(),
+    intent: z.enum(["steering", "followUp"]), text: z.string().trim().min(1).max(32_768) }),
+  z.strictObject({ ...meta, ...session, action: z.literal("clearQueue"), runId: z.uuid() }),
+  z.strictObject({ ...meta, ...session, action: z.literal("setQueueMode"), queue: z.enum(["steering", "followUp"]), mode: queueMode }),
+  z.strictObject({ ...meta, ...session, action: z.literal("undoFileChange"), changeId: z.uuid() }),
   z.strictObject({ ...meta, ...session, action: z.literal("stop"), runId: z.uuid() }),
 ]);
 
@@ -43,6 +70,13 @@ export const workspaceGrant = z.strictObject({
 
 export const engineRequest = z.discriminatedUnion("kind", [
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("bindWorkspace"), grant: workspaceGrant }),
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("unbindWorkspace"), ...workspace }),
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("preferences"), settings: workbenchPreferences }),
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("models"), profiles: localModelProfiles }),
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("probeModel"), profile: localModelProfile }),
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("validateModelScope"), patterns: z.array(modelName).max(128) }),
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("listWorkspaceSessions"),
+    workspaces: z.array(z.strictObject({ id: z.uuid(), root: z.string().min(1), available: z.boolean() })).max(30) }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("command"), command: desktopRequest }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("editDecision"), decision: editDecision }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("configureMcp"), setup: trustedMcpSetup }),
@@ -57,15 +91,27 @@ export interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   text: string;
+  thinking?: string;
 }
 
 export interface DesktopState {
   revision: number;
   modelConfigured: boolean;
+  modelProfiles: LocalModelProfile[];
+  activeModel: SessionModel | null;
+  modelNotice: string | null;
+  modelDiagnostics: string[];
   workspace: WorkspaceGrant | null;
-  savedSessions: { id: string; label: string }[];
-  session: { id: string; generation: number; messages: ChatMessage[]; fileEdits: boolean } | null;
+  savedSessions: SavedSession[];
+  session: { id: string; generation: number; messages: ChatMessage[]; fileEdits: boolean; temporary?: boolean } | null;
   streamingText: string;
+  streamingThinking: string;
+  queue: QueueState;
+  returnedDraft: { id: string; text: string } | null;
+  tools: ToolActivity[];
+  changes: FileChange[];
+  activity: "approval" | "retrying" | null;
+  retryCount: number;
   status: "idle" | "running" | "stopping";
   runId: string | null;
   lastRun: "completed" | "cancelled" | "failed" | null;
@@ -79,10 +125,21 @@ export function initialState(modelConfigured: boolean, mcpFixtureOffered = false
   return {
     revision: 0,
     modelConfigured,
+    modelProfiles: [],
+    activeModel: null,
+    modelNotice: null,
+    modelDiagnostics: [],
     workspace: null,
     savedSessions: [],
     session: null,
     streamingText: "",
+    streamingThinking: "",
+    queue: emptyQueue,
+    returnedDraft: null,
+    tools: [],
+    changes: [],
+    activity: null,
+    retryCount: 0,
     status: "idle",
     runId: null,
     lastRun: null,
@@ -98,7 +155,8 @@ export type CompatibilityProbe =
   | { mode: "compatibility"; status: "completed"; piVersion: string };
 
 export type DesktopReply =
-  | { ok: true; state: DesktopState; compatibility?: CompatibilityProbe }
+  | { ok: true; state: DesktopState; compatibility?: CompatibilityProbe; library?: WorkspaceLibrary;
+      importPreview?: PiImportPreview; workspaceSessions?: WorkspaceSession[] }
   | { ok: false; error: string };
 export type EngineMessage =
   | { v: 1; kind: "hello" }

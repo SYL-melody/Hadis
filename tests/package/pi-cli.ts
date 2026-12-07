@@ -18,7 +18,7 @@ interface Runtime {
 export function installedRuntime(resources: string, env: NodeJS.ProcessEnv): Runtime {
   const appDirectory = join(resources, "app");
   return {
-    node: join(resources, "node", "bin", "node"),
+    node: join(resources, "node", ...(process.platform === "win32" ? ["node.exe"] : ["bin", "node"])),
     cli: join(appDirectory, "node_modules", "@earendil-works", "pi-coding-agent", "dist", "bundle", "cli.js"),
     appDirectory,
     env,

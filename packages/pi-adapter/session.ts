@@ -1,21 +1,27 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { mkdir, realpath, stat } from "node:fs/promises";
 import { join } from "node:path";
+import type { ImageContent } from "@earendil-works/pi-ai/compat";
 import {
   type AgentSession,
   createAgentSession,
-  CURRENT_SESSION_VERSION,
   SessionManager,
   SettingsManager,
 } from "@earendil-works/pi-coding-agent";
+import type { Attachment, QueueState, ToolActivity } from "../contracts/chat.js";
 import type { ChatMessage, WorkspaceGrant } from "../contracts/desktop.js";
+import { type LocalModelProfile, type ModelChoice, type SessionModel, startupModelProfile } from "../contracts/local-model.js";
+import type { WorkbenchPreferences } from "../contracts/workspace.js";
 import type { FileEditAccess } from "../policy/workspace-edit.js";
-import { isWithin, readAuthorizedFile, resolveAuthorizedFile } from "../policy/workspace-read.js";
 import { checkShellIsolation, unmediatedTools } from "../runner/controlled-shell.js";
 import { controlledEdit } from "./controlled-edit.js";
+import { controlledWrite } from "./controlled-write.js";
 import { type ControlledMcpProfile, mcpFixtureTools } from "./controlled-mcp.js";
-import { createLocalModel } from "./local-model.js";
+import { localModelCatalog } from "./local-model.js";
+import { listOwnedSessions, readOwnedSession, resolveSessionLocator, sessionModelReference, workspaceSessionDirectory } from "./session-history.js";
 import { authorizedRead, workspaceResourceLoader } from "./workspace-resources.js";
+
+export { workspaceSessionDirectory } from "./session-history.js";
 
 type PiMessage = AgentSession["messages"][number];
 
@@ -28,33 +34,51 @@ function chatMessage(message: PiMessage, ids: WeakMap<PiMessage, string>): ChatM
           .filter((part) => part.type === "text")
           .map((part) => part.text)
           .join("");
-  if (!text) return undefined;
+  const thinking = typeof message.content === "string" ? "" : message.content
+    .filter((part) => part.type === "thinking").map((part) => part.thinking).join("");
+  if (!text && !thinking) return undefined;
   const id = ids.get(message) ?? randomUUID();
   ids.set(message, id);
-  return { id, role: message.role, text };
+  return { id, role: message.role, text, ...(thinking ? { thinking } : {}) };
+}
+
+function toolSummary(content: readonly { type: string; text?: string }[]) {
+  return content.filter((part) => part.type === "text").map((part) => part.text).join("\n").slice(0, 2048);
 }
 
 export type TurnEvent =
-  | { type: "delta"; text: string }
+  | { type: "delta"; text: string; thinking?: string }
   | { type: "messageEnd"; message: ChatMessage }
+  | { type: "queue" }
+  | { type: "tool"; activity: ToolActivity }
+  | { type: "retry"; active: boolean; attempt: number }
   | { type: "settled"; aborted: boolean };
 
 export interface PiSession {
   id: string;
   messages(): ChatMessage[];
+  toolHistory(): ToolActivity[];
+  checkAttachments(attachments: Attachment[]): void;
+  nameSession(name: string): void;
+  activeModel(): SessionModel | null;
+  modelDetails(): { modelNotice: string | null; modelDiagnostics: string[] };
+  syncModels(profiles: LocalModelProfile[], preferences: WorkbenchPreferences): Promise<void>;
+  chooseModel(choice: ModelChoice): Promise<void>;
+  cycleModel(): Promise<void>;
+  setThinking(level: SessionModel["thinking"]): void;
+  queue(): QueueState;
+  enqueue(intent: "steering" | "followUp", text: string): Promise<void>;
+  clearQueue(): { steering: string[]; followUp: string[] };
+  setQueueMode(queue: "steering" | "followUp", mode: QueueState["steeringMode"]): void;
   run(
     text: string,
     signal: AbortSignal,
     notify: (event: TurnEvent) => void,
     access?: FileEditAccess,
+    attachments?: Attachment[],
   ): Promise<"completed" | "cancelled">;
   reload(): Promise<void>;
   dispose(): Promise<void>;
-}
-
-export function workspaceSessionDirectory(dataDir: string, workspace: string): string {
-  const key = createHash("sha256").update(workspace).digest("hex");
-  return join(dataDir, "sessions", key);
 }
 
 async function runTurn(
@@ -63,6 +87,7 @@ async function runTurn(
   text: string,
   signal: AbortSignal,
   notify: (event: TurnEvent) => void,
+  images: ImageContent[],
 ): Promise<"completed" | "cancelled"> {
   if (signal.aborted) return "cancelled";
   let started = false;
@@ -72,9 +97,20 @@ async function runTurn(
     if (started) void session.abort();
   };
   const unsubscribe = session.subscribe((event) => {
-    if (event.type === "message_update" && event.assistantMessageEvent.type === "text_delta") {
+    if (event.type === "message_update") {
       const draft = chatMessage(event.message, ids);
-      if (draft && !signal.aborted) notify({ type: "delta", text: draft.text });
+      if (draft && !signal.aborted) notify({ type: "delta", text: draft.text, thinking: draft.thinking });
+    } else if (event.type === "queue_update") {
+      notify({ type: "queue" });
+    } else if (event.type === "auto_retry_start" || event.type === "auto_retry_end") {
+      notify({ type: "retry", active: event.type === "auto_retry_start", attempt: event.attempt });
+    } else if (event.type === "tool_execution_start") {
+      const path = event.args?.path;
+      notify({ type: "tool", activity: { id: event.toolCallId, name: event.toolName, outcome: "running",
+        ...(typeof path === "string" ? { path: path.slice(0, 512) } : {}) } });
+    } else if (event.type === "tool_execution_end") {
+      notify({ type: "tool", activity: { id: event.toolCallId, name: event.toolName,
+        outcome: event.isError ? "failed" : "completed", summary: toolSummary(event.result.content) } });
     } else if (event.type === "message_end") {
       const message = chatMessage(event.message, ids);
       if (message && (!signal.aborted || message.role === "user")) notify({ type: "messageEnd", message });
@@ -87,6 +123,7 @@ async function runTurn(
   signal.addEventListener("abort", abort, { once: true });
   try {
     await session.prompt(text, {
+      images,
       expandPromptTemplates: false,
       preflightResult(disposition) {
         started = disposition === "started";
@@ -128,71 +165,80 @@ export class PiWorkspace {
     return new PiWorkspace(grant, agentDir, sessionDir, endpoint);
   }
 
-  async savedSessions() {
-    const items = await SessionManager.list(this.grant.root, this.sessionDir);
-    return items
-      .filter((item) => item.cwd === this.grant.root && isWithin(this.sessionDir, item.path))
-      .map((item) => ({ id: item.id, label: (item.name || item.firstMessage || item.id).slice(0, 120) }));
+  savedSessions() {
+    return listOwnedSessions(this.sessionDir, this.grant.root);
   }
 
-  private async sessionManager(sessionId?: string): Promise<SessionManager> {
-    if (!sessionId) return SessionManager.create(this.grant.root, this.sessionDir);
-    const file = SessionManager.findById(this.grant.root, sessionId, this.sessionDir);
-    if (!file || (await resolveAuthorizedFile(this.sessionDir, file)) !== file) {
-      throw new Error("Session not found in this workspace.");
-    }
-    // Check the header before opening. The Pi session loader can migrate older formats in place.
-    const fileStat = await stat(file);
-    if (!fileStat.isFile()) throw new Error("The saved session must be a regular file.");
-    const bytes = await readAuthorizedFile(this.sessionDir, file, 16 * 1024 * 1024);
-    const newline = bytes.indexOf(10);
-    if (newline < 0) throw new Error("The saved session has no JSONL header.");
-    const header = JSON.parse(bytes.subarray(0, newline).toString("utf8"));
-    if (
-      header.type !== "session" ||
-      header.id !== sessionId ||
-      header.cwd !== this.grant.root ||
-      header.version !== CURRENT_SESSION_VERSION
-    ) {
-      throw new Error("The saved session is not an owned Pi JSONL v3 session.");
-    }
-    return SessionManager.open(file, this.sessionDir, this.grant.root);
+  private async sessionManager(locator?: string): Promise<SessionManager> {
+    if (!locator) return SessionManager.create(this.grant.root, this.sessionDir);
+    const item = resolveSessionLocator(await this.savedSessions(), locator);
+    // Revalidate before opening since Pi can migrate an older file in place.
+    const { header } = await readOwnedSession(this.sessionDir, this.grant.root, item.path);
+    if (header.id !== item.id) throw new Error("The selected session changed before it could be opened.");
+    return SessionManager.open(item.path, this.sessionDir, this.grant.root);
   }
 
-  async open(sessionId?: string, fileEdits = false, mcp?: ControlledMcpProfile): Promise<PiSession> {
-    if (!this.endpoint)
-      throw new Error("Set HADIS_MODEL_URL to a local test model endpoint and restart Hadis.");
+  async open({ sessionId, fileEdits = false, mcp, preferences = {}, temporary = false, profiles }: {
+    sessionId?: string; fileEdits?: boolean; mcp?: ControlledMcpProfile; preferences?: WorkbenchPreferences; temporary?: boolean;
+    profiles?: LocalModelProfile[];
+  } = {}): Promise<PiSession> {
+    const fixture = startupModelProfile(this.endpoint);
+    const models = profiles ?? (fixture ? [fixture] : []);
+    if (!models.length) throw new Error("Connect a local model in Model settings before opening a session.");
     if (fileEdits && !this.grant.readFiles)
       throw new Error("Authorize workspace reads before proposing file edits.");
     const isolation = await checkShellIsolation();
     if (isolation.status !== "disabled") throw new Error("This build has no controlled Shell executor.");
-    const sessionManager = await this.sessionManager(sessionId);
+    const sessionManager = temporary ? SessionManager.inMemory(this.grant.root) : await this.sessionManager(sessionId);
     const settingsManager = SettingsManager.inMemory(
       {
         cacheWarming: "off",
         compaction: { enabled: false },
-        retry: { enabled: false },
+        retry: { enabled: true },
+        steeringMode: preferences.steeringMode,
+        followUpMode: preferences.followUpMode,
+        images: preferences.images,
+        defaultProvider: preferences.defaultProvider,
+        defaultModel: preferences.defaultModel,
+        defaultThinkingLevel: preferences.defaultThinkingLevel ?? "medium",
+        modelThinkingLevels: preferences.modelThinkingLevels,
       },
       { projectTrusted: false },
     );
     const resources = await workspaceResourceLoader(this.grant, this.agentDir, settingsManager, fileEdits, mcp);
-    const { runtime, model } = await createLocalModel(this.endpoint);
+    const catalog = await localModelCatalog(models);
+    let scope = await catalog.scope(preferences.enabledModels ?? []);
+    function preferred(prefs: WorkbenchPreferences) {
+      const configured = prefs.defaultProvider && prefs.defaultModel &&
+        catalog.find({ provider: prefs.defaultProvider, modelId: prefs.defaultModel });
+      return configured || scope.models[0]?.model;
+    }
+    const storedModel = sessionId ? sessionModelReference(sessionManager.buildSessionContext()) : null;
+    const restorable = storedModel && catalog.find(storedModel);
+    let modelNotice = storedModel && !restorable ? `Could not restore model ${storedModel.provider}/${storedModel.modelId}. Using the selected local fallback.` : null;
+    const initial = preferred(preferences);
+    const scopedLevel = scope.models.find(({ model }) => model.provider === initial?.provider && model.id === initial.id)?.thinkingLevel;
+    const initialThinking = !sessionId && initial
+      ? preferences.modelThinkingLevels?.[`${initial.provider}/${initial.id}`] ?? scopedLevel
+      : undefined;
+    let currentPreferences = preferences;
     const read = this.grant.readFiles;
     let turnAccess: FileEditAccess | undefined;
     const { session } = await createAgentSession({
       cwd: this.grant.root,
       agentDir: this.agentDir,
       resourceLoader: resources.loader,
-      modelRuntime: runtime,
-      model,
-      thinkingLevel: "off",
-      tools: [...(read ? ["read"] : []), ...(fileEdits ? ["edit", "codemode"] : []), ...(mcp ? mcpFixtureTools : [])],
+      modelRuntime: catalog.runtime,
+      model: restorable ? undefined : initial,
+      thinkingLevel: initialThinking,
+      scopedModels: scope.models,
+      tools: [...(read ? ["read"] : []), ...(fileEdits ? ["edit", "write", "codemode"] : []), ...(mcp ? mcpFixtureTools : [])],
       customTools: [
         ...(read ? [authorizedRead(this.grant)] : []),
-        ...(fileEdits ? [controlledEdit(this.grant.root, () => turnAccess)] : []),
+        ...(fileEdits ? [controlledEdit(this.grant.root, () => turnAccess), controlledWrite(this.grant.root, () => turnAccess)] : []),
       ],
       excludeTools: [
-        ...unmediatedTools,
+        ...unmediatedTools.filter((name) => name !== "write" || !fileEdits),
         ...(!fileEdits ? ["edit", "codemode"] : []),
         ...(!read ? ["read"] : []),
       ],
@@ -215,13 +261,85 @@ export class PiWorkspace {
       throw error;
     }
     const ids = new WeakMap<PiMessage, string>();
+    function checkAttachments(attachments: Attachment[]) {
+      if (attachments.some((attachment) => attachment.kind === "image") &&
+          (currentPreferences.images?.blockImages || !session.model?.input.includes("image"))) {
+        throw new Error("The selected model or settings do not allow image attachments.");
+      }
+    }
     return {
       id: sessionManager.getSessionId(),
       messages: () => session.messages.flatMap((message) => chatMessage(message, ids) ?? []),
-      async run(text, signal, notify, access) {
+      toolHistory: () => session.messages.flatMap((message): ToolActivity[] => message.role === "toolResult"
+        ? [{ id: message.toolCallId, name: message.toolName, outcome: message.isError ? "failed" : "completed", summary: toolSummary(message.content) }]
+        : []),
+      checkAttachments,
+      nameSession: (name) => session.setSessionName(name),
+      activeModel() {
+        const model = session.model;
+        if (!model || !catalog.find({ provider: model.provider, modelId: model.id })) return null;
+        return { provider: model.provider, modelId: model.id, thinking: session.thinkingLevel,
+          availableThinking: session.getAvailableThinkingLevels() };
+      },
+      modelDetails: () => ({ modelNotice, modelDiagnostics: scope.diagnostics }),
+      async syncModels(profiles, next) {
+        currentPreferences = next;
+        const changed = catalog.sync(profiles);
+        scope = await catalog.scope(next.enabledModels ?? []);
+        session.setScopedModels(scope.models);
+        settingsManager.setDefaultThinkingLevel(next.defaultThinkingLevel ?? "medium");
+        settingsManager.setBlockImages(next.images?.blockImages ?? false);
+        settingsManager.setImageAutoResize(next.images?.autoResize ?? true);
+        for (const profile of profiles) {
+          const level = next.modelThinkingLevels?.[`${profile.provider}/${profile.modelId}`];
+          if (level) settingsManager.setModelThinkingLevel(profile.provider, profile.modelId, level);
+          else settingsManager.removeModelThinkingLevel(profile.provider, profile.modelId);
+        }
+        const active = session.model;
+        const updated = active && catalog.find({ provider: active.provider, modelId: active.id });
+        if (!updated) {
+          const fallback = preferred(next);
+          if (fallback) await session.setModel(fallback);
+          modelNotice = active ? `Model ${active.provider}/${active.id} is unavailable.` : null;
+        } else if (changed.has(updated.provider)) {
+          await session.setModel(updated);
+        }
+      },
+      async chooseModel(choice) {
+        const model = catalog.find(choice);
+        if (!model) throw new Error("This model is no longer configured.");
+        await session.setModel(model);
+        modelNotice = null;
+      },
+      async cycleModel() {
+        if (scope.models.length) await session.cycleModel();
+        modelNotice = null;
+      },
+      setThinking: (level) => session.setThinkingLevel(level),
+      queue: () => ({ steering: [...session.getSteeringMessages()], followUp: [...session.getFollowUpMessages()],
+        steeringMode: settingsManager.getSteeringMode(), followUpMode: settingsManager.getFollowUpMode() }),
+      async enqueue(intent, text) {
+        await session[intent === "steering" ? "steer" : "followUp"](text);
+      },
+      clearQueue: () => session.clearQueue(),
+      setQueueMode(queue, mode) {
+        if (queue === "steering") session.setSteeringMode(mode);
+        else session.setFollowUpMode(mode);
+      },
+      async run(text, signal, notify, access, attachments = []) {
+        checkAttachments(attachments);
         turnAccess = fileEdits ? access : undefined;
         try {
-          return await runTurn(session, ids, text, signal, notify);
+          const images: ImageContent[] = [];
+          const appended = [text];
+          for (const attachment of attachments) {
+            if (attachment.kind === "text") {
+              appended.push(`Attachment ${JSON.stringify(attachment.name)}:\n${attachment.text}`);
+            } else {
+              images.push({ type: "image", data: attachment.data, mimeType: attachment.mimeType });
+            }
+          }
+          return await runTurn(session, ids, appended.join("\n\n"), signal, notify, images);
         } finally {
           turnAccess = undefined;
         }

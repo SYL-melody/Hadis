@@ -1,0 +1,61 @@
+import { mkdir, writeFile } from "node:fs/promises";
+import { dirname } from "node:path";
+import { _electron as electron, type ElectronApplication, expect, type Page, type TestInfo } from "@playwright/test";
+import { startFakeProvider, type FakeProvider } from "./fake-provider.js";
+import { createFixture, type Fixture } from "./pa11.js";
+
+export async function m1Desktop(run: (context: {
+  fixture: Fixture;
+  provider: FakeProvider;
+  launch: (withEndpoint?: boolean) => Promise<{ app: ElectronApplication; page: Page }>;
+  close: () => Promise<void>;
+}) => Promise<void>) {
+  const fixture = await createFixture();
+  const provider = await startFakeProvider();
+  let app: ElectronApplication | undefined;
+  async function close() {
+    const previous = app;
+    app = undefined;
+    await previous?.close();
+  }
+  try {
+    await run({ fixture, provider, close, async launch(withEndpoint = true) {
+      app = await electron.launch({ args: ["."], env: { ...process.env,
+        HADIS_DATA_DIR: fixture.appData, HADIS_MODEL_URL: withEndpoint ? provider.endpoint : "", HADIS_MCP_URL: "",
+      } });
+      await app.evaluate(({ dialog }, workspace) => {
+        dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [workspace] });
+        dialog.showMessageBox = async () => ({ response: 0, checkboxChecked: false });
+      }, fixture.workspace);
+      const page = await app.firstWindow();
+      await page.getByTestId("pick").click();
+      await expect(page.getByTestId("workspace")).toHaveText(fixture.workspace);
+      return { app, page };
+    } });
+    provider.assertDrained();
+  } finally {
+    try {
+      await close();
+    } finally {
+      try { await provider.close(); }
+      finally { await fixture.close(); }
+    }
+  }
+}
+
+export async function send(page: Page, text: string) {
+  await page.getByTestId("prompt").fill(text);
+  await page.getByTestId("send").click();
+}
+
+export async function completed(page: Page, finalText: string) {
+  await expect(page.getByTestId("status")).toHaveAttribute("data-result", "completed");
+  await expect(page.getByTestId("message").last()).toContainText(finalText);
+}
+
+export async function evidence(info: TestInfo, result: object) {
+  const path = info.outputPath("observations.json");
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, JSON.stringify({ environment: { platform: process.platform, arch: process.arch, node: process.version }, ...result }, null, 2));
+  await info.attach("observations", { path, contentType: "application/json" });
+}

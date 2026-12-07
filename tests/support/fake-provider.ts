@@ -6,8 +6,9 @@ import { setTimeout as delay } from "node:timers/promises";
 import { z } from "zod";
 
 const wireRequest = z.object({
-  model: z.literal("hadis-test"),
+  model: z.string().min(1),
   stream: z.literal(true),
+  reasoning_effort: z.string().optional(),
   messages: z.array(
     z.object({
       role: z.string(),
@@ -72,8 +73,6 @@ export async function startFakeProvider() {
       requests.push(body);
       const step = steps.shift();
       assert.ok(step, "unexpected model request");
-      res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache" });
-      writeChunk(res, { role: "assistant" });
       await step(res);
     } catch (error) {
       errors.push(error);
@@ -89,8 +88,14 @@ export async function startFakeProvider() {
   const address = server.address();
   assert.ok(address && typeof address !== "string");
 
+  function stream(res: ServerResponse) {
+    res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache" });
+    writeChunk(res, { role: "assistant" });
+  }
+
   function planText(text: string, gate?: Promise<void>) {
     steps.push(async (res) => {
+      stream(res);
       const split = Math.floor(text.length / 2);
       writeChunk(res, { content: text.slice(0, split) });
       if (gate) await Promise.race([gate, once(res, "close")]);
@@ -104,6 +109,7 @@ export async function startFakeProvider() {
     const id = ["call", randomUUID().replaceAll("-", "")].join("_");
     const position = requests.length;
     steps.push((res) => {
+      stream(res);
       writeChunk(res, {
         tool_calls: [
           { index: 0, id, type: "function", function: { name, arguments: JSON.stringify(input) } },
@@ -124,6 +130,12 @@ export async function startFakeProvider() {
     endpoint: ["http://127.0.0.1:", address.port, "/v1"].join(""),
     requests,
     planText,
+    planError(status: number, message: string) {
+      steps.push((res) => {
+        res.writeHead(status, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ error: { message, type: "fixture_error" } }));
+      });
+    },
     planToolCall,
     planTool,
     planRead(path: string, response = "Hadis verified the fixture.", gate?: Promise<void>) {

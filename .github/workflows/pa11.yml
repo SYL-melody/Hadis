@@ -3,9 +3,9 @@ name: Hadis P-A11
 on:
   workflow_call:
     inputs:
-      macos-only:
-        type: boolean
-        default: false
+      regression-matrix:
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -17,10 +17,9 @@ jobs:
     timeout-minutes: 20
     strategy:
       fail-fast: false
-      matrix:
-        os: ${{ fromJSON(inputs.macos-only && '["macos-15"]' || '["macos-15","windows-2025"]') }}
+      matrix: ${{ fromJSON(inputs.regression-matrix) }}
     env:
-      EXPECTED_TARGET: ${{ matrix.os == 'windows-2025' && 'win32-x64' || 'darwin-arm64' }}
+      EXPECTED_TARGET: ${{ matrix.target }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
