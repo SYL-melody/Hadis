@@ -60,6 +60,8 @@ export type TurnEvent =
 export interface PiSession {
   id: string;
   tree: ReturnType<typeof sessionTreeControls>;
+  activeToolNames(): string[];
+  sessionManagerForReload(): SessionManager;
   messages(): ChatMessage[];
   toolHistory(): ToolActivity[];
   checkAttachments(attachments: Attachment[]): void;
@@ -203,11 +205,19 @@ export class PiWorkspace {
     const isolation = await checkShellIsolation();
     if (isolation.status !== "disabled") throw new Error("This build has no controlled Shell executor.");
     const sessionManager = prepared ?? (temporary ? SessionManager.inMemory(this.grant.root) : await this.sessionManager(sessionId));
+    const disabled = preferences.disableAllTools === true;
+    const read = this.grant.readFiles && !disabled;
+    const edit = fileEdits && !disabled;
+    const mcpProfile = disabled ? undefined : mcp;
+    const allowedTools = [...(read ? ["read"] : []), ...(edit ? ["edit", "write", "codemode"] : []), ...(mcpProfile ? mcpFixtureTools : [])];
+    const selectedTools = (preferences.configuredTools ?? allowedTools).filter((tool) => allowedTools.includes(tool));
     const settingsManager = SettingsManager.inMemory(
       {
-        cacheWarming: "off",
-        compaction: { enabled: false },
-        retry: { enabled: true },
+        cacheWarming: preferences.cacheWarming ?? "off",
+        compaction: { enabled: false, ...preferences.compaction },
+        branchSummary: preferences.branchSummary,
+        retry: { enabled: true, ...preferences.retry },
+        transport: preferences.transport,
         steeringMode: preferences.steeringMode,
         followUpMode: preferences.followUpMode,
         images: preferences.images,
@@ -218,7 +228,7 @@ export class PiWorkspace {
       },
       { projectTrusted: false },
     );
-    const resources = await workspaceResourceLoader(this.grant, this.agentDir, settingsManager, fileEdits, mcp);
+    const resources = await workspaceResourceLoader(this.grant, this.agentDir, settingsManager, edit, mcpProfile);
     const catalog = await localModelCatalog(models);
     let scope = await catalog.scope(preferences.enabledModels ?? []);
     function preferred(prefs: WorkbenchPreferences) {
@@ -236,7 +246,6 @@ export class PiWorkspace {
       ? preferences.modelThinkingLevels?.[`${initial.provider}/${initial.id}`] ?? scopedLevel
       : undefined;
     let currentPreferences = preferences;
-    const read = this.grant.readFiles;
     let turnAccess: FileEditAccess | undefined;
     const { session } = await createAgentSession({
       cwd: this.grant.root,
@@ -246,14 +255,14 @@ export class PiWorkspace {
       model: restorable ? undefined : initial,
       thinkingLevel: initialThinking,
       scopedModels: scope.models,
-      tools: [...(read ? ["read"] : []), ...(fileEdits ? ["edit", "write", "codemode"] : []), ...(mcp ? mcpFixtureTools : [])],
+      tools: selectedTools,
       customTools: [
         ...(read ? [authorizedRead(this.grant)] : []),
-        ...(fileEdits ? [controlledEdit(this.grant.root, () => turnAccess), controlledWrite(this.grant.root, () => turnAccess)] : []),
+        ...(edit ? [controlledEdit(this.grant.root, () => turnAccess), controlledWrite(this.grant.root, () => turnAccess)] : []),
       ],
       excludeTools: [
-        ...unmediatedTools.filter((name) => name !== "write" || !fileEdits),
-        ...(!fileEdits ? ["edit", "codemode"] : []),
+        ...unmediatedTools.filter((name) => name !== "write" || !edit),
+        ...(!edit ? ["edit", "codemode"] : []),
         ...(!read ? ["read"] : []),
       ],
       noTools: "all",
@@ -270,6 +279,7 @@ export class PiWorkspace {
     }
     try {
       await session.bindExtensions({});
+      if (preferences.configuredTools) session.setActiveToolsByName(selectedTools);
     } catch (error) {
       await dispose();
       throw error;
@@ -284,6 +294,8 @@ export class PiWorkspace {
     return {
       id: sessionManager.getSessionId(),
       tree: sessionTreeControls(session, sessionManager, this.sessionDir, this.grant.root),
+      activeToolNames: () => session.getActiveToolNames(),
+      sessionManagerForReload: () => sessionManager,
       messages: () => session.messages.flatMap((message) => chatMessage(message, ids) ?? []),
       toolHistory: () => session.messages.flatMap((message): ToolActivity[] => message.role === "toolResult"
         ? [{ id: message.toolCallId, name: message.toolName, outcome: message.isError ? "failed" : "completed", summary: toolSummary(message.content) }]
@@ -343,7 +355,7 @@ export class PiWorkspace {
       },
       async run(text, signal, notify, access, attachments = []) {
         checkAttachments(attachments);
-        turnAccess = fileEdits ? access : undefined;
+        turnAccess = edit ? access : undefined;
         try {
           const images: ImageContent[] = [];
           const appended = [text];

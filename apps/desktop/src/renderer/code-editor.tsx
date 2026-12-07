@@ -39,7 +39,7 @@ export default function CodeEditor({ path, value, before, label, onChange }: {
     model.current = current;
     const options = { automaticLayout: true, ariaLabel: label, minimap: { enabled: false },
       readOnly: !editable, fontSize: 13, links: false, scrollBeyondLastLine: false,
-      wordWrap: "on" as const, contextmenu: false };
+      wordWrap: "on" as const, contextmenu: false, autoSurround: "never" as const };
     const native = before === undefined ? editor.create(host, { ...options, model: current })
       : editor.createDiffEditor(host, { ...options, originalEditable: false, renderSideBySide: true, diffAlgorithm: "advanced" });
     const original = before === undefined ? undefined : editor.createModel(before, syntax(path));

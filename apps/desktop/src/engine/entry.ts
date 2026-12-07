@@ -25,7 +25,7 @@ async function handle(input: unknown): Promise<void> {
         send({ v: 1, kind: "reply", id: request.id, reply: { ok: true, state: engine.snapshot(), workspaceSessions } });
         return;
       }
-      case "bindWorkspace": state = await engine.bindWorkspace(request.grant); break;
+      case "bindWorkspace": state = await engine.bindWorkspace(request.grant, request.settings); break;
       case "unbindWorkspace": state = await engine.unbindWorkspace(request.workspaceId); break;
       case "preferences": state = await engine.setPreferences(request.settings); break;
       case "models": state = await engine.setModels(request.profiles); break;

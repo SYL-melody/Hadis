@@ -142,6 +142,10 @@ button:not(:disabled) {
 .context-sources li { margin-block: 10px; overflow-wrap: anywhere; }
 .context-sources code { display: block; white-space: pre-wrap; }
 .context-sources pre { white-space: pre-wrap; max-height: 27vh; overflow: auto; }
+.settings-fields { display: grid; gap: 7px; max-height: 45vh; overflow: auto; }
+.settings-fields input { padding: 6px; }
+.settings-field { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-block: 8px; padding: 6px; overflow-wrap: anywhere; }
+.settings-dialog > p code { overflow-wrap: anywhere; }
 .model-settings :is(form, label) { display: grid; gap: 4px; }
 .model-settings form { margin: 8px 0 12px; }
 .model-settings label.model-check { display: flex; align-items: center; }

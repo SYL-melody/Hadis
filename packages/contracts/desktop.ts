@@ -5,6 +5,7 @@ import { localModelDraft, localModelProfile, localModelProfiles, localModelProvi
 import type { SavedSession, WorkspaceSession } from "./session-history.js";
 import { type SessionImportPreview, type SessionTree, summaryInstructions, treeEntryId, treeRevision } from "./session-tree.js";
 import { type McpProfileStatus, trustedMcpSetup } from "./mcp.js";
+import { configScope, type PiSettingsView } from "./pi-config.js";
 import type { CompatibilityTerminal } from "./terminal.js";
 import { importField, modelName, type PiImportPreview, queueMode, thinkingLevels, type WorkspaceLibrary, workbenchPreferences } from "./workspace.js";
 import { directoryIdentity, directoryPath, editPreviewBytes, fileDigest, filePath, instructionRootKind, instructionRoots,
@@ -58,6 +59,11 @@ export const desktopRequest = z.discriminatedUnion("action", [
   z.strictObject({ ...meta, ...session, action: z.literal("inspectWorkspaceContext") }),
   z.strictObject({ ...meta, ...session, action: z.literal("setInstructionDisclosure"), enabled: z.boolean() }),
   z.strictObject({ ...meta, ...session, action: z.literal("allowInstructionRoot"), source: instructionRootKind }),
+  z.strictObject({ ...meta, action: z.literal("inspectPiSettings"), workspaceId: z.uuid().optional() }),
+  z.strictObject({ ...meta, action: z.literal("writePiSettings"), workspaceId: z.uuid().optional(), scope: configScope,
+    revision: fileDigest.nullable(), text: z.string().max(editPreviewBytes) }),
+  z.strictObject({ ...meta, action: z.literal("reloadPiSettings"), workspaceId: z.uuid().optional() }),
+  z.strictObject({ ...meta, action: z.literal("revealPiSettings"), workspaceId: z.uuid().optional(), scope: configScope }),
   z.strictObject({ ...meta, action: z.literal("connectModel"), provider: localModelProvider.optional(), profile: localModelDraft }),
   z.strictObject({ ...meta, action: z.literal("removeModel"), provider: localModelProvider }),
   z.strictObject({ ...meta, ...session, action: z.literal("chooseModel"), model: modelChoice }),
@@ -96,7 +102,7 @@ export const workspaceGrant = z.strictObject({
 });
 
 export const engineRequest = z.discriminatedUnion("kind", [
-  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("bindWorkspace"), grant: workspaceGrant }),
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("bindWorkspace"), grant: workspaceGrant, settings: workbenchPreferences.optional() }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("unbindWorkspace"), ...workspace }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("preferences"), settings: workbenchPreferences }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("models"), profiles: localModelProfiles }),
@@ -107,7 +113,7 @@ export const engineRequest = z.discriminatedUnion("kind", [
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("command"), command: desktopRequest }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("importSession"), ...workspace,
     path: z.string().min(1).max(4096), sourceSha256: treeRevision }),
-  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("forkSessionAcrossFolders"), ...tree, target: workspaceGrant }),
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("forkSessionAcrossFolders"), ...tree, target: workspaceGrant, settings: workbenchPreferences.optional() }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("instructionAccess"), ...session,
     discloseInstructions: z.boolean(), instructionRoots }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("editDecision"), decision: editDecision }),
@@ -141,6 +147,7 @@ export interface DesktopState {
   queue: QueueState;
   returnedDraft: { id: string; text: string } | null;
   tools: ToolActivity[];
+  activeTools: string[];
   changes: FileChange[];
   activity: "approval" | "retrying" | null;
   retryCount: number;
@@ -169,6 +176,7 @@ export function initialState(modelConfigured: boolean, mcpFixtureOffered = false
     queue: emptyQueue,
     returnedDraft: null,
     tools: [],
+    activeTools: [],
     changes: [],
     activity: null,
     retryCount: 0,
@@ -190,7 +198,7 @@ export type DesktopReply =
   | { ok: true; state: DesktopState; compatibility?: CompatibilityProbe; library?: WorkspaceLibrary;
       importPreview?: PiImportPreview; workspaceSessions?: WorkspaceSession[];
       sessionTree?: SessionTree; sessionImport?: SessionImportPreview; files?: WorkspaceFileList; file?: WorkspaceFile;
-      fileChange?: FileChange; workspaceContext?: WorkspaceContext }
+      fileChange?: FileChange; workspaceContext?: WorkspaceContext; piSettings?: PiSettingsView }
   | { ok: false; error: string };
 export type EngineMessage =
   | { v: 1; kind: "hello" }

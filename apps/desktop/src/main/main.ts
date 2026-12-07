@@ -19,10 +19,14 @@ import { type LocalModelProfile, localModelEndpoint, localModelProfiles } from "
 import { localMcpEndpoint } from "../../../../packages/contracts/mcp.js";
 import { EDIT_APPROVAL_TTL_MS, type EditProposal } from "../../../../packages/contracts/approval.js";
 import type { FileChange } from "../../../../packages/contracts/chat.js";
+import type { ConfigScope, PiSettingsView } from "../../../../packages/contracts/pi-config.js";
 import { terminalCommand } from "../../../../packages/contracts/terminal.js";
 import { instructionFilenames } from "../../../../packages/contracts/workspace-files.js";
+import type { WorkbenchPreferences } from "../../../../packages/contracts/workspace.js";
 import { probeCompatibility } from "../../../../packages/pi-adapter/compatibility-probe.js";
 import { readSessionImport } from "../../../../packages/pi-adapter/session-import.js";
+import { controlledPiPreferences, redactPiSettings, resolvePiSettings } from "../../../../packages/pi-adapter/settings-layers.js";
+import { privateDirectory, writePrivateFile } from "../../../../packages/policy/private-files.js";
 import { type AppliedFileChange, prepareWorkspaceEdit } from "../../../../packages/policy/workspace-edit.js";
 import { listWorkspaceFiles, openWorkspaceFile, resolveWorkspaceEntry } from "../../../../packages/policy/workspace-files.js";
 import { isWithin } from "../../../../packages/policy/workspace-read.js";
@@ -31,6 +35,7 @@ import { EngineClient } from "./engine-client.js";
 import { configureMcpFixture } from "./mcp-fixture.js";
 import { systemMcpKeySealer } from "./mcp-platform-storage.js";
 import { previewPiImport } from "./pi-import.js";
+import { readPiSettingsLayer, reviewPiSettings } from "./pi-settings.js";
 import { inspectWorkspace, workspaceDirectory, WorkspaceStore } from "./workspace-store.js";
 
 const renderer = join(import.meta.dirname, "../renderer/index.html");
@@ -56,6 +61,7 @@ async function runApp() {
   const appData = join(app.getPath("userData"), "m0-2");
   await mkdir(appData, { recursive: true, mode: 0o700 });
   const dataDir = await realpath(appData);
+  const profileDir = privateDirectory(join(dataDir, "pi-agent"));
   const store = await WorkspaceStore.open(dataDir);
   let modelEndpoint = "";
   if (process.env.HADIS_MODEL_URL) {
@@ -96,6 +102,8 @@ async function runApp() {
   let resources: string[] = [];
   let importPlan: Awaited<ReturnType<typeof previewPiImport>> | undefined;
   let sessionImport: { workspaceId: string; path: string; previewId: string; sourceSha256: string } | undefined;
+  let appliedPreferences: WorkbenchPreferences = {};
+  let settingsPending = false;
   const fileUndo = new Map<string, { workspaceId: string; identity: string | undefined; change: AppliedFileChange }>();
   const windowLifetime = new AbortController();
   window.once("closed", () => windowLifetime.abort());
@@ -138,6 +146,25 @@ async function runApp() {
 
   function libraryReply(state = engine.state): DesktopReply {
     return { ok: true, state, library: { recents: store.list(), resources, preferences: store.preferences().settings } };
+  }
+
+  async function loadSettings(workspace: WorkspaceGrant | null, baseline = store.preferences().settings) {
+    const [user, project] = await Promise.all([
+      readPiSettingsLayer("user", profileDir),
+      workspace ? readPiSettingsLayer("project", workspace.root, workspace.readFiles) : undefined,
+    ]);
+    const preferences = controlledPiPreferences(baseline, user.config, project?.config);
+    return { user, project, preferences, resolved: resolvePiSettings(user.config, project?.config) };
+  }
+
+  async function syncPreferences(baseline = store.preferences().settings) {
+    const { preferences } = await loadSettings(engine.state.workspace, baseline);
+    const reply = await engine.send({ kind: "preferences", settings: preferences });
+    if (reply.ok) {
+      appliedPreferences = preferences;
+      settingsPending = false;
+    }
+    return reply;
   }
 
   async function commitModels(baseline: ReturnType<WorkspaceStore["models"]>, profiles: LocalModelProfile[]) {
@@ -185,10 +212,11 @@ async function runApp() {
 
   async function openWorkspace(id: string, folder: Awaited<ReturnType<typeof workspaceDirectory>>): Promise<DesktopReply> {
     const { found, grant } = await authorizeWorkspace(id, folder);
-    const settings = await engine.send({ kind: "preferences", settings: store.preferences().settings });
-    if (!settings.ok) return settings;
-    const bound = await engine.send({ kind: "bindWorkspace", grant });
+    const { preferences } = await loadSettings(grant);
+    const bound = await engine.send({ kind: "bindWorkspace", grant, settings: preferences });
     if (!bound.ok) return bound;
+    appliedPreferences = preferences;
+    settingsPending = false;
     sessionImport = undefined;
     fileUndo.clear();
     store.remember({ id, ...folder });
@@ -211,6 +239,58 @@ async function runApp() {
     const workspace = await requireCurrentFolder(workspaceId);
     if (!workspace.readFiles) throw new Error(zh ? "此工作区未授权读取文件。" : "Workspace file reads have not been authorized.");
     return workspace;
+  }
+
+  async function currentSettings(workspaceId: string | undefined): Promise<PiSettingsView> {
+    const workspace = workspaceId ? await requireCurrentFolder(workspaceId) : null;
+    const { user, project, preferences, resolved } = await loadSettings(workspace);
+    return { user: user.layer, project: project?.layer, effective: redactPiSettings(resolved.effective),
+      tools: { configured: resolved.configuredTools, active: engine.state.activeTools, hardDisabled: resolved.hardDisabled },
+      pendingReload: settingsPending || JSON.stringify(preferences) !== JSON.stringify(appliedPreferences) };
+  }
+
+  function settingsRoot(scope: ConfigScope, workspaceId?: string) {
+    if (scope === "user") return Promise.resolve(profileDir);
+    if (!workspaceId) throw new Error("Select an authorized workspace for project settings.");
+    return requireFileAccess(workspaceId).then(({ root }) => root);
+  }
+
+  function writePiSettings(request: Extract<DesktopRequest, { action: "writePiSettings" }>): Promise<DesktopReply> {
+    return localChange(async () => {
+      const root = await settingsRoot(request.scope, request.workspaceId);
+      const review = await reviewPiSettings(request.scope, root, request.revision, request.text);
+      const signal = AbortSignal.any([windowLifetime.signal, AbortSignal.timeout(EDIT_APPROVAL_TTL_MS)]);
+      const workspace = engine.state.workspace?.id;
+      const assertCurrent = () => {
+        signal.throwIfAborted();
+        if (closing || engine.state.workspace?.id !== workspace || engine.state.status !== "idle") throw new Error("The settings scope changed.");
+      };
+      await review.apply({ signal, assertCurrent, async approve(_proposal, approvalSignal) {
+        const detail = [review.baseline.path, review.before ?? (zh ? "原文件缺失或 JSON 已损坏" : "Missing file or invalid JSON"), review.after].join("\n\n");
+        if (!(await ask(zh ? "保存此层 Pi 设置？" : "Save this Pi settings layer?", detail, approvalSignal))) throw new Error("The settings write was declined.");
+        await settingsRoot(request.scope, request.workspaceId);
+      } }, request.requestId, async (original, revision) => {
+        const sealer = systemMcpKeySealer();
+        if (!(await sealer.available())) throw new Error("System secure storage is required to preserve the original settings.");
+        const directory = privateDirectory(join(dataDir, "config-backups"));
+        writePrivateFile(join(directory, `${request.scope}-${revision}.bin`), await sealer.seal(original.toString("base64")), "create");
+      });
+      settingsPending = true;
+      await syncPreferences();
+      const library = libraryReply();
+      return library.ok ? { ...library, piSettings: await currentSettings(request.workspaceId) } : library;
+    });
+  }
+
+  function reloadPiSettings(workspaceId?: string): Promise<DesktopReply> {
+    return localChange(async () => {
+      if (workspaceId) await requireCurrentFolder(workspaceId);
+      settingsPending = true;
+      const loaded = await syncPreferences();
+      if (!loaded.ok) return loaded;
+      const library = libraryReply(loaded.state);
+      return library.ok ? { ...library, piSettings: await currentSettings(workspaceId) } : library;
+    });
   }
 
   function ownsFileAccess(workspace: WorkspaceGrant) {
@@ -366,8 +446,11 @@ async function runApp() {
       if (!(await ask(zh ? "在目标工作区打开整树副本？" : "Open a full session tree copy in the destination workspace?", detail))) return libraryReply();
       const id = store.identify(target.root);
       const { found, grant } = await authorizeWorkspace(id, target);
-      const result = await engine.send({ kind: "forkSessionAcrossFolders", workspaceId, sessionId, generation, treeRevision, target: grant });
+      const { preferences } = await loadSettings(grant);
+      const result = await engine.send({ kind: "forkSessionAcrossFolders", workspaceId, sessionId, generation, treeRevision, target: grant, settings: preferences });
       if (!result.ok) return result;
+      appliedPreferences = preferences;
+      settingsPending = false;
       sessionImport = undefined;
       store.remember({ id, ...target });
       resources = found;
@@ -443,7 +526,7 @@ async function runApp() {
       const plan = importPlan;
       importPlan = undefined;
       await plan.commit(request.fields);
-      await engine.send({ kind: "preferences", settings: store.preferences().settings });
+      await syncPreferences();
       return libraryReply();
     });
   }
@@ -507,12 +590,12 @@ async function runApp() {
       }
       assertSelection();
       if (closing || window.isDestroyed()) throw new Error("The workbench closed before the settings could be saved.");
-      const result = await engine.send({ kind: "preferences", settings });
+      const result = await syncPreferences(settings);
       if (!result.ok) return result;
       try {
         store.savePreferences(baseline.revision, settings);
       } catch (error) {
-        await engine.send({ kind: "preferences", settings: store.preferences().settings });
+        await syncPreferences();
         throw error;
       }
       return libraryReply(result.state);
@@ -666,6 +749,16 @@ async function runApp() {
       if (request.data.action === "listFiles" || request.data.action === "openFile" || request.data.action === "revealFile") return await fileCommand(request.data);
       if (request.data.action === "saveFile") return await saveFile(request.data);
       if (request.data.action === "undoWorkspaceFile") return await undoWorkspaceFile(request.data);
+      if (request.data.action === "inspectPiSettings") return { ok: true, state: engine.state, piSettings: await currentSettings(request.data.workspaceId) };
+      if (request.data.action === "writePiSettings") return await writePiSettings(request.data);
+      if (request.data.action === "reloadPiSettings") return await reloadPiSettings(request.data.workspaceId);
+      if (request.data.action === "revealPiSettings") {
+        const root = await settingsRoot(request.data.scope, request.data.workspaceId);
+        const { candidate } = await resolveWorkspaceEntry(root, request.data.scope === "user" ? "settings.json" : ".pi/settings.json");
+        shell.showItemInFolder(candidate);
+        return libraryReply();
+      }
+      if (request.data.action === "send" && settingsPending) throw new Error("Reload the saved Pi settings before starting a new turn.");
       if (request.data.action === "compatibilityProbe") return await compatibility(request.data.workspaceId);
       if (request.data.action === "openCompatibilityTerminal") return await openCompatibilityTerminal(request.data.workspaceId);
       if (request.data.action === "configureMcp") return await connectMcp(request.data.workspaceId);
@@ -709,7 +802,7 @@ async function runApp() {
   app.on("window-all-closed", () => app.quit());
   const loadedModels = await engine.send({ kind: "models", profiles: store.models().profiles });
   if (!loadedModels.ok) throw new Error(loadedModels.error);
-  const loadedPreferences = await engine.send({ kind: "preferences", settings: store.preferences().settings });
+  const loadedPreferences = await syncPreferences();
   if (!loadedPreferences.ok) throw new Error(loadedPreferences.error);
   await window.loadFile(renderer);
 }

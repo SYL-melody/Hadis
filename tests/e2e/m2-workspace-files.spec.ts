@@ -1,16 +1,8 @@
 import { mkdir, readFile, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { expect, type Page, test } from "@playwright/test";
-import { completed, evidence, m1Desktop, send } from "../support/m1-desktop.js";
+import { expect, test } from "@playwright/test";
+import { completed, editMonaco, evidence, m1Desktop, send } from "../support/m1-desktop.js";
 import { assertRoundAndSave, MARKERS } from "../support/pa11.js";
-
-async function edit(page: Page, value: string) {
-  const editor = page.getByTestId("code-editor");
-  await expect(editor.locator(".monaco-editor")).toBeVisible();
-  await editor.locator(".view-lines").first().click();
-  await page.keyboard.press("ControlOrMeta+A");
-  await page.keyboard.insertText(value);
-}
 
 test("P-A03 workspace editor previews changes, rejects stale drafts and protects undo", async () => {
   await m1Desktop(async ({ fixture, launch }) => {
@@ -54,7 +46,7 @@ test("P-A03 workspace editor previews changes, rejects stale drafts and protects
     await pane.getByLabel(/File query|文件查询/).fill("*.txt");
     await pane.getByRole("button", { name: /^(Search|搜索)$/ }).click();
     await pane.getByRole("button", { name: "readme.txt" }).click();
-    await edit(page, "M2 approved draft");
+    await editMonaco(page, "M2 approved draft");
     await pane.getByRole("button", { name: /Preview changes|预览差异/ }).click();
     await expect(pane.getByTestId("code-diff").locator(".monaco-diff-editor")).toBeVisible();
     await writeFile(path, "external version");
@@ -68,7 +60,7 @@ test("P-A03 workspace editor previews changes, rejects stale drafts and protects
     await pane.getByRole("button", { name: /Discard draft|丢弃草稿/ }).click();
     await expect(pane.getByTestId("code-editor").locator(".view-lines")).toContainText("external version");
 
-    await edit(page, "M2 approved revision");
+    await editMonaco(page, "M2 approved revision");
     await pane.getByRole("button", { name: /Preview changes|预览差异/ }).click();
     await app.evaluate(({ dialog }) => { dialog.showMessageBox = async () => ({ response: 1, checkboxChecked: false }); });
     await pane.getByRole("button", { name: /Review and save|审批并保存/ }).click();
@@ -84,7 +76,7 @@ test("P-A03 workspace editor previews changes, rejects stale drafts and protects
     expect(await readFile(path, "utf8")).toBe("external after save");
     await pane.getByLabel(/New file name|新文件名称/).fill("new.txt");
     await pane.getByRole("button", { name: /New text file|新建文本/ }).click();
-    await edit(page, "M2 new file");
+    await editMonaco(page, "M2 new file");
     await pane.getByRole("button", { name: /Preview changes|预览差异/ }).click();
     await pane.getByRole("button", { name: /Review and save|审批并保存/ }).click();
     await expect.poll(() => readFile(join(notes, "new.txt"), "utf8").catch(() => "")).toBe("M2 new file");

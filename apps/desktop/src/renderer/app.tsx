@@ -4,6 +4,7 @@ import type {
   CompatibilityProbe,
   DesktopAction,
   DesktopBridge,
+  DesktopReply,
   DesktopState,
 } from "../../../../packages/contracts/desktop.js";
 import type { CompatibilityTerminal } from "../../../../packages/contracts/terminal.js";
@@ -12,6 +13,7 @@ import type { PiImportPreview, WorkspaceLibrary as Library } from "../../../../p
 import type { WorkspaceSession } from "../../../../packages/contracts/session-history.js";
 import { ActivityPanel, Queues, stageAttachment } from "./chat-controls.js";
 import { ModelControls, ModelSettings } from "./model-settings.js";
+import { PiSettingsPane } from "./pi-settings.js";
 import { SessionLibrary } from "./session-library.js";
 import { SessionImportDialog, SessionTreePane } from "./session-tree.js";
 import type { SessionImportPreview } from "../../../../packages/contracts/session-tree.js";
@@ -102,6 +104,7 @@ function App() {
   const [sessionImport, setSessionImport] = useState<SessionImportPreview>();
   const [showTree, setShowTree] = useState(false);
   const [showContext, setShowContext] = useState(false);
+  const [showPiSettings, setShowPiSettings] = useState(false);
   const [filesPane, setFilesPane] = useState<{ workspaceId: string; path?: string }>();
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [files, setFiles] = useState<Record<string, { id: string; attachment: Attachment }[]>>({});
@@ -126,6 +129,11 @@ function App() {
   const apply = useCallback((next: DesktopState) => {
     setState((current) => (!current || next.revision > current.revision ? next : current));
   }, []);
+
+  const receiveSettings = useCallback((reply: Extract<DesktopReply, { ok: true }>) => {
+    apply(reply.state);
+    if (reply.library) setLibrary(reply.library);
+  }, [apply]);
 
   useEffect(() => {
     const unsubscribe = window.hadis.subscribe(apply);
@@ -263,6 +271,7 @@ function App() {
       <aside className="workspace-pane" aria-label={copy.workspace}>
         <div className="brand"><span aria-hidden="true">H</span><h1>Hadis</h1></div>
         <ModelSettings profiles={state.modelProfiles} patterns={library?.preferences.enabledModels ?? []} idle={idle} zh={zh} invoke={invoke} />
+        <button type="button" disabled={!idle} onClick={() => setShowPiSettings(true)}>{zh ? "Pi 设置" : "Pi settings"}</button>
         <button
           data-testid="pick"
           type="button"
@@ -428,6 +437,8 @@ function App() {
             setShowContext(false);
             setFilesPane({ workspaceId: scope.workspaceId, path });
           } : undefined} />}
+        {showPiSettings && <PiSettingsPane key={workspace?.id ?? "user"} workspaceId={workspace?.id} zh={zh}
+          close={() => setShowPiSettings(false)} receive={receiveSettings} />}
         <section className="messages" ref={messages} onScroll={(event) => {
           const panel = event.currentTarget;
           setFollowTail(panel.scrollHeight - panel.scrollTop - panel.clientHeight < 48);

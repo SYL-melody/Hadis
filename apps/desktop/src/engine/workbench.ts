@@ -18,6 +18,11 @@ import type { AppliedFileChange } from "../../../../packages/policy/workspace-ed
 
 type SessionScope = Pick<Extract<DesktopRequest, { action: "send" }>, "workspaceId" | "sessionId" | "generation">;
 
+function runtimeSettingsKey(settings: WorkbenchPreferences) {
+  return JSON.stringify([settings.configuredTools ?? null, settings.disableAllTools ?? false, settings.compaction ?? null,
+    settings.branchSummary ?? null, settings.retry ?? null, settings.cacheWarming ?? "off", settings.transport ?? "auto"]);
+}
+
 export class WorkbenchEngine {
   private state: DesktopState;
   private workspace?: PiWorkspace;
@@ -61,7 +66,7 @@ export class WorkbenchEngine {
   }
 
   private update(change: Partial<DesktopState>): void {
-    this.state = { ...this.state, ...change, revision: this.state.revision + 1 };
+    this.state = { ...this.state, ...change, activeTools: this.session?.activeToolNames() ?? [], revision: this.state.revision + 1 };
     this.publish(this.state);
   }
 
@@ -82,11 +87,12 @@ export class WorkbenchEngine {
     }
   }
 
-  bindWorkspace(grant: WorkspaceGrant): Promise<DesktopState> {
+  bindWorkspace(grant: WorkspaceGrant, settings?: WorkbenchPreferences): Promise<DesktopState> {
     return this.exclusive(async () => {
       const next = await PiWorkspace.bind(grant, this.dataDir, this.endpoint);
       const savedSessions = await next.savedSessions();
       await this.detachWorkspace();
+      if (settings) this.preferences = settings;
       this.workspace = next;
       this.update({ workspace: grant, savedSessions, session: null, lastRun: null, error: null, mcpProfile: "disabled",
         queue: emptyQueue, returnedDraft: null, tools: [], changes: [], retryCount: 0, activeModel: null, modelNotice: null });
@@ -114,6 +120,19 @@ export class WorkbenchEngine {
 
   setPreferences(settings: WorkbenchPreferences): Promise<DesktopState> {
     return this.exclusive(async () => {
+      const current = this.state.session;
+      if (this.workspace && this.session && current && runtimeSettingsKey(this.preferences) !== runtimeSettingsKey(settings)) {
+        const previous = this.preferences;
+        this.preferences = settings;
+        try {
+          await this.replaceSession(this.workspace, { prepared: this.session.sessionManagerForReload(),
+            temporary: current.temporary, fileEdits: current.fileEdits });
+        } catch (cause) {
+          this.preferences = previous;
+          throw cause;
+        }
+        return;
+      }
       await this.session?.syncModels(this.state.modelProfiles, settings);
       this.preferences = settings;
       if (this.session) this.showModel(this.session);
@@ -225,9 +244,10 @@ export class WorkbenchEngine {
       await next.dispose();
       throw error;
     }
+    const sameSession = sameFolder && this.session?.id === next.id;
     this.workspace = workspace;
     this.session = next;
-    this.undo.clear();
+    if (!sameSession) this.undo.clear();
     this.needsReload = false;
     this.generation += 1;
     this.update({
@@ -241,7 +261,7 @@ export class WorkbenchEngine {
       queue: next.queue(),
       returnedDraft: null,
       tools: next.toolHistory(),
-      changes: [],
+      changes: sameSession ? this.state.changes : [],
       retryCount: 0,
       activity: null,
       lastRun: null,
@@ -293,7 +313,10 @@ export class WorkbenchEngine {
       if (request.target.root === this.workspace?.grant.root) throw new Error("Choose a different workspace to copy the session tree.");
       const target = await PiWorkspace.bind(request.target, this.dataDir, this.endpoint);
       const prepared = await target.receiveFork(session, request.treeRevision);
-      await this.replaceSession(target, { prepared });
+      const previous = this.preferences;
+      if (request.settings) this.preferences = request.settings;
+      try { await this.replaceSession(target, { prepared }); }
+      catch (cause) { this.preferences = previous; throw cause; }
     });
   }
 
@@ -487,6 +510,10 @@ export class WorkbenchEngine {
       case "revealFile":
       case "saveFile":
       case "undoWorkspaceFile":
+      case "inspectPiSettings":
+      case "writePiSettings":
+      case "reloadPiSettings":
+      case "revealPiSettings":
       case "listWorkspaceSessions":
       case "connectModel":
       case "removeModel":
@@ -547,6 +574,7 @@ export class WorkbenchEngine {
           this.needsReload = true;
           await session.reload();
           this.needsReload = false;
+          this.update({});
         });
       case "send":
         return this.send(request);

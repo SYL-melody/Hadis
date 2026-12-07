@@ -48,6 +48,15 @@ export async function send(page: Page, text: string) {
   await page.getByTestId("send").click();
 }
 
+export async function editMonaco(page: Page, value: string) {
+  const editor = page.getByTestId("code-editor");
+  await expect(editor.locator(".monaco-editor")).toBeVisible();
+  await editor.locator(".view-lines").first().click();
+  await page.keyboard.press("ControlOrMeta+A");
+  await page.keyboard.press("Backspace");
+  await page.keyboard.insertText(value);
+}
+
 export async function completed(page: Page, finalText: string) {
   await expect(page.getByTestId("status")).toHaveAttribute("data-result", "completed");
   await expect(page.getByTestId("message").last()).toContainText(finalText);

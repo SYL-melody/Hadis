@@ -15,8 +15,18 @@ export const preferenceFields = {
 };
 
 const importablePreferences = z.strictObject(preferenceFields);
+const nonnegative = z.int().nonnegative();
 export const workbenchPreferences = importablePreferences.extend({
   modelThinkingLevels: z.record(z.string().min(1).max(256), z.enum(thinkingLevels)).optional(),
+  compaction: z.strictObject({ enabled: z.boolean(), reserveTokens: nonnegative, keepRecentTokens: nonnegative,
+    modelOverrides: z.record(z.string().min(1).max(256), z.strictObject({ reserveTokens: nonnegative, keepRecentTokens: nonnegative }).partial()) }).partial(),
+  branchSummary: z.strictObject({ reserveTokens: nonnegative, skipPrompt: z.boolean() }).partial(),
+  retry: z.strictObject({ enabled: z.boolean(), maxRetries: nonnegative, baseDelayMs: nonnegative, maxAgentDelayMs: nonnegative,
+    provider: z.strictObject({ timeoutMs: nonnegative, maxRetries: nonnegative, maxRetryDelayMs: nonnegative }).partial() }).partial(),
+  cacheWarming: z.enum(["off", "streaming", "idle"]),
+  transport: z.enum(["auto", "sse", "websocket", "websocket-cached"]),
+  configuredTools: z.array(modelName).nullable(),
+  disableAllTools: z.boolean(),
 }).partial();
 export type WorkbenchPreferences = z.infer<typeof workbenchPreferences>;
 export const importField = importablePreferences.keyof();
