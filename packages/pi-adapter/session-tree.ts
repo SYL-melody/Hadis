@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import { buildSessionContext, type AgentSession, type SessionEntry, SessionManager } from "@earendil-works/pi-coding-agent";
 import type { SessionTree, TreeEntry, TreePreview } from "../contracts/session-tree.js";
+import type { SessionExportKind } from "../contracts/session-export.js";
+import { exportPiSession } from "./session-export.js";
 import { readOwnedSession } from "./session-history.js";
 
 function textContent(content: string | readonly { type: string; text?: string }[] | undefined) {
@@ -62,7 +64,30 @@ export function sessionTreeControls(session: AgentSession, manager: SessionManag
     }
   }
 
+  function exportRevision(tree: string, persisted?: Buffer) {
+    return createHash("sha256").update(tree).update(persisted ?? "").digest("hex");
+  }
+
   return {
+    lastAssistantText: () => session.getLastAssistantText(),
+    async stageExport(format: SessionExportKind, dataDir: string) {
+      if (manager.getEntries().length === 0) throw new Error("Start a conversation before exporting it.");
+      const before = revision();
+      const saved = await savedSession();
+      if (saved && saved.header.id !== manager.getSessionId()) throw new Error("The saved session identity changed.");
+      assertRevision(before);
+      const artifact = await exportPiSession({ format, dataDir, session, manager, persisted: saved?.bytes });
+      assertRevision(before);
+      return { ...artifact, revision: exportRevision(before, saved?.bytes) };
+    },
+    async checkExport(expected: string) {
+      const before = revision();
+      const saved = await savedSession();
+      assertRevision(before);
+      if (exportRevision(before, saved?.bytes) !== expected) {
+        throw new Error("The session changed. Preview the export again.");
+      }
+    },
     async inspect(entryId?: string): Promise<SessionTree> {
       const before = revision();
       const saved = await savedSession();

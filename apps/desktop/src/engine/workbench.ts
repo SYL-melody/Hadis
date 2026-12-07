@@ -4,6 +4,7 @@ import { EDIT_APPROVAL_TTL_MS, sameApprovalScope } from "../../../../packages/co
 import { type Attachment, emptyQueue, type FileChange } from "../../../../packages/contracts/chat.js";
 import type { DesktopRequest, DesktopState, EngineRequest, WorkspaceGrant } from "../../../../packages/contracts/desktop.js";
 import type { WorkspaceSession } from "../../../../packages/contracts/session-history.js";
+import type { SessionExportArtifact } from "../../../../packages/contracts/session-export.js";
 import { initialState } from "../../../../packages/contracts/desktop.js";
 import { type LocalModelProfile, startupModelProfile } from "../../../../packages/contracts/local-model.js";
 import { localMcpEndpoint, type TrustedMcpSetup } from "../../../../packages/contracts/mcp.js";
@@ -289,6 +290,25 @@ export class WorkbenchEngine {
     return this.requireSession(request).context();
   }
 
+  async stageSessionExport(request: Extract<EngineRequest, { kind: "stageSessionExport" }>): Promise<SessionExportArtifact> {
+    let artifact: SessionExportArtifact | undefined;
+    await this.exclusive(async () => {
+      const session = this.requireSession(request);
+      artifact = await session.tree.stageExport(request.format, this.dataDir);
+    });
+    if (!artifact) throw new Error("The export snapshot is unavailable.");
+    return artifact;
+  }
+
+  checkSessionExport(request: Extract<EngineRequest, { kind: "checkSessionExport" }>) {
+    return this.exclusive(async () => this.requireSession(request).tree.checkExport(request.revision));
+  }
+
+  lastAssistantText(request: SessionScope) {
+    this.requireIdle();
+    return this.requireSession(request).tree.lastAssistantText();
+  }
+
   setInstructionAccess(request: Extract<EngineRequest, { kind: "instructionAccess" }>) {
     return this.exclusive(async () => {
       const workspace = this.requireWorkspace(request.workspaceId);
@@ -530,6 +550,10 @@ export class WorkbenchEngine {
       case "commitPiImport":
       case "previewSessionImport":
       case "commitSessionImport":
+      case "previewSessionExport":
+      case "saveSessionExport":
+      case "discardSessionExport":
+      case "copyLastReply":
       case "forkSessionToFolder":
       case "setInstructionDisclosure":
       case "allowInstructionRoot":

@@ -184,6 +184,10 @@ function checkM2() {
     assert.ok(progress.includes(`(../${path})`), `P12: missing evidence link for ${path}`);
   }
   assert.ok(read(appearance).includes('test("P-A07 '), 'P12: missing P-A07 scenario');
+  checkReference('docs/M2_VALIDATION.md#m2-p13');
+  const exports = 'tests/e2e/m2-session-export.spec.ts';
+  checkReference(exports);
+  assert.ok(progress.includes(`(../${exports})`) && read(exports).includes('test("P-A10 '), 'P13: missing local export trace');
 }
 
 try {
@@ -196,7 +200,7 @@ try {
   checkM2();
   console.log('Traceability verified for M0-1 through M0-6, all P-A11 cases/targets and all installation targets');
   console.log('Traceability verified for M1 P01, P02, P03, P07 and P-A01 through P-A03');
-  console.log('Traceability verified for the M2 work order and the P04, P05, P08, P11 and P12 desktop cases');
+  console.log('Traceability verified for the M2 work order and local P04, P05, P08, P11, P12 and P13 scenarios');
 } catch (error) {
   console.error(`Hadis traceability: ${error.message}`);
   process.exitCode = 1;

@@ -30,6 +30,7 @@ import type { WorkbenchPreferences } from "../../../../packages/contracts/worksp
 import { probeCompatibility } from "../../../../packages/pi-adapter/compatibility-probe.js";
 import { inspectPiTheme, normalizePiAppearance, reviewPiAppearance } from "../../../../packages/pi-adapter/appearance.js";
 import { readSessionImport } from "../../../../packages/pi-adapter/session-import.js";
+import { clearSessionExportStaging } from "../../../../packages/pi-adapter/session-export.js";
 import { controlledPiPreferences, redactPiSettings, resolvePiSettings } from "../../../../packages/pi-adapter/settings-layers.js";
 import { privateDirectory, readPrivateFile, writePrivateFile } from "../../../../packages/policy/private-files.js";
 import { type AppliedFileChange, prepareWorkspaceEdit } from "../../../../packages/policy/workspace-edit.js";
@@ -42,6 +43,7 @@ import { configureMcpFixture } from "./mcp-fixture.js";
 import { systemMcpKeySealer } from "./mcp-platform-storage.js";
 import { previewPiImport } from "./pi-import.js";
 import { readPiSettingsLayer, reviewPiSettings } from "./pi-settings.js";
+import { sessionExportCommands } from "./session-export.js";
 import { inspectWorkspace, workspaceDirectory, WorkspaceStore } from "./workspace-store.js";
 
 const renderer = join(import.meta.dirname, "../renderer/index.html");
@@ -67,6 +69,7 @@ async function runApp() {
   const appData = join(app.getPath("userData"), "m0-2");
   await mkdir(appData, { recursive: true, mode: 0o700 });
   const dataDir = await realpath(appData);
+  await clearSessionExportStaging(dataDir);
   const profileDir = privateDirectory(join(dataDir, "pi-agent"));
   const store = await WorkspaceStore.open(dataDir);
   let zh: boolean;
@@ -936,6 +939,7 @@ async function runApp() {
     }
   }
 
+  const exportSession = sessionExportCommands({ window, engine, dataDir, signal: windowLifetime.signal, checkWorkspace: requireCurrentFolder });
   ipcMain.handle("hadis:command", async (event, input): Promise<DesktopReply> => {
     if (!trustedFrame(event, window)) return { ok: false, error: "Unrecognized Hadis window." };
     const request = desktopRequest.safeParse(input);
@@ -956,6 +960,11 @@ async function runApp() {
         return libraryReply();
       }
       if (request.data.action === "importPiTheme" || request.data.action === "exportPiTheme") return await themeFile(request.data);
+      if (request.data.action === "discardSessionExport") return await exportSession(request.data);
+      if (request.data.action === "previewSessionExport" || request.data.action === "saveSessionExport" || request.data.action === "copyLastReply") {
+        const command = request.data;
+        return await localChange(() => exportSession(command));
+      }
       if (request.data.action === "pickWorkspace") return await pickWorkspace();
       if (request.data.action === "openRecentWorkspace") return await openRecent(request.data.workspaceId);
       if (request.data.action === "listWorkspaceSessions") return await listWorkspaceSessions();

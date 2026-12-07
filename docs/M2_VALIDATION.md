@@ -4,12 +4,12 @@ M2 从已合并 M1 的 `origin/main` 开始，合并 SHA 为 `67041b61978c2efd97
 
 | 记录 | 当前值 |
 |---|---|
-| 当前工作项 | M2-5 P12 本地验收通过，接续 M2-6 P13 |
-| 分支与候选 | `codex/m2-session-config`。P04 为 `9d7366e`，P05 为 `8b6fe28`，P08 为 `ca92ca3`，P11 为 `c7d028b`。P12 检查点用 `git log -1 -- packages/contracts/appearance.ts` 核对 |
+| 当前工作项 | M2-6 P13 本地导出验收通过，进入 M2 本地结项复验 |
+| 分支与候选 | `codex/m2-session-config`。P04 为 `9d7366e`，P05 为 `8b6fe28`，P08 为 `ca92ca3`，P11 为 `c7d028b`，P12 为 `ff7bab5`。P13 检查点用 `git log -1 -- packages/pi-adapter/session-export.ts` 核对 |
 | 规格 | [M2 退出条件](PRD.md#5-实施顺序与发布条件) · [流程验收](PRD.md#4-跨页面流程验收) · [会话存储](ARCHITECTURE.md#4-存储事务与迁移) |
-| 验证状态 | P04、P05、P08 核心路径、P11 受控权限及 P12 工作台和 Pi TUI 路径在 macOS 15.6 arm64 本地通过。M1 的 macOS 合并证据见 [M1 记录](M1_VALIDATION.md#m1-installation) |
+| 验证状态 | P04、P05、P08 核心路径、P11 受控权限、P12 工作台和 Pi TUI、P13 本地导出在 macOS 15.6 arm64 通过。M1 的 macOS 合并证据见 [M1 记录](M1_VALIDATION.md#m1-installation) |
 | 待补测 | M1 Windows x64 安装、桌面核心路径、P-A11 和 DPAPI 未验证，双平台正式结项保留待补测 |
-| 下一步 | P13 本地导出按 P-A10 验证当前分支、落盘整树和原生 HTML，保留 P08 的扩展实测项 |
+| 下一步 | 复查 P-A04 配置升级备份在实际安全存储中的解封和恢复，并以同一候选重跑 M2 适用回归 |
 
 | 工作项 | 对应需求与验收 | 状态 |
 |---|---|---|
@@ -18,7 +18,7 @@ M2 从已合并 M1 的 `origin/main` 开始，合并 SHA 为 `67041b61978c2efd97
 | M2-3 P08 设置 | F35、F41、F54、P-A04、P-A05。按作用域编辑和回写，测试外部冲突、迁移与重载 | macOS arm64 核心路径通过，扩展场景待验收 |
 | M2-4 P11 权限与审计 | F42、P-A03、P-A09 受控权限部分。验证作用域、撤销、超时和审计脱敏 | macOS arm64 受控权限本地通过 |
 | M2-5 P12 外观与快捷键 | H03、H05、F46、F47、P-A07 的语言、主题、快捷键与输入法路径 | macOS arm64 工作台及 Pi TUI 本地通过，P-A07 完整跨平台流程待验收 |
-| M2-6 P13 本地导出 | F38、P-A10 本地部分。验证活动分支 JSONL、整树备份、HTML 的范围及预览 | 待办 |
+| M2-6 P13 本地导出 | F38、P-A10 本地部分。验证活动分支 JSONL、整树备份、HTML 的范围及预览 | macOS arm64 本地通过 |
 
 每项验收后记录候选提交、锁定工具链、实际命令与证据路径。按 [接续流程](ARCHITECTURE.md#codex-resume) 核对 Git 状态后再推进下一项。
 
@@ -162,3 +162,27 @@ Windows x64、Intel x64 与远程 CI 对 P11 当前候选仍为「未验证」�
 - 在独立 Pi TUI 导入并导出自定义 JSON，修改颜色变量后实测渲染为 `rgb(51, 204, 153)`。备用绑定在原生终端发起一轮真实模型交互，正常退出后临时 profile 已清理。聚焦实测的报告和观测在 `test-results/m2/p12/fourth/`。更早的定位失败日志保存在 `first/`、`second/`、`third/` 和 `initial-suite/`。
 - H08 的模型接收端记录位于 `test-results/m2/p12/pa11/`。应用配置与独立 Pi TUI 文件分别持久化和加载，未修改锁定 Pi 的发行内容。
 - P-A07 的 macOS 实体输入法、系统读屏、Windows Git Bash 与 PowerShell、安装与更新流程在本轮仍为「未验证」。在目标环境用相同候选切换两种语言，按 P-A07 手工走完对应路径。完整更新流程按 M4，扩展自定义动作在其实际注册后按 M3 验收。
+
+<a id="m2-p13"></a>
+
+## M2-6 P13 本地导出
+
+基线 `ff7bab5`。使用含私有旁支、合成配置密钥、历史系统消息和工具结果的会话。以锁定 Pi 序列化活动分支和原生 HTML，整树直接复制稳定的落盘文件。预览绑定当前会话、文件摘要与待保存内容，由系统保存对话框提供目标。
+
+| 验收 | 实现与用例 | 命令和证据位置 |
+|---|---|---|
+| F38／P-A10 本地部分 | [Pi 导出适配](../packages/pi-adapter/session-export.ts) · [主进程保存和剪贴板](../apps/desktop/src/main/session-export.ts) · [带分支的桌面用例](../tests/e2e/m2-session-export.spec.ts) | `npm run test:e2e`，证据在 `test-results/m2/p13/` |
+
+2026-12-08 使用 macOS 15.6 (24G84) arm64、Node 24.23.0、npm 11.21.3、Pi 1.8.0 实测。运行时的源版本是 `ff7bab5` 加此工作项改动。
+
+| 命令 | 实测结果 |
+|---|---|
+| `npm run lint`、`npm run typecheck`、`npm run check:upstream`、`npm run check:config`、`npm run check:traceability` | 通过。追踪关联 P-A10 本地用例。 |
+| `npm run test:unit`、`npm run test:contracts` | 15 与 31 项通过，包含导出 IPC 拒绝替换目标、字节和摘要，以及 P-A11.1 至 P-A11.7。 |
+| `npm run test:e2e -- --output test-results/m2/p13/e2e` | 29 项通过，含 P-A03、P-A04、P-A05、P-A11.1 至 P-A11.3。临时会话用例误判了常驻的禁用恢复按钮，修正后聚焦复跑。报告 SHA-256 `5cc7f0e86d036d0c267e323ef3d3ec31e6e49b88e19ac787aa791513d02a9c5c`。 |
+| `npm run test:e2e -- tests/e2e/m2-session-export.spec.ts --output test-results/m2/p13/fourth/e2e` | 三项 P-A10 本地测试全部通过。报告 `fourth/e2e-report.json` 的 SHA-256 为 `bfa084d55721a8296acbfb39d90f5ce1fd4e780429f97e0930bf0a03316ac301`。 |
+
+- 活动 JSONL 使用同版 Pi 打开，叶子与会话标识匹配，私有旁支和其工具结果没有进入文件。整树备份和原始落盘文件逐字节一致。原生 HTML 含两个分支、导入会话的历史系统提示和 `read` 工具定义。测试解码产物核对实际载荷。脱敏 HTML 只保留活动分支的角色顺序，验证合成敏感标记、工具结果与原路径均未进入。
+- 用例记录四种文件的真实 SHA-256，并逐一匹配保存前预览。保存选择取消、同名文件保留、源文件外部变化和重新预览后另存均实测。启动清理遗留的私有暂存目录。临时会话显式导出后重启索引仍为空，目标文件保留。系统保存对话框在测试中返回合成选择，剪贴板采用拦截写入以保留本机剪贴板。
+- P-A11 的 HTTP 初始和回传观测在 `test-results/m2/p13/pa11/`。原生 HTML 的历史系统字段与实际模型接收的新对话、恢复和重载提示分别核对。第四次聚焦前的测试日志及错误上下文保留。
+- P-A10 的 Radius、Gist 和问题报告按 M3 验收。当前候选 Windows x64、Intel x64 和远程 CI 为「未验证」。Windows 补测时用同版 Pi 重跑导出用例并保存四种工件摘要与模型接收端记录。

@@ -235,7 +235,8 @@ button:not(:disabled) {
   padding: 10px 26px;
   border-bottom: 1px solid #daded6;
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
   align-items: center;
   justify-content: space-between;
 }
@@ -375,6 +376,11 @@ button:not(:disabled) {
 .theme-swatches label { display: inline-flex; align-items: center; gap: 6px; }
 .theme-swatch { display: inline-block; width: 1em; height: 1em; border: 1px solid currentColor; border-radius: 3px; }
 .theme-vars label { overflow-wrap: anywhere; }
+.export-dialog header { justify-content: space-between; align-items: center; }
+.export-dialog header h2 { margin: 0; }
+.export-dialog fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.export-dialog section { margin-block: 12px; overflow-wrap: anywhere; }
+.export-dialog h3 { margin-block: 0 6px; }
 .compatibility-screen {
   flex: 1;
   min-height: 0;

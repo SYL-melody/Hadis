@@ -17,6 +17,7 @@ import { AppearancePane } from "./appearance.js";
 import { ModelControls, ModelSettings } from "./model-settings.js";
 import { PiSettingsPane } from "./pi-settings.js";
 import { PermissionsPane } from "./permissions.js";
+import { SessionExportDialog } from "./session-export.js";
 import { SessionLibrary } from "./session-library.js";
 import { SessionImportDialog, SessionTreePane } from "./session-tree.js";
 import { guiChord } from "./shortcuts.js";
@@ -112,6 +113,7 @@ function App() {
   const [showContext, setShowContext] = useState(false);
   const [showPiSettings, setShowPiSettings] = useState(false);
   const [showPermissions, setShowPermissions] = useState(false);
+  const [exportScope, setExportScope] = useState<string>();
   const [filesPane, setFilesPane] = useState<{ workspaceId: string; path?: string }>();
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [files, setFiles] = useState<Record<string, { id: string; attachment: Attachment }[]>>({});
@@ -258,6 +260,7 @@ function App() {
           generation: session.generation,
         }
       : undefined;
+  const exportKey = scope ? `${scope.workspaceId}/${scope.sessionId}/${scope.generation}` : undefined;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -449,6 +452,9 @@ function App() {
           {scope && <button type="button" disabled={!idle} onClick={() => setShowContext(true)}>
             {zh ? "查看上下文" : "View context"}
           </button>}
+          {exportKey && <button type="button" disabled={!idle || !session?.messages.length} onClick={() => setExportScope(exportKey)}>
+            {zh ? "会话导出" : "Export session"}
+          </button>}
           {scope && (
             <button
               data-testid="reload"
@@ -478,6 +484,10 @@ function App() {
         {showAppearance && appearance && <AppearancePane profile={appearance} zh={zh} close={() => setShowAppearance(false)} receive={receiveSettings} />}
         {workspace && showPermissions && <PermissionsPane key={workspace.id} workspaceId={workspace.id} sessionId={session?.id} zh={zh}
           close={() => setShowPermissions(false)} receive={receiveSettings} />}
+        {scope && exportKey === exportScope && <SessionExportDialog key={exportKey} scope={scope} zh={zh}
+          persisted={Boolean(activeSaved && !session?.temporary)}
+          canCopy={session?.messages.some(({ role, text }) => role === "assistant" && Boolean(text)) ?? false}
+          close={() => setExportScope(undefined)} />}
         <section className="messages" ref={messages} onScroll={(event) => {
           const panel = event.currentTarget;
           setFollowTail(panel.scrollHeight - panel.scrollTop - panel.clientHeight < 48);

@@ -68,6 +68,15 @@ test("a local model endpoint is bound to numeric loopback and an explicit port",
   }
 });
 
+test("P13 renderer export requests cannot substitute a filename, digest or snapshot", () => {
+  const scope = { v: 1, requestId: randomUUID(), workspaceId: randomUUID(), sessionId: randomUUID(), generation: 1 };
+  const save = { ...scope, action: "saveSessionExport", previewId: randomUUID() };
+  assert.ok(desktopRequest.safeParse(save).success);
+  assert.ok(!desktopRequest.safeParse({ ...save, filePath: "/tmp/export.jsonl" }).success);
+  assert.ok(!desktopRequest.safeParse({ ...save, sha256: "a".repeat(64), snapshot: "injected text" }).success);
+  assert.ok(!desktopRequest.safeParse({ ...scope, action: "previewSessionExport", format: "upload" }).success);
+});
+
 test("compatibility terminal IPC accepts a workspace and bounded terminal commands", () => {
   const start = { v: 1, requestId: randomUUID(), workspaceId: randomUUID(), action: "openCompatibilityTerminal" };
   assert.ok(desktopRequest.safeParse(start).success);

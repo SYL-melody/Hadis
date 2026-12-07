@@ -47,6 +47,17 @@ async function handle(input: unknown): Promise<void> {
         break;
       case "importSession": state = await engine.importSession(request); break;
       case "forkSessionAcrossFolders": state = await engine.forkSessionAcrossFolders(request); break;
+      case "stageSessionExport": {
+        const sessionArtifact = await engine.stageSessionExport(request);
+        send({ v: 1, kind: "reply", id: request.id, reply: { ok: true, state: engine.snapshot(), sessionArtifact } });
+        return;
+      }
+      case "checkSessionExport": state = await engine.checkSessionExport(request); break;
+      case "lastAssistantText": {
+        const lastAssistantText = engine.lastAssistantText(request);
+        send({ v: 1, kind: "reply", id: request.id, reply: { ok: true, state: engine.snapshot(), lastAssistantText } });
+        return;
+      }
       case "instructionAccess": state = await engine.setInstructionAccess(request); break;
       case "workspaceAccess": state = await engine.setWorkspaceAccess(request); break;
       case "editDecision": state = engine.decideEdit(request.decision); break;

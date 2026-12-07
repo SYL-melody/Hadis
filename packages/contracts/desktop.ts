@@ -4,6 +4,7 @@ import { appearanceSettings, type AppearanceProfile, piAppearance, type PiAppear
 import { attachment, emptyQueue, type FileChange, type QueueState, type ToolActivity } from "./chat.js";
 import { localModelDraft, localModelProfile, localModelProfiles, localModelProvider, modelChoice, type LocalModelProfile, type SessionModel } from "./local-model.js";
 import type { SavedSession, WorkspaceSession } from "./session-history.js";
+import { type SessionExportArtifact, sessionExportKind, type SessionExportPreview } from "./session-export.js";
 import { type SessionImportPreview, type SessionTree, summaryInstructions, treeEntryId, treeRevision } from "./session-tree.js";
 import { type McpProfileStatus, trustedMcpSetup } from "./mcp.js";
 import { configScope, type PiSettingsView } from "./pi-config.js";
@@ -45,6 +46,10 @@ export const desktopRequest = z.discriminatedUnion("action", [
   z.strictObject({ ...meta, ...session, action: z.literal("nameSession"), name: z.string().trim().max(120) }),
   z.strictObject({ ...meta, action: z.literal("listWorkspaceSessions") }),
   z.strictObject({ ...meta, ...session, action: z.literal("inspectSessionTree"), entryId: treeEntryId.optional() }),
+  z.strictObject({ ...meta, ...session, action: z.literal("previewSessionExport"), format: sessionExportKind }),
+  z.strictObject({ ...meta, ...session, action: z.literal("saveSessionExport"), previewId: z.uuid() }),
+  z.strictObject({ ...meta, ...session, action: z.literal("discardSessionExport"), previewId: z.uuid() }),
+  z.strictObject({ ...meta, ...session, action: z.literal("copyLastReply") }),
   z.strictObject({ ...meta, ...tree, action: z.literal("navigateSessionTree"), entryId: treeEntryId,
     summary: z.strictObject({ instructions: summaryInstructions }).optional() }),
   z.strictObject({ ...meta, ...tree, action: z.literal("labelSessionEntry"), entryId: treeEntryId, label: z.string().trim().max(120) }),
@@ -125,6 +130,9 @@ export const engineRequest = z.discriminatedUnion("kind", [
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("importSession"), ...workspace,
     path: z.string().min(1).max(4096), sourceSha256: treeRevision }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("forkSessionAcrossFolders"), ...tree, target: workspaceGrant, settings: workbenchPreferences.optional() }),
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("stageSessionExport"), ...session, format: sessionExportKind }),
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("checkSessionExport"), ...session, revision: treeRevision }),
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("lastAssistantText"), ...session }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("instructionAccess"), ...session,
     discloseInstructions: z.boolean(), instructionRoots }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("workspaceAccess"), ...workspace,
@@ -213,7 +221,8 @@ export type DesktopReply =
       sessionTree?: SessionTree; sessionImport?: SessionImportPreview; files?: WorkspaceFileList; file?: WorkspaceFile;
       fileChange?: FileChange; workspaceContext?: WorkspaceContext; piSettings?: PiSettingsView; workspacePermissions?: WorkspacePermissionsView;
       auditExported?: boolean; appearance?: AppearanceProfile; piAppearance?: PiAppearanceReview; importedPiTheme?: string;
-      themeExported?: boolean }
+      themeExported?: boolean; sessionExport?: SessionExportPreview; sessionExported?: true;
+      sessionArtifact?: SessionExportArtifact; lastAssistantText?: string }
   | { ok: false; error: string };
 export type EngineMessage =
   | { v: 1; kind: "hello" }
