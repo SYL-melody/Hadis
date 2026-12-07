@@ -3,9 +3,11 @@ import { lstat, realpath, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { type LocalModelProfile, localModelProfiles } from "../../../../packages/contracts/local-model.js";
+import type { PermissionAuditFilter, PermissionAuditRecord, PermissionEvent, WorkspacePermission } from "../../../../packages/contracts/permissions.js";
 import { type RecentWorkspace, type WorkbenchPreferences, workbenchPreferences } from "../../../../packages/contracts/workspace.js";
 import { instructionFilenames } from "../../../../packages/contracts/workspace-files.js";
 import { isWithin } from "../../../../packages/policy/workspace-read.js";
+import type { StoredPermissionRule } from "../../../../packages/policy/workspace-permissions.js";
 
 export async function workspaceDirectory(path: string) {
   const root = await realpath(path);
@@ -46,6 +48,16 @@ export class WorkspaceStore {
         singleton INTEGER PRIMARY KEY CHECK (singleton = 1), payload TEXT NOT NULL
       );
       INSERT OR IGNORE INTO workbench_models VALUES (1, '[]');
+      CREATE TABLE IF NOT EXISTS permission_rules (
+        id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, root TEXT NOT NULL, identity TEXT NOT NULL,
+        kind TEXT NOT NULL CHECK (kind IN ('read', 'instructions')),
+        allow INTEGER NOT NULL CHECK (allow IN (0, 1)), descendants INTEGER NOT NULL CHECK (descendants IN (0, 1)),
+        UNIQUE (workspace_id, kind)
+      );
+      CREATE TABLE IF NOT EXISTS permission_audit (
+        id INTEGER PRIMARY KEY, ts INTEGER NOT NULL, workspace_id TEXT NOT NULL, session_id TEXT, action TEXT NOT NULL, result TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS permission_audit_workspace ON permission_audit (workspace_id, ts DESC, id DESC);
     `);
   }
 
@@ -91,6 +103,41 @@ export class WorkspaceStore {
 
   remove(id: string) {
     this.db.prepare("DELETE FROM workspaces WHERE id = ?").run(id);
+    this.clearPermissionRules(id);
+  }
+
+  permissionRules(): StoredPermissionRule[] {
+    const rows = this.db.prepare(`SELECT r.id, r.workspace_id AS workspaceId, r.root, r.identity, r.kind, r.allow,
+      r.descendants AS includeDescendants FROM permission_rules r JOIN workspaces w
+      ON w.id = r.workspace_id AND w.root = r.root AND w.identity = r.identity`).all() as unknown as (Omit<StoredPermissionRule, "allow" | "includeDescendants"> & {
+      allow: number; includeDescendants: number;
+    })[];
+    return rows.map((rule) => ({ ...rule, allow: rule.allow === 1, includeDescendants: rule.includeDescendants === 1 }));
+  }
+
+  savePermissionRule(workspace: StoredWorkspace, kind: WorkspacePermission, allow: boolean, descendants: boolean) {
+    this.db.prepare(`INSERT INTO permission_rules (id, workspace_id, root, identity, kind, allow, descendants) VALUES (?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(workspace_id, kind) DO UPDATE SET id = excluded.id, root = excluded.root, identity = excluded.identity,
+      allow = excluded.allow, descendants = excluded.descendants`).run(randomUUID(), workspace.id, workspace.root, workspace.identity,
+    kind, Number(allow), Number(descendants));
+  }
+
+  clearPermissionRules(workspaceId: string, kind?: WorkspacePermission) {
+    if (kind) this.db.prepare("DELETE FROM permission_rules WHERE workspace_id = ? AND kind = ?").run(workspaceId, kind);
+    else this.db.prepare("DELETE FROM permission_rules WHERE workspace_id = ?").run(workspaceId);
+  }
+
+  auditPermission(record: PermissionEvent) {
+    const { at, workspaceId, sessionId, action, result } = record;
+    this.db.prepare("INSERT INTO permission_audit (ts, workspace_id, session_id, action, result) VALUES (?, ?, ?, ?, ?)")
+      .run(at, workspaceId, sessionId, action, result);
+  }
+
+  permissionAudit(workspaceId: string, filter: PermissionAuditFilter = {}, limit = 200): PermissionAuditRecord[] {
+    const { sessionId = null, result = null, since = 0 } = filter;
+    return this.db.prepare(`SELECT id, ts AS at, workspace_id AS workspaceId, session_id AS sessionId, action, result FROM permission_audit
+      WHERE workspace_id = ? AND ts >= ? AND (? IS NULL OR session_id = ?) AND (? IS NULL OR result = ?)
+      ORDER BY ts DESC, id DESC LIMIT ?`).all(workspaceId, since, sessionId, sessionId, result, result, limit) as unknown as PermissionAuditRecord[];
   }
 
   preferences(): { revision: string; settings: WorkbenchPreferences } {

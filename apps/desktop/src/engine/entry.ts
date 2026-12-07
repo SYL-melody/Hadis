@@ -11,6 +11,7 @@ const engine = new WorkbenchEngine(
   (state) => send({ v: 1, kind: "state", state }),
   (approval) => send({ v: 1, kind: "editApproval", approval }),
   process.argv[4] || undefined,
+  (event) => send({ v: 1, kind: "permissionAudit", event }),
 );
 
 async function handle(input: unknown): Promise<void> {
@@ -47,6 +48,7 @@ async function handle(input: unknown): Promise<void> {
       case "importSession": state = await engine.importSession(request); break;
       case "forkSessionAcrossFolders": state = await engine.forkSessionAcrossFolders(request); break;
       case "instructionAccess": state = await engine.setInstructionAccess(request); break;
+      case "workspaceAccess": state = await engine.setWorkspaceAccess(request); break;
       case "editDecision": state = engine.decideEdit(request.decision); break;
       case "configureMcp": state = await engine.configureMcp(request.setup); break;
       case "mcpStorageUnavailable": state = await engine.reportMcpStorageUnavailable(request.workspaceId); break;

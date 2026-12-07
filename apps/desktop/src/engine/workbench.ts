@@ -1,12 +1,13 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { ApprovalScope, EditApproval, EditDecision } from "../../../../packages/contracts/approval.js";
-import { sameApprovalScope } from "../../../../packages/contracts/approval.js";
+import { EDIT_APPROVAL_TTL_MS, sameApprovalScope } from "../../../../packages/contracts/approval.js";
 import { type Attachment, emptyQueue, type FileChange } from "../../../../packages/contracts/chat.js";
 import type { DesktopRequest, DesktopState, EngineRequest, WorkspaceGrant } from "../../../../packages/contracts/desktop.js";
 import type { WorkspaceSession } from "../../../../packages/contracts/session-history.js";
 import { initialState } from "../../../../packages/contracts/desktop.js";
 import { type LocalModelProfile, startupModelProfile } from "../../../../packages/contracts/local-model.js";
 import { localMcpEndpoint, type TrustedMcpSetup } from "../../../../packages/contracts/mcp.js";
+import type { PermissionEvent } from "../../../../packages/contracts/permissions.js";
 import type { WorkbenchPreferences } from "../../../../packages/contracts/workspace.js";
 import { ControlledMcpProfile } from "../../../../packages/pi-adapter/controlled-mcp.js";
 import { localModelCatalog, probeLocalModel } from "../../../../packages/pi-adapter/local-model.js";
@@ -47,6 +48,7 @@ export class WorkbenchEngine {
     private readonly publish: (state: DesktopState) => void,
     presentEdit?: (approval: EditApproval) => void,
     private readonly mcpEndpoint?: string,
+    auditPermission?: (event: PermissionEvent) => void,
   ) {
     this.fixtureModel = startupModelProfile(endpoint);
     this.state = {
@@ -58,6 +60,8 @@ export class WorkbenchEngine {
         (() => {
           throw new Error("There is no approval presenter.");
         }),
+      EDIT_APPROVAL_TTL_MS,
+      auditPermission,
     );
   }
 
@@ -298,6 +302,26 @@ export class WorkbenchEngine {
     });
   }
 
+  setWorkspaceAccess(request: Extract<EngineRequest, { kind: "workspaceAccess" }>) {
+    return this.exclusive(async () => {
+      const workspace = this.requireWorkspace(request.workspaceId);
+      const previous = workspace.grant;
+      const settings = this.preferences;
+      workspace.grant = { ...previous, readFiles: request.readFiles, discloseInstructions: request.discloseInstructions };
+      this.preferences = request.settings;
+      try {
+        if (this.session && this.state.session) {
+          await this.replaceSession(workspace, { prepared: this.session.sessionManagerForReload(), temporary: this.state.session.temporary,
+            fileEdits: this.state.session.fileEdits && request.readFiles });
+        } else this.update({ workspace: workspace.grant });
+      } catch (cause) {
+        workspace.grant = previous;
+        this.preferences = settings;
+        throw cause;
+      }
+    });
+  }
+
   importSession(request: Extract<EngineRequest, { kind: "importSession" }>) {
     return this.exclusive(async () => {
       const workspace = this.requireWorkspace(request.workspaceId);
@@ -377,8 +401,8 @@ export class WorkbenchEngine {
   }
 
   private recordChange(change: AppliedFileChange) {
-    const { path, before, after } = change;
-    const view: FileChange = { id: randomUUID(), path, before, after, undone: false };
+    const { operation, path, before, after } = change;
+    const view: FileChange = { id: randomUUID(), operation, path, before, after, undone: false };
     const changes = [...this.state.changes.slice(-31), view];
     for (const previous of this.undo.keys()) {
       if (!changes.some(({ id }) => id === previous)) this.undo.delete(previous);
@@ -514,6 +538,10 @@ export class WorkbenchEngine {
       case "writePiSettings":
       case "reloadPiSettings":
       case "revealPiSettings":
+      case "inspectPermissions":
+      case "changePermission":
+      case "clearPermissionRules":
+      case "exportPermissionAudit":
       case "listWorkspaceSessions":
       case "connectModel":
       case "removeModel":

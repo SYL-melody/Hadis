@@ -145,7 +145,14 @@ button:not(:disabled) {
 .settings-fields { display: grid; gap: 7px; max-height: 45vh; overflow: auto; }
 .settings-fields input { padding: 6px; }
 .settings-field { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-block: 8px; padding: 6px; overflow-wrap: anywhere; }
-.settings-dialog > p code { overflow-wrap: anywhere; }
+.settings-dialog > :where(p) code { overflow-wrap: anywhere; }
+.permission-rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-block: 8px; }
+.permission-rules section { border: 1px solid #d8dcd4; border-radius: 8px; padding: 8px; }
+.permission-rules h3 { margin: 0 0 5px; font-size: 0.95rem; }
+.permission-origin code { display: block; overflow-wrap: anywhere; }
+.audit-events { overflow: auto; max-height: 38vh; }
+.audit-events table { width: 100%; border-collapse: collapse; }
+.audit-events :is(th, td) { text-align: start; padding: 5px; border-bottom: 1px solid #d8dcd4; }
 .model-settings :is(form, label) { display: grid; gap: 4px; }
 .model-settings form { margin: 8px 0 12px; }
 .model-settings label.model-check { display: flex; align-items: center; }

@@ -6,6 +6,7 @@ import type { SavedSession, WorkspaceSession } from "./session-history.js";
 import { type SessionImportPreview, type SessionTree, summaryInstructions, treeEntryId, treeRevision } from "./session-tree.js";
 import { type McpProfileStatus, trustedMcpSetup } from "./mcp.js";
 import { configScope, type PiSettingsView } from "./pi-config.js";
+import { permissionAuditFilter, type PermissionEvent, workspacePermission, type WorkspacePermissionsView } from "./permissions.js";
 import type { CompatibilityTerminal } from "./terminal.js";
 import { importField, modelName, type PiImportPreview, queueMode, thinkingLevels, type WorkspaceLibrary, workbenchPreferences } from "./workspace.js";
 import { directoryIdentity, directoryPath, editPreviewBytes, fileDigest, filePath, instructionRootKind, instructionRoots,
@@ -64,6 +65,11 @@ export const desktopRequest = z.discriminatedUnion("action", [
     revision: fileDigest.nullable(), text: z.string().max(editPreviewBytes) }),
   z.strictObject({ ...meta, action: z.literal("reloadPiSettings"), workspaceId: z.uuid().optional() }),
   z.strictObject({ ...meta, action: z.literal("revealPiSettings"), workspaceId: z.uuid().optional(), scope: configScope }),
+  z.strictObject({ ...meta, ...workspace, action: z.literal("inspectPermissions"), filter: permissionAuditFilter.optional() }),
+  z.strictObject({ ...meta, ...workspace, action: z.literal("changePermission"), permission: workspacePermission,
+    allow: z.boolean(), remember: z.boolean(), includeDescendants: z.boolean() }),
+  z.strictObject({ ...meta, ...workspace, action: z.literal("clearPermissionRules"), permission: workspacePermission.optional() }),
+  z.strictObject({ ...meta, ...workspace, action: z.literal("exportPermissionAudit"), filter: permissionAuditFilter.optional() }),
   z.strictObject({ ...meta, action: z.literal("connectModel"), provider: localModelProvider.optional(), profile: localModelDraft }),
   z.strictObject({ ...meta, action: z.literal("removeModel"), provider: localModelProvider }),
   z.strictObject({ ...meta, ...session, action: z.literal("chooseModel"), model: modelChoice }),
@@ -116,6 +122,8 @@ export const engineRequest = z.discriminatedUnion("kind", [
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("forkSessionAcrossFolders"), ...tree, target: workspaceGrant, settings: workbenchPreferences.optional() }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("instructionAccess"), ...session,
     discloseInstructions: z.boolean(), instructionRoots }),
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("workspaceAccess"), ...workspace,
+    readFiles: z.boolean(), discloseInstructions: z.boolean(), settings: workbenchPreferences }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("editDecision"), decision: editDecision }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("configureMcp"), setup: trustedMcpSetup }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("mcpStorageUnavailable"), ...workspace }),
@@ -198,12 +206,14 @@ export type DesktopReply =
   | { ok: true; state: DesktopState; compatibility?: CompatibilityProbe; library?: WorkspaceLibrary;
       importPreview?: PiImportPreview; workspaceSessions?: WorkspaceSession[];
       sessionTree?: SessionTree; sessionImport?: SessionImportPreview; files?: WorkspaceFileList; file?: WorkspaceFile;
-      fileChange?: FileChange; workspaceContext?: WorkspaceContext; piSettings?: PiSettingsView }
+      fileChange?: FileChange; workspaceContext?: WorkspaceContext; piSettings?: PiSettingsView; workspacePermissions?: WorkspacePermissionsView;
+      auditExported?: boolean }
   | { ok: false; error: string };
 export type EngineMessage =
   | { v: 1; kind: "hello" }
   | { v: 1; kind: "state"; state: DesktopState }
   | { v: 1; kind: "editApproval"; approval: EditApproval }
+  | { v: 1; kind: "permissionAudit"; event: PermissionEvent }
   | { v: 1; kind: "reply"; id: string; reply: DesktopReply };
 
 export interface DesktopBridge {

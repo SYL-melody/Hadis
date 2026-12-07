@@ -127,6 +127,7 @@ export interface FileEditAccess {
 }
 
 export interface AppliedFileChange {
+  operation: "file.edit" | "file.write";
   path: string;
   before: string | null;
   after: string;
@@ -222,7 +223,7 @@ export function prepareWorkspaceEdit(root: string, input: string, operation: "fi
       let result: EditSnapshot;
       try { result = snapshot(root, target); } catch { return; }
       if (!sameNode(installed, result.id) || result.sha256 !== afterSha256) return;
-      access.applied({ path, before: original?.text ?? null, after, undo() {
+      access.applied({ operation, path, before: original?.text ?? null, after, undo() {
         const check = () => {
           try { assertUnchanged(result); }
           catch { throw new Error("Undo conflict: the applied version has changed."); }

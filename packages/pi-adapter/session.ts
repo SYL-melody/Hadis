@@ -57,6 +57,15 @@ export type TurnEvent =
   | { type: "retry"; active: boolean; attempt: number }
   | { type: "settled"; aborted: boolean };
 
+async function requireGrantDirectory(grant: WorkspaceGrant) {
+  const root = await realpath(grant.root);
+  const info = await stat(root, { bigint: true });
+  if (root !== grant.root || !info.isDirectory() || (grant.identity && grant.identity !== `${info.dev}:${info.ino}`)) {
+    throw new Error("The authorized workspace directory changed.");
+  }
+  return root;
+}
+
 export interface PiSession {
   id: string;
   tree: ReturnType<typeof sessionTreeControls>;
@@ -157,9 +166,7 @@ export class PiWorkspace {
   ) {}
 
   static async bind(grant: WorkspaceGrant, dataDir: string, endpoint: string): Promise<PiWorkspace> {
-    const root = await realpath(grant.root);
-    if (!(await stat(root)).isDirectory() || root !== grant.root)
-      throw new Error("Invalid workspace directory.");
+    const root = await requireGrantDirectory(grant);
     await mkdir(dataDir, { recursive: true, mode: 0o700 });
     const canonicalData = await realpath(dataDir);
     const sessionDir = workspaceSessionDirectory(canonicalData, root);
@@ -197,6 +204,7 @@ export class PiWorkspace {
     sessionId?: string; fileEdits?: boolean; mcp?: ControlledMcpProfile; preferences?: WorkbenchPreferences; temporary?: boolean;
     profiles?: LocalModelProfile[]; prepared?: SessionManager;
   } = {}): Promise<PiSession> {
+    await requireGrantDirectory(this.grant);
     const fixture = startupModelProfile(this.endpoint);
     const models = profiles ?? (fixture ? [fixture] : []);
     if (!models.length) throw new Error("Connect a local model in Model settings before opening a session.");

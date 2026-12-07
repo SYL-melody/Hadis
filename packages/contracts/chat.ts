@@ -26,6 +26,7 @@ export interface ToolActivity {
 
 export interface FileChange {
   id: string;
+  operation?: "file.edit" | "file.write";
   path: string;
   before: string | null;
   after: string;

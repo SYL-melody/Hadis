@@ -4,19 +4,19 @@ M2 从已合并 M1 的 `origin/main` 开始，合并 SHA 为 `67041b61978c2efd97
 
 | 记录 | 当前值 |
 |---|---|
-| 当前工作项 | P08 核心路径通过，接续 M2-4 P11 权限与审计 |
-| 分支与候选 | `codex/m2-session-config`，P04 提交 `9d7366e68f3024388383dfcf584c9afea17785f969b4fbe9a0e9ede94201d75e`，P05 提交 `8b6fe289faeba5a36e06330690e0085a6960b443edfd19f19850d73fa073a5ab`，P08 检查点以 `git log -1 -- apps/desktop/src/main/pi-settings.ts` 核对 |
+| 当前工作项 | P11 受控权限通过本地验收，接续 M2-5 P12 |
+| 分支与候选 | `codex/m2-session-config`，P11 检查点以 `git log -1 -- packages/contracts/permissions.ts` 核对。P04 为 `9d7366e`，P05 为 `8b6fe28`，P08 为 `ca92ca3` |
 | 规格 | [M2 退出条件](PRD.md#5-实施顺序与发布条件) · [流程验收](PRD.md#4-跨页面流程验收) · [会话存储](ARCHITECTURE.md#4-存储事务与迁移) |
-| 验证状态 | P04、P05、P08 核心路径在 macOS 15.6 arm64 本地通过。M1 的 macOS 合并证据见 [M1 记录](M1_VALIDATION.md#m1-installation) |
+| 验证状态 | P04、P05、P08 核心路径和 P11 受控权限在 macOS 15.6 arm64 本地通过。M1 的 macOS 合并证据见 [M1 记录](M1_VALIDATION.md#m1-installation) |
 | 待补测 | M1 Windows x64 安装、桌面核心路径、P-A11 和 DPAPI 未验证，双平台正式结项保留待补测 |
-| 下一步 | P11 实施工作区授权规则、撤销与脱敏审计。P08 的网络选项、溢出重试和备份回读另留实测 |
+| 下一步 | P12 实施界面外观、语言和快捷键，分别核对 Hadis GUI 与 Pi TUI 配置，并保留 P08 的扩展实测项 |
 
 | 工作项 | 对应需求与验收 | 状态 |
 |---|---|---|
 | M2-1 P04 会话树 | F33、F34、F36、F37、P-A05、H08／P-A11。区分内存与落盘叶子，纯切换、摘要、复制、导入和恢复 | macOS arm64 本地通过 |
 | M2-2 P05 文件、差异与上下文 | F13–F17、F43、H08、P-A03、P-A11。校验文件权限、审批与撤销，展示实际上下文来源 | macOS arm64 本地通过 |
 | M2-3 P08 设置 | F35、F41、F54、P-A04、P-A05。按作用域编辑和回写，测试外部冲突、迁移与重载 | macOS arm64 核心路径通过，扩展场景待验收 |
-| M2-4 P11 权限与审计 | F42、P-A03、P-A09 受控权限部分。验证作用域、撤销、超时和审计脱敏 | 待办 |
+| M2-4 P11 权限与审计 | F42、P-A03、P-A09 受控权限部分。验证作用域、撤销、超时和审计脱敏 | macOS arm64 受控权限本地通过 |
 | M2-5 P12 外观与快捷键 | P-A07 的语言、主题、快捷键与输入法路径 | 待办 |
 | M2-6 P13 本地导出 | F38、P-A10 本地部分。验证活动分支 JSONL、整树备份、HTML 的范围及预览 | 待办 |
 
@@ -108,3 +108,32 @@ M2 从已合并 M1 的 `origin/main` 开始，合并 SHA 为 `67041b61978c2efd97
 - 回归命令的默认路径曾覆盖本地滚动报告和 M0-4 本地证据副本。P08 回归副本已保存至 `controlled-regressions/`，M0-4 本地副本由 [原 Git 归档](evidence/m0-4/) 恢复，默认 Playwright 报告恢复到 M1 合并前的本地复验归档。后续指定 `HADIS_M03_EVIDENCE_DIR`、`HADIS_M04_EVIDENCE_DIR`、`HADIS_EVIDENCE_DIR` 和 `PLAYWRIGHT_JSON_OUTPUT_FILE`。
 
 当前 P08 的远程 CI、Intel x64 和 Windows x64 均为「未验证」。
+
+<a id="m2-p11"></a>
+
+## M2-4 P11 权限与审计
+
+基线 `ca92ca3`。在工作区权限下复用现有单次审批，增加与目录身份绑定的可撤销规则和脱敏审计。验证最近目录规则、拒绝、超时和撤销后的实际模型工具范围，复跑 H08／P-A11。按各 M2 证据变量分别保存回归工件。
+
+| 验收 | 实现与用例 | 命令和证据位置 |
+|---|---|---|
+| P-A03／F42 | [记住规则与审计存储](../apps/desktop/src/main/workspace-store.ts) · [桌面权限用例](../tests/e2e/m2-permissions.spec.ts) | `npm run test:e2e` 与 `npm run test:unit`，证据在 `test-results/m2/p11/` |
+| P-A09 受控边界 | [单次审批及审计结果](../packages/policy/edit-approvals.ts) · [一次性及超时用例](../tests/unit/controlled-approval.test.ts) · [受控文件合约](../tests/contracts/controlled-edit.test.ts) | `npm run test:unit` 与 `npm run test:contracts` |
+| H08／P-A11 | [模型接收端用例](../tests/e2e/pa11.spec.ts) · [继承与撤销场景](../tests/e2e/m2-permissions.spec.ts) | 复验初始和回传请求及配置和权限变更后的实际工具范围 |
+
+2026-12-08 在 `ca92ca3` 基线上的 P11 工作树用 macOS 15.6 (24G84) arm64、Node 24.23.0、npm 11.21.3、Pi 1.8.0 实测。
+
+| 命令 | 实测结果 |
+|---|---|
+| `npm run lint`、`npm run typecheck`、`npm run check:upstream`、`npm run check:config`、`npm run check:traceability` | 通过 |
+| `npm run test:unit` | 14 项通过，核对超时和取消的脱敏结果 |
+| `npm run test:contracts` | 29 项通过，含七项 P-A11 及 M0-3、M0-4 合约 |
+| `npm run test:e2e -- --output test-results/m2/p11/e2e` | 25 项通过，含 3 项 P11 桌面用例及 P-A11.1 至 P-A11.3 |
+
+日志与报告在 `test-results/m2/p11/`。`PLAYWRIGHT_JSON_OUTPUT_FILE` 指向本阶段 `e2e-report.json`，SHA-256 `b8d6c5706fff0b06c6744ae86f2269992726a56591df8790f2c38702ac85bfb8`。`HADIS_EVIDENCE_DIR`、`HADIS_M03_EVIDENCE_DIR`、`HADIS_M04_EVIDENCE_DIR` 分别指向本阶段 `pa11/`、`m0-3/`、`m0-4/`。
+
+- 在真实临时目录完成文件写入的拒绝和批准。审计分别记录审批和执行。按结果和当前会话筛选后导出 JSON，实测导出只含对应记录，文件路径、内容、聊天及工具调用数据未进入副本。
+- 子工作区实测继承读取授权，最近的显式拒绝在重新打开后仍生效。目录同路径替换后旧规则失效。继承时模型端点收到一次 Hadis 身份、获准指令和匹配调用 ID 的真实 Pi `read`。撤销后实时工具清单为空，模型收到匹配 ID 的拒绝结果，文件内容未回传。继承证据 `pa11/e2e/darwin-arm64/P11.inherited-read.json`，SHA-256 `a3a5eaec73d3b9549b0633f1ccf5f38522a64019000f217f291995ed0422da07`。
+- 单次票据在取消或到期时消费并写脱敏事件，旧票据复用、目标变化和 Codemode 间接调用回归通过。兼容入口记录审批与执行状态，受控 Shell 继续按隔离自检关闭。
+
+Windows x64、Intel x64 与远程 CI 对 P11 当前候选仍为「未验证」。P-A09 的实际第三方扩展和包以及 Pi 原生 `trust.json` 进程覆盖按兼容入口验收，P11 本地证据覆盖 Hadis 的动作级规则和现有受控入口。

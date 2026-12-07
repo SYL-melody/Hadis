@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, realpathSync, statSync } from "node:fs";
 import { mkdir, realpath } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
   app,
@@ -17,9 +17,10 @@ import {
 import { type DesktopReply, type DesktopRequest, desktopRequest, type WorkspaceGrant } from "../../../../packages/contracts/desktop.js";
 import { type LocalModelProfile, localModelEndpoint, localModelProfiles } from "../../../../packages/contracts/local-model.js";
 import { localMcpEndpoint } from "../../../../packages/contracts/mcp.js";
-import { EDIT_APPROVAL_TTL_MS, type EditProposal } from "../../../../packages/contracts/approval.js";
+import { EDIT_APPROVAL_TTL_MS, type ApprovalScope, type EditProposal } from "../../../../packages/contracts/approval.js";
 import type { FileChange } from "../../../../packages/contracts/chat.js";
 import type { ConfigScope, PiSettingsView } from "../../../../packages/contracts/pi-config.js";
+import type { PermissionAuditFilter, PermissionEvent, PermissionResult, WorkspacePermissionsView } from "../../../../packages/contracts/permissions.js";
 import { terminalCommand } from "../../../../packages/contracts/terminal.js";
 import { instructionFilenames } from "../../../../packages/contracts/workspace-files.js";
 import type { WorkbenchPreferences } from "../../../../packages/contracts/workspace.js";
@@ -29,6 +30,7 @@ import { controlledPiPreferences, redactPiSettings, resolvePiSettings } from "..
 import { privateDirectory, writePrivateFile } from "../../../../packages/policy/private-files.js";
 import { type AppliedFileChange, prepareWorkspaceEdit } from "../../../../packages/policy/workspace-edit.js";
 import { listWorkspaceFiles, openWorkspaceFile, resolveWorkspaceEntry } from "../../../../packages/policy/workspace-files.js";
+import { matchingPermissions } from "../../../../packages/policy/workspace-permissions.js";
 import { isWithin } from "../../../../packages/policy/workspace-read.js";
 import { startCompatibilityPty } from "../../../../packages/runner/compatibility-pty.js";
 import { EngineClient } from "./engine-client.js";
@@ -98,6 +100,7 @@ async function runApp() {
   let stream: MessagePortMain | undefined;
   let choosing = false;
   let closing = false;
+  let storeClosed = false;
   let activeTerminal: Awaited<ReturnType<typeof startCompatibilityPty>> | undefined;
   let resources: string[] = [];
   let importPlan: Awaited<ReturnType<typeof previewPiImport>> | undefined;
@@ -107,6 +110,8 @@ async function runApp() {
   const fileUndo = new Map<string, { workspaceId: string; identity: string | undefined; change: AppliedFileChange }>();
   const windowLifetime = new AbortController();
   window.once("closed", () => windowLifetime.abort());
+  let auditSession: string | undefined;
+  const auditedChanges = new Set<string>();
   const zh = app.getLocale().toLowerCase().startsWith("zh");
   const piHost = {
     execPath: process.execPath,
@@ -130,18 +135,48 @@ async function runApp() {
   const engine = new EngineClient(
     dataDir,
     modelEndpoint,
-    (state) => stream?.postMessage(state),
-    confirmEdit,
+    (state) => {
+      if (auditSession !== state.session?.id) { auditSession = state.session?.id; auditedChanges.clear(); }
+      for (const change of state.changes) {
+        if (auditedChanges.has(change.id)) continue;
+        auditedChanges.add(change.id);
+        audit(state.workspace?.id, change.operation ?? "file.edit", "applied", state.session?.id);
+      }
+      stream?.postMessage(state);
+    },
+    (approval, signal) => confirmEdit(approval, signal, approval.scope),
     mcpEndpoint,
+    (event) => recordPermission(event),
   );
 
-  function confirmEdit(approval: EditProposal, signal: AbortSignal) {
+  function recordPermission(event: PermissionEvent) {
+    if (storeClosed) return;
+    try { store.auditPermission(event); }
+    catch { console.error("The permission audit event could not be saved."); }
+  }
+
+  function audit(workspaceId: string | undefined, action: PermissionEvent["action"], result: PermissionResult, sessionId?: string) {
+    if (workspaceId) recordPermission({ at: Date.now(), workspaceId, sessionId: sessionId ?? null, action, result });
+  }
+
+  async function confirmEdit(approval: EditProposal, signal: AbortSignal, scope?: Pick<ApprovalScope, "workspaceId" | "sessionId">) {
+    const workspaceId = scope?.workspaceId ?? engine.state.workspace?.id;
+    const sessionId = scope?.sessionId ?? engine.state.session?.id;
     const detail = [
+      ...(scope ? [scope.sessionId, approval.operation ?? "file.edit"] : []),
+      engine.state.workspace?.root ?? "",
       JSON.stringify(approval.path),
       approval.creates ? (zh ? "新建文件" : "Create a file") : (zh ? "原内容 " : "Before ") + JSON.stringify(approval.before),
       (zh ? "改后内容 " : "After ") + JSON.stringify(approval.after),
     ].join("\n\n");
-    return ask(zh ? "仅批准此文件变更一次？" : "Allow this file change once?", detail, signal);
+    let allow = false;
+    try {
+      allow = await ask(zh ? "仅批准此文件变更一次？" : "Allow this file change once?", detail, signal);
+      return allow && !signal.aborted;
+    } finally {
+      if (!scope) audit(workspaceId, approval.operation ?? "file.edit", signal.aborted
+        ? (signal.reason?.name === "TimeoutError" ? "expired" : "cancelled") : (allow ? "allowed" : "denied"), sessionId);
+    }
   }
 
   function libraryReply(state = engine.state): DesktopReply {
@@ -195,11 +230,12 @@ async function runApp() {
     const found = await inspectWorkspace(root);
     const names: readonly string[] = [...instructionFilenames, ".pi/SYSTEM.md", ".pi/APPEND_SYSTEM.md"];
     const instructions = found.filter((path) => names.includes(path));
-    const discloseInstructions = await ask(
+    const rules = await currentRules(root);
+    const discloseInstructions = rules.find(({ kind }) => kind === "instructions")?.allow ?? await ask(
       zh ? "允许将工作区指令发送给所选模型？" : "Send workspace instructions to the selected model?",
       [root, ...instructions].join("\n"),
     );
-    const readFiles = await ask(
+    const readFiles = rules.find(({ kind }) => kind === "read")?.allow ?? await ask(
       zh ? "允许 Hadis 文件浏览器和 Pi read 工具读取此工作区？" : "Allow the Hadis file browser and Pi read tool to read this workspace?",
       root,
     );
@@ -207,6 +243,16 @@ async function runApp() {
     if (closing || window.isDestroyed() || current.root !== root || current.identity !== identity) {
       throw new Error("The selected directory changed before it could be opened.");
     }
+    if (rules.length) {
+      const checked = await currentRules(root);
+      for (const kind of ["read", "instructions"] as const) {
+        if (rules.find((rule) => rule.kind === kind)?.id !== checked.find((rule) => rule.kind === kind)?.id) {
+          throw new Error("The remembered directory rules changed. Select the workspace again.");
+        }
+      }
+    }
+    audit(id, "workspace.instructions", discloseInstructions ? "allowed" : "denied");
+    audit(id, "workspace.read", readFiles ? "allowed" : "denied");
     return { found, grant: { id, root, identity, discloseInstructions, readFiles } };
   }
 
@@ -241,6 +287,94 @@ async function runApp() {
     return workspace;
   }
 
+  function verifyWorkspaceIdentity(workspace: WorkspaceGrant) {
+    const current = statSync(workspace.root, { bigint: true });
+    if (realpathSync(workspace.root) !== workspace.root || !current.isDirectory() || workspace.identity !== `${current.dev}:${current.ino}`) {
+      throw new Error("The approved workspace directory changed.");
+    }
+  }
+
+  async function currentRules(root: string) {
+    const matching = matchingPermissions(store.permissionRules(), root);
+    const valid = await Promise.all(matching.map(async (rule) => {
+      const folder = await workspaceDirectory(rule.root).catch(() => undefined);
+      return folder?.root === rule.root && folder.identity === rule.identity;
+    }));
+    return matching.filter((_, index) => valid[index]);
+  }
+
+  async function inspectPermissions(workspaceId: string, filter?: PermissionAuditFilter): Promise<WorkspacePermissionsView> {
+    const workspace = await requireCurrentFolder(workspaceId);
+    const rules = (await currentRules(workspace.root)).map(({ identity: _identity, ...rule }) => rule);
+    return { active: { read: workspace.readFiles, instructions: workspace.discloseInstructions }, rules,
+      audit: store.permissionAudit(workspaceId, filter) };
+  }
+
+  async function applyPermission(workspace: WorkspaceGrant, readFiles: boolean, discloseInstructions: boolean) {
+    const { preferences } = await loadSettings({ ...workspace, readFiles, discloseInstructions });
+    const result = await engine.send({ kind: "workspaceAccess", workspaceId: workspace.id, readFiles, discloseInstructions, settings: preferences });
+    if (result.ok) {
+      appliedPreferences = preferences;
+      settingsPending = false;
+    }
+    return result;
+  }
+
+  function changePermission(request: Extract<DesktopRequest, { action: "changePermission" }>): Promise<DesktopReply> {
+    return localChange(async () => {
+      const workspace = await requireCurrentFolder(request.workspaceId);
+      const kind = request.permission;
+      const session = engine.state.session?.id;
+      const destination = request.remember && request.includeDescendants
+        ? (zh ? "此工作区及子目录" : "This workspace and its descendants") : (zh ? "此工作区" : "This workspace");
+      const subject = kind === "read" ? (zh ? "读取工作区文件" : "Read workspace files") : (zh ? "向模型发送获准指令" : "Send approved instructions to the model");
+      const review = request.allow || request.remember;
+      const accepted = !review || await ask(request.allow ? (zh ? "允许工作区权限？" : "Allow workspace access?")
+        : (zh ? "记住拒绝规则？" : "Remember a deny rule?"), [subject, workspace.root, destination].join("\n"), windowLifetime.signal);
+      if (!accepted || windowLifetime.signal.aborted) {
+        audit(workspace.id, `workspace.${kind}`, windowLifetime.signal.aborted ? "cancelled" : "denied", session);
+        return { ok: true, state: engine.state, workspacePermissions: await inspectPermissions(workspace.id) };
+      }
+      await requireCurrentFolder(workspace.id);
+      const result = await applyPermission(workspace, kind === "read" ? request.allow : workspace.readFiles,
+        kind === "instructions" ? request.allow : workspace.discloseInstructions);
+      if (!result.ok) return result;
+      if (request.remember) store.savePermissionRule(store.require(workspace.id), kind, request.allow, request.includeDescendants);
+      else if (!request.allow) store.clearPermissionRules(workspace.id, kind);
+      audit(workspace.id, `workspace.${kind}`, request.allow ? "allowed" : "revoked", session);
+      return { ...result, workspacePermissions: await inspectPermissions(workspace.id) };
+    });
+  }
+
+  function clearPermissions(request: Extract<DesktopRequest, { action: "clearPermissionRules" }>): Promise<DesktopReply> {
+    return localChange(async () => {
+      const workspace = await requireCurrentFolder(request.workspaceId);
+      const result = await applyPermission(workspace, request.permission === "instructions" && workspace.readFiles,
+        request.permission === "read" && workspace.discloseInstructions);
+      if (!result.ok) return result;
+      store.clearPermissionRules(request.workspaceId, request.permission);
+      for (const kind of request.permission ? [request.permission] : ["read", "instructions"] as const) {
+        audit(workspace.id, `workspace.${kind}`, "revoked", result.state.session?.id);
+      }
+      return { ...result, workspacePermissions: await inspectPermissions(workspace.id) };
+    });
+  }
+
+  function exportPermissionAudit(request: Extract<DesktopRequest, { action: "exportPermissionAudit" }>): Promise<DesktopReply> {
+    return localChange(async () => {
+      const { audit: records } = await inspectPermissions(request.workspaceId, request.filter);
+      const selected = await dialog.showSaveDialog(window, { defaultPath: "Hadis-permission-audit.json", filters: [{ name: "JSON", extensions: ["json"] }] });
+      if (selected.canceled || !selected.filePath) return libraryReply();
+      await requireCurrentFolder(request.workspaceId);
+      const path = resolve(selected.filePath);
+      const target = join(await realpath(dirname(path)), basename(path));
+      if (!writePrivateFile(target, Buffer.from(`${JSON.stringify({ version: 1, records }, null, 2)}\n`), "create")) {
+        throw new Error("Choose a new filename for the audit export.");
+      }
+      return { ok: true, state: engine.state, auditExported: true };
+    });
+  }
+
   async function currentSettings(workspaceId: string | undefined): Promise<PiSettingsView> {
     const workspace = workspaceId ? await requireCurrentFolder(workspaceId) : null;
     const { user, project, preferences, resolved } = await loadSettings(workspace);
@@ -267,7 +401,9 @@ async function runApp() {
       };
       await review.apply({ signal, assertCurrent, async approve(_proposal, approvalSignal) {
         const detail = [review.baseline.path, review.before ?? (zh ? "原文件缺失或 JSON 已损坏" : "Missing file or invalid JSON"), review.after].join("\n\n");
-        if (!(await ask(zh ? "保存此层 Pi 设置？" : "Save this Pi settings layer?", detail, approvalSignal))) throw new Error("The settings write was declined.");
+        const allowed = await ask(zh ? "保存此层 Pi 设置？" : "Save this Pi settings layer?", detail, approvalSignal);
+        audit(workspace, "settings.write", approvalSignal.aborted ? "cancelled" : (allowed ? "allowed" : "denied"), engine.state.session?.id);
+        if (!allowed || approvalSignal.aborted) throw new Error("The settings write was declined.");
         await settingsRoot(request.scope, request.workspaceId);
       } }, request.requestId, async (original, revision) => {
         const sealer = systemMcpKeySealer();
@@ -275,6 +411,7 @@ async function runApp() {
         const directory = privateDirectory(join(dataDir, "config-backups"));
         writePrivateFile(join(directory, `${request.scope}-${revision}.bin`), await sealer.seal(original.toString("base64")), "create");
       });
+      audit(workspace, "settings.write", "applied", engine.state.session?.id);
       settingsPending = true;
       await syncPreferences();
       const library = libraryReply();
@@ -344,6 +481,7 @@ async function runApp() {
           receipt = { id, path: change.path, before: change.before, after: change.after, undone: false };
         },
       }, signal);
+      audit(workspace.id, "file.write", "applied", engine.state.session?.id);
       const file = await openWorkspaceFile(workspace.root, request.path);
       return { ok: true, state: engine.state, file, fileChange: receipt };
     });
@@ -395,6 +533,7 @@ async function runApp() {
       await requireCurrentFolder(workspaceId);
       const result = await engine.send({ kind: "instructionAccess", workspaceId, sessionId, generation,
         discloseInstructions: enabled, instructionRoots: roots });
+      if (result.ok) audit(workspaceId, "workspace.instructions", enabled ? "allowed" : "revoked", sessionId);
       return result.ok ? libraryReply(result.state) : result;
     });
   }
@@ -612,6 +751,7 @@ async function runApp() {
           engine.state.session || engine.state.mcpProfile === "configured") {
         throw new Error("MCP approval must apply to the current workspace before opening a session.");
       }
+      verifyWorkspaceIdentity(workspace);
     };
     assertCurrent();
     choosing = true;
@@ -624,8 +764,11 @@ async function runApp() {
             : "Run synthetic OAuth and allow the echo and wait tools in this workspace.",
         ].join("\n\n"),
       );
+      audit(workspaceId, "mcp.connect", allowed ? "allowed" : "denied");
       if (!allowed) return { ok: true, state: engine.state };
-      return await configureMcpFixture(engine, dataDir, workspace, mcpEndpoint, systemMcpKeySealer(), assertCurrent);
+      const result = await configureMcpFixture(engine, dataDir, workspace, mcpEndpoint, systemMcpKeySealer(), assertCurrent);
+      audit(workspaceId, "mcp.connect", result.ok && result.state.mcpProfile === "configured" ? "applied" : "failed");
+      return result;
     } finally {
       choosing = false;
     }
@@ -643,6 +786,7 @@ async function runApp() {
       ) {
         throw new Error("The compatibility workspace is no longer active.");
       }
+      verifyWorkspaceIdentity(workspace);
     };
     choosing = true;
     try {
@@ -659,6 +803,7 @@ async function runApp() {
               : "This invocation runs with your local account permissions. The command is Pi --version.",
           ),
       });
+      audit(workspaceId, "compatibility", result.status === "completed" ? "applied" : "denied", engine.state.session?.id);
       return { ok: true, state: engine.state, compatibility: result };
     } finally {
       choosing = false;
@@ -675,6 +820,7 @@ async function runApp() {
           engine.state.status !== "idle" || activeTerminal) {
         throw new Error("The compatibility workspace is no longer active.");
       }
+      verifyWorkspaceIdentity(workspace);
     };
     assertCurrent();
     choosing = true;
@@ -685,6 +831,8 @@ async function runApp() {
           ? "Pi 以本机账户权限运行，可访问此目录及账户可访问的文件并执行本机命令。此次使用独立的临时 Pi 配置。"
           : "Pi runs with your local account permissions. It can access files available to that account and run local commands. This session uses a separate, temporary Pi profile."}`,
       );
+      const sessionId = engine.state.session?.id;
+      audit(workspaceId, "compatibility", allowed ? "allowed" : "denied", sessionId);
       if (!allowed) return { ok: true, state: engine.state };
       const { port1, port2 } = new MessageChannelMain();
       try {
@@ -694,7 +842,10 @@ async function runApp() {
           dataDir,
           modelEndpoint,
           assertCurrent,
-          publish: (event) => port1.postMessage(event),
+          publish: (event) => {
+            if (event.type === "exit") audit(workspaceId, "compatibility", event.code === 0 ? "applied" : "failed", sessionId);
+            port1.postMessage(event);
+          },
         });
         activeTerminal = terminal;
         void terminal.done.then(() => {
@@ -714,6 +865,7 @@ async function runApp() {
         window.webContents.mainFrame.postMessage("hadis:compatibility-terminal", workspaceId, [port2]);
         return { ok: true, state: engine.state };
       } catch (error) {
+        audit(workspaceId, "compatibility", "failed", sessionId);
         port1.close();
         port2.close();
         await activeTerminal?.close();
@@ -749,6 +901,11 @@ async function runApp() {
       if (request.data.action === "listFiles" || request.data.action === "openFile" || request.data.action === "revealFile") return await fileCommand(request.data);
       if (request.data.action === "saveFile") return await saveFile(request.data);
       if (request.data.action === "undoWorkspaceFile") return await undoWorkspaceFile(request.data);
+      if (request.data.action === "inspectPermissions") return { ok: true, state: engine.state,
+        workspacePermissions: await inspectPermissions(request.data.workspaceId, request.data.filter) };
+      if (request.data.action === "changePermission") return await changePermission(request.data);
+      if (request.data.action === "clearPermissionRules") return await clearPermissions(request.data);
+      if (request.data.action === "exportPermissionAudit") return await exportPermissionAudit(request.data);
       if (request.data.action === "inspectPiSettings") return { ok: true, state: engine.state, piSettings: await currentSettings(request.data.workspaceId) };
       if (request.data.action === "writePiSettings") return await writePiSettings(request.data);
       if (request.data.action === "reloadPiSettings") return await reloadPiSettings(request.data.workspaceId);
@@ -794,6 +951,7 @@ async function runApp() {
     if (closing) return;
     closing = true;
     void Promise.allSettled([engine.close(), activeTerminal?.close()]).finally(() => {
+      storeClosed = true;
       store.close();
       engineClosed = true;
       app.quit();

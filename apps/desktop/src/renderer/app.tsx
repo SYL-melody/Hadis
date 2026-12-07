@@ -14,6 +14,7 @@ import type { WorkspaceSession } from "../../../../packages/contracts/session-hi
 import { ActivityPanel, Queues, stageAttachment } from "./chat-controls.js";
 import { ModelControls, ModelSettings } from "./model-settings.js";
 import { PiSettingsPane } from "./pi-settings.js";
+import { PermissionsPane } from "./permissions.js";
 import { SessionLibrary } from "./session-library.js";
 import { SessionImportDialog, SessionTreePane } from "./session-tree.js";
 import type { SessionImportPreview } from "../../../../packages/contracts/session-tree.js";
@@ -105,6 +106,7 @@ function App() {
   const [showTree, setShowTree] = useState(false);
   const [showContext, setShowContext] = useState(false);
   const [showPiSettings, setShowPiSettings] = useState(false);
+  const [showPermissions, setShowPermissions] = useState(false);
   const [filesPane, setFilesPane] = useState<{ workspaceId: string; path?: string }>();
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [files, setFiles] = useState<Record<string, { id: string; attachment: Attachment }[]>>({});
@@ -297,6 +299,7 @@ function App() {
               <small>{workspace.discloseInstructions ? (zh ? "允许发送指令" : "Instruction disclosure allowed") : (zh ? "已禁止发送指令" : "Instruction disclosure denied")}</small>
               <small>{zh ? "写入需逐次审批" : "Each write requires approval"}</small>
               {(library?.resources.length ?? 0) > 0 && <ul>{library?.resources.map((path) => <li key={path}><code>{path}</code></li>)}</ul>}
+              <button type="button" disabled={!idle} onClick={() => setShowPermissions(true)}>{zh ? "管理权限与审计" : "Manage permissions and audit"}</button>
             </details>
             <button type="button" disabled={!idle} onClick={() => setFilesPane({ workspaceId: workspace.id })}>
               {zh ? "文件" : "Files"}
@@ -439,6 +442,8 @@ function App() {
           } : undefined} />}
         {showPiSettings && <PiSettingsPane key={workspace?.id ?? "user"} workspaceId={workspace?.id} zh={zh}
           close={() => setShowPiSettings(false)} receive={receiveSettings} />}
+        {workspace && showPermissions && <PermissionsPane key={workspace.id} workspaceId={workspace.id} sessionId={session?.id} zh={zh}
+          close={() => setShowPermissions(false)} receive={receiveSettings} />}
         <section className="messages" ref={messages} onScroll={(event) => {
           const panel = event.currentTarget;
           setFollowTail(panel.scrollHeight - panel.scrollTop - panel.clientHeight < 48);
