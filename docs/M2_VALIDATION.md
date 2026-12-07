@@ -4,18 +4,18 @@ M2 从已合并 M1 的 `origin/main` 开始，合并 SHA 为 `67041b61978c2efd97
 
 | 记录 | 当前值 |
 |---|---|
-| 当前工作项 | M2 本地结项复验，原生配置恢复聚焦测试通过，待全量复验 |
-| 分支与候选 | `codex/m2-session-config`，开始时工作树干净，HEAD `d0084faeef5f867379218131c8bed0f180d841852ace7f94962ead0174dfb559`。P04 为 `9d7366e`，P05 为 `8b6fe28`，P08 为 `ca92ca3`，P11 为 `c7d028b`，P12 为 `ff7bab5` |
+| 当前工作项 | M2 六个工作项实施完成，macOS arm64 本地核心验收通过，候选供复核 |
+| 分支与候选 | `codex/m2-session-config`，实际结项复验候选 `c9d9b459327a02240599fc711f14144b98a1d966321e487b0b56a6a9ed732128`。P04 为 `9d7366e`，P05 为 `8b6fe28`，P08 为 `ca92ca3`，P11 为 `c7d028b`，P12 为 `ff7bab5`，P13 为 `d0084fa`。本记录的提交通过 `git log -1 -- docs/M2_VALIDATION.md` 核对 |
 | 规格 | [M2 退出条件](PRD.md#5-实施顺序与发布条件) · [流程验收](PRD.md#4-跨页面流程验收) · [会话存储](ARCHITECTURE.md#4-存储事务与迁移) |
-| 验证状态 | P04、P05、P08 核心路径、P11 受控权限、P12 工作台和 Pi TUI、P13 本地导出在 macOS 15.6 arm64 通过。M1 的 macOS 合并证据见 [M1 记录](M1_VALIDATION.md#m1-installation) |
-| 待补测 | M1 Windows x64 安装、桌面核心路径、P-A11 和 DPAPI 未验证，双平台正式结项保留待补测 |
-| 下一步 | 复查 P-A04 配置升级备份在实际安全存储中的解封和恢复，并以同一候选重跑 M2 适用回归 |
+| 验证状态 | macOS 15.6 arm64 的 P-A03、P-A04、P-A05、P-A10 本地部分、配置迁移恢复及 H08／P-A11 通过。[M2 结项复验](#m2-local-closure) · [M1 双架构合并证据](M1_VALIDATION.md#m1-installation) |
+| 待补测 | M1 Windows x64 安装、桌面核心路径、P-A11 和 DPAPI 为「未验证」，双平台正式结项保留待补测。M2 的 Windows x64、Intel x64 和远程 CI 同样为「未验证」 |
+| 下一步 | 从本地候选和结项证据接续复核，按下文补测剩余平台与扩展场景。后续 M3 工作按 PRD 顺序 |
 
 | 工作项 | 对应需求与验收 | 状态 |
 |---|---|---|
 | M2-1 P04 会话树 | F33、F34、F36、F37、P-A05、H08／P-A11。区分内存与落盘叶子，纯切换、摘要、复制、导入和恢复 | macOS arm64 本地通过 |
 | M2-2 P05 文件、差异与上下文 | F13–F17、F43、H08、P-A03、P-A11。校验文件权限、审批与撤销，展示实际上下文来源 | macOS arm64 本地通过 |
-| M2-3 P08 设置 | F35、F41、F54、P-A04、P-A05。按作用域编辑和回写，测试外部冲突、迁移与重载 | macOS arm64 核心路径通过，扩展场景待验收 |
+| M2-3 P08 设置 | F35、F41、F54、P-A04、P-A05。按作用域编辑和回写，测试外部冲突、迁移与重载 | macOS arm64 核心路径及配置迁移恢复通过，F54 扩展场景待验收 |
 | M2-4 P11 权限与审计 | F42、P-A03、P-A09 受控权限部分。验证作用域、撤销、超时和审计脱敏 | macOS arm64 受控权限本地通过 |
 | M2-5 P12 外观与快捷键 | H03、H05、F46、F47、P-A07 的语言、主题、快捷键与输入法路径 | macOS arm64 工作台及 Pi TUI 本地通过，P-A07 完整跨平台流程待验收 |
 | M2-6 P13 本地导出 | F38、P-A10 本地部分。验证活动分支 JSONL、整树备份、HTML 的范围及预览 | macOS arm64 本地通过 |
@@ -104,7 +104,7 @@ M2 从已合并 M1 的 `origin/main` 开始，合并 SHA 为 `67041b61978c2efd97
 
 - P-A04 实测旧字段迁移预览、逐文件诊断、保留未知字段、配置信息遮蔽、外部修改后拒绝保存和按新修订合并。原生 Pi 用户层 `read` 与项目空列表合并后仍有 `read`，独立关闭策略移除工具后，模型端收到匹配调用 ID 的拒绝结果，文件未创建。重载后实测 Hadis 身份、最新获准指令和真实 Pi `read`，证据 `pa11/e2e/darwin-arm64/P08.settings-reload.json`，SHA-256 `e0e0682d30a10fc1418a35d19b152d0fb454676ce09c86d9161b93c8f02c532f`。
 - P-A05 实测手动压缩在自动压缩关闭时可用，逐模型保留阈值生效。重载后开启自动压缩，接收端实测阈值触发。模型溢出重试、代理与 WebSocket、额外用量与缓存保温实效保留「未验证」。
-- 合约使用注入的备份回调见证损坏原文件的字节保留。原生安全存储回归见 `platform.log`。通过设置界面保存并回读加密配置备份的完整流程保留「未验证」。
+- 合约使用注入的备份回调见证损坏原文件的字节保留。原生安全存储回归见 `platform.log`。设置界面保存后的原生加密备份读取、恢复和重载由 [M2 结项复验](#m2-local-closure) 补测。
 - 回归命令的默认路径曾覆盖本地滚动报告和 M0-4 本地证据副本。P08 回归副本已保存至 `controlled-regressions/`，M0-4 本地副本由 [原 Git 归档](evidence/m0-4/) 恢复，默认 Playwright 报告恢复到 M1 合并前的本地复验归档。后续指定 `HADIS_M03_EVIDENCE_DIR`、`HADIS_M04_EVIDENCE_DIR`、`HADIS_EVIDENCE_DIR` 和 `PLAYWRIGHT_JSON_OUTPUT_FILE`。
 
 当前 P08 的远程 CI、Intel x64 和 Windows x64 均为「未验证」。
@@ -199,3 +199,27 @@ Windows x64、Intel x64 与远程 CI 对 P11 当前候选仍为「未验证」�
 | H08／P-A11 | [七项合约](../tests/contracts/pa11.test.ts) · [三项桌面接收端用例](../tests/e2e/pa11.spec.ts) | `npm run test:contracts`、`npm run test:e2e`，证据在 `test-results/m2/closure/pa11/` |
 
 原生恢复聚焦运行通过，证据见 `test-results/m2/closure/native-retry/`。默认 Playwright Electron 启动器带模拟 Keychain 标志，本用例指定锁定的 Electron 可执行文件并检查模拟标志均未设置。设置界面写回迁移值并生成密文，测试进程只对临时工作区解封并恢复原字节，随后在工作台重载和重启。
+
+2026-12-08 在干净候选 `c9d9b459327a02240599fc711f14144b98a1d966321e487b0b56a6a9ed732128` 上实测，使用 macOS 15.6 (24G84) arm64、Node 24.23.0、npm 11.21.3 和 Pi 1.8.0。命令日志、候选 SHA、工件和证据均在 `test-results/m2/closure/`。四个证据变量 `HADIS_EVIDENCE_DIR`、`HADIS_M03_EVIDENCE_DIR`、`HADIS_M04_EVIDENCE_DIR`、`PLAYWRIGHT_JSON_OUTPUT_FILE` 分别指向此目录下的 `pa11/`、`m0-3/`、`m0-4/`、`e2e-report.json`。
+
+| 命令 | 实测结果 |
+|---|---|
+| `npm run lint`、`npm run typecheck` | 通过 |
+| `npm run check:upstream`、`npm run check:config`、`npm run check:traceability` | 通过，核对 Pi、工具链、五份 schema 和六项需求追踪 |
+| `npm run test:unit` | 15 项通过 |
+| `npm run test:contracts` | 31 项通过，含 P-A11.1 至 P-A11.7 |
+| `npm run test:mcp-platform` | 1 项通过，实测 macOS 原生安全存储及不可用时关闭 |
+| `npm run test:e2e -- --output test-results/m2/closure/e2e` | 31 项通过，零跳过。报告 SHA-256 `96698c6b5efeab75c886353e9a7e0737f9ed0438e818993763741b5a67a56c59` |
+
+| 核心流程 | macOS arm64 实测 |
+|---|---|
+| P-A03 | 审批过期与拒绝、一次性写入、撤销与外部冲突通过 |
+| P-A04 | 两层设置、旧值迁移、未知字段保留、坏 JSON 预览、外部冲突、独立禁用工具通过。Keychain 加密备份在临时项目内恢复后重载和重启通过 |
+| P-A05 | 分支切换、落盘恢复、派生、摘要、压缩和旧 JSONL 副本迁移通过 |
+| P-A10 本地导出 | 活动 JSONL、整树备份、原生及脱敏 HTML、预览失效、临时会话显式导出通过 |
+| P-A11.1／P-A11.2／P-A11.3 | 新建、重启恢复和资源重载均通过。实测接收端初始请求和工具回传请求中的 Hadis 身份及当前两个获准文件标记各出现一次。重载替换旧标记，真实 Pi `read` 返回内容与调用 ID 匹配 |
+
+- Keychain 生成了 147 字节的备份密文。原配置和恢复字节的 SHA-256 均为 `b046c763991265d2cb593b601d2b5208a9322de1126aed8f3f461d7a2e84fee6`。观测见 `e2e/m2-pi-settings-P-A04-saves-c0637--reloads-the-restored-bytes/observations.json`。初跑使用默认测试启动器时产品拒绝模拟安全存储，改用原生启动后测试的文件读取接口亦已修正。初跑日志保存在 `focused/`、`second/` 和 `native/`。
+- 使用 `node --input-type=module` 独立复核四份桌面 HTTP 观测及用例数，其中包含重载前对照。生成的 `receiver-audit.json` 校验和为 `2d5a41f05c5c047dc66adf9b2cce6b2d1a3e315d51943f5906564b64a297ca82`。
+- 远程 CI、Intel x64、Windows x64 对本候选为「未验证」。M1 Windows x64 的安装、桌面核心路径、P-A11 和 DPAPI 继续按 [M1 记录](M1_VALIDATION.md#m1-installation) 补测。M2 目标环境用同候选重跑表中命令和各自安装态检查。
+- P08 扩展网络场景以及 P12 实体输入法、系统读屏和更新流程仍待实测。按工作项保留边界，实际分享、问题报告及扩展注册后的动作按 M3，正式应用更新按 M4。
