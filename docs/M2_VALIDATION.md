@@ -4,8 +4,8 @@ M2 从已合并 M1 的 `origin/main` 开始，合并 SHA 为 `67041b61978c2efd97
 
 | 记录 | 当前值 |
 |---|---|
-| 当前工作项 | M2-6 P13 本地导出验收通过，进入 M2 本地结项复验 |
-| 分支与候选 | `codex/m2-session-config`。P04 为 `9d7366e`，P05 为 `8b6fe28`，P08 为 `ca92ca3`，P11 为 `c7d028b`，P12 为 `ff7bab5`。P13 检查点用 `git log -1 -- packages/pi-adapter/session-export.ts` 核对 |
+| 当前工作项 | M2 本地结项复验，原生配置恢复聚焦测试通过，待全量复验 |
+| 分支与候选 | `codex/m2-session-config`，开始时工作树干净，HEAD `d0084faeef5f867379218131c8bed0f180d841852ace7f94962ead0174dfb559`。P04 为 `9d7366e`，P05 为 `8b6fe28`，P08 为 `ca92ca3`，P11 为 `c7d028b`，P12 为 `ff7bab5` |
 | 规格 | [M2 退出条件](PRD.md#5-实施顺序与发布条件) · [流程验收](PRD.md#4-跨页面流程验收) · [会话存储](ARCHITECTURE.md#4-存储事务与迁移) |
 | 验证状态 | P04、P05、P08 核心路径、P11 受控权限、P12 工作台和 Pi TUI、P13 本地导出在 macOS 15.6 arm64 通过。M1 的 macOS 合并证据见 [M1 记录](M1_VALIDATION.md#m1-installation) |
 | 待补测 | M1 Windows x64 安装、桌面核心路径、P-A11 和 DPAPI 未验证，双平台正式结项保留待补测 |
@@ -186,3 +186,16 @@ Windows x64、Intel x64 与远程 CI 对 P11 当前候选仍为「未验证」�
 - 用例记录四种文件的真实 SHA-256，并逐一匹配保存前预览。保存选择取消、同名文件保留、源文件外部变化和重新预览后另存均实测。启动清理遗留的私有暂存目录。临时会话显式导出后重启索引仍为空，目标文件保留。系统保存对话框在测试中返回合成选择，剪贴板采用拦截写入以保留本机剪贴板。
 - P-A11 的 HTTP 初始和回传观测在 `test-results/m2/p13/pa11/`。原生 HTML 的历史系统字段与实际模型接收的新对话、恢复和重载提示分别核对。第四次聚焦前的测试日志及错误上下文保留。
 - P-A10 的 Radius、Gist 和问题报告按 M3 验收。当前候选 Windows x64、Intel x64 和远程 CI 为「未验证」。Windows 补测时用同版 Pi 重跑导出用例并保存四种工件摘要与模型接收端记录。
+
+<a id="m2-local-closure"></a>
+
+## M2 本地结项复验
+
+以 PRD 的 P-A03 至 P-A05、P-A10 本地范围和配置恢复为准，复验 H08／P-A11 的实际模型接收端。
+
+| 验收 | 实现与用例 | 命令与证据位置 |
+|---|---|---|
+| P-A04 配置升级恢复 | [P08 写回和 Keychain 恢复桌面验证](../tests/e2e/m2-pi-settings.spec.ts) | `npm run test:e2e`，证据在 `test-results/m2/closure/` |
+| H08／P-A11 | [七项合约](../tests/contracts/pa11.test.ts) · [三项桌面接收端用例](../tests/e2e/pa11.spec.ts) | `npm run test:contracts`、`npm run test:e2e`，证据在 `test-results/m2/closure/pa11/` |
+
+原生恢复聚焦运行通过，证据见 `test-results/m2/closure/native-retry/`。默认 Playwright Electron 启动器带模拟 Keychain 标志，本用例指定锁定的 Electron 可执行文件并检查模拟标志均未设置。设置界面写回迁移值并生成密文，测试进程只对临时工作区解封并恢复原字节，随后在工作台重载和重启。

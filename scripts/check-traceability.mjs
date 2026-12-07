@@ -188,6 +188,9 @@ function checkM2() {
   const exports = 'tests/e2e/m2-session-export.spec.ts';
   checkReference(exports);
   assert.ok(progress.includes(`(../${exports})`) && read(exports).includes('test("P-A10 '), 'P13: missing local export trace');
+  checkReference('docs/M2_VALIDATION.md#m2-local-closure');
+  assert.ok(read(settings).includes('unseals the real macOS backup') && progress.includes('| P-A04 配置升级恢复 |'),
+    'M2: missing native configuration recovery trace');
 }
 
 try {

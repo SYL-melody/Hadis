@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
@@ -90,6 +91,71 @@ test("P-A04 keeps project and user tool settings separate, merges a disk conflic
     await evidence(test.info(), { inheritedReadWithEmptyProjectTools: true, externalValuePreserved: true,
       hardDisableToolCall: forbidden.id, restoredReadCall: read.id, sessionId });
   });
+});
+
+test("P-A04 saves a legacy Pi settings layer, unseals the real macOS backup and reloads the restored bytes", async () => {
+  test.skip(process.platform !== "darwin", "This case exercises the actual macOS Keychain backend.");
+  await m1Desktop(async ({ fixture, provider, launch, close }) => {
+    const path = join(fixture.workspace, ".pi", "settings.json");
+    const marker = "P08_SYNTHETIC_BACKUP_CREDENTIAL";
+    const original = Buffer.from(`{\n  "queueMode": "all", "futureSetting": {"apiKey": "${marker}", "keep": true}\n}\n`);
+    await writeFile(path, original);
+    const originalSha256 = createHash("sha256").update(original).digest("hex");
+    const { app, page } = await launch();
+    expect(await app.evaluate(async ({ app, safeStorage }) => ({
+      mock: app.commandLine.hasSwitch("use-mock-keychain") || app.commandLine.hasSwitch("password-store"),
+      available: await safeStorage.isAsyncEncryptionAvailable(),
+    }))).toEqual({ mock: false, available: true });
+    await page.getByRole("button", { name: /^(Pi settings|Pi 设置)$/ }).click();
+    const pane = page.getByTestId("pi-settings");
+    await pane.getByLabel(/Settings layer|设置层/).selectOption("project");
+    await expect(pane).toContainText(/Saving writes the migrated values|保存时会写入迁移后的值/);
+    await pane.getByRole("button", { name: /Edit JSON|编辑 JSON/ }).click();
+    await expect(pane.getByTestId("code-editor")).toBeVisible();
+    await expect(pane.getByTestId("code-editor")).not.toContainText(marker);
+    await pane.getByRole("button", { name: /Save settings|保存设置/ }).click();
+    await expect.poll(async () => {
+      const alert = await pane.getByRole("alert").textContent({ timeout: 50 }).catch(() => "");
+      const current = JSON.parse(await readFile(path, "utf8"));
+      return { alert, steeringMode: current.steeringMode, credentialPreserved: current.futureSetting?.apiKey === marker && current.futureSetting?.keep === true };
+    }, { timeout: 5_000 }).toEqual({ alert: "", steeringMode: "all", credentialPreserved: true });
+    const migrated = JSON.parse(await readFile(path, "utf8"));
+    expect(migrated.queueMode).toBeUndefined();
+    const backup = join(fixture.appData, "m0-2", "config-backups", `project-${originalSha256}.bin`);
+    const sealed = await readFile(backup);
+    expect(sealed.length).toBeGreaterThan(0);
+    expect(sealed.includes(original) || sealed.includes(original.toString("base64"))).toBe(false);
+
+    const result = await app.evaluate(async ({ app, safeStorage }, options) => {
+      const { readFile, writeFile } = process.getBuiltinModule("node:fs/promises");
+      const { createHash } = process.getBuiltinModule("node:crypto");
+      const available = !app.commandLine.hasSwitch("use-mock-keychain") && !app.commandLine.hasSwitch("password-store") &&
+        await safeStorage.isAsyncEncryptionAvailable();
+      if (!available) throw new Error("This recovery check needs the native Keychain.");
+      const decoded = await safeStorage.decryptStringAsync(await readFile(options.backup));
+      const recovered = Buffer.from(decoded.result, "base64");
+      const sha256 = createHash("sha256").update(recovered).digest("hex");
+      if (sha256 !== options.originalSha256) throw new Error("The recovered bytes did not match the selected fixture.");
+      await writeFile(options.path, recovered);
+      return { available, sha256 };
+    }, { backup, path, originalSha256 });
+    expect(result).toEqual({ available: true, sha256: originalSha256 });
+    expect(await readFile(path)).toEqual(original);
+    await pane.getByRole("button", { name: /Reload settings|重新加载/ }).click();
+    await expect(pane).toContainText(/Saving writes the migrated values|保存时会写入迁移后的值/);
+    await expect(pane).not.toContainText(marker);
+    await close();
+    const { page: reopened } = await launch();
+    await reopened.getByRole("button", { name: /^(Pi settings|Pi 设置)$/ }).click();
+    const reopenedPane = reopened.getByTestId("pi-settings");
+    await reopenedPane.getByLabel(/Settings layer|设置层/).selectOption("project");
+    await expect(reopenedPane).toContainText(/Saving writes the migrated values|保存时会写入迁移后的值/);
+    expect(await readFile(path)).toEqual(original);
+    expect(provider.requests).toHaveLength(0);
+    await evidence(test.info(), { nativeKeychain: result.available, originalSha256, restoredSha256: result.sha256,
+      backupSha256: createHash("sha256").update(sealed).digest("hex"), backupBytes: sealed.length,
+      credentialMasked: true, restoredLegacyLayerReloaded: true, reopenedLegacyLayer: true });
+  }, { nativeKeychain: true });
 });
 
 test("P-A05 Pi uses the per-model compaction budget and applies the automatic threshold after reload", async () => {

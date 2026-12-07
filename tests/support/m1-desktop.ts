@@ -1,4 +1,5 @@
 import { mkdir, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
 import { dirname } from "node:path";
 import { _electron as electron, type ElectronApplication, expect, type Page, type TestInfo } from "@playwright/test";
 import { startFakeProvider, type FakeProvider } from "./fake-provider.js";
@@ -9,7 +10,7 @@ export async function m1Desktop(run: (context: {
   provider: FakeProvider;
   launch: (withEndpoint?: boolean) => Promise<{ app: ElectronApplication; page: Page }>;
   close: () => Promise<void>;
-}) => Promise<void>) {
+}) => Promise<void>, options: { nativeKeychain?: boolean } = {}) {
   const fixture = await createFixture();
   const provider = await startFakeProvider();
   let app: ElectronApplication | undefined;
@@ -20,7 +21,9 @@ export async function m1Desktop(run: (context: {
   }
   try {
     await run({ fixture, provider, close, async launch(withEndpoint = true) {
-      app = await electron.launch({ args: ["."], env: { ...process.env,
+      // The default Playwright Electron loader injects mock keychain flags.
+      const executablePath: string | undefined = options.nativeKeychain ? createRequire(import.meta.url)("electron") : undefined;
+      app = await electron.launch({ executablePath, args: ["."], env: { ...process.env,
         HADIS_DATA_DIR: fixture.appData, HADIS_MODEL_URL: withEndpoint ? provider.endpoint : "", HADIS_MCP_URL: "",
       } });
       await app.evaluate(({ dialog }, workspace) => {
