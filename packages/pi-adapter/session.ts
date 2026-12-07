@@ -10,14 +10,15 @@ import {
 } from "@earendil-works/pi-coding-agent";
 import type { Attachment, QueueState, ToolActivity } from "../contracts/chat.js";
 import type { ChatMessage, WorkspaceGrant } from "../contracts/desktop.js";
+import { type LocalModelProfile, type ModelChoice, type SessionModel, startupModelProfile } from "../contracts/local-model.js";
 import type { WorkbenchPreferences } from "../contracts/workspace.js";
 import type { FileEditAccess } from "../policy/workspace-edit.js";
 import { checkShellIsolation, unmediatedTools } from "../runner/controlled-shell.js";
 import { controlledEdit } from "./controlled-edit.js";
 import { controlledWrite } from "./controlled-write.js";
 import { type ControlledMcpProfile, mcpFixtureTools } from "./controlled-mcp.js";
-import { createLocalModel } from "./local-model.js";
-import { listOwnedSessions, readOwnedSession, resolveSessionLocator, workspaceSessionDirectory } from "./session-history.js";
+import { localModelCatalog } from "./local-model.js";
+import { listOwnedSessions, readOwnedSession, resolveSessionLocator, sessionModelReference, workspaceSessionDirectory } from "./session-history.js";
 import { authorizedRead, workspaceResourceLoader } from "./workspace-resources.js";
 
 export { workspaceSessionDirectory } from "./session-history.js";
@@ -59,6 +60,12 @@ export interface PiSession {
   toolHistory(): ToolActivity[];
   checkAttachments(attachments: Attachment[]): void;
   nameSession(name: string): void;
+  activeModel(): SessionModel | null;
+  modelDetails(): { modelNotice: string | null; modelDiagnostics: string[] };
+  syncModels(profiles: LocalModelProfile[], preferences: WorkbenchPreferences): Promise<void>;
+  chooseModel(choice: ModelChoice): Promise<void>;
+  cycleModel(): Promise<void>;
+  setThinking(level: SessionModel["thinking"]): void;
   queue(): QueueState;
   enqueue(intent: "steering" | "followUp", text: string): Promise<void>;
   clearQueue(): { steering: string[]; followUp: string[] };
@@ -171,11 +178,13 @@ export class PiWorkspace {
     return SessionManager.open(item.path, this.sessionDir, this.grant.root);
   }
 
-  async open({ sessionId, fileEdits = false, mcp, preferences = {}, temporary = false }: {
+  async open({ sessionId, fileEdits = false, mcp, preferences = {}, temporary = false, profiles }: {
     sessionId?: string; fileEdits?: boolean; mcp?: ControlledMcpProfile; preferences?: WorkbenchPreferences; temporary?: boolean;
+    profiles?: LocalModelProfile[];
   } = {}): Promise<PiSession> {
-    if (!this.endpoint)
-      throw new Error("Set HADIS_MODEL_URL to a local test model endpoint and restart Hadis.");
+    const fixture = startupModelProfile(this.endpoint);
+    const models = profiles ?? (fixture ? [fixture] : []);
+    if (!models.length) throw new Error("Connect a local model in Model settings before opening a session.");
     if (fileEdits && !this.grant.readFiles)
       throw new Error("Authorize workspace reads before proposing file edits.");
     const isolation = await checkShellIsolation();
@@ -189,20 +198,40 @@ export class PiWorkspace {
         steeringMode: preferences.steeringMode,
         followUpMode: preferences.followUpMode,
         images: preferences.images,
+        defaultProvider: preferences.defaultProvider,
+        defaultModel: preferences.defaultModel,
+        defaultThinkingLevel: preferences.defaultThinkingLevel ?? "medium",
+        modelThinkingLevels: preferences.modelThinkingLevels,
       },
       { projectTrusted: false },
     );
     const resources = await workspaceResourceLoader(this.grant, this.agentDir, settingsManager, fileEdits, mcp);
-    const { runtime, model } = await createLocalModel(this.endpoint);
+    const catalog = await localModelCatalog(models);
+    let scope = await catalog.scope(preferences.enabledModels ?? []);
+    function preferred(prefs: WorkbenchPreferences) {
+      const configured = prefs.defaultProvider && prefs.defaultModel &&
+        catalog.find({ provider: prefs.defaultProvider, modelId: prefs.defaultModel });
+      return configured || scope.models[0]?.model;
+    }
+    const storedModel = sessionId ? sessionModelReference(sessionManager.buildSessionContext()) : null;
+    const restorable = storedModel && catalog.find(storedModel);
+    let modelNotice = storedModel && !restorable ? `Could not restore model ${storedModel.provider}/${storedModel.modelId}. Using the selected local fallback.` : null;
+    const initial = preferred(preferences);
+    const scopedLevel = scope.models.find(({ model }) => model.provider === initial?.provider && model.id === initial.id)?.thinkingLevel;
+    const initialThinking = !sessionId && initial
+      ? preferences.modelThinkingLevels?.[`${initial.provider}/${initial.id}`] ?? scopedLevel
+      : undefined;
+    let currentPreferences = preferences;
     const read = this.grant.readFiles;
     let turnAccess: FileEditAccess | undefined;
     const { session } = await createAgentSession({
       cwd: this.grant.root,
       agentDir: this.agentDir,
       resourceLoader: resources.loader,
-      modelRuntime: runtime,
-      model,
-      thinkingLevel: preferences.defaultThinkingLevel ?? "off",
+      modelRuntime: catalog.runtime,
+      model: restorable ? undefined : initial,
+      thinkingLevel: initialThinking,
+      scopedModels: scope.models,
       tools: [...(read ? ["read"] : []), ...(fileEdits ? ["edit", "write", "codemode"] : []), ...(mcp ? mcpFixtureTools : [])],
       customTools: [
         ...(read ? [authorizedRead(this.grant)] : []),
@@ -234,7 +263,7 @@ export class PiWorkspace {
     const ids = new WeakMap<PiMessage, string>();
     function checkAttachments(attachments: Attachment[]) {
       if (attachments.some((attachment) => attachment.kind === "image") &&
-          (preferences.images?.blockImages || !session.model?.input.includes("image"))) {
+          (currentPreferences.images?.blockImages || !session.model?.input.includes("image"))) {
         throw new Error("The selected model or settings do not allow image attachments.");
       }
     }
@@ -246,6 +275,47 @@ export class PiWorkspace {
         : []),
       checkAttachments,
       nameSession: (name) => session.setSessionName(name),
+      activeModel() {
+        const model = session.model;
+        if (!model || !catalog.find({ provider: model.provider, modelId: model.id })) return null;
+        return { provider: model.provider, modelId: model.id, thinking: session.thinkingLevel,
+          availableThinking: session.getAvailableThinkingLevels() };
+      },
+      modelDetails: () => ({ modelNotice, modelDiagnostics: scope.diagnostics }),
+      async syncModels(profiles, next) {
+        currentPreferences = next;
+        const changed = catalog.sync(profiles);
+        scope = await catalog.scope(next.enabledModels ?? []);
+        session.setScopedModels(scope.models);
+        settingsManager.setDefaultThinkingLevel(next.defaultThinkingLevel ?? "medium");
+        settingsManager.setBlockImages(next.images?.blockImages ?? false);
+        settingsManager.setImageAutoResize(next.images?.autoResize ?? true);
+        for (const profile of profiles) {
+          const level = next.modelThinkingLevels?.[`${profile.provider}/${profile.modelId}`];
+          if (level) settingsManager.setModelThinkingLevel(profile.provider, profile.modelId, level);
+          else settingsManager.removeModelThinkingLevel(profile.provider, profile.modelId);
+        }
+        const active = session.model;
+        const updated = active && catalog.find({ provider: active.provider, modelId: active.id });
+        if (!updated) {
+          const fallback = preferred(next);
+          if (fallback) await session.setModel(fallback);
+          modelNotice = active ? `Model ${active.provider}/${active.id} is unavailable.` : null;
+        } else if (changed.has(updated.provider)) {
+          await session.setModel(updated);
+        }
+      },
+      async chooseModel(choice) {
+        const model = catalog.find(choice);
+        if (!model) throw new Error("This model is no longer configured.");
+        await session.setModel(model);
+        modelNotice = null;
+      },
+      async cycleModel() {
+        if (scope.models.length) await session.cycleModel();
+        modelNotice = null;
+      },
+      setThinking: (level) => session.setThinkingLevel(level),
       queue: () => ({ steering: [...session.getSteeringMessages()], followUp: [...session.getFollowUpMessages()],
         steeringMode: settingsManager.getSteeringMode(), followUpMode: settingsManager.getFollowUpMode() }),
       async enqueue(intent, text) {

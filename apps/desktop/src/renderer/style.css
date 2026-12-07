@@ -105,6 +105,19 @@ button:not(:disabled) {
 .session-metadata { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 5px; margin: 0; font-size: 11px; }
 .session-metadata dd { margin: 0; overflow-wrap: anywhere; }
 .session-library :where(details form) input { margin: 4px 0; }
+.model-settings :is(form, label) { display: grid; gap: 4px; }
+.model-settings form { margin: 8px 0 12px; }
+.model-settings label.model-check { display: flex; align-items: center; }
+.model-settings :is(input, textarea) { min-width: 0; padding: 5px; border: 1px solid #bfc7be; border-radius: 7px; }
+.model-settings p.verified { color: #326957; font-size: 11px; }
+.model-controls { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; font-size: 12px; }
+.model-controls label { display: flex; align-items: center; gap: 5px; }
+.model-controls select { max-width: min(240px, 40vw); padding: 3px 6px; }
+.model-controls details { max-width: 100%; }
+.model-controls details[open] { flex-basis: 100%; }
+.model-controls :where(details) button { margin-inline-end: 4px; }
+.model-controls :where(details) p { margin: 2px 0; overflow-wrap: anywhere; }
+.model-notice { color: #426455; margin: 0 26px; font-size: 13px; }
 .workspace-pane details {
   margin: 7px 0;
   font-size: 13px;

@@ -5,9 +5,11 @@ import { type Attachment, emptyQueue, type FileChange } from "../../../../packag
 import type { DesktopRequest, DesktopState, EngineRequest, WorkspaceGrant } from "../../../../packages/contracts/desktop.js";
 import type { WorkspaceSession } from "../../../../packages/contracts/session-history.js";
 import { initialState } from "../../../../packages/contracts/desktop.js";
+import { type LocalModelProfile, startupModelProfile } from "../../../../packages/contracts/local-model.js";
 import { localMcpEndpoint, type TrustedMcpSetup } from "../../../../packages/contracts/mcp.js";
 import type { WorkbenchPreferences } from "../../../../packages/contracts/workspace.js";
 import { ControlledMcpProfile } from "../../../../packages/pi-adapter/controlled-mcp.js";
+import { localModelCatalog, probeLocalModel } from "../../../../packages/pi-adapter/local-model.js";
 import { PiWorkspace, type PiSession } from "../../../../packages/pi-adapter/session.js";
 import { listOwnedSessions, workspaceSessionDirectory } from "../../../../packages/pi-adapter/session-history.js";
 import { EditApprovals } from "../../../../packages/policy/edit-approvals.js";
@@ -27,6 +29,7 @@ export class WorkbenchEngine {
   private closed = false;
   private needsReload = false;
   private preferences: WorkbenchPreferences = {};
+  private readonly fixtureModel?: LocalModelProfile;
   private readonly queueOperations = new Set<Promise<void>>();
   private readonly undo = new Map<string, AppliedFileChange>();
   private readonly approvals: EditApprovals;
@@ -39,7 +42,11 @@ export class WorkbenchEngine {
     presentEdit?: (approval: EditApproval) => void,
     private readonly mcpEndpoint?: string,
   ) {
-    this.state = initialState(Boolean(endpoint), Boolean(mcpEndpoint));
+    this.fixtureModel = startupModelProfile(endpoint);
+    this.state = {
+      ...initialState(Boolean(this.fixtureModel), Boolean(mcpEndpoint)),
+      modelProfiles: this.fixtureModel ? [this.fixtureModel] : [],
+    };
     this.approvals = new EditApprovals(
       presentEdit ??
         (() => {
@@ -81,7 +88,7 @@ export class WorkbenchEngine {
       await this.detachWorkspace();
       this.workspace = next;
       this.update({ workspace: grant, savedSessions, session: null, lastRun: null, error: null, mcpProfile: "disabled",
-        queue: emptyQueue, returnedDraft: null, tools: [], changes: [], retryCount: 0 });
+        queue: emptyQueue, returnedDraft: null, tools: [], changes: [], retryCount: 0, activeModel: null, modelNotice: null });
     });
   }
 
@@ -100,12 +107,44 @@ export class WorkbenchEngine {
       await this.detachWorkspace();
       this.workspace = undefined;
       this.update({ workspace: null, savedSessions: [], session: null, lastRun: null, error: null, mcpProfile: "disabled",
-        queue: emptyQueue, returnedDraft: null, tools: [], changes: [], retryCount: 0 });
+        queue: emptyQueue, returnedDraft: null, tools: [], changes: [], retryCount: 0, activeModel: null, modelNotice: null });
     });
   }
 
   setPreferences(settings: WorkbenchPreferences): Promise<DesktopState> {
-    return this.exclusive(async () => { this.preferences = settings; });
+    return this.exclusive(async () => {
+      await this.session?.syncModels(this.state.modelProfiles, settings);
+      this.preferences = settings;
+      if (this.session) this.showModel(this.session);
+    });
+  }
+
+  setModels(profiles: LocalModelProfile[]): Promise<DesktopState> {
+    return this.exclusive(async () => {
+      if (profiles.some(({ verifiedAt, provider }) => verifiedAt === null || provider === this.fixtureModel?.provider))
+        throw new Error("Only verified local profiles can be saved.");
+      const next = this.fixtureModel ? [...profiles, this.fixtureModel] : profiles;
+      await this.session?.syncModels(next, this.preferences);
+      this.update({ modelProfiles: next, modelConfigured: Boolean(next.length) });
+      if (this.session) this.showModel(this.session);
+    });
+  }
+
+  probeModel(profile: LocalModelProfile): Promise<DesktopState> {
+    return this.exclusive(async () => { await probeLocalModel(profile); });
+  }
+
+  validateModelScope(patterns: string[]): Promise<DesktopState> {
+    return this.exclusive(async () => {
+      const catalog = await localModelCatalog(this.state.modelProfiles);
+      const scope = await catalog.scope(patterns);
+      if (!scope.hasMatches) throw new Error(scope.diagnostics[0] ?? "The model scope did not match a local model.");
+      this.update({ modelDiagnostics: scope.diagnostics });
+    });
+  }
+
+  private showModel(session: PiSession) {
+    this.update({ activeModel: session.activeModel(), ...session.modelDetails() });
   }
 
   async listWorkspaceSessions(workspaces: Extract<EngineRequest, { kind: "listWorkspaceSessions" }>["workspaces"]): Promise<WorkspaceSession[]> {
@@ -173,7 +212,8 @@ export class WorkbenchEngine {
   }
 
   private async replaceSession(workspace: PiWorkspace, id?: string, fileEdits = false, temporary = false): Promise<void> {
-    const next = await workspace.open({ sessionId: id, fileEdits, mcp: this.mcp, preferences: this.preferences, temporary });
+    const next = await workspace.open({ sessionId: id, fileEdits, mcp: this.mcp, preferences: this.preferences,
+      temporary, profiles: this.state.modelProfiles });
     try {
       await this.session?.dispose();
     } catch (error) {
@@ -196,6 +236,8 @@ export class WorkbenchEngine {
       activity: null,
       lastRun: null,
       error: null,
+      activeModel: next.activeModel(),
+      ...next.modelDetails(),
     });
   }
 
@@ -240,6 +282,7 @@ export class WorkbenchEngine {
     this.requireIdle();
     const session = this.requireSession(request);
     if (this.needsReload) throw new Error("Reload the workspace resources before sending another message.");
+    if (!session.activeModel()) throw new Error("Connect and select a local model before sending a message.");
     session.checkAttachments(request.attachments ?? []);
     const run = {
       id: randomUUID(),
@@ -343,6 +386,11 @@ export class WorkbenchEngine {
       case "previewPiImport":
       case "commitPiImport":
       case "listWorkspaceSessions":
+      case "connectModel":
+      case "removeModel":
+      case "saveModelDefault":
+      case "saveModelThinking":
+      case "saveModelScope":
       case "compatibilityProbe":
       case "openCompatibilityTerminal":
       case "configureMcp":
@@ -368,6 +416,16 @@ export class WorkbenchEngine {
           }
           session.nameSession(request.name);
           this.update({ savedSessions: await workspace.savedSessions() });
+        });
+      case "chooseModel":
+      case "cycleModel":
+      case "setThinking":
+        return this.exclusive(async () => {
+          const session = this.requireSession(request);
+          if (request.action === "chooseModel") await session.chooseModel(request.model);
+          if (request.action === "cycleModel") await session.cycleModel();
+          if (request.action === "setThinking") session.setThinking(request.thinking);
+          this.showModel(session);
         });
       case "reloadResources":
         return this.exclusive(async () => {

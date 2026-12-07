@@ -14,9 +14,13 @@ export const preferenceFields = {
   images: z.strictObject({ autoResize: z.boolean().optional(), blockImages: z.boolean().optional() }),
 };
 
-export const workbenchPreferences = z.strictObject(preferenceFields).partial();
+const importablePreferences = z.strictObject(preferenceFields);
+export const workbenchPreferences = importablePreferences.extend({
+  modelThinkingLevels: z.record(z.string().min(1).max(256), z.enum(thinkingLevels)).optional(),
+}).partial();
 export type WorkbenchPreferences = z.infer<typeof workbenchPreferences>;
-export const importField = workbenchPreferences.keyof();
+export const importField = importablePreferences.keyof();
+export type ImportField = z.infer<typeof importField>;
 
 export interface RecentWorkspace {
   id: string;
@@ -32,6 +36,6 @@ export interface WorkspaceLibrary {
 export interface PiImportPreview {
   id: string;
   files: { name: string; status: "previewed" | "manual" | "invalid" }[];
-  fields: { key: keyof WorkbenchPreferences; existing: string | null; incoming: string }[];
+  fields: { key: ImportField; existing: string | null; incoming: string }[];
   excluded: number;
 }

@@ -28,6 +28,9 @@ async function handle(input: unknown): Promise<void> {
       case "bindWorkspace": state = await engine.bindWorkspace(request.grant); break;
       case "unbindWorkspace": state = await engine.unbindWorkspace(request.workspaceId); break;
       case "preferences": state = await engine.setPreferences(request.settings); break;
+      case "models": state = await engine.setModels(request.profiles); break;
+      case "probeModel": state = await engine.probeModel(request.profile); break;
+      case "validateModelScope": state = await engine.validateModelScope(request.patterns); break;
       case "command": state = await engine.command(request.command); break;
       case "editDecision": state = engine.decideEdit(request.decision); break;
       case "configureMcp": state = await engine.configureMcp(request.setup); break;

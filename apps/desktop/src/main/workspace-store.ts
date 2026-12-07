@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { lstat, realpath, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { type LocalModelProfile, localModelProfiles } from "../../../../packages/contracts/local-model.js";
 import { type RecentWorkspace, type WorkbenchPreferences, workbenchPreferences } from "../../../../packages/contracts/workspace.js";
 import { isWithin } from "../../../../packages/policy/workspace-read.js";
 
@@ -40,6 +41,10 @@ export class WorkspaceStore {
         singleton INTEGER PRIMARY KEY CHECK (singleton = 1), payload TEXT NOT NULL
       );
       INSERT OR IGNORE INTO workbench_preferences VALUES (1, '{}');
+      CREATE TABLE IF NOT EXISTS workbench_models (
+        singleton INTEGER PRIMARY KEY CHECK (singleton = 1), payload TEXT NOT NULL
+      );
+      INSERT OR IGNORE INTO workbench_models VALUES (1, '[]');
     `);
   }
 
@@ -96,6 +101,17 @@ export class WorkspaceStore {
     const payload = JSON.stringify(workbenchPreferences.parse(next));
     const result = this.db.prepare("UPDATE workbench_preferences SET payload = ? WHERE singleton = 1 AND payload = ?").run(payload, revision);
     if (result.changes !== 1) throw new Error("Settings changed since the preview. Preview the import again.");
+  }
+
+  models() {
+    const { payload } = this.db.prepare("SELECT payload FROM workbench_models WHERE singleton = 1").get() as { payload: string };
+    return { revision: payload, profiles: localModelProfiles.parse(JSON.parse(payload)) };
+  }
+
+  saveModels(revision: string, next: LocalModelProfile[]) {
+    const payload = JSON.stringify(localModelProfiles.parse(next));
+    const result = this.db.prepare("UPDATE workbench_models SET payload = ? WHERE singleton = 1 AND payload = ?").run(payload, revision);
+    if (result.changes !== 1) throw new Error("Model profiles changed during validation. Test the new revision before saving.");
   }
 
   close() { this.db.close(); }

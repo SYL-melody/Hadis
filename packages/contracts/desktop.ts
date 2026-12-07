@@ -1,10 +1,11 @@
 import { z } from "zod";
 import { type EditApproval, editDecision } from "./approval.js";
 import { attachment, emptyQueue, type FileChange, type QueueState, type ToolActivity } from "./chat.js";
+import { localModelDraft, localModelProfile, localModelProfiles, localModelProvider, modelChoice, type LocalModelProfile, type SessionModel } from "./local-model.js";
 import type { SavedSession, WorkspaceSession } from "./session-history.js";
 import { type McpProfileStatus, trustedMcpSetup } from "./mcp.js";
 import type { CompatibilityTerminal } from "./terminal.js";
-import { importField, type PiImportPreview, queueMode, type WorkspaceLibrary, workbenchPreferences } from "./workspace.js";
+import { importField, modelName, type PiImportPreview, queueMode, thinkingLevels, type WorkspaceLibrary, workbenchPreferences } from "./workspace.js";
 
 const meta = { v: z.literal(1), requestId: z.uuid() };
 const workspace = { workspaceId: z.uuid() };
@@ -32,6 +33,14 @@ export const desktopRequest = z.discriminatedUnion("action", [
   z.strictObject({ ...meta, ...workspace, action: z.literal("restoreSessionAt"), locator: z.string().trim().min(1).max(4096) }),
   z.strictObject({ ...meta, ...session, action: z.literal("nameSession"), name: z.string().trim().max(120) }),
   z.strictObject({ ...meta, action: z.literal("listWorkspaceSessions") }),
+  z.strictObject({ ...meta, action: z.literal("connectModel"), provider: localModelProvider.optional(), profile: localModelDraft }),
+  z.strictObject({ ...meta, action: z.literal("removeModel"), provider: localModelProvider }),
+  z.strictObject({ ...meta, ...session, action: z.literal("chooseModel"), model: modelChoice }),
+  z.strictObject({ ...meta, ...session, action: z.literal("cycleModel") }),
+  z.strictObject({ ...meta, ...session, action: z.literal("setThinking"), thinking: z.enum(thinkingLevels) }),
+  z.strictObject({ ...meta, ...session, action: z.literal("saveModelDefault"), model: modelChoice }),
+  z.strictObject({ ...meta, ...session, action: z.literal("saveModelThinking"), model: modelChoice, thinking: z.enum(thinkingLevels) }),
+  z.strictObject({ ...meta, action: z.literal("saveModelScope"), patterns: z.array(modelName).max(128) }),
   z.strictObject({ ...meta, ...session, action: z.literal("reloadResources") }),
   z.strictObject({
     ...meta,
@@ -63,6 +72,9 @@ export const engineRequest = z.discriminatedUnion("kind", [
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("bindWorkspace"), grant: workspaceGrant }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("unbindWorkspace"), ...workspace }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("preferences"), settings: workbenchPreferences }),
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("models"), profiles: localModelProfiles }),
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("probeModel"), profile: localModelProfile }),
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("validateModelScope"), patterns: z.array(modelName).max(128) }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("listWorkspaceSessions"),
     workspaces: z.array(z.strictObject({ id: z.uuid(), root: z.string().min(1), available: z.boolean() })).max(30) }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("command"), command: desktopRequest }),
@@ -85,6 +97,10 @@ export interface ChatMessage {
 export interface DesktopState {
   revision: number;
   modelConfigured: boolean;
+  modelProfiles: LocalModelProfile[];
+  activeModel: SessionModel | null;
+  modelNotice: string | null;
+  modelDiagnostics: string[];
   workspace: WorkspaceGrant | null;
   savedSessions: SavedSession[];
   session: { id: string; generation: number; messages: ChatMessage[]; fileEdits: boolean; temporary?: boolean } | null;
@@ -109,6 +125,10 @@ export function initialState(modelConfigured: boolean, mcpFixtureOffered = false
   return {
     revision: 0,
     modelConfigured,
+    modelProfiles: [],
+    activeModel: null,
+    modelNotice: null,
+    modelDiagnostics: [],
     workspace: null,
     savedSessions: [],
     session: null,

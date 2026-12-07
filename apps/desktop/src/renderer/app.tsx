@@ -11,6 +11,7 @@ import type { Attachment } from "../../../../packages/contracts/chat.js";
 import type { PiImportPreview, WorkspaceLibrary as Library } from "../../../../packages/contracts/workspace.js";
 import type { WorkspaceSession } from "../../../../packages/contracts/session-history.js";
 import { ActivityPanel, Queues, stageAttachment } from "./chat-controls.js";
+import { ModelControls, ModelSettings } from "./model-settings.js";
 import { SessionLibrary } from "./session-library.js";
 import { ImportEntry, ImportReview, WorkspaceLibrary } from "./workspace-library.js";
 import "./style.css";
@@ -211,7 +212,7 @@ function App() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!scope || !text.trim() || !canRun) return;
+    if (!scope || !text.trim() || !canRun || !state?.activeModel) return;
     if (await invoke({ ...scope, action: "send", text, attachments: attachments.map(({ attachment }) => attachment) })) {
       setText("");
       setFiles((previous) => ({ ...previous, [draftKey]: [] }));
@@ -245,12 +246,14 @@ function App() {
     { label: zh ? "临时会话" : "Temporary session", action: { action: "newSession", workspaceId: workspace.id, temporary: true } },
   );
   if (scope && canRun) commands.push({ label: copy.reload, action: { action: "reloadResources", ...scope } });
+  if (scope && canRun && state.activeModel) commands.push({ label: zh ? "下一个模型" : "Next model", action: { action: "cycleModel", ...scope } });
   if (scope && state.runId && state.status === "running") commands.push({ label: copy.stop, action: { action: "stop", ...scope, runId: state.runId } });
 
   return (
     <div className="workbench">
       <aside className="workspace-pane" aria-label={copy.workspace}>
         <div className="brand"><span aria-hidden="true">H</span><h1>Hadis</h1></div>
+        <ModelSettings profiles={state.modelProfiles} patterns={library?.preferences.enabledModels ?? []} idle={idle} zh={zh} invoke={invoke} />
         <button
           data-testid="pick"
           type="button"
@@ -431,6 +434,9 @@ function App() {
             {error || state.error}
           </p>
         )}
+        {(state.modelNotice || state.modelDiagnostics.length > 0) && <output className="model-notice" data-testid="model-notice">
+          {[state.modelNotice, ...state.modelDiagnostics].filter(Boolean).join(" ")}
+        </output>}
         <form
           className="composer"
           onSubmit={(event) => {
@@ -439,6 +445,8 @@ function App() {
           onDragOver={(event) => event.preventDefault()}
           onDrop={(event) => { event.preventDefault(); void addFiles(event.dataTransfer.files); }}
         >
+          {scope && state.activeModel && <ModelControls profiles={state.modelProfiles} model={state.activeModel}
+            scope={scope} idle={idle} zh={zh} invoke={invoke} />}
           {scope && state.runId && state.status === "running" && <Queues queue={state.queue} zh={zh} clear={() => {
             if (state.runId) void invoke({ ...scope, runId: state.runId, action: "clearQueue" });
           }} change={(queue, mode) => { void invoke({ ...scope, action: "setQueueMode", queue, mode }); }} />}
@@ -512,7 +520,7 @@ function App() {
               type="submit"
               className="primary"
               data-testid="send"
-              disabled={!scope || !canRun || !text.trim()}
+              disabled={!scope || !canRun || !state.activeModel || !text.trim()}
             >
               {copy.send}
             </button>

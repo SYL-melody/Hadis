@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { mkdir, realpath } from "node:fs/promises";
 import { join, resolve } from "node:path";
@@ -13,6 +14,7 @@ import {
   type MessagePortMain,
 } from "electron";
 import { type DesktopReply, type DesktopRequest, desktopRequest } from "../../../../packages/contracts/desktop.js";
+import { type LocalModelProfile, localModelEndpoint, localModelProfiles } from "../../../../packages/contracts/local-model.js";
 import { localMcpEndpoint } from "../../../../packages/contracts/mcp.js";
 import { terminalCommand } from "../../../../packages/contracts/terminal.js";
 import { probeCompatibility } from "../../../../packages/pi-adapter/compatibility-probe.js";
@@ -47,6 +49,11 @@ async function runApp() {
   await mkdir(appData, { recursive: true, mode: 0o700 });
   const dataDir = await realpath(appData);
   const store = await WorkspaceStore.open(dataDir);
+  let modelEndpoint = "";
+  if (process.env.HADIS_MODEL_URL) {
+    try { modelEndpoint = localModelEndpoint(process.env.HADIS_MODEL_URL).href; }
+    catch { console.error("HADIS_MODEL_URL must be a local model fixture URL."); }
+  }
   const configuredMcp = process.env.HADIS_MCP_URL;
   let mcpEndpoint = "";
   if (configuredMcp) {
@@ -102,7 +109,7 @@ async function runApp() {
 
   const engine = new EngineClient(
     dataDir,
-    process.env.HADIS_MODEL_URL ?? "",
+    modelEndpoint,
     (state) => stream?.postMessage(state),
     (approval, signal) => {
       const detail = [
@@ -117,6 +124,19 @@ async function runApp() {
 
   function libraryReply(state = engine.state): DesktopReply {
     return { ok: true, state, library: { recents: store.list(), resources, preferences: store.preferences().settings } };
+  }
+
+  async function commitModels(baseline: ReturnType<WorkspaceStore["models"]>, profiles: LocalModelProfile[]) {
+    const next = localModelProfiles.parse(profiles);
+    const result = await engine.send({ kind: "models", profiles: next });
+    if (!result.ok) return result;
+    try {
+      store.saveModels(baseline.revision, next);
+    } catch (error) {
+      await engine.send({ kind: "models", profiles: store.models().profiles });
+      throw error;
+    }
+    return libraryReply(result.state);
   }
 
   async function localChange(action: () => Promise<DesktopReply>): Promise<DesktopReply> {
@@ -227,6 +247,77 @@ async function runApp() {
     });
   }
 
+  function configureModel(request: Extract<DesktopRequest, { action: "connectModel" | "removeModel" }>) {
+    return localChange(async () => {
+      const baseline = store.models();
+      const existing = baseline.profiles.find(({ provider }) => provider === request.provider);
+      if (request.provider && !existing) throw new Error("This saved profile is no longer available.");
+      if (request.action === "removeModel") {
+        if (!existing || !await ask(zh ? "移除本地模型配置？" : "Remove this local model profile?", existing.endpoint)) return libraryReply();
+        return commitModels(baseline, baseline.profiles.filter(({ provider }) => provider !== request.provider));
+      }
+      const profile: LocalModelProfile = {
+        ...request.profile,
+        endpoint: localModelEndpoint(request.profile.endpoint).href,
+        provider: existing?.provider ?? `hadis-local-${randomUUID().replaceAll("-", "")}`,
+        verifiedAt: null,
+      };
+      const detail = [profile.endpoint, profile.modelId,
+        zh ? "发送一条合成测试消息，服务可能计费。保存后，选择此模型会将对话和已获准的工作区上下文发送到此端点。"
+          : "Send a synthetic test message. The service may charge for this request. When selected after saving, this model receives conversation and authorized workspace context.",
+      ].join("\n\n");
+      if (!await ask(zh ? "测试并保存此本地模型？" : "Test and save this local model?", detail)) return libraryReply();
+      if (closing || window.isDestroyed()) throw new Error("The workbench closed before the connection test.");
+      const checked = await engine.send({ kind: "probeModel", profile });
+      if (!checked.ok) return checked;
+      if (closing || window.isDestroyed()) throw new Error("The workbench closed before the profile could be saved.");
+      const verified = { ...profile, verifiedAt: Date.now() };
+      const next = existing ? baseline.profiles.map((value) => value.provider === profile.provider ? verified : value)
+        : [...baseline.profiles, verified];
+      return commitModels(baseline, next);
+    });
+  }
+
+  function saveModelPreferences(request: Extract<DesktopRequest, { action: "saveModelDefault" | "saveModelThinking" | "saveModelScope" }>) {
+    return localChange(async () => {
+      const baseline = store.preferences();
+      const settings = { ...baseline.settings };
+      const assertSelection = () => {
+        if (request.action === "saveModelScope") return;
+        const { workspace, session, activeModel } = engine.state;
+        if (workspace?.id !== request.workspaceId || session?.id !== request.sessionId ||
+            session.generation !== request.generation || activeModel?.provider !== request.model.provider ||
+            activeModel.modelId !== request.model.modelId) throw new Error("The selected model has changed.");
+      };
+      assertSelection();
+      if (request.action === "saveModelScope") {
+        if (!await ask(zh ? "保存模型循环范围？" : "Save the model cycling scope?", request.patterns.join("\n"))) return libraryReply();
+        const checked = await engine.send({ kind: "validateModelScope", patterns: request.patterns });
+        if (!checked.ok) return checked;
+        settings.enabledModels = request.patterns;
+      } else if (request.action === "saveModelDefault") {
+        if (!await ask(zh ? "将当前模型设为默认？" : "Use the current model as default?", request.model.modelId)) return libraryReply();
+        settings.defaultProvider = request.model.provider;
+        settings.defaultModel = request.model.modelId;
+      } else {
+        if (engine.state.activeModel?.thinking !== request.thinking) throw new Error("The thinking level has changed.");
+        if (!await ask(zh ? "保存此模型的思考级别？" : "Save the thinking level for this model?", request.thinking)) return libraryReply();
+        settings.modelThinkingLevels = { ...settings.modelThinkingLevels, [`${request.model.provider}/${request.model.modelId}`]: request.thinking };
+      }
+      assertSelection();
+      if (closing || window.isDestroyed()) throw new Error("The workbench closed before the settings could be saved.");
+      const result = await engine.send({ kind: "preferences", settings });
+      if (!result.ok) return result;
+      try {
+        store.savePreferences(baseline.revision, settings);
+      } catch (error) {
+        await engine.send({ kind: "preferences", settings: store.preferences().settings });
+        throw error;
+      }
+      return libraryReply(result.state);
+    });
+  }
+
   async function connectMcp(workspaceId: string): Promise<DesktopReply> {
     const workspace = engine.state.workspace;
     if (!mcpEndpoint || !workspace || workspace.id !== workspaceId) {
@@ -317,7 +408,7 @@ async function runApp() {
           ...piHost,
           workspace: workspace.root,
           dataDir,
-          modelEndpoint: process.env.HADIS_MODEL_URL ?? "",
+          modelEndpoint,
           assertCurrent,
           publish: (event) => port1.postMessage(event),
         });
@@ -360,6 +451,9 @@ async function runApp() {
       if (request.data.action === "pickWorkspace") return await pickWorkspace();
       if (request.data.action === "openRecentWorkspace") return await openRecent(request.data.workspaceId);
       if (request.data.action === "listWorkspaceSessions") return await listWorkspaceSessions();
+      if (request.data.action === "connectModel" || request.data.action === "removeModel") return await configureModel(request.data);
+      if (request.data.action === "saveModelDefault" || request.data.action === "saveModelThinking" ||
+          request.data.action === "saveModelScope") return await saveModelPreferences(request.data);
       if (request.data.action === "relocateWorkspace") return await pickWorkspace(request.data.workspaceId);
       if (request.data.action === "removeWorkspace") return await removeWorkspace(request.data.workspaceId);
       if (request.data.action === "previewPiImport") return await pickPiImport(request.data.directory);
@@ -405,6 +499,10 @@ async function runApp() {
     });
   });
   app.on("window-all-closed", () => app.quit());
+  const loadedModels = await engine.send({ kind: "models", profiles: store.models().profiles });
+  if (!loadedModels.ok) throw new Error(loadedModels.error);
+  const loadedPreferences = await engine.send({ kind: "preferences", settings: store.preferences().settings });
+  if (!loadedPreferences.ok) throw new Error(loadedPreferences.error);
   await window.loadFile(renderer);
 }
 

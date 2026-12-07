@@ -8,6 +8,7 @@ import { z } from "zod";
 const wireRequest = z.object({
   model: z.string().min(1),
   stream: z.literal(true),
+  reasoning_effort: z.string().optional(),
   messages: z.array(
     z.object({
       role: z.string(),

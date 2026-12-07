@@ -6,7 +6,7 @@ import { readAuthorizedFile, resolveAuthorizedFile } from "../../../../packages/
 import type { WorkspaceStore } from "./workspace-store.js";
 
 const knownFiles = ["settings.json", "models.json", "auth.json", "mcp.json", "keybindings.json", "extensions", "skills", "prompts", "themes"];
-type Field = keyof WorkbenchPreferences;
+type Field = keyof typeof preferenceFields;
 const fields = Object.keys(preferenceFields) as Field[];
 const sha = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 

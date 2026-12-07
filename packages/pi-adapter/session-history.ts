@@ -1,12 +1,17 @@
 import { createHash } from "node:crypto";
 import { lstat, readdir, realpath } from "node:fs/promises";
 import { isAbsolute, join, normalize } from "node:path";
-import { buildSessionContext, CURRENT_SESSION_VERSION, parseSessionEntries } from "@earendil-works/pi-coding-agent";
+import { buildSessionContext, CURRENT_SESSION_VERSION, parseSessionEntries, type SessionContext } from "@earendil-works/pi-coding-agent";
 import { z } from "zod";
 import type { SavedSession } from "../contracts/session-history.js";
 import { isWithin, readAuthorizedFile } from "../policy/workspace-read.js";
 
 const sessionId = z.uuid();
+
+export function sessionModelReference(context: SessionContext) {
+  const last = context.messages.findLast((message) => message.role === "assistant");
+  return context.model ?? (last?.role === "assistant" ? { provider: last.provider, modelId: last.model } : null);
+}
 
 export function workspaceSessionDirectory(dataDir: string, workspace: string): string {
   const key = createHash("sha256").update(workspace).digest("hex");
@@ -47,8 +52,7 @@ export async function listOwnedSessions(directory: string, root: string): Promis
       const first = typeof content === "string" ? content : content?.flatMap((part) => part.type === "text" ? [part.text] : []).join("");
       const nameEntry = entries.findLast((entry) => entry.type === "session_info");
       const name = nameEntry?.type === "session_info" ? nameEntry.name?.trim() : undefined;
-      const lastReply = messages.findLast((message) => message.role === "assistant");
-      const model = context.model ?? (lastReply?.role === "assistant" ? { provider: lastReply.provider, modelId: lastReply.model } : undefined);
+      const model = sessionModelReference(context);
       sessions.push({
         id: header.id, path, label: (name || first?.trim() || header.id).slice(0, 120), named: Boolean(name),
         updatedAt: messages.reduce((latest, message) => Math.max(latest, message.timestamp || 0), Date.parse(header.timestamp) || 0),

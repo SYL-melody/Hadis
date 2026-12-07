@@ -6,12 +6,12 @@ M1 从 `origin/main` 的 M0 合并提交 `2148644dfcf0da399a8d028aa71c896cfbf4fb
 
 | 记录 | 当前值 |
 |---|---|
-| 工作项 | M1-4，P07 模型连接与选择 |
-| 分支与 HEAD | `codex/m1-workbench`，M1-3 为上一验收提交，基线与检查见下文 |
+| 工作项 | M1 结项，候选安装和核心路径复核 |
+| 分支与 HEAD | `codex/m1-workbench`，M1-4 为上一验收提交，基线与检查见下文 |
 | 规格 | [PRD 流程验收](PRD.md#4-跨页面流程验收) · [进程边界](ARCHITECTURE.md#1-架构决定) · [身份契约](ARCHITECTURE.md#assistant-identity) |
 | 验收基线 | macOS 15.6 arm64，Node 24.23.0，npm 11.21.3，Electron 45.6.1 |
 | 待补测 | M0 的 Windows x64 新候选 P-A11、DPAPI 与安装态实测仍未验证。M1 双平台安装待本阶段候选 |
-| 下一步 | 接入已明确授权的本地模型配置和 Pi 原生选择与思考级别，随后进行 M1 安装态验收 |
+| 下一步 | 构建 M1 候选安装包，在无全局 Node 的环境验证 P-A01，补齐双平台证据 |
 | 更新 | 2026-12-07（Asia/Shanghai） |
 
 ## 实施顺序
@@ -21,7 +21,7 @@ M1 从 `origin/main` 的 M0 合并提交 `2148644dfcf0da399a8d028aa71c896cfbf4fb
 | M1-1 工作区和首次启动 | P01、H01–H03 | 选取与恢复最近目录、重定位和移出、独立读与披露授权、安全配置导入预览、未连接时保留草稿 | macOS arm64 本地通过 |
 | M1-2 聊天工作台与审批 | P02、F05–F10、F13、F14、F20、H02、H08、P-A02、P-A03 | 流式与最终校正、临时会话、steering/follow-up、重试停止与重连、附件、读写审批和撤销的核心路径 | macOS arm64 核心路径通过 |
 | M1-3 基础会话库 | P03、F31、P-A01、P-A11 | 从 Pi JSONL 查找、搜索和恢复归属当前工作区的会话，普通与临时会话跨重启有实测 | macOS arm64 源码运行通过 |
-| M1-4 模型连接和选择 | P07、F25、H06、P-A01 | 连接 Fake Provider 或配置模型，选择模型与思考级别，凭据状态隔离，恢复和失败保留原配置 | 进行中 |
+| M1-4 模型连接和选择 | P07、F25、H06、P-A01 | 连接 Fake Provider 或配置模型，选择模型与思考级别，凭据状态隔离，恢复和失败保留原配置 | macOS arm64 本地通过 |
 | M1 结项 | P-A01 至 P-A03、H08／P-A11 | 核对核心路径和 macOS／Windows 内部安装，逐环境记录实际候选和证据 | 未验证 |
 
 逐项记录检查命令、环境、候选和结果。H08 的接收端依 [P-A11 契约](ARCHITECTURE.md#assistant-identity) 核对两次生效系统提示、项目指令和真实 Pi `read`。P05 的上下文来源界面按 M2 验收。
@@ -56,3 +56,13 @@ Windows x64 未验证。使用对应环境、M1 候选和相同的合成服务�
 - P-A11 合约 1–7 与桌面 1–3 通过。保留初始及回传请求的 Hadis 身份、已授权资源与对应调用 ID 的实际 Pi `read` 证据。
 
 执行 `npm run test:contracts` 与 `npm run test:e2e -- --output test-results/m1/p03/e2e`，日志及证据在 `test-results/m1/p03/`。Windows x64 的同版桌面、P-A11 与安装态未验证。[会话库用例](../tests/e2e/m1-history.spec.ts)
+
+## M1-4 本地验收
+
+候选为 `63def70` 上的 M1-4 工作树，macOS 15.6 (24G84) arm64，Node 24.23.0、npm 11.21.3、Electron 45.6.1。
+
+- P07 用两个真实本地 HTTP 服务验证同 ID 的不同提供方。主进程在用户授权后发送合成测试消息，接收端只收到该消息。改用失败端点时保留上次通过的配置与验证时间，确认后才写入 SQLite。
+- F25 使用 Pi 范围规则和循环，验证 `:low`、实际 `medium` 请求字段、文本模型钳制为 `off`、逐模型默认、最近选择随 Pi JSONL 恢复，以及模型移除后回退提示。HTTP 接收端收到获准的工作区指令和实际合成图片。
+- 本地测试配置使用合成键，检查 SQLite 无该键。真实提供方凭据、OAuth 和全目录按 [Pi 功能对照](FEATURE_MATRIX.md) 的 F24、F26–F28 交付。Windows DPAPI 沿用 M0 的「未验证」记录。
+
+`npm run lint`、`npm run typecheck`、`npm run check:upstream`、`npm run check:config`、`npm run check:traceability` 通过。`npm run test:unit` 12 项、`npm run test:contracts` 21 项、`npm run test:e2e -- --output test-results/m1/p07/e2e` 14 项通过。早期聚焦运行发现保存默认模型导致当前思考级别重置，以及图片 fixture 编码问题，修正后复跑。日志、实测用例观测与 P-A11 接收端证据在 `test-results/m1/p07/`。P-A11 七项合约及三项桌面同初始和回传请求均核对了 Hadis 身份、获准上下文和 Pi `read` 的同一调用 ID。Windows x64 未验证。[P07 桌面用例](../tests/e2e/m1-models.spec.ts)
