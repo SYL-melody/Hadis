@@ -7,7 +7,7 @@ M1 从 `origin/main` 的 M0 合并提交 `2148644dfcf0da399a8d028aa71c896cfbf4fb
 | 记录 | 当前值 |
 |---|---|
 | 工作项 | M1 结项，候选安装和核心路径复核 |
-| 分支与 HEAD | `codex/m1-workbench`，M1-4 为上一验收提交，基线与检查见下文 |
+| 分支与 HEAD | `codex/m1-workbench`，`21bdd92` 为 M1-4 提交，安装冒烟和验收追踪在工作树 |
 | 规格 | [PRD 流程验收](PRD.md#4-跨页面流程验收) · [进程边界](ARCHITECTURE.md#1-架构决定) · [身份契约](ARCHITECTURE.md#assistant-identity) |
 | 验收基线 | macOS 15.6 arm64，Node 24.23.0，npm 11.21.3，Electron 45.6.1 |
 | 待补测 | M0 的 Windows x64 新候选 P-A11、DPAPI 与安装态实测仍未验证。M1 双平台安装待本阶段候选 |
@@ -26,11 +26,15 @@ M1 从 `origin/main` 的 M0 合并提交 `2148644dfcf0da399a8d028aa71c896cfbf4fb
 
 逐项记录检查命令、环境、候选和结果。H08 的接收端依 [P-A11 契约](ARCHITECTURE.md#assistant-identity) 核对两次生效系统提示、项目指令和真实 Pi `read`。P05 的上下文来源界面按 M2 验收。
 
+<a id="m1-p01"></a>
+
 ## M1-1 本地验收
 
 macOS 15.6 arm64 上从 `2148644` 验证 P01 修改，使用锁定工具链。`lint`、`typecheck`、`check:upstream`、`check:config`、`check:traceability` 均通过，`test:unit` 12 项、`test:contracts` 21 项、`test:e2e` 8 项全部通过。首次桌面跑查到测试定位器错误，修正后复跑全套。记录在 `test-results/m1/p01/logs/`。[P01 桌面用例](../tests/e2e/m1-workspace.spec.ts)
 
 主进程 SQLite 维护最近目录及安全设置。重启后可从最近目录重新授权，校验目录身份，支持重定位与移除索引。移除后原工作区文件仍可读。配置导入核对来源和设置修订，仅应用用户选择的白名单字段。测试验证源文件版本变化被拒绝、合成凭据未进入 SQLite、隐去的配置留在原文件。本轮复验 P-A11 七项合约和三项桌面场景，接收端证据在 `test-results/m1/p01/pa11/`。Windows 未验证。
+
+<a id="m1-p02"></a>
 
 ## M1-2 本地验收
 
@@ -47,6 +51,8 @@ macOS 15.6 arm64 上从 `2148644` 验证 P01 修改，使用锁定工具链。`l
 
 Windows x64 未验证。使用对应环境、M1 候选和相同的合成服务重跑桌面与合约检查，并保留接收端输出。本轮没有 Windows CI 或安装态实测。
 
+<a id="m1-p03"></a>
+
 ## M1-3 本地验收
 
 在 `9884405` 上使用 M1-3 工作树与锁定工具链，macOS 15.6 arm64 的 `lint`、`typecheck`、`check:upstream`、`check:config`、`check:traceability` 通过。单元 12 项、合约 21 项、桌面 13 项通过。
@@ -57,6 +63,8 @@ Windows x64 未验证。使用对应环境、M1 候选和相同的合成服务�
 
 执行 `npm run test:contracts` 与 `npm run test:e2e -- --output test-results/m1/p03/e2e`，日志及证据在 `test-results/m1/p03/`。Windows x64 的同版桌面、P-A11 与安装态未验证。[会话库用例](../tests/e2e/m1-history.spec.ts)
 
+<a id="m1-p07"></a>
+
 ## M1-4 本地验收
 
 候选为 `63def70` 上的 M1-4 工作树，macOS 15.6 (24G84) arm64，Node 24.23.0、npm 11.21.3、Electron 45.6.1。
@@ -66,3 +74,21 @@ Windows x64 未验证。使用对应环境、M1 候选和相同的合成服务�
 - 本地测试配置使用合成键，检查 SQLite 无该键。真实提供方凭据、OAuth 和全目录按 [Pi 功能对照](FEATURE_MATRIX.md) 的 F24、F26–F28 交付。Windows DPAPI 沿用 M0 的「未验证」记录。
 
 `npm run lint`、`npm run typecheck`、`npm run check:upstream`、`npm run check:config`、`npm run check:traceability` 通过。`npm run test:unit` 12 项、`npm run test:contracts` 21 项、`npm run test:e2e -- --output test-results/m1/p07/e2e` 14 项通过。早期聚焦运行发现保存默认模型导致当前思考级别重置，以及图片 fixture 编码问题，修正后复跑。日志、实测用例观测与 P-A11 接收端证据在 `test-results/m1/p07/`。P-A11 七项合约及三项桌面同初始和回传请求均核对了 Hadis 身份、获准上下文和 Pi `read` 的同一调用 ID。Windows x64 未验证。[P07 桌面用例](../tests/e2e/m1-models.spec.ts)
+
+<a id="m1-installation"></a>
+
+## M1 候选安装与验收
+
+| 验收 | 核心路径证据 |
+|---|---|
+| P-A01 | [源码恢复与临时会话](../tests/e2e/m1-history.spec.ts) · [共用安装态场景](../tests/package/installed-workbench.ts) |
+| P-A02 | [队列、重试、重连与停止](../tests/e2e/m1-chat.spec.ts) |
+| P-A03 | [审批失效、拒绝、应用与撤销冲突](../tests/e2e/m1-chat.spec.ts) |
+
+| 环境 | P-A01 安装态 | P-A11 |
+|---|---|---|
+| darwin-arm64 | 未验证，待构建 M1 候选并运行安装冒烟 | M1-4 合约及桌面已通过 |
+| darwin-x64 | 未验证，缺少原生 Intel 环境。使用锁定的 x64 工具链和同一候选构建后重跑 | M1 候选未验证 |
+| win32-x64 | 未验证，缺少目标环境。按下述命令构建 NSIS 并在 Windows 测试账户验证 | M1 候选未验证，旧候选见 M0 记录 |
+
+macOS 使用 `HADIS_PACKAGE_STAGE=m1 npm run package:mac` 及 `HADIS_PACKAGE_STAGE=m1 npm run package:smoke`。Windows x64 原生环境使用 `npm run package:win` 及 `npm run package:smoke`。使用独立 Windows 测试账户运行 NSIS 安装和卸载，并用 `npm run test:mcp-platform` 补测真机 DPAPI。测试启动已安装程序时使用系统 PATH 和空应用数据，验证实际找不到全局 Node、npm。按目标记录 `release/m1/<平台>-<架构>/SHA256SUMS` 与 `test-results/m1/<平台>-<架构>/installed-smoke.json`。

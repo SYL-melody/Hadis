@@ -10,6 +10,7 @@ import { promisify } from "node:util";
 import { _electron as electron, type ElectronApplication, expect } from "@playwright/test";
 import { startFakeProvider } from "../support/fake-provider.js";
 import { assertPersisted, createFixture } from "../support/pa11.js";
+import { verifyInstalledWorkbench } from "./installed-workbench.js";
 import { installedRuntime, verifyInstalledAssets, verifyInstalledCli } from "./pi-cli.js";
 
 const run = promisify(execFile);
@@ -73,7 +74,9 @@ async function verifyInstalledKeychain(executablePath: string, env: NodeJS.Proce
 test("M0-5 install and exercise the macOS DMG with no Node on PATH", { timeout: 220_000 }, async () => {
   assert.equal(process.platform, "darwin", "Use a matching macOS machine for this smoke test.");
   const { version } = JSON.parse(await readFile("package.json", "utf8"));
-  const dmg = await realpath(process.env.HADIS_M05_DMG ?? `release/m0-5/${process.arch}/Hadis-${version}-macos-${process.arch}.dmg`);
+  const stage = process.env.HADIS_PACKAGE_STAGE ?? "m0-5";
+  const output = stage === "m1" ? `release/m1/darwin-${process.arch}` : `release/m0-5/${process.arch}`;
+  const dmg = await realpath(process.env.HADIS_M05_DMG ?? `${output}/Hadis-${version}-macos-${process.arch}.dmg`);
   const digest = await sha256(dmg);
   const sums = await readFile(join(dirname(dmg), "SHA256SUMS"), "utf8");
   assert.ok(sums.split("\n").includes(`${digest}  ${basename(dmg)}`), "DMG must match the package build checksums");
@@ -214,10 +217,11 @@ test("M0-5 install and exercise the macOS DMG with no Node on PATH", { timeout: 
     assert.ok((await readdir(dataDir)).every((name) => !name.startsWith("compatibility-tui-")));
     const storage = await verifyInstalledKeychain(executable, env, fixture.workspace);
     const keychainPassed = !storage.mock && storage.available && storage.roundTrip && storage.sealedBytes > 0;
+    const m1 = build.stage ? await verifyInstalledWorkbench(executable, env, fixture, provider) : undefined;
 
     const { stdout: os } = await run("/usr/bin/sw_vers", ["-productVersion"]);
     const { stdout: osBuild } = await run("/usr/bin/sw_vers", ["-buildVersion"]);
-    const evidenceDirectory = resolve(process.env.HADIS_M05_EVIDENCE_DIR ?? "test-results/m0-5", `darwin-${process.arch}`);
+    const evidenceDirectory = resolve(process.env.HADIS_M05_EVIDENCE_DIR ?? `test-results/${stage}`, `darwin-${process.arch}`);
     await mkdir(evidenceDirectory, { recursive: true });
     const evidence = join(evidenceDirectory, "installed-smoke.json");
     await writeFile(evidence, `${JSON.stringify({
@@ -226,7 +230,7 @@ test("M0-5 install and exercise the macOS DMG with no Node on PATH", { timeout: 
       installation: { method: "read-only DMG mount + ditto", detachedBeforeLaunch: true,
         freshHome: true, path: env.PATH, nodeOrNpmOnPath: false, app: { ...actualApp, path: "<installation>/Hadis.app/Contents/Resources/app" } },
       installedRuntime: { node: installedNode, npm: npm.stdout.trim(), pi: pi.stdout.trim(), nativeArch, lipoArch },
-      cli, assets, keychain: storage,
+      cli, assets, keychain: storage, m1,
       desktop: { response: "M05_INSTALLED_DESKTOP_REPLY", provider: desktopRequest?.model, persisted },
       pty: { wrongWorkspaceRejected: true, competingWorkspaceSwitchRejected: true,
         confirmationDeniedBeforeApprovedLaunch: true, piProjectTrust: "denied for this session", before, after,
