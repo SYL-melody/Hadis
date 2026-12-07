@@ -20,6 +20,11 @@ jobs:
       matrix: ${{ fromJSON(inputs.regression-matrix) }}
     env:
       EXPECTED_TARGET: ${{ matrix.target }}
+      HADIS_CI_EVIDENCE_DIR: test-results/ci/${{ github.run_id }}-${{ github.run_attempt }}/desktop-${{ matrix.target }}
+      HADIS_EVIDENCE_DIR: test-results/ci/${{ github.run_id }}-${{ github.run_attempt }}/desktop-${{ matrix.target }}/pa11
+      HADIS_M03_EVIDENCE_DIR: test-results/ci/${{ github.run_id }}-${{ github.run_attempt }}/desktop-${{ matrix.target }}/m0-3
+      HADIS_M04_EVIDENCE_DIR: test-results/ci/${{ github.run_id }}-${{ github.run_attempt }}/desktop-${{ matrix.target }}/m0-4
+      PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/ci/${{ github.run_id }}-${{ github.run_attempt }}/desktop-${{ matrix.target }}/pa11/e2e-report.json
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
@@ -50,7 +55,7 @@ jobs:
         id: electron
         run: node node_modules/electron/install.js
       - id: desktop
-        run: npm run test:e2e
+        run: npm run test:e2e -- --output "${{ env.HADIS_CI_EVIDENCE_DIR }}/electron"
       - id: storage
         run: npm run test:mcp-platform
       - name: Record candidate evidence

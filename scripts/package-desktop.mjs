@@ -31,9 +31,9 @@ async function sha256(path) {
 }
 
 const stage = process.env.HADIS_PACKAGE_STAGE ?? (mac ? "m0-5" : "m1");
-if (stage !== "m1" && !(mac && stage === "m0-5")) throw new Error("The requested package stage is unavailable.");
+if (stage !== "m1" && !(mac && ["m0-5", "m2"].includes(stage))) throw new Error("The requested package stage is unavailable.");
 const staging = await mkdtemp(join(tmpdir(), "hadis-runtime-"));
-const output = join(root, "release", stage, stage === "m1" ? `${platform}-${arch}` : arch);
+const output = join(root, "release", stage, stage === "m0-5" ? arch : `${platform}-${arch}`);
 try {
   let nodeArchive = process.env.HADIS_NODE_ARCHIVE;
   if (!nodeArchive) {

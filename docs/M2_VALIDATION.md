@@ -4,12 +4,12 @@ M2 从已合并 M1 的 `origin/main` 开始，合并 SHA 为 `67041b61978c2efd97
 
 | 记录 | 当前值 |
 |---|---|
-| 当前工作项 | M2 六个工作项实施完成，macOS arm64 本地核心验收通过，候选供复核 |
+| 当前工作项 | M2 macOS 双架构合并验收，[Draft PR #5](https://github.com/SYL-melody/Hadis/pull/5) 已创建 |
 | 分支与候选 | `codex/m2-session-config`，实际结项复验候选 `c9d9b459327a02240599fc711f14144b98a1d966321e487b0b56a6a9ed732128`。P04 为 `9d7366e`，P05 为 `8b6fe28`，P08 为 `ca92ca3`，P11 为 `c7d028b`，P12 为 `ff7bab5`，P13 为 `d0084fa`。本记录的提交通过 `git log -1 -- docs/M2_VALIDATION.md` 核对 |
 | 规格 | [M2 退出条件](PRD.md#5-实施顺序与发布条件) · [流程验收](PRD.md#4-跨页面流程验收) · [会话存储](ARCHITECTURE.md#4-存储事务与迁移) |
 | 验证状态 | macOS 15.6 arm64 的 P-A03、P-A04、P-A05、P-A10 本地部分、配置迁移恢复及 H08／P-A11 通过。[M2 结项复验](#m2-local-closure) · [M1 双架构合并证据](M1_VALIDATION.md#m1-installation) |
 | 待补测 | M1 Windows x64 安装、桌面核心路径、P-A11 和 DPAPI 为「未验证」，双平台正式结项保留待补测。M2 的 Windows x64、Intel x64 和远程 CI 同样为「未验证」 |
-| 下一步 | 从本地候选和结项证据接续复核，按下文补测剩余平台与扩展场景。后续 M3 工作按 PRD 顺序 |
+| 下一步 | 核验 PR #5 最新候选、两种原生架构的安装与回归证据及 `required-checks`。合并后从 `origin/main` 开始 M3 P06 |
 
 | 工作项 | 对应需求与验收 | 状态 |
 |---|---|---|
@@ -223,3 +223,11 @@ Windows x64、Intel x64 与远程 CI 对 P11 当前候选仍为「未验证」�
 - 使用 `node --input-type=module` 独立复核四份桌面 HTTP 观测及用例数，其中包含重载前对照。生成的 `receiver-audit.json` 校验和为 `2d5a41f05c5c047dc66adf9b2cce6b2d1a3e315d51943f5906564b64a297ca82`。
 - 远程 CI、Intel x64、Windows x64 对本候选为「未验证」。M1 Windows x64 的安装、桌面核心路径、P-A11 和 DPAPI 继续按 [M1 记录](M1_VALIDATION.md#m1-installation) 补测。M2 目标环境用同候选重跑表中命令和各自安装态检查。
 - P08 扩展网络场景以及 P12 实体输入法、系统读屏和更新流程仍待实测。按工作项保留边界，实际分享、问题报告及扩展注册后的动作按 M3，正式应用更新按 M4。
+
+<a id="m2-macos-merge"></a>
+
+## PR #5 macOS 验收
+
+从干净的 `codex/m2-session-config` 开始，已测本地代码候选为 `c9d9b45`，验收记录为 `faeddca`。按维护者确认，仅同仓库 PR #5 从该分支指向 `main` 时选用 macOS arm64 和原生 Intel x64。其它 PR 和手动工作流沿用原范围。两种架构以 `HADIS_PACKAGE_STAGE=m2` 生成独立的 DMG 与 ZIP，安装在临时应用目录并确认系统 PATH 上没有 Node 或 npm。源码与安装态均验收 P-A03 至 P-A05、P-A10 本地导出、原生 Keychain 配置恢复和 H08／P-A11；汇总检查逐一核验同候选、同运行尝试的回归结果及工件摘要。
+
+每次本机复跑选用新的 `test-results/m2/pr5/` 子目录。CI 证据目录包含运行 ID、尝试号和目标架构。Windows x64 安装、桌面核心路径、P-A11 和 DPAPI 继续标为「未验证」，正式应用更新归 M4。[Draft PR #5](https://github.com/SYL-melody/Hadis/pull/5)

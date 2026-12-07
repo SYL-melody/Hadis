@@ -5,11 +5,12 @@ import { startFakeMcp } from "../support/fake-mcp.js";
 import { startFakeProvider, type FakeProvider } from "../support/fake-provider.js";
 import { saveM03Evidence } from "../support/m03-evidence.js";
 import { saveM04Evidence } from "../support/m04-evidence.js";
+import { desktopExecutable } from "../support/m1-desktop.js";
 import { assertPersisted, assertRoundAndSave, createFixture, type Fixture } from "../support/pa11.js";
 
 async function launch(fixture: Fixture, provider: FakeProvider, mcpEndpoint = "") {
   const app = await electron.launch({
-    args: ["."],
+    ...desktopExecutable(),
     timeout: 15_000,
     env: {
       ...process.env,
@@ -38,6 +39,7 @@ async function launch(fixture: Fixture, provider: FakeProvider, mcpEndpoint = ""
         platform: process.platform,
         arch: process.arch,
         separateEngineProcess: Boolean(engine && engine.pid !== process.pid),
+        packaged: app.isPackaged,
       };
     });
     expect(runtime.separateEngineProcess).toBe(true);

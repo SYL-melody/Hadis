@@ -17,7 +17,9 @@ jobs:
     timeout-minutes: 25
     env:
       HADIS_PACKAGE_STAGE: ${{ inputs.package-stage }}
-      PACKAGE_DIR: ${{ inputs.package-stage == 'm1' && format('release/m1/darwin-{0}', matrix.arch) || format('release/m0-5/{0}', matrix.arch) }}
+      PACKAGE_DIR: ${{ inputs.package-stage == 'm0-5' && format('release/m0-5/{0}', matrix.arch) || format('release/{0}/darwin-{1}', inputs.package-stage, matrix.arch) }}
+      HADIS_CI_EVIDENCE_DIR: test-results/ci/${{ github.run_id }}-${{ github.run_attempt }}/install-darwin-${{ matrix.arch }}
+      HADIS_M05_EVIDENCE_DIR: test-results/ci/${{ github.run_id }}-${{ github.run_attempt }}/install-darwin-${{ matrix.arch }}/${{ inputs.package-stage }}
     strategy:
       fail-fast: false
       matrix:

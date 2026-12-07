@@ -5,6 +5,13 @@ import { _electron as electron, type ElectronApplication, expect, type Page, typ
 import { startFakeProvider, type FakeProvider } from "./fake-provider.js";
 import { createFixture, type Fixture } from "./pa11.js";
 
+export function desktopExecutable(nativeKeychain = false) {
+  const installed = process.env.HADIS_TEST_INSTALLED_APP;
+  const executablePath: string | undefined = installed ?? (nativeKeychain ? createRequire(import.meta.url)("electron") : undefined);
+  // The default Playwright Electron loader injects mock keychain flags.
+  return { executablePath, args: installed ? [] : ["."] };
+}
+
 export async function m1Desktop(run: (context: {
   fixture: Fixture;
   provider: FakeProvider;
@@ -21,9 +28,8 @@ export async function m1Desktop(run: (context: {
   }
   try {
     await run({ fixture, provider, close, async launch(withEndpoint = true) {
-      // The default Playwright Electron loader injects mock keychain flags.
-      const executablePath: string | undefined = options.nativeKeychain ? createRequire(import.meta.url)("electron") : undefined;
-      app = await electron.launch({ executablePath, args: ["."], env: { ...process.env,
+      app = await electron.launch({ ...desktopExecutable(options.nativeKeychain), env: { ...process.env,
+        ...(options.nativeKeychain && process.env.HADIS_TEST_KEYCHAIN_HOME ? { HOME: process.env.HADIS_TEST_KEYCHAIN_HOME } : {}),
         HADIS_DATA_DIR: fixture.appData, HADIS_MODEL_URL: withEndpoint ? provider.endpoint : "", HADIS_MCP_URL: "",
       } });
       await app.evaluate(({ dialog }, workspace) => {
@@ -31,6 +37,11 @@ export async function m1Desktop(run: (context: {
         dialog.showMessageBox = async () => ({ response: 0, checkboxChecked: false });
       }, fixture.workspace);
       const page = await app.firstWindow();
+      if (process.env.HADIS_TEST_INSTALLED_APP) {
+        expect(await app.evaluate(({ app }) => ({ packaged: app.isPackaged, executable: process.execPath }))).toEqual({
+          packaged: true, executable: process.env.HADIS_TEST_INSTALLED_APP,
+        });
+      }
       await page.getByTestId("pick").click();
       await expect(page.getByTestId("workspace")).toHaveText(fixture.workspace);
       return { app, page };

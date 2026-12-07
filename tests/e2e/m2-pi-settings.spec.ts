@@ -95,6 +95,7 @@ test("P-A04 keeps project and user tool settings separate, merges a disk conflic
 
 test("P-A04 saves a legacy Pi settings layer, unseals the real macOS backup and reloads the restored bytes", async () => {
   test.skip(process.platform !== "darwin", "This case exercises the actual macOS Keychain backend.");
+  test.setTimeout(90_000);
   await m1Desktop(async ({ fixture, provider, launch, close }) => {
     const path = join(fixture.workspace, ".pi", "settings.json");
     const marker = "P08_SYNTHETIC_BACKUP_CREDENTIAL";
