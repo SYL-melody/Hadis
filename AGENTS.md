@@ -8,6 +8,7 @@
 - 从 [M0 进度与验收](docs/M0_VALIDATION.md) 选择当前工作项，按 [M0 退出条件](docs/PRD.md#m0-exit) 和 [启动提示词](docs/M0_CODEX_PROMPT.md) 执行。P05 身份来源界面按 M2 交付，正式发布按 M4 验收。
 - M0 合并后，从 [M1 进度与验收](docs/M1_VALIDATION.md) 接续最小工作台，按 PRD 的 M1 实施顺序及退出条件验证。
 - M1 合入 `main` 后，从 [M2 进度与验收](docs/M2_VALIDATION.md) 接续会话与配置，保留上阶段各平台的实际验收状态。
+- M2 合入 `main` 后，从 [M3 进度与验收](docs/M3_VALIDATION.md) 接续 P06、P09、P10、P13 分享和 P14，按各工作项核对实际验收状态。
 - 用固定 Pi 源码核对上游行为。真实的范围或验收变更由维护者裁定，获批后同步规格、追踪和测试。
 
 ## 任务接续

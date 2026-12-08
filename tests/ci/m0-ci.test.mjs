@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { acceptanceScope, ciJobs, m2DesktopCases, pa11Evidence } from '../../scripts/m0-checks.mjs';
+import { acceptanceScope, ciJobs, f01DesktopModes, m2DesktopCases, pa11Evidence } from '../../scripts/m0-checks.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const precheck = join(root, 'docs', 'evidence', 'm0-5');
@@ -55,6 +55,7 @@ function run(script, args = [], outcomes = needs, event = {}) {
 
 function writeArtifact(directory, job, target, stage = 'm0-5', overrides = {}) {
   const [platform, arch] = target.split('-');
+  const { f01 = false, wrongTerminalLayout = false, ...reportOverrides } = overrides;
   const path = join(directory, `m0-ci-${job}-${target}-${candidate.testedSha}-${candidate.attempt}`);
   const files = {};
   function write(file, content) {
@@ -66,18 +67,26 @@ function writeArtifact(directory, job, target, stage = 'm0-5', overrides = {}) {
   }
 
   function writeM2(base, report, installed) {
-    const specs = m2DesktopCases.map((title, index) => {
+    const cases = f01 ? [...m2DesktopCases, ...f01DesktopModes.keys()] : m2DesktopCases;
+    const specs = cases.map((title, index) => {
+      const mode = f01DesktopModes.get(title);
+      const terminal = mode ? {
+        modeFromNativeSettings: wrongTerminalLayout ? 'invalid' : mode, packaged: installed, pi: '1.8.0', requests: 1,
+        exitCode: 0, controlledShell: 'disabled', rejectedBeforeLaunch: true, wrongWorkspaceRejected: true,
+        childGone: true, temporaryProfileRemoved: true, before: { cols: 99, rows: 44 }, after: { cols: 65, rows: 35 },
+      } : {};
       write(`${base}m2-observations/${index + 1}.json`, {
         environment: { platform, arch, node: process.version }, nativeKeychain: !overrides.brokenBackup,
         credentialMasked: true, restoredLegacyLayerReloaded: true, reopenedLegacyLayer: true,
         backupBytes: 120, backupSha256: 'a'.repeat(64), originalSha256: 'b'.repeat(64), restoredSha256: 'b'.repeat(64),
         backupMatchesDisk: true, redacted: { hasOriginalMarkers: false }, native: { system: true, tools: ['read'] },
         sha256: Object.fromEntries(['branch', 'backup', 'native', 'redacted'].map((key) => [key, 'c'.repeat(64)])),
+        ...terminal,
       });
       return { title, ok: true, tests: [{ status: 'expected',
         results: [{ status: 'passed', attachments: [{ name: 'observations', path: `/fixture/${index + 1}.json` }] }] }] };
     });
-    write(report, { stats: { expected: 31, skipped: 0, flaky: 0, unexpected: 0 }, suites: [{ specs }], ...overrides });
+    write(report, { stats: { expected: cases.length, skipped: 0, flaky: 0, unexpected: 0 }, suites: [{ specs }], ...reportOverrides });
     if (installed) {
       for (const file of pa11Evidence('e2e', target)) {
         const proof = JSON.parse(readFileSync(join(precheck, 'pa11-regression', 'e2e', 'darwin-arm64', basename(file)), 'utf8'));
@@ -102,7 +111,7 @@ function writeArtifact(directory, job, target, stage = 'm0-5', overrides = {}) {
       report.m1 = { case: 'P-A01', result: 'passed', resumed: { id: 'fixture', version: 3 },
         temporarySessionIndexed: false, temporaryDraftRestored: false, final: 'Synthetic reply', received: [{}, {}] };
     }
-    write(`${stage}/${target}/installed-smoke.json`, { ...report, ...overrides });
+    write(`${stage}/${target}/installed-smoke.json`, { ...report, ...reportOverrides });
     write('SHA256SUMS', report.artifacts.map(({ sha256, file }) => `${sha256}  ${file}`).join('\n'));
     if (stage === 'm2') writeM2(`m2/${target}/desktop/`, `m2/${target}/desktop/e2e-report.json`, true);
   } else {
@@ -126,7 +135,7 @@ function writeArtifact(directory, job, target, stage = 'm0-5', overrides = {}) {
         results: [{ status: 'passed', attachments: [{ name: 'observations' }] }] }],
     }));
     write('pa11/e2e-report.json', {
-      stats: { expected: 6, skipped: 0, flaky: 0, unexpected: 0 }, suites: [{ specs }], ...overrides,
+      stats: { expected: 6, skipped: 0, flaky: 0, unexpected: 0 }, suites: [{ specs }], ...reportOverrides,
     });
     if (stage === 'm2') writeM2('', 'pa11/e2e-report.json', false);
   }
@@ -289,4 +298,45 @@ test('M2 gate rejects missing desktop cases and missing native configuration rec
   writeArtifact(directory, 'pa11', 'darwin-x64', 'm2');
   writeArtifact(directory, 'macos-package', 'darwin-x64', 'm2', { brokenBackup: true });
   assert.match(run('check-ci.mjs', args, needs, event).stderr, /darwin-x64: native Keychain configuration recovery/);
+});
+
+test('The same-repository P06 handoff branch selects both native macOS runners before a PR number is assigned', () => {
+  const pr = pullRequest(6, 'codex/m3-p06-f01');
+  const scope = acceptanceScope('pull_request', repository, pr);
+  assert.equal(scope.requireF01, true);
+  assert.equal(scope.packageStage, 'm2');
+  assert.deepEqual(scope.regressionMatrix.include, [
+    { os: 'macos-15', target: 'darwin-arm64' }, { os: 'macos-15-intel', target: 'darwin-x64' },
+  ]);
+  for (const other of [pullRequest(6, 'codex/m3-extensions-modes'), { ...pr, base: { ...pr.base, ref: 'release' } },
+    { ...pr, head: { ...pr.head, repo: { full_name: 'fork/Hadis' } } }]) {
+    const scope = acceptanceScope('pull_request', repository, other);
+    assert.equal(scope.requireF01, false);
+    assert.deepEqual(scope.desktopTargets, ciJobs.pa11.targets);
+  }
+  assert.equal(acceptanceScope('workflow_dispatch', repository, pr).requireF01, false);
+});
+
+test('The P06 gate requires both native Pi layouts in source and installed reports', (t) => {
+  const directory = tempDirectory(t);
+  const args = ['verify', directory];
+  const event = eventFile(directory, pullRequest(6, 'codex/m3-p06-f01'));
+  for (const target of ciJobs['macos-package'].targets) {
+    writeArtifact(directory, 'pa11', target, 'm2', { f01: true });
+    writeArtifact(directory, 'macos-package', target, 'm2', { f01: true });
+  }
+  const valid = run('check-ci.mjs', args, needs, event);
+  assert.equal(valid.status, 0, valid.stderr);
+  assert.equal(valid.stdout.match(/^Verified m0-ci-/gm)?.length, 4);
+
+  writeArtifact(directory, 'macos-package', 'darwin-x64', 'm2');
+  const missing = run('check-ci.mjs', args, needs, event);
+  assert.equal(missing.status, 1, missing.stderr);
+  assert.match(missing.stderr, /darwin-x64.*required evidence files/);
+  writeArtifact(directory, 'macos-package', 'darwin-x64', 'm2', { f01: true });
+
+  writeArtifact(directory, 'pa11', 'darwin-arm64', 'm2', { f01: true, wrongTerminalLayout: true });
+  const wrongLayout = run('check-ci.mjs', args, needs, event);
+  assert.equal(wrongLayout.status, 1, wrongLayout.stderr);
+  assert.match(wrongLayout.stderr, /darwin-arm64: regular native Pi layout, model round, and exit/);
 });

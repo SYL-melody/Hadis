@@ -3,6 +3,7 @@ import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { localModelEndpoint, localModelId, localModelKey, localProviderId } from "../contracts/local-model.js";
 import type { PiAppearance } from "../contracts/appearance.js";
+import type { PiTuiMode } from "../contracts/terminal.js";
 import { inspectPiTheme, normalizePiAppearance } from "./appearance.js";
 
 export interface PiCliHost {
@@ -31,7 +32,7 @@ export function piCliRuntime(host: PiCliHost) {
   return { node, cli, env };
 }
 
-export async function prepareCompatibilityProfile(dataDir: string, endpoint?: string, appearance?: PiAppearance) {
+export async function prepareCompatibilityProfile(dataDir: string, endpoint?: string, appearance?: PiAppearance, mode?: PiTuiMode) {
   const baseUrl = endpoint ? localModelEndpoint(endpoint).href : undefined;
   const path = await mkdtemp(join(dataDir, "compatibility-tui-"));
   const close = () => rm(path, { recursive: true, force: true });
@@ -58,7 +59,10 @@ export async function prepareCompatibilityProfile(dataDir: string, endpoint?: st
         themeArgs.push("--use-theme", reviewed.theme);
       }
     }
-    return { path, modelArgs, themeArgs, close };
+    const tuiArgs = [...modelArgs, ...themeArgs, "--no-session", "--no-extensions", "--no-skills", "--no-mcp",
+      "--no-context-files", "--no-prompt-templates"];
+    if (mode) tuiArgs.push("--tui-mode", mode);
+    return { path, modelArgs, tuiArgs, close };
   } catch (error) {
     await close();
     throw error;

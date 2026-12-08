@@ -8,7 +8,7 @@ import type {
   DesktopReply,
   DesktopState,
 } from "../../../../packages/contracts/desktop.js";
-import type { CompatibilityTerminal } from "../../../../packages/contracts/terminal.js";
+import type { CompatibilityTerminal, PiTuiMode } from "../../../../packages/contracts/terminal.js";
 import type { Attachment } from "../../../../packages/contracts/chat.js";
 import type { PiImportPreview, WorkspaceLibrary as Library } from "../../../../packages/contracts/workspace.js";
 import type { WorkspaceSession } from "../../../../packages/contracts/session-history.js";
@@ -46,6 +46,9 @@ const workbenchCopy = (zh: boolean) => zh
       compatDenied: "兼容模式探测已拒绝",
       compatVersion: "兼容模式 · Pi",
       openTerminal: "打开 Pi 兼容终端",
+      terminalMode: "Pi TUI 启动布局",
+      regularTerminal: "常规",
+      fullscreenTerminal: "全屏",
       terminal: "Pi 兼容模式 · 本机账户权限",
       closeTerminal: "返回工作台",
       terminalExit: "退出状态",
@@ -77,6 +80,9 @@ const workbenchCopy = (zh: boolean) => zh
       compatDenied: "Compatibility probe denied",
       compatVersion: "Compatibility mode · Pi",
       openTerminal: "Open Pi compatibility terminal",
+      terminalMode: "Pi TUI startup layout",
+      regularTerminal: "Regular",
+      fullscreenTerminal: "Fullscreen",
       terminal: "Pi compatibility mode · local account permissions",
       closeTerminal: "Return to workbench",
       terminalExit: "Exit status",
@@ -132,6 +138,7 @@ function App() {
   const [waiting, setWaiting] = useState(false);
   const [compat, setCompat] = useState<CompatibilityProbe>();
   const [terminal, setTerminal] = useState<CompatibilityTerminal>();
+  const [terminalMode, setTerminalMode] = useState<PiTuiMode>("fullscreen");
   const [palette, setPalette] = useState<string>();
   const paletteDialog = useRef<HTMLDialogElement>(null);
   const promptInput = useRef<HTMLTextAreaElement>(null);
@@ -379,14 +386,24 @@ function App() {
               {copy.compat}
             </button>
             {navigator.platform.startsWith("Mac") && (
-              <button
-                data-testid="open-compatibility-terminal"
-                type="button"
-                disabled={!idle}
-                onClick={() => { void invoke({ action: "openCompatibilityTerminal", workspaceId: workspace.id }); }}
-              >
-                {copy.openTerminal}
-              </button>
+              <>
+                <label>
+                  {copy.terminalMode}
+                  <select value={terminalMode} disabled={!idle}
+                    onChange={({ currentTarget }) => setTerminalMode(currentTarget.value === "regular" ? "regular" : "fullscreen")}>
+                    <option value="fullscreen">{copy.fullscreenTerminal}</option>
+                    <option value="regular">{copy.regularTerminal}</option>
+                  </select>
+                </label>
+                <button
+                  data-testid="open-compatibility-terminal"
+                  type="button"
+                  disabled={!idle}
+                  onClick={() => { void invoke({ action: "openCompatibilityTerminal", workspaceId: workspace.id, mode: terminalMode }); }}
+                >
+                  {copy.openTerminal}
+                </button>
+              </>
             )}
             {compat && (
               <output data-testid="compatibility-result">

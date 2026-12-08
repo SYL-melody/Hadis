@@ -9,7 +9,7 @@ import { type SessionImportPreview, type SessionTree, summaryInstructions, treeE
 import { type McpProfileStatus, trustedMcpSetup } from "./mcp.js";
 import { configScope, type PiSettingsView } from "./pi-config.js";
 import { permissionAuditFilter, type PermissionEvent, workspacePermission, type WorkspacePermissionsView } from "./permissions.js";
-import type { CompatibilityTerminal } from "./terminal.js";
+import { type CompatibilityTerminal, piTuiMode } from "./terminal.js";
 import { importField, modelName, type PiImportPreview, queueMode, thinkingLevels, type WorkspaceLibrary, workbenchPreferences } from "./workspace.js";
 import { directoryIdentity, directoryPath, editPreviewBytes, fileDigest, filePath, instructionRootKind, instructionRoots,
   type WorkspaceContext, type WorkspaceFile, type WorkspaceFileList } from "./workspace-files.js";
@@ -39,7 +39,7 @@ export const desktopRequest = z.discriminatedUnion("action", [
     temporary: z.boolean().optional(),
   }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("compatibilityProbe") }),
-  z.strictObject({ ...meta, ...workspace, action: z.literal("openCompatibilityTerminal") }),
+  z.strictObject({ ...meta, ...workspace, action: z.literal("openCompatibilityTerminal"), mode: piTuiMode.optional() }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("configureMcp") }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("restoreSession"), sessionId: z.uuid() }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("restoreSessionAt"), locator: z.string().trim().min(1).max(4096) }),
