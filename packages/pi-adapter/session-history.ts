@@ -36,7 +36,7 @@ export async function readOwnedSession(directory: string, root: string, path: st
       header.cwd !== root || !sessionId.safeParse(header.id).success) {
     throw new Error("The saved session is not an owned Pi JSONL v3 session.");
   }
-  return { entries, header, bytes };
+  return { entries, header, bytes, stamp: [current.dev, current.ino, current.mtimeNs, current.ctimeNs, current.size].join(":") };
 }
 
 export async function listOwnedSessions(directory: string, root: string): Promise<SavedSession[]> {

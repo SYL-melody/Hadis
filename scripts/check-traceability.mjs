@@ -200,8 +200,16 @@ function checkM3() {
   checkReference('docs/M3_VALIDATION.md#m3-p06');
   const test = 'tests/e2e/m3-terminal.spec.ts';
   checkReference(test);
-  assert.ok(progress.includes(`(../${test})`) && read(test).includes('P-A08 launches the approved native Pi'),
-    'P06: missing F01 and P-A08 native terminal regression');
+  assert.ok(progress.includes(`(../${test})`), 'P06: missing desktop tests in the validation record');
+  for (const scenario of ['P-A08 launches the approved native Pi', 'P-A09 terminal tabs',
+    'native Pi recovers a snapshot', 'interrupted desktop', 'native Shell checks', 'reviewed ! and !!', 'F23 native Pi TUI']) {
+    assert.ok(read(test).includes(scenario) && progress.includes(scenario), `P06: missing trace for ${scenario}`);
+  }
+  for (const implementation of ['apps/desktop/src/main/terminal-tabs.ts', 'packages/pi-adapter/terminal-session.ts',
+    'packages/runner/compatibility-pty.ts', 'packages/runner/controlled-shell.ts']) {
+    checkReference(implementation);
+    assert.ok(progress.includes(`(../${implementation})`), `P06: missing implementation reference for ${implementation}`);
+  }
 }
 
 try {
@@ -216,7 +224,7 @@ try {
   console.log('Traceability verified for M0-1 through M0-6, all P-A11 cases/targets and all installation targets');
   console.log('Traceability verified for M1 P01, P02, P03, P07 and P-A01 through P-A03');
   console.log('Traceability verified for the M2 work order and local P04, P05, P08, P11, P12 and P13 scenarios');
-  console.log('Traceability verified for the M3 work order and P06 native TUI scenario');
+  console.log('Traceability verified for the M3 work order and P06 terminal, session and Shell scenarios');
 } catch (error) {
   console.error(`Hadis traceability: ${error.message}`);
   process.exitCode = 1;

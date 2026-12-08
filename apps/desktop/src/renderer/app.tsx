@@ -8,7 +8,7 @@ import type {
   DesktopReply,
   DesktopState,
 } from "../../../../packages/contracts/desktop.js";
-import type { CompatibilityTerminal, PiTuiMode } from "../../../../packages/contracts/terminal.js";
+import { type CompatibilityTerminal, parseShellDraft, type PiTuiMode, shellDraft, type TerminalShell } from "../../../../packages/contracts/terminal.js";
 import type { Attachment } from "../../../../packages/contracts/chat.js";
 import type { PiImportPreview, WorkspaceLibrary as Library } from "../../../../packages/contracts/workspace.js";
 import type { WorkspaceSession } from "../../../../packages/contracts/session-history.js";
@@ -49,9 +49,7 @@ const workbenchCopy = (zh: boolean) => zh
       terminalMode: "Pi TUI 启动布局",
       regularTerminal: "常规",
       fullscreenTerminal: "全屏",
-      terminal: "Pi 兼容模式 · 本机账户权限",
       closeTerminal: "返回工作台",
-      terminalExit: "退出状态",
       connectMcp: "连接本地 MCP 测试服务",
       mcpConfigured: "本地 MCP 已获准",
       mcpUnavailable: "系统安全存储不可用，MCP 已关闭",
@@ -83,9 +81,7 @@ const workbenchCopy = (zh: boolean) => zh
       terminalMode: "Pi TUI startup layout",
       regularTerminal: "Regular",
       fullscreenTerminal: "Fullscreen",
-      terminal: "Pi compatibility mode · local account permissions",
       closeTerminal: "Return to workbench",
-      terminalExit: "Exit status",
       connectMcp: "Connect local MCP test service",
       mcpConfigured: "Local MCP approved",
       mcpUnavailable: "MCP disabled because system secure storage is unavailable",
@@ -137,8 +133,20 @@ function App() {
   const [error, setError] = useState("");
   const [waiting, setWaiting] = useState(false);
   const [compat, setCompat] = useState<CompatibilityProbe>();
-  const [terminal, setTerminal] = useState<CompatibilityTerminal>();
+  const [terminalList, setTerminalList] = useState<{ connection: CompatibilityTerminal; running: boolean }[]>([]);
+  const [selectedTerminal, selectTerminal] = useState<string>();
+  const workspaceTerminals = terminalList.filter(({ connection }) => connection.workspaceId === state?.workspace?.id);
+  const terminal = workspaceTerminals.find(({ connection }) => connection.id === selectedTerminal)?.connection;
+  const terminalRunning = workspaceTerminals.some(({ running }) => running);
+  const terminalExited = useCallback((id: string) => {
+    setTerminalList((previous) => previous.map((tab) => tab.connection.id === id ? { ...tab, running: false } : tab));
+  }, []);
+  const terminalClosed = useCallback((id: string) => {
+    setTerminalList((previous) => previous.filter((tab) => tab.connection.id !== id));
+    selectTerminal((current) => current === id ? undefined : current);
+  }, []);
   const [terminalMode, setTerminalMode] = useState<PiTuiMode>("fullscreen");
+  const [shell, setShell] = useState<TerminalShell>("zsh");
   const [palette, setPalette] = useState<string>();
   const paletteDialog = useRef<HTMLDialogElement>(null);
   const promptInput = useRef<HTMLTextAreaElement>(null);
@@ -156,7 +164,10 @@ function App() {
 
   useEffect(() => {
     const unsubscribe = window.hadis.subscribe(apply);
-    const unsubscribeTerminal = window.hadis.subscribeCompatibilityTerminal(setTerminal);
+    const unsubscribeTerminal = window.hadis.subscribeCompatibilityTerminal((connection) => {
+      setTerminalList((previous) => [...previous, { connection, running: true }]);
+      selectTerminal(connection.id);
+    });
     void window.hadis.invoke({ action: "snapshot" }).then(
       (reply) => {
         if (reply.ok) receiveSettings(reply);
@@ -236,7 +247,7 @@ function App() {
         if (action.action === "previewSessionImport") setSessionImport(reply.sessionImport);
         if (reply.compatibility) setCompat(reply.compatibility);
       } else setError(reply.error);
-      return reply.ok;
+      return reply.ok && (action.action !== "reviewShellDraft" || reply.shellDraftOpened === true);
     } catch (reason) {
       setError(String(reason));
       return false;
@@ -256,8 +267,14 @@ function App() {
   const text = drafts[draftKey] ?? "";
   const setText = (value: string) => setDrafts((previous) => ({ ...previous, [draftKey]: value }));
   const attachments = files[draftKey] ?? [];
-  const idle = state.status === "idle" && !waiting && !terminal;
+  const canOpenTerminal = state.status === "idle" && !waiting;
+  const idle = canOpenTerminal && !terminalRunning && !terminal;
   const canRun = idle && state.modelConfigured;
+  const shellInput = parseShellDraft(text);
+  const macTerminal = navigator.platform.startsWith("Mac");
+  const canSubmit = shellInput
+    ? idle && macTerminal && !attachments.length && shellDraft.safeParse(text).success
+    : canRun && Boolean(state.activeModel) && Boolean(text.trim());
   const activeSaved = state.savedSessions.find(({ id }) => session?.id === id);
   const scope =
     workspace && session
@@ -271,8 +288,11 @@ function App() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!scope || !text.trim() || !canRun || !state?.activeModel) return;
-    if (await invoke({ ...scope, action: "send", text, attachments: attachments.map(({ attachment }) => attachment) })) {
+    if (!scope || !canSubmit) return;
+    const submitted = shellInput
+      ? await invoke({ ...scope, action: "reviewShellDraft", text, mode: terminalMode })
+      : await invoke({ ...scope, action: "send", text, attachments: attachments.map(({ attachment }) => attachment) });
+    if (submitted) {
       setText("");
       setFiles((previous) => ({ ...previous, [draftKey]: [] }));
     }
@@ -294,7 +314,7 @@ function App() {
   }
 
   async function queue(intent: "steering" | "followUp") {
-    if (!scope || !state?.runId || !text.trim() || attachments.length) return;
+    if (!scope || !state?.runId || !text.trim() || attachments.length || shellInput) return;
     if (await invoke({ action: "enqueue", ...scope, runId: state.runId, intent, text })) setText("");
   }
 
@@ -385,11 +405,11 @@ function App() {
             >
               {copy.compat}
             </button>
-            {navigator.platform.startsWith("Mac") && (
+            {macTerminal && (
               <>
                 <label>
                   {copy.terminalMode}
-                  <select value={terminalMode} disabled={!idle}
+                  <select value={terminalMode} disabled={!canOpenTerminal}
                     onChange={({ currentTarget }) => setTerminalMode(currentTarget.value === "regular" ? "regular" : "fullscreen")}>
                     <option value="fullscreen">{copy.fullscreenTerminal}</option>
                     <option value="regular">{copy.regularTerminal}</option>
@@ -398,11 +418,33 @@ function App() {
                 <button
                   data-testid="open-compatibility-terminal"
                   type="button"
-                  disabled={!idle}
+                  disabled={!canOpenTerminal}
                   onClick={() => { void invoke({ action: "openCompatibilityTerminal", workspaceId: workspace.id, mode: terminalMode }); }}
                 >
                   {copy.openTerminal}
                 </button>
+                <label>
+                  {zh ? "本机 Shell" : "Native Shell"}
+                  <select value={shell} disabled={!canOpenTerminal}
+                    onChange={({ currentTarget }) => setShell(currentTarget.value === "bash" ? "bash" : "zsh")}>
+                    <option value="zsh">zsh</option>
+                    <option value="bash">bash</option>
+                  </select>
+                </label>
+                <button data-testid="open-shell-terminal" type="button" disabled={!canOpenTerminal}
+                  onClick={() => { void invoke({ action: "openShellTerminal", workspaceId: workspace.id, shell }); }}>
+                  {zh ? "新建终端" : "New terminal"}
+                </button>
+                {scope && activeSaved && !session?.temporary && <>
+                  <button data-testid="open-terminal-snapshot" type="button" disabled={!idle}
+                    onClick={() => { void invoke({ ...scope, action: "openTerminalSnapshot", source: "copy", mode: terminalMode }); }}>
+                    {zh ? "在终端打开会话快照" : "Open session snapshot in terminal"}
+                  </button>
+                  <button data-testid="handoff-terminal-session" type="button" disabled={!idle}
+                    onClick={() => { void invoke({ ...scope, action: "openTerminalSnapshot", source: "original", mode: terminalMode }); }}>
+                    {zh ? "在终端接管原会话" : "Hand original session to terminal"}
+                  </button>
+                </>}
               </>
             )}
             {compat && (
@@ -430,12 +472,19 @@ function App() {
           </div>
         )}
       </aside>
-      {terminal ? (
-        <Suspense fallback={<main className="startup">{copy.waiting}</main>}>
-          <CompatibilityTerminalPane connection={terminal} label={copy.terminal} closeLabel={copy.closeTerminal}
-            exitLabel={copy.terminalExit} onClose={() => setTerminal(undefined)} />
-        </Suspense>
-      ) : <main className="conversation">
+      <div className="workbench-main">
+      {workspaceTerminals.length > 0 && <nav className="terminal-tabs" aria-label={zh ? "终端标签" : "Terminal tabs"}>
+        <button type="button" aria-pressed={!terminal} onClick={() => selectTerminal(undefined)}>{copy.closeTerminal}</button>
+        {workspaceTerminals.map(({ connection }, index) => <button key={connection.id} type="button"
+          aria-pressed={terminal?.id === connection.id} onClick={() => selectTerminal(connection.id)}>
+          {connection.command} {index + 1}
+        </button>)}
+      </nav>}
+      <Suspense fallback={<main className="startup">{copy.waiting}</main>}>
+        {workspaceTerminals.map(({ connection }) => <CompatibilityTerminalPane key={connection.id} connection={connection}
+          visible={connection.id === terminal?.id} zh={zh} onExit={terminalExited} onClose={terminalClosed} />)}
+      </Suspense>
+      {!terminal && <main className="conversation">
         <header className="conversation-header">
           <span
             role="status"
@@ -604,10 +653,10 @@ function App() {
           </button>
           {scope && state.runId && state.status !== "idle" ? (
             <>
-            <button type="button" data-testid="steer" disabled={!text.trim() || waiting || state.status === "stopping" || attachments.length > 0} onClick={() => void queue("steering")}>
+            <button type="button" data-testid="steer" disabled={!text.trim() || waiting || state.status === "stopping" || attachments.length > 0 || Boolean(shellInput)} onClick={() => void queue("steering")}>
               {zh ? "插入当前轮" : "Steer"}
             </button>
-            <button type="button" data-testid="follow-up" disabled={!text.trim() || waiting || state.status === "stopping" || attachments.length > 0} onClick={() => void queue("followUp")}>
+            <button type="button" data-testid="follow-up" disabled={!text.trim() || waiting || state.status === "stopping" || attachments.length > 0 || Boolean(shellInput)} onClick={() => void queue("followUp")}>
               {zh ? "整轮后发送" : "Follow up"}
             </button>
             <button
@@ -627,9 +676,9 @@ function App() {
               type="submit"
               className="primary"
               data-testid="send"
-              disabled={!scope || !canRun || !state.activeModel || !text.trim()}
+              disabled={!scope || !canSubmit}
             >
-              {copy.send}
+              {shellInput ? (zh ? "审核 Shell 命令" : "Review Shell command") : copy.send}
             </button>
           )}
           </div>
@@ -645,6 +694,7 @@ function App() {
           ))}
         </dialog>}
       </main>}
+      </div>
     </div>
   );
 }

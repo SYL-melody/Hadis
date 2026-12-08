@@ -1,6 +1,6 @@
 import electron = require("electron");
 import type { DesktopBridge, DesktopState } from "../../../../packages/contracts/desktop.js";
-import type { TerminalEvent } from "../../../../packages/contracts/terminal.js";
+import type { TerminalEvent, TerminalTab } from "../../../../packages/contracts/terminal.js";
 
 const { contextBridge, ipcRenderer } = electron;
 
@@ -23,17 +23,20 @@ const bridge: DesktopBridge = {
     };
   },
   subscribeCompatibilityTerminal(listener) {
-    const receive = (event: Electron.IpcRendererEvent, workspaceId: string) => {
+    const ports = new Set<MessagePort>();
+    const receive = (event: Electron.IpcRendererEvent, tab: TerminalTab) => {
       const port = event.ports[0] as MessagePort | undefined;
       if (!port) return;
+      ports.add(port);
+      const close = () => { ports.delete(port); port.close(); };
       listener({
-        workspaceId,
+        ...tab,
         connect(onEvent) {
           port.onmessage = ({ data }: MessageEvent<TerminalEvent>) => {
             onEvent(data);
-            if (data.type === "exit") port.close();
+            if (data.type === "closed") close();
           };
-          return () => port.close();
+          return close;
         },
         send(command) {
           port.postMessage(command);
@@ -41,7 +44,11 @@ const bridge: DesktopBridge = {
       });
     };
     ipcRenderer.on("hadis:compatibility-terminal", receive);
-    return () => ipcRenderer.removeListener("hadis:compatibility-terminal", receive);
+    return () => {
+      ipcRenderer.removeListener("hadis:compatibility-terminal", receive);
+      for (const port of ports) port.close();
+      ports.clear();
+    };
   },
 };
 

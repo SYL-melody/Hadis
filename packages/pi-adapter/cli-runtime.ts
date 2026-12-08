@@ -4,12 +4,17 @@ import { fileURLToPath } from "node:url";
 import { localModelEndpoint, localModelId, localModelKey, localProviderId } from "../contracts/local-model.js";
 import type { PiAppearance } from "../contracts/appearance.js";
 import type { PiTuiMode } from "../contracts/terminal.js";
-import { inspectPiTheme, normalizePiAppearance } from "./appearance.js";
+import { compatibilityKeybindings, inspectPiTheme, normalizePiAppearance } from "./appearance.js";
 
 export interface PiCliHost {
   execPath: string;
   electron: boolean;
   resourcesDirectory?: string;
+}
+
+export interface ReviewedPiShell {
+  shellPath: string;
+  shellCommandPrefix: string;
 }
 
 export function piCliRuntime(host: PiCliHost) {
@@ -32,7 +37,9 @@ export function piCliRuntime(host: PiCliHost) {
   return { node, cli, env };
 }
 
-export async function prepareCompatibilityProfile(dataDir: string, endpoint?: string, appearance?: PiAppearance, mode?: PiTuiMode) {
+export async function prepareCompatibilityProfile(
+  dataDir: string, endpoint?: string, appearance?: PiAppearance, mode?: PiTuiMode, sessionFile?: string, shell?: ReviewedPiShell,
+) {
   const baseUrl = endpoint ? localModelEndpoint(endpoint).href : undefined;
   const path = await mkdtemp(join(dataDir, "compatibility-tui-"));
   const close = () => rm(path, { recursive: true, force: true });
@@ -47,9 +54,10 @@ export async function prepareCompatibilityProfile(dataDir: string, endpoint?: st
       modelArgs = ["--provider", localProviderId, "--model", localModelId, "--thinking", "off"];
     }
     const themeArgs = ["--no-themes"];
+    const { keybindings, interrupt } = compatibilityKeybindings(appearance?.keybindings ?? "{}");
+    await writeFile(join(path, "keybindings.json"), JSON.stringify(keybindings), { mode: 0o600 });
     if (appearance) {
       const reviewed = normalizePiAppearance(appearance);
-      await writeFile(join(path, "keybindings.json"), reviewed.keybindings, { mode: 0o600 });
       if (reviewed.theme === "custom") {
         const themePath = join(path, "previewed-theme.json");
         const name = inspectPiTheme(reviewed.customTheme, true).raw?.name as string;
@@ -59,10 +67,15 @@ export async function prepareCompatibilityProfile(dataDir: string, endpoint?: st
         themeArgs.push("--use-theme", reviewed.theme);
       }
     }
-    const tuiArgs = [...modelArgs, ...themeArgs, "--no-session", "--no-extensions", "--no-skills", "--no-mcp",
+    const sessionArgs = sessionFile ? ["--session", sessionFile, "--session-dir", join(path, "sessions")] : ["--no-session"];
+    const tuiArgs = [...modelArgs, ...themeArgs, ...sessionArgs, "--no-extensions", "--no-skills", "--no-mcp",
       "--no-context-files", "--no-prompt-templates"];
+    if (shell) {
+      await writeFile(join(path, "settings.json"), JSON.stringify(shell), { mode: 0o600 });
+      tuiArgs.push("--no-approve");
+    }
     if (mode) tuiArgs.push("--tui-mode", mode);
-    return { path, modelArgs, tuiArgs, close };
+    return { path, modelArgs, tuiArgs, interrupt, close };
   } catch (error) {
     await close();
     throw error;
