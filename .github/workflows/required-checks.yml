@@ -16,6 +16,7 @@ jobs:
     outputs:
       regression-matrix: ${{ steps.resolve.outputs.regression-matrix }}
       package-stage: ${{ steps.resolve.outputs.package-stage }}
+      require-p06: ${{ steps.resolve.outputs.require-p06 }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
@@ -36,6 +37,7 @@ jobs:
     uses: ./.github/workflows/macos-package.yml
     with:
       package-stage: ${{ needs.scope.outputs.package-stage }}
+      require-p06: ${{ needs.scope.outputs.require-p06 == 'true' }}
   required-checks:
     name: required-checks
     if: ${{ always() }}

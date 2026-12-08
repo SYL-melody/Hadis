@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { acceptanceScope, ciJobs, f01DesktopModes, m2DesktopCases, pa11Evidence } from '../../scripts/m0-checks.mjs';
+import { acceptanceScope, ciJobs, f01DesktopModes, m2DesktopCases, p06DesktopCases, pa11Evidence } from '../../scripts/m0-checks.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const precheck = join(root, 'docs', 'evidence', 'm0-5');
@@ -55,7 +55,7 @@ function run(script, args = [], outcomes = needs, event = {}) {
 
 function writeArtifact(directory, job, target, stage = 'm0-5', overrides = {}) {
   const [platform, arch] = target.split('-');
-  const { f01 = false, wrongTerminalLayout = false, ...reportOverrides } = overrides;
+  const { f01 = false, p06 = false, wrongTerminalLayout = false, disclosedPrivateShell = false, ...reportOverrides } = overrides;
   const path = join(directory, `m0-ci-${job}-${target}-${candidate.testedSha}-${candidate.attempt}`);
   const files = {};
   function write(file, content) {
@@ -67,7 +67,27 @@ function writeArtifact(directory, job, target, stage = 'm0-5', overrides = {}) {
   }
 
   function writeM2(base, report, installed) {
-    const cases = f01 ? [...m2DesktopCases, ...f01DesktopModes.keys()] : m2DesktopCases;
+    const cases = [...m2DesktopCases, ...(f01 || p06 ? f01DesktopModes.keys() : []), ...(p06 ? Object.values(p06DesktopCases) : [])];
+    const shellToolResult = { role: 'tool', tool_call_id: 'call_fixture', content: 'Command timed out after 1 second' };
+    const p06Proofs = {
+      [p06DesktopCases.tabs]: { clipboardFixture: true, copyAndPaste: true, multilineDeniedAndApproved: true, clearScreen: true,
+        interrupted: true, runningCloseDeniedAndApproved: true, isolatedTabs: 2, ptysRemaining: 0 },
+      [p06DesktopCases.snapshot]: { copyResumedByNativePi: true, copyAndLeaseDeniedWithoutSideEffects: true, staleApprovalRejected: true,
+        writeLeaseBlockedWorkbench: true, automaticLeaseReturn: true, replacementStoppedNativeWriter: true, duplicateIdFileUntouched: true,
+        original: 'fixture-original', copy: 'fixture-copy', sourceSha256: 'a'.repeat(64), backupSha256: 'b'.repeat(64), restoredSha256: 'c'.repeat(64) },
+      [p06DesktopCases.crash]: { nativePtyGone: true, staleLeaseIntact: true, backupReadable: true, rebootRestoreBlocked: true,
+        originalIntact: true, providerRequests: 1 },
+      [p06DesktopCases.shell]: { outsideDirectoryRejected: true, rejectedWithoutProcess: true, staleApprovalRejected: true,
+        trueColorTextRendered: true, foregroundInterrupted: true, childReapedOnClose: true, controlledShell: 'disabled',
+        shell: '/bin/zsh', shellExit: { executable: '/bin/bash', code: 7 }, modelRequests: 0 },
+      [p06DesktopCases.context]: { rejectedDraftPreserved: true, directPromptRejected: true, includedPreviewApproved: true,
+        independentBashCancelled: true, originalUnchanged: true, workbenchShell: 'disabled', beforeFirstChatFiles: 0,
+        prefixApplied: 'export HADIS_P06_PREFIX=APPROVED',
+        providerRequest: { messages: [{ content: disclosedPrivateShell ? 'P06_SHARED_APPROVED P06_PRIVATE_APPROVED' : 'P06_SHARED_APPROVED' }] },
+        nativeSessionShells: [{ excludeFromContext: true, exitCode: 7 }, { excludeFromContext: false, exitCode: 0 }] },
+      [p06DesktopCases.timeout]: { pi: '1.8.0', exitCode: 0, tool: { id: shellToolResult.tool_call_id, result: shellToolResult, childReaped: true },
+        observed: [false, true].map((excludeFromContext) => ({ type: 'user_bash', excludeFromContext })) },
+    };
     const specs = cases.map((title, index) => {
       const mode = f01DesktopModes.get(title);
       const terminal = mode ? {
@@ -76,12 +96,13 @@ function writeArtifact(directory, job, target, stage = 'm0-5', overrides = {}) {
         childGone: true, temporaryProfileRemoved: true, before: { cols: 99, rows: 44 }, after: { cols: 65, rows: 35 },
       } : {};
       write(`${base}m2-observations/${index + 1}.json`, {
-        environment: { platform, arch, node: process.version }, nativeKeychain: !overrides.brokenBackup,
+        environment: { platform, arch, node: process.version }, packaged: installed, nativeKeychain: !overrides.brokenBackup,
         credentialMasked: true, restoredLegacyLayerReloaded: true, reopenedLegacyLayer: true,
         backupBytes: 120, backupSha256: 'a'.repeat(64), originalSha256: 'b'.repeat(64), restoredSha256: 'b'.repeat(64),
         backupMatchesDisk: true, redacted: { hasOriginalMarkers: false }, native: { system: true, tools: ['read'] },
         sha256: Object.fromEntries(['branch', 'backup', 'native', 'redacted'].map((key) => [key, 'c'.repeat(64)])),
         ...terminal,
+        ...p06Proofs[title],
       });
       return { title, ok: true, tests: [{ status: 'expected',
         results: [{ status: 'passed', attachments: [{ name: 'observations', path: `/fixture/${index + 1}.json` }] }] }] };
@@ -339,4 +360,49 @@ test('The P06 gate requires both native Pi layouts in source and installed repor
   const wrongLayout = run('check-ci.mjs', args, needs, event);
   assert.equal(wrongLayout.status, 1, wrongLayout.stderr);
   assert.match(wrongLayout.stderr, /darwin-arm64: regular native Pi layout, model round, and exit/);
+});
+
+test('The full P06 handoff uses the same native matrix and package scope before a PR number is known', (t) => {
+  const pr = pullRequest(undefined, 'codex/m3-p06-terminal-handoff');
+  const scope = acceptanceScope('pull_request', repository, pr);
+  assert.equal(scope.requireP06, true);
+  assert.equal(scope.requireF01, true);
+  assert.equal(scope.packageStage, 'm2');
+  assert.deepEqual(scope.regressionMatrix.include, [
+    { os: 'macos-15', target: 'darwin-arm64' }, { os: 'macos-15-intel', target: 'darwin-x64' },
+  ]);
+  const directory = tempDirectory(t);
+  const output = join(directory, 'scope.txt');
+  const result = run('check-ci.mjs', ['scope'], needs, { ...eventFile(directory, pr), GITHUB_OUTPUT: output });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(readFileSync(output, 'utf8'), /^require-p06=true$/m);
+  for (const other of [pullRequest(6, 'codex/m3-p06-f01'), { ...pr, base: { ...pr.base, ref: 'release' } },
+    { ...pr, head: { ...pr.head, repo: { full_name: 'fork/Hadis' } } }]) {
+    assert.equal(acceptanceScope('pull_request', repository, other).requireP06, false);
+  }
+  assert.equal(acceptanceScope('workflow_dispatch', repository, pr).requireP06, false);
+});
+
+test('The full P06 gate rejects missing or invalid terminal proofs for the current candidate', (t) => {
+  const directory = tempDirectory(t);
+  const args = ['verify', directory];
+  const event = eventFile(directory, pullRequest(7, 'codex/m3-p06-terminal-handoff'));
+  for (const target of ciJobs['macos-package'].targets) {
+    writeArtifact(directory, 'pa11', target, 'm2', { p06: true });
+    writeArtifact(directory, 'macos-package', target, 'm2', { p06: true });
+  }
+  const valid = run('check-ci.mjs', args, needs, event);
+  assert.equal(valid.status, 0, valid.stderr);
+  assert.equal(valid.stdout.match(/^Verified m0-ci-/gm)?.length, 4);
+
+  writeArtifact(directory, 'pa11', 'darwin-arm64', 'm2', { f01: true });
+  assert.match(run('check-ci.mjs', args, needs, event).stderr, /pa11-darwin-arm64.*required evidence files/);
+  writeArtifact(directory, 'pa11', 'darwin-arm64', 'm2', { p06: true });
+
+  writeArtifact(directory, 'macos-package', 'darwin-x64', 'm2', { p06: true, suites: [] });
+  assert.match(run('check-ci.mjs', args, needs, event).stderr, /darwin-x64: missing successful/);
+  writeArtifact(directory, 'macos-package', 'darwin-x64', 'm2', { p06: true, disclosedPrivateShell: true });
+  const leaked = run('check-ci.mjs', args, needs, event);
+  assert.equal(leaked.status, 1, leaked.stderr);
+  assert.match(leaked.stderr, /darwin-x64: P06 !! output excluded/);
 });

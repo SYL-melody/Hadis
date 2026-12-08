@@ -6,7 +6,7 @@ M3 从 `origin/main` 的 M2 合并提交 `f801ce884292fbd042fc638aa7d90ce5b56f58
 |---|---|
 | 里程碑状态 | 进行中。P06 的 macOS arm64 本地源码验收通过 |
 | 工作项 | M3-1 P06 的终端标签、会话快照与 Shell 已验收。M3-2 P09 待开始 |
-| 分支与基线 | `codex/m3-p06-terminal-handoff` 接续 `codex/m3-p06-terminal` 的已测工作树。基线为 [PR #6](https://github.com/SYL-melody/Hadis/pull/6) 的合并提交 `5fba6d8cf61b3dccdc4df09c9785ad7b495732bec5661cf63a0b326337bd84ed`，被测代码和测试文件的 SHA-256 见下文 |
+| 分支与基线 | `codex/m3-p06-terminal-handoff` 接续 `codex/m3-p06-terminal` 的已测工作树。基线为 [PR #6](https://github.com/SYL-melody/Hadis/pull/6) 的合并提交 `5fba6d8cf61b3dccdc4df09c9785ad7b495732bec5661cf63a0b326337bd84ed`。实现与本地验收记录提交为 `3a654a7`，门禁另有独立提交 |
 | 待补测 | Windows x64 安装、桌面核心路径、P-A11 和 DPAPI 继续「未验证」。本次工作树的原生 Intel x64 和安装态也待补测。P08 扩展网络和 P12 读屏补测沿用 M2 记录 |
 | 下一步 | P09「资源与包」。从资源发现和信任审批开始，按 P-A06／P-A09 验证安装、激活和重载 |
 
@@ -98,3 +98,21 @@ macOS 15.6 (24G84) arm64，锁定 Node 24.23.0、npm 11.21.3、Pi 1.8.0。被测
 本机用锁定工具链执行 `npm run lint`、`npm run typecheck`、`npm run check:traceability` 和 `node --test tests/ci/m0-ci.test.mjs`，全部通过。10 项 CI 测试覆盖同仓库分支限定、缺少安装态布局证据和源码布局不匹配。日志见 `test-results/m3/p06/handoff/prepush/`。
 
 最终 CI 链接、实际检出的 SHA、两架构结果及合并 SHA 记录在 [交接 PR](https://github.com/SYL-melody/Hadis/pulls?q=is%3Apr+head%3Acodex%2Fm3-p06-f01)。证据由 CI 按运行、尝试和架构归档。Windows 项目保持「未验证」。
+
+### P06 剩余工作交接门禁
+
+本轮复用同仓库 PR 范围机制。只有 `SYL-melody/Hadis` 自身的 `codex/m3-p06-terminal-handoff` 指向 `main` 时，使用以下 macOS 双架构范围。现有 P-A11、P-A03 至 P-A05、P-A10 本地导出和原生 Keychain 回归仍适用。
+
+| 目标环境 | 适用检查 | 开 PR 前状态 |
+|---|---|---|
+| `macos-15` arm64 | 全量源码回归，`HADIS_PACKAGE_STAGE=m2 npm run package:mac` 和 `npm run package:smoke` | 本地源码已测。候选的 CI 和 DMG 安装态「未验证」 |
+| `macos-15-intel` 原生 x64 | 全量源码回归，同阶段 DMG 实际安装和启动 | 候选「未验证」 |
+| Windows x64 | 延期补测安装、Git Bash／PowerShell、核心路径、P-A11 和 DPAPI | 本轮「未验证」 |
+
+两个安装态任务在系统 PATH 无 Node/npm 的测试目录内启动装好的应用。两种架构的源码和安装态均跑 P06 的八项测试。Shell 超时用例在安装态使用随包的 Node 和 Pi CLI。门禁校验测试报告、终端操作、快照与租约、实际 Shell 模型请求、H08／P-A11 接收端证据、安装包摘要和同一运行尝试的候选 SHA。系统剪贴板互操作与真实 Shell 隔离执行器依实际结果记录，现有用例分别使用剪贴板夹具和验证无隔离时关闭。
+
+本机通过 `node --test tests/ci/m0-ci.test.mjs` 的 12 项测试。故障演练覆盖缺少源码 P06 证据、缺少安装态回归，以及 `!!` 输出泄露到模型请求。
+
+交接工作树在 macOS 15.6 (24G84) arm64 用锁定工具链复验。Lint、类型、上游、配置、追踪通过。单元 21 项、合约 31 项通过。`npm run test:e2e -- --grep 'm3-terminal\.spec\.js|P-A11\.[123] ' --output test-results/m3/p06/handoff/local/electron` 的 11 项通过，零跳过。证据在 `test-results/m3/p06/handoff/local/`，`e2e-report.json` SHA-256 为 `9c050cca7e5956fff2215b1e150a81c4eb009b91d6318427dc099b754568f97b`。
+
+候选的检出 SHA、CI 与合并记录以 [P06 交接 PR](https://github.com/SYL-melody/Hadis/pulls?q=is%3Apr+head%3Acodex%2Fm3-p06-terminal-handoff) 为准。M3 保持进行中，下一项为 P09「资源与包」。

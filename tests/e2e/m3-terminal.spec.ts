@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { piCliRuntime, prepareCompatibilityProfile } from "../../packages/pi-adapter/cli-runtime.js";
+import { installedRuntime } from "../package/pi-cli.js";
 import { completed, evidence, m1Desktop, send } from "../support/m1-desktop.js";
 
 const run = promisify(execFile);
@@ -202,7 +203,8 @@ test("P-A09 terminal tabs keep clipboard, interruption and close decisions bound
     await button(/^(Close terminal|关闭终端)$/).click();
     await expect(page.getByRole("navigation", { name: /Terminal tabs|终端标签/ })).toHaveCount(0);
     expect(await terminalChildren(parent)).toEqual([]);
-    await evidence(test.info(), { clipboardFixture: true, copyAndPaste: true, multilineDeniedAndApproved: true,
+    await evidence(test.info(), { packaged: await app.evaluate(({ app }) => app.isPackaged),
+      clipboardFixture: true, copyAndPaste: true, multilineDeniedAndApproved: true,
       isolatedTabs: running.length, clearScreen: true, interrupted: true, runningCloseDeniedAndApproved: true, ptysRemaining: 0 });
   });
 });
@@ -328,7 +330,8 @@ test("P-A08/P-A09 native Pi recovers a snapshot copy and hands back the leased o
     await returnButton.click();
     const restore = await reopen();
     expect(restore).toMatchObject({ ok: false, error: expect.stringContaining("leased") });
-    await evidence(test.info(), { original: item.id, copy: copied?.id, sourceSha256: digest(before), backupSha256: digest(backup),
+    await evidence(test.info(), { packaged: await app.evaluate(({ app }) => app.isPackaged),
+      original: item.id, copy: copied?.id, sourceSha256: digest(before), backupSha256: digest(backup),
       restoredSha256: digest(returned), copyResumedByNativePi: true, copyAndLeaseDeniedWithoutSideEffects: true,
       staleApprovalRejected: true, writeLeaseBlockedWorkbench: true, automaticLeaseReturn: true, replacementStoppedNativeWriter: true,
       duplicateIdFileUntouched: true });
@@ -378,7 +381,8 @@ test("P-A09 an interrupted desktop leaves the original session lease and backup 
     expect(await readFile(lock)).toEqual(marker);
     expect(await readFile(backup, "utf8")).toContain("P06_CRASH_FIXTURE_REPLY");
     expect(provider.requests).toHaveLength(1);
-    await evidence(test.info(), { killedDesktopPid: parent, nativePtyGone: true, staleLeaseIntact: true, backupReadable: true,
+    await evidence(test.info(), { packaged: await restarted.app.evaluate(({ app }) => app.isPackaged),
+      killedDesktopPid: parent, nativePtyGone: true, staleLeaseIntact: true, backupReadable: true,
       rebootRestoreBlocked: true, originalIntact: true, providerRequests: 1 });
   });
 });
@@ -463,7 +467,8 @@ test("P-A09 native Shell checks the selected directory and stops its foreground 
     await type("exit 7");
     await expect(active.getByTestId("compatibility-exit")).toHaveAttribute("data-code", "7");
     expect(provider.requests).toHaveLength(0);
-    await evidence(test.info(), { controlledShell: "disabled", outsideDirectoryRejected: true, rejectedWithoutProcess: true,
+    await evidence(test.info(), { packaged: await app.evaluate(({ app }) => app.isPackaged),
+      controlledShell: "disabled", outsideDirectoryRejected: true, rejectedWithoutProcess: true,
       staleApprovalRejected: true, shell: "/bin/zsh", approvedDirectory: directory, trueColorTextRendered: true,
       foregroundInterrupted: true, childReapedOnClose: true, shellExit: { executable: "/bin/bash", code: 7 }, modelRequests: 0 });
   });
@@ -582,7 +587,8 @@ test("P-A08/P-A09 reviewed ! and !! reach native Pi and preserve distinct model 
     expect(await readFile(saved.path)).toEqual(originalBytes);
     expect(provider.requests).toHaveLength(1);
     expect(await terminalChildren(parent)).toEqual([]);
-    await evidence(test.info(), { providerRequest: provider.requests[0], prefixApplied: prefix, rejectedDraftPreserved: true,
+    await evidence(test.info(), { packaged: await app.evaluate(({ app }) => app.isPackaged),
+      providerRequest: provider.requests[0], prefixApplied: prefix, rejectedDraftPreserved: true,
       directPromptRejected: true, beforeFirstChatFiles: 0,
       nativeSessionShells: shells.map(({ excludeFromContext, exitCode, output }) => ({ excludeFromContext, exitCode, output })),
       workbenchShell: "disabled", includedPreviewApproved: true, independentBashCancelled: true, originalUnchanged: true });
@@ -605,7 +611,9 @@ test("F23 native Pi TUI emits user_bash and F11 bash keeps partial output on tim
     const profile = await prepareCompatibilityProfile(fixture.appData, provider.endpoint, undefined, "regular", undefined,
       { shellPath: "/bin/bash", shellCommandPrefix: "" });
     const { spawn } = await import("node-pty");
-    const { node, cli, env } = piCliRuntime({ execPath: process.execPath, electron: false });
+    const executable = process.env.HADIS_TEST_INSTALLED_APP;
+    const source = piCliRuntime({ execPath: process.execPath, electron: false });
+    const { node, cli, env } = executable ? installedRuntime(join(dirname(executable), "..", "Resources"), source.env) : source;
     const pty = spawn(node, [cli, ...profile.tuiArgs, "--extension", extension], { cwd: fixture.workspace,
       name: "xterm-256color", cols: 100, rows: 35, env: { ...env, PI_CODING_AGENT_DIR: profile.path } });
     const exited = Promise.withResolvers<number>();
@@ -640,7 +648,8 @@ test("F23 native Pi TUI emits user_bash and F11 bash keeps partial output on tim
         { type: "user_bash", cwd: fixture.workspace, command: "printf 'P06_EVENT_%s\\n' SHARED", excludeFromContext: false },
         { type: "user_bash", cwd: fixture.workspace, command: "printf 'P06_EVENT_%s\\n' PRIVATE", excludeFromContext: true },
       ]);
-      await evidence(test.info(), { observed, pi: "1.8.0", exitCode: 0, tool: { id: timed.id, result, childReaped: true } });
+      await evidence(test.info(), { packaged: Boolean(executable), observed, pi: "1.8.0", exitCode: 0,
+        tool: { id: timed.id, result, childReaped: true } });
     } finally {
       pty.kill();
       output.dispose();
