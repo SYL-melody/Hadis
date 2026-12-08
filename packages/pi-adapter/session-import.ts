@@ -33,6 +33,10 @@ const known = {
 export async function readSessionImport(path: string) {
   if (!isAbsolute(path) || await realpath(path) !== path) throw new Error("Choose the original JSONL file again.");
   const bytes = await readAuthorizedFile(dirname(path), path, 16 * 1024 * 1024);
+  return inspectSessionImport(path, bytes);
+}
+
+export function inspectSessionImport(path: string, bytes: Buffer) {
   const rows = new TextDecoder("utf-8", { fatal: true }).decode(bytes).split("\n").filter((line) => line.trim());
   const source = header.parse(JSON.parse(rows[0] ?? "null"));
   const entries: unknown[] = [source];

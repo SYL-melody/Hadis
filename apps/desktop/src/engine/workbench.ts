@@ -9,6 +9,7 @@ import { initialState } from "../../../../packages/contracts/desktop.js";
 import { type LocalModelProfile, startupModelProfile } from "../../../../packages/contracts/local-model.js";
 import { localMcpEndpoint, type TrustedMcpSetup } from "../../../../packages/contracts/mcp.js";
 import type { PermissionEvent } from "../../../../packages/contracts/permissions.js";
+import { parseShellDraft } from "../../../../packages/contracts/terminal.js";
 import type { WorkbenchPreferences } from "../../../../packages/contracts/workspace.js";
 import { ControlledMcpProfile } from "../../../../packages/pi-adapter/controlled-mcp.js";
 import { localModelCatalog, probeLocalModel } from "../../../../packages/pi-adapter/local-model.js";
@@ -304,6 +305,21 @@ export class WorkbenchEngine {
     return this.exclusive(async () => this.requireSession(request).tree.checkExport(request.revision));
   }
 
+  suspendTerminalSession(request: SessionScope) {
+    return this.exclusive(async () => {
+      const session = this.requireSession(request);
+      await session.dispose();
+      this.session = undefined;
+      this.requests.clear();
+      this.undo.clear();
+      this.update({ session: null, activeModel: null, tools: [], changes: [], queue: emptyQueue, returnedDraft: null });
+    });
+  }
+
+  refreshSavedSessions(workspaceId: string) {
+    return this.exclusive(async () => this.update({ savedSessions: await this.requireWorkspace(workspaceId).savedSessions() }));
+  }
+
   lastAssistantText(request: SessionScope) {
     this.requireIdle();
     return this.requireSession(request).tree.lastAssistantText();
@@ -440,6 +456,7 @@ export class WorkbenchEngine {
   private send(request: Extract<DesktopRequest, { action: "send" }>): DesktopState {
     this.requireIdle();
     const session = this.requireSession(request);
+    if (parseShellDraft(request.text)) throw new Error("Review Shell commands in a dedicated Pi terminal.");
     if (this.needsReload) throw new Error("Reload the workspace resources before sending another message.");
     if (!session.activeModel()) throw new Error("Connect and select a local model before sending a message.");
     session.checkAttachments(request.attachments ?? []);
@@ -578,6 +595,9 @@ export class WorkbenchEngine {
       case "saveModelScope":
       case "compatibilityProbe":
       case "openCompatibilityTerminal":
+      case "openTerminalSnapshot":
+      case "openShellTerminal":
+      case "reviewShellDraft":
       case "configureMcp":
         throw new Error("This operation requires the main process.");
       case "inspectSessionTree":
@@ -636,6 +656,7 @@ export class WorkbenchEngine {
         return this.send(request);
       case "enqueue": {
         const session = this.requireSession(request);
+        if (parseShellDraft(request.text)) throw new Error("Review Shell commands after the current turn ends.");
         const run = this.running;
         if (run?.id !== request.runId || run.abort.signal.aborted) throw new Error("The requested run is no longer active.");
         const operation = session.enqueue(request.intent, request.text);

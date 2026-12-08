@@ -78,7 +78,7 @@ export function sessionTreeControls(session: AgentSession, manager: SessionManag
       assertRevision(before);
       const artifact = await exportPiSession({ format, dataDir, session, manager, persisted: saved?.bytes });
       assertRevision(before);
-      return { ...artifact, revision: exportRevision(before, saved?.bytes) };
+      return { ...artifact, revision: exportRevision(before, saved?.bytes), sourcePath: saved?.path };
     },
     async checkExport(expected: string) {
       const before = revision();

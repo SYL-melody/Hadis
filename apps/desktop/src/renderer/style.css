@@ -351,12 +351,33 @@ button:not(:disabled) {
   padding: 6px 0;
   color: #8b2f22;
 }
+.workbench-main {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.workbench-main > main {
+  flex: 1;
+}
+.terminal-tabs {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  padding: 6px 10px;
+}
+.terminal-tabs button { white-space: nowrap; }
+.terminal-tabs button[aria-pressed="true"] { border-color: #567a6a; }
 .compatibility-terminal {
   min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
 }
+.compatibility-terminal[hidden] { display: none; }
+.terminal-header { flex-wrap: wrap; }
+.terminal-directory { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.terminal-notice { font-size: 0.8667rem; }
 .appearance-dialog { width: min(800px, calc(100vw - 36px)); }
 .appearance-dialog header, .appearance-dialog footer { justify-content: space-between; align-items: center; }
 .appearance-dialog header h2, .appearance-dialog h3 { margin: 0; }

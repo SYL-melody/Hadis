@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { appendFileSync, createReadStream, copyFileSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { arch, platform, release } from 'node:os';
 import { basename, dirname, isAbsolute, join, relative } from 'node:path';
-import { acceptanceScope, ciJobs, f01DesktopModes, m2DesktopCases, pa11Evidence } from './m0-checks.mjs';
+import { acceptanceScope, ciJobs, f01DesktopModes, m2DesktopCases, p06DesktopCases, pa11Evidence } from './m0-checks.mjs';
 
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -55,7 +55,8 @@ function desktopProofFiles(target) {
 function m2Regression(job, target, scope) {
   const installed = job === 'macos-package';
   const base = installed ? `m2/${target}/desktop/` : '';
-  const cases = scope.requireF01 ? [...m2DesktopCases, ...f01DesktopModes.keys()] : m2DesktopCases;
+  const cases = [...m2DesktopCases, ...(scope.requireF01 ? f01DesktopModes.keys() : []),
+    ...(scope.requireP06 ? Object.values(p06DesktopCases) : [])];
   return {
     cases,
     report: installed ? `${base}e2e-report.json` : 'pa11/e2e-report.json',
@@ -118,6 +119,7 @@ function playwrightSpecs(suites) {
 }
 
 function m2Observations(report, target, cases) {
+  const p06 = Object.values(p06DesktopCases);
   assert.ok(report.stats?.unexpected === 0 && report.stats.skipped === 0 && report.stats.flaky === 0,
     `${target}: expected a complete M2 Playwright report`);
   const specs = playwrightSpecs(report.suites ?? []);
@@ -129,7 +131,7 @@ function m2Observations(report, target, cases) {
     const attachments = result?.attachments?.filter(({ name }) => name === 'observations');
     assert.ok(matches.length === 1 && spec.ok && spec.tests.length === 1 && test.status === 'expected' &&
       test.results.length === 1 && result.status === 'passed' && attachments?.length === 1 && attachments[0].path,
-    `${target}: missing successful ${f01DesktopModes.has(title) ? 'F01' : 'M2'} regression and observations for ${title}`);
+    `${target}: missing successful ${p06.includes(title) ? 'P06' : f01DesktopModes.has(title) ? 'F01' : 'M2'} regression and observations for ${title}`);
     return attachments[0].path;
   });
 }
@@ -148,6 +150,60 @@ function checkF01(proof, mode, job, target) {
   }
 }
 
+const p06RequiredFlags = {
+  [p06DesktopCases.tabs]: ['clipboardFixture', 'copyAndPaste', 'multilineDeniedAndApproved', 'clearScreen',
+    'interrupted', 'runningCloseDeniedAndApproved'],
+  [p06DesktopCases.snapshot]: ['copyResumedByNativePi', 'copyAndLeaseDeniedWithoutSideEffects', 'staleApprovalRejected',
+    'writeLeaseBlockedWorkbench', 'automaticLeaseReturn', 'replacementStoppedNativeWriter', 'duplicateIdFileUntouched'],
+  [p06DesktopCases.crash]: ['nativePtyGone', 'staleLeaseIntact', 'backupReadable', 'rebootRestoreBlocked', 'originalIntact'],
+  [p06DesktopCases.shell]: ['outsideDirectoryRejected', 'rejectedWithoutProcess', 'staleApprovalRejected', 'trueColorTextRendered',
+    'foregroundInterrupted', 'childReapedOnClose'],
+  [p06DesktopCases.context]: ['rejectedDraftPreserved', 'directPromptRejected', 'includedPreviewApproved', 'independentBashCancelled',
+    'originalUnchanged'],
+  [p06DesktopCases.timeout]: [],
+};
+
+function checkP06(proof, title, installed, target) {
+  assert.equal(proof.packaged, installed, `${target}: P06 runtime for ${title}`);
+  for (const flag of p06RequiredFlags[title]) assert.equal(proof[flag], true, `${target}: P06 ${flag} in ${title}`);
+  switch (title) {
+    case p06DesktopCases.tabs:
+      assert.deepEqual([proof.isolatedTabs, proof.ptysRemaining], [2, 0], `${target}: P06 independent terminal tabs`);
+      break;
+    case p06DesktopCases.snapshot:
+      assert.ok(proof.original && proof.copy && proof.original !== proof.copy &&
+        ['sourceSha256', 'backupSha256', 'restoredSha256'].every((key) => sha256Pattern.test(proof[key])),
+      `${target}: P06 snapshot and original JSONL evidence`);
+      break;
+    case p06DesktopCases.crash:
+      assert.equal(proof.providerRequests, 1, `${target}: P06 crash recovery model request count`);
+      break;
+    case p06DesktopCases.shell:
+      assert.deepEqual([proof.controlledShell, proof.shell, proof.shellExit?.executable, proof.shellExit?.code, proof.modelRequests],
+        ['disabled', '/bin/zsh', '/bin/bash', 7, 0], `${target}: P06 native Shell and disabled controlled Shell`);
+      break;
+    case p06DesktopCases.context: {
+      assert.deepEqual([proof.workbenchShell, proof.beforeFirstChatFiles, proof.prefixApplied],
+        ['disabled', 0, 'export HADIS_P06_PREFIX=APPROVED'], `${target}: P06 command review and delayed persistence`);
+      assert.ok(Array.isArray(proof.providerRequest?.messages), `${target}: P06 model receiver request`);
+      const received = JSON.stringify(proof.providerRequest.messages);
+      assert.match(received, /P06_SHARED_APPROVED/, `${target}: P06 ! output at model receiver`);
+      assert.doesNotMatch(received, /P06_PRIVATE_/, `${target}: P06 !! output excluded from model receiver`);
+      assert.deepEqual(proof.nativeSessionShells?.map(({ excludeFromContext, exitCode }) => [excludeFromContext, exitCode]),
+        [[true, 7], [false, 0]], `${target}: P06 Shell results saved with native context flags`);
+      break;
+    }
+    case p06DesktopCases.timeout:
+      assert.deepEqual([proof.pi, proof.exitCode, proof.tool?.childReaped],
+        [manifest.dependencies['@earendil-works/pi-coding-agent'], 0, true], `${target}: P06 native Pi timeout and cleanup`);
+      assert.deepEqual(proof.observed?.map(({ type, excludeFromContext }) => [type, excludeFromContext]),
+        [['user_bash', false], ['user_bash', true]], `${target}: P06 native user_bash events`);
+      assert.ok(proof.tool.id && proof.tool.result?.role === 'tool' && proof.tool.result.tool_call_id === proof.tool.id &&
+        /timed out after 1 second/.test(JSON.stringify(proof.tool.result.content)), `${target}: P06 Bash timeout tool result`);
+      break;
+  }
+}
+
 function checkM2Regression(directory, job, target, scope) {
   const { cases, report, observations, receiver } = m2Regression(job, target, scope);
   const [expectedPlatform, expectedArch] = target.split('-');
@@ -159,6 +215,7 @@ function checkM2Regression(directory, job, target, scope) {
     const title = cases[index];
     const mode = f01DesktopModes.get(title);
     if (mode) checkF01(proof, mode, job, target);
+    if (Object.hasOwn(p06RequiredFlags, title)) checkP06(proof, title, job === 'macos-package', target);
     if (title.includes('real macOS backup')) {
       assert.ok(proof.nativeKeychain && proof.credentialMasked && proof.restoredLegacyLayerReloaded && proof.reopenedLegacyLayer &&
         proof.backupBytes > 0 && sha256Pattern.test(proof.backupSha256) && sha256Pattern.test(proof.originalSha256) &&
@@ -339,13 +396,14 @@ function verify(directory, candidate, scope) {
   }
   if (scope.packageStage !== 'm0-5' && process.env.GITHUB_STEP_SUMMARY) {
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, [
-      `## ${scope.requireF01 ? 'M3 P06/F01' : scope.packageStage.toUpperCase()} macOS acceptance`, '',
+      `## ${scope.requireP06 ? 'M3 P06' : scope.requireF01 ? 'M3 P06/F01' : scope.packageStage.toUpperCase()} macOS acceptance`, '',
       `PR head \`${candidate.headSha}\``,
       `Checked-out candidate \`${candidate.testedSha}\``, '',
       scope.packageStage === 'm2'
         ? 'Clean DMG installation, P-A03–P-A05, local P-A10, native Keychain configuration recovery and H08/P-A11 passed on both native macOS targets.'
         : 'P-A01 installation, desktop P-A02 and P-A03, and H08/P-A11 passed on both native macOS targets.', '',
       ...(scope.requireF01 ? ['F01 regular and fullscreen passed in the source and installed desktop on both native macOS targets.', ''] : []),
+      ...(scope.requireP06 ? ['P-A08/P-A09 terminal tabs, session snapshots and leases, and native Shell regressions passed in both source and installed tests.', ''] : []),
       '| Target | macOS | Artifact | SHA-256 |',
       '|---|---|---|---|',
       ...summary, '',
@@ -358,7 +416,7 @@ try {
   const scope = scopeFromEnv();
   if (mode === 'scope' && !first) {
     appendFileSync(process.env.GITHUB_OUTPUT,
-      `regression-matrix=${JSON.stringify(scope.regressionMatrix)}\npackage-stage=${scope.packageStage}\n`);
+      `regression-matrix=${JSON.stringify(scope.regressionMatrix)}\npackage-stage=${scope.packageStage}\nrequire-p06=${scope.requireP06}\n`);
   } else if (mode === 'record' && first && second) {
     await record(first, second, candidateFromEnv(), scope);
   } else if (mode === 'jobs' && !first) {

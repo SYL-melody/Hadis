@@ -27,4 +27,5 @@ export interface SessionExportArtifact {
   snapshot: Uint8Array;
   contents: SessionExportContents;
   revision: string;
+  sourcePath?: string;
 }

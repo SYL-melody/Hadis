@@ -6,6 +6,9 @@ on:
       package-stage:
         type: string
         required: true
+      require-p06:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -17,6 +20,7 @@ jobs:
     timeout-minutes: 25
     env:
       HADIS_PACKAGE_STAGE: ${{ inputs.package-stage }}
+      HADIS_REQUIRE_P06: ${{ inputs.require-p06 }}
       PACKAGE_DIR: ${{ inputs.package-stage == 'm0-5' && format('release/m0-5/{0}', matrix.arch) || format('release/{0}/darwin-{1}', inputs.package-stage, matrix.arch) }}
       HADIS_CI_EVIDENCE_DIR: test-results/ci/${{ github.run_id }}-${{ github.run_attempt }}/install-darwin-${{ matrix.arch }}
       HADIS_M05_EVIDENCE_DIR: test-results/ci/${{ github.run_id }}-${{ github.run_attempt }}/install-darwin-${{ matrix.arch }}/${{ inputs.package-stage }}

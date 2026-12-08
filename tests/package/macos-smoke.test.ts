@@ -259,8 +259,10 @@ test("Install and exercise the macOS DMG with no Node on PATH", {
     await mkdir(evidenceDirectory, { recursive: true });
     if (stage === "m2") {
       const desktop = join(evidenceDirectory, "desktop");
+      const regression = "P-A0[345] |P-A08 launches the approved native Pi |P-A10 |P-A11\\.[123] ";
+      const grep = process.env.HADIS_REQUIRE_P06 === "true" ? `${regression}|m3-terminal\\.spec\\.js` : regression;
       const { stdout, stderr } = await run(process.execPath, [
-        "node_modules/@playwright/test/cli.js", "test", "--grep", "P-A0[345] |P-A08 launches the approved native Pi |P-A10 |P-A11\\.[123] ",
+        "node_modules/@playwright/test/cli.js", "test", "--grep", grep,
         "--output", join(desktop, "electron"),
       ], { env: { ...env, HADIS_TEST_INSTALLED_APP: executable, HADIS_TEST_KEYCHAIN_HOME: homedir(),
         HADIS_EVIDENCE_DIR: join(desktop, "pa11"), HADIS_M03_EVIDENCE_DIR: join(desktop, "m0-3"),

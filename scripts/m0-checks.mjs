@@ -71,18 +71,29 @@ export const f01DesktopModes = new Map(['regular', 'fullscreen'].map((mode) => [
   `P-A08 launches the approved native Pi ${mode} layout and resizes its PTY`, mode,
 ]));
 
+export const p06DesktopCases = {
+  tabs: 'P-A09 terminal tabs keep clipboard, interruption and close decisions bound to their own PTY',
+  snapshot: 'P-A08/P-A09 native Pi recovers a snapshot copy and hands back the leased original',
+  crash: 'P-A09 an interrupted desktop leaves the original session lease and backup for recovery',
+  shell: 'P-A09 native Shell checks the selected directory and stops its foreground process',
+  context: 'P-A08/P-A09 reviewed ! and !! reach native Pi and preserve distinct model context',
+  timeout: 'F23 native Pi TUI emits user_bash and F11 bash keeps partial output on timeout',
+};
+
 export function acceptanceScope(event, repository, pullRequest) {
   const sameRepositoryPr = event === 'pull_request' && repository === 'SYL-melody/Hadis' &&
     pullRequest?.head?.repo?.full_name === repository && pullRequest?.base?.repo?.full_name === repository &&
     pullRequest?.base?.ref === 'main';
   const m1 = sameRepositoryPr && pullRequest.number === 4 && pullRequest.head.ref === 'codex/m1-workbench';
   const m2 = sameRepositoryPr && pullRequest.number === 5 && pullRequest.head.ref === 'codex/m2-session-config';
-  const requireF01 = sameRepositoryPr && pullRequest.head.ref === 'codex/m3-p06-f01';
+  const requireP06 = sameRepositoryPr && pullRequest.head.ref === 'codex/m3-p06-terminal-handoff';
+  const requireF01 = requireP06 || sameRepositoryPr && pullRequest.head.ref === 'codex/m3-p06-f01';
   const m0Mac = sameRepositoryPr && pullRequest.number === 3 && pullRequest.head.ref === 'codex/m0-5-macos-packaging';
   const desktopTargets = m1 || m2 || requireF01 ? ciJobs['macos-package'].targets : m0Mac ? ['darwin-arm64'] : ciJobs.pa11.targets;
   return {
     packageStage: m2 || requireF01 ? 'm2' : m1 ? 'm1' : 'm0-5',
     requireF01,
+    requireP06,
     desktopTargets,
     regressionMatrix: { include: desktopTargets.map((target) => ({ os: desktopRunners[target], target })) },
   };

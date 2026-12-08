@@ -9,7 +9,7 @@ import { type SessionImportPreview, type SessionTree, summaryInstructions, treeE
 import { type McpProfileStatus, trustedMcpSetup } from "./mcp.js";
 import { configScope, type PiSettingsView } from "./pi-config.js";
 import { permissionAuditFilter, type PermissionEvent, workspacePermission, type WorkspacePermissionsView } from "./permissions.js";
-import { type CompatibilityTerminal, piTuiMode } from "./terminal.js";
+import { type CompatibilityTerminal, piTuiMode, shellDraft, terminalShell } from "./terminal.js";
 import { importField, modelName, type PiImportPreview, queueMode, thinkingLevels, type WorkspaceLibrary, workbenchPreferences } from "./workspace.js";
 import { directoryIdentity, directoryPath, editPreviewBytes, fileDigest, filePath, instructionRootKind, instructionRoots,
   type WorkspaceContext, type WorkspaceFile, type WorkspaceFileList } from "./workspace-files.js";
@@ -40,6 +40,9 @@ export const desktopRequest = z.discriminatedUnion("action", [
   }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("compatibilityProbe") }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("openCompatibilityTerminal"), mode: piTuiMode.optional() }),
+  z.strictObject({ ...meta, ...session, action: z.literal("openTerminalSnapshot"), mode: piTuiMode, source: z.enum(["copy", "original"]) }),
+  z.strictObject({ ...meta, ...workspace, action: z.literal("openShellTerminal"), shell: terminalShell }),
+  z.strictObject({ ...meta, ...session, action: z.literal("reviewShellDraft"), mode: piTuiMode, text: shellDraft }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("configureMcp") }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("restoreSession"), sessionId: z.uuid() }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("restoreSessionAt"), locator: z.string().trim().min(1).max(4096) }),
@@ -132,6 +135,8 @@ export const engineRequest = z.discriminatedUnion("kind", [
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("forkSessionAcrossFolders"), ...tree, target: workspaceGrant, settings: workbenchPreferences.optional() }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("stageSessionExport"), ...session, format: sessionExportKind }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("checkSessionExport"), ...session, revision: treeRevision }),
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("suspendTerminalSession"), ...session }),
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("refreshSavedSessions"), ...workspace }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("lastAssistantText"), ...session }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("instructionAccess"), ...session,
     discloseInstructions: z.boolean(), instructionRoots }),
@@ -222,7 +227,7 @@ export type DesktopReply =
       fileChange?: FileChange; workspaceContext?: WorkspaceContext; piSettings?: PiSettingsView; workspacePermissions?: WorkspacePermissionsView;
       auditExported?: boolean; appearance?: AppearanceProfile; piAppearance?: PiAppearanceReview; importedPiTheme?: string;
       themeExported?: boolean; sessionExport?: SessionExportPreview; sessionExported?: true;
-      sessionArtifact?: SessionExportArtifact; lastAssistantText?: string }
+      sessionArtifact?: SessionExportArtifact; lastAssistantText?: string; shellDraftOpened?: true }
   | { ok: false; error: string };
 export type EngineMessage =
   | { v: 1; kind: "hello" }

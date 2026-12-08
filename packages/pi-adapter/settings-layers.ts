@@ -60,7 +60,8 @@ export function resolvePiSettings(user?: ConfigRecord, project?: ConfigRecord, m
   const manager = nativeSettings(user, project);
   return { effective: input.parse(manager.getSettings()), configuredTools: manager.getDefaultTools() ?? null,
     hardDisabled: hasToolShutdown(user) || hasToolShutdown(project),
-    compaction: manager.getCompactionSettings(model), retry: manager.getRetrySettings() };
+    compaction: manager.getCompactionSettings(model), retry: manager.getRetrySettings(),
+    shell: { path: manager.getShellPath(), prefix: manager.getShellCommandPrefix() } };
 }
 
 export function controlledPiPreferences(baseline: WorkbenchPreferences, user?: ConfigRecord, project?: ConfigRecord): WorkbenchPreferences {

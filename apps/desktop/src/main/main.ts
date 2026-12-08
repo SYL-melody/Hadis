@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
-import { mkdirSync, realpathSync, statSync } from "node:fs";
-import { mkdir, realpath } from "node:fs/promises";
+import { accessSync, constants, mkdirSync, realpathSync, statSync } from "node:fs";
+import { mkdir, realpath, unlink } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
@@ -24,26 +24,29 @@ import { EDIT_APPROVAL_TTL_MS, type ApprovalScope, type EditProposal } from "../
 import type { FileChange } from "../../../../packages/contracts/chat.js";
 import type { ConfigScope, PiSettingsView } from "../../../../packages/contracts/pi-config.js";
 import type { PermissionAuditFilter, PermissionEvent, PermissionResult, WorkspacePermissionsView } from "../../../../packages/contracts/permissions.js";
-import { type PiTuiMode, terminalCommand } from "../../../../packages/contracts/terminal.js";
+import { parseShellDraft, type PiTuiMode, type TerminalShell } from "../../../../packages/contracts/terminal.js";
 import { instructionFilenames } from "../../../../packages/contracts/workspace-files.js";
 import type { WorkbenchPreferences } from "../../../../packages/contracts/workspace.js";
 import { probeCompatibility } from "../../../../packages/pi-adapter/compatibility-probe.js";
 import { inspectPiTheme, normalizePiAppearance, reviewPiAppearance } from "../../../../packages/pi-adapter/appearance.js";
 import { readSessionImport } from "../../../../packages/pi-adapter/session-import.js";
 import { clearSessionExportStaging } from "../../../../packages/pi-adapter/session-export.js";
+import { readOwnedSession, workspaceSessionDirectory } from "../../../../packages/pi-adapter/session-history.js";
 import { controlledPiPreferences, redactPiSettings, resolvePiSettings } from "../../../../packages/pi-adapter/settings-layers.js";
+import { acquireTerminalLease, assertSessionUnleased, writeTerminalSnapshot } from "../../../../packages/pi-adapter/terminal-session.js";
 import { privateDirectory, readPrivateFile, writePrivateFile } from "../../../../packages/policy/private-files.js";
 import { type AppliedFileChange, prepareWorkspaceEdit } from "../../../../packages/policy/workspace-edit.js";
 import { listWorkspaceFiles, openWorkspaceFile, resolveWorkspaceEntry } from "../../../../packages/policy/workspace-files.js";
 import { matchingPermissions } from "../../../../packages/policy/workspace-permissions.js";
 import { isWithin } from "../../../../packages/policy/workspace-read.js";
-import { startCompatibilityPty } from "../../../../packages/runner/compatibility-pty.js";
+import { startCompatibilityPty, startShellPty, terminalShellPath } from "../../../../packages/runner/compatibility-pty.js";
 import { EngineClient } from "./engine-client.js";
 import { configureMcpFixture } from "./mcp-fixture.js";
 import { systemMcpKeySealer } from "./mcp-platform-storage.js";
 import { previewPiImport } from "./pi-import.js";
 import { readPiSettingsLayer, reviewPiSettings } from "./pi-settings.js";
 import { sessionExportCommands } from "./session-export.js";
+import { terminalTabs } from "./terminal-tabs.js";
 import { inspectWorkspace, workspaceDirectory, WorkspaceStore } from "./workspace-store.js";
 
 const renderer = join(import.meta.dirname, "../renderer/index.html");
@@ -136,7 +139,6 @@ async function runApp() {
   let choosing = false;
   let closing = false;
   let storeClosed = false;
-  let activeTerminal: Awaited<ReturnType<typeof startCompatibilityPty>> | undefined;
   let resources: string[] = [];
   let importPlan: Awaited<ReturnType<typeof previewPiImport>> | undefined;
   let sessionImport: { workspaceId: string; path: string; previewId: string; sourceSha256: string } | undefined;
@@ -165,6 +167,7 @@ async function runApp() {
     });
     return result.response === 0;
   }
+  const terminals = terminalTabs(window, () => zh, ask);
 
   const engine = new EngineClient(
     dataDir,
@@ -872,19 +875,51 @@ async function runApp() {
     }
   }
 
-  async function openCompatibilityTerminal(workspaceId: string, mode: PiTuiMode = "fullscreen"): Promise<DesktopReply> {
+  function terminalWorkspace(workspaceId: string) {
     const workspace = engine.state.workspace;
     if (process.platform !== "darwin" || !workspace || workspace.id !== workspaceId) {
-      return { ok: false, error: "The Pi compatibility terminal is unavailable for this workspace." };
+      throw new Error("The Pi compatibility terminal is unavailable for this workspace.");
     }
     const assertCurrent = () => {
       if (closing || window.isDestroyed() || engine.state.workspace?.id !== workspaceId ||
-          engine.state.status !== "idle" || activeTerminal) {
+          engine.state.status !== "idle") {
         throw new Error("The compatibility workspace is no longer active.");
       }
       verifyWorkspaceIdentity(workspace);
     };
     assertCurrent();
+    return { workspace, assertCurrent };
+  }
+
+  function piTerminal(
+    workspace: WorkspaceGrant,
+    mode: PiTuiMode,
+    assertCurrent: () => void,
+    parameters: Pick<Parameters<typeof startCompatibilityPty>[0], "sessionFile" | "beforeSpawn" | "finish" | "reviewedShell"> & {
+      draft?: string;
+    } = {},
+  ) {
+    const sessionId = engine.state.session?.id;
+    const title = parameters.sessionFile ? (zh ? "Pi 会话" : "Pi session") : "Pi TUI";
+    const shellDraft = parameters.draft && parseShellDraft(parameters.draft);
+    return terminals.open({
+      workspaceId: workspace.id, directory: workspace.root, command: `${title} · ${mode}`,
+      assertCurrent,
+      draft: parameters.draft,
+      shellDraft: shellDraft ? { excludeFromContext: shellDraft.excludeFromContext } : undefined,
+      launch: (publish) => startCompatibilityPty({
+        ...piHost, workspace: workspace.root, dataDir, modelEndpoint, mode, ...parameters,
+        appearance: store.appearance().settings.pi, assertCurrent,
+        publish: (event) => {
+          if (event.type === "exit") audit(workspace.id, "compatibility", event.code === 0 && !event.signal ? "applied" : "failed", sessionId);
+          publish(event);
+        },
+      }),
+    });
+  }
+
+  async function openCompatibilityTerminal(workspaceId: string, mode: PiTuiMode = "fullscreen"): Promise<DesktopReply> {
+    const { workspace, assertCurrent } = terminalWorkspace(workspaceId);
     choosing = true;
     try {
       const layout = zh ? `Pi TUI 启动布局 ${mode}` : `Pi TUI startup layout ${mode}`;
@@ -897,48 +932,244 @@ async function runApp() {
       const sessionId = engine.state.session?.id;
       audit(workspaceId, "compatibility", allowed ? "allowed" : "denied", sessionId);
       if (!allowed) return { ok: true, state: engine.state };
-      const { port1, port2 } = new MessageChannelMain();
       try {
-        const terminal = await startCompatibilityPty({
-          ...piHost,
-          workspace: workspace.root,
-          dataDir,
-          modelEndpoint,
-          mode,
-          appearance: store.appearance().settings.pi,
-          assertCurrent,
-          publish: (event) => {
-            if (event.type === "exit") audit(workspaceId, "compatibility", event.code === 0 ? "applied" : "failed", sessionId);
-            port1.postMessage(event);
-          },
-        });
-        activeTerminal = terminal;
-        void terminal.done.then(() => {
-          if (activeTerminal === terminal) activeTerminal = undefined;
-        });
-        port1.on("message", ({ data }) => {
-          if (activeTerminal !== terminal || engine.state.workspace?.id !== workspaceId || closing || window.isDestroyed()) return;
-          const parsed = terminalCommand.safeParse(data);
-          if (!parsed.success) return;
-          const command = parsed.data;
-          if (command.action === "input") terminal.write(command.text);
-          if (command.action === "resize") terminal.resize(command.cols, command.rows);
-          if (command.action === "close") void terminal.close();
-        });
-        port1.on("close", () => void terminal.close());
-        port1.start();
-        window.webContents.mainFrame.postMessage("hadis:compatibility-terminal", workspaceId, [port2]);
+        await piTerminal(workspace, mode, assertCurrent);
         return { ok: true, state: engine.state };
       } catch (error) {
         audit(workspaceId, "compatibility", "failed", sessionId);
-        port1.close();
-        port2.close();
-        await activeTerminal?.close();
         throw error;
       }
     } finally {
       choosing = false;
     }
+  }
+
+  function openShellTerminal(workspaceId: string, shellName: TerminalShell) {
+    return localChange(async () => {
+      const { workspace, assertCurrent } = terminalWorkspace(workspaceId);
+      const selected = await dialog.showOpenDialog(window, { properties: ["openDirectory"], defaultPath: workspace.root,
+        title: zh ? "选择 Shell 工作目录" : "Choose a Shell working directory" });
+      if (selected.canceled || selected.filePaths.length !== 1) return libraryReply();
+      const folder = await workspaceDirectory(selected.filePaths[0]);
+      if (folder.root !== workspace.root && !isWithin(workspace.root, folder.root)) throw new Error("Choose a directory inside the active workspace.");
+      const command = terminalShellPath(shellName);
+      const { check } = executableReview(command);
+      const verify = () => {
+        assertCurrent();
+        const current = statSync(folder.root, { bigint: true });
+        if (!current.isDirectory() || realpathSync(folder.root) !== folder.root || folder.identity !== `${current.dev}:${current.ino}`) {
+          throw new Error("The approved Shell directory changed.");
+        }
+        check();
+      };
+      verify();
+      const allowed = await ask(zh ? "以本机账户权限启动 Shell？" : "Start a Shell with local account permissions?",
+        [command, folder.root, zh ? "此 Shell 在独立标签中运行。账户权限和网络访问由系统管理。"
+          : "This Shell runs in its own tab. The operating system manages its account permissions and network access."].join("\n\n"), windowLifetime.signal);
+      audit(workspaceId, "compatibility", allowed ? "allowed" : "denied", engine.state.session?.id);
+      if (allowed) {
+        await terminals.open({ workspaceId, directory: folder.root, command, assertCurrent: verify,
+          launch: (publish) => startShellPty({ workspace: folder.root, shell: shellName, assertCurrent: verify, publish }) });
+      }
+      return libraryReply();
+    });
+  }
+
+  function executableReview(path: string) {
+    const canonical = realpathSync(path);
+    function revision() {
+      accessSync(canonical, constants.X_OK);
+      const stat = statSync(canonical, { bigint: true });
+      if (!stat.isFile() || realpathSync(canonical) !== canonical) throw new Error("Choose a valid Shell executable.");
+      return [stat.dev, stat.ino, stat.mtimeNs, stat.ctimeNs].join(":");
+    }
+    const reviewed = revision();
+    return { path: canonical, check() {
+      if (realpathSync(path) !== canonical || revision() !== reviewed) throw new Error("The approved Shell executable changed.");
+    } };
+  }
+
+  function reviewShellDraft(request: Extract<DesktopRequest, { action: "reviewShellDraft" }>) {
+    return localChange(async () => {
+      const { workspaceId, sessionId, generation, mode, text } = request;
+      const scope = { workspaceId, sessionId, generation };
+      const { workspace, assertCurrent } = terminalWorkspace(workspaceId);
+      const draft = parseShellDraft(text);
+      if (!draft?.command) throw new Error("Enter a Shell command after ! or !!.");
+      function assertSession() {
+        assertCurrent();
+        if (engine.state.session?.id !== sessionId || engine.state.session.generation !== generation) {
+          throw new Error("The reviewed Shell draft is no longer active.");
+        }
+      }
+      assertSession();
+      const { resolved: { shell }, user, project } = await loadSettings(workspace);
+      // On macOS, the locked Pi default is /bin/bash.
+      const executable = executableReview(resolve(workspace.root, shell.path || "/bin/bash"));
+      const reviewedShell = { shellPath: executable.path, shellCommandPrefix: shell.prefix ?? "" };
+      const temporary = Boolean(engine.state.session?.temporary);
+      let artifact: Extract<DesktopReply, { ok: true }>["sessionArtifact"];
+      if (engine.state.savedSessions.some(({ id }) => id === sessionId)) {
+        const staged = await engine.send({ kind: "stageSessionExport", ...scope, format: "branch" });
+        if (!staged.ok) return staged;
+        artifact = staged.sessionArtifact;
+        if (!artifact?.sourcePath || !artifact.contents.leaf) throw new Error("Choose a saved session branch.");
+        assertSessionUnleased(artifact.sourcePath);
+      }
+      assertSession();
+      const plan = [
+        workspace.root, `Pi TUI · ${mode}`, executable.path,
+        JSON.stringify(reviewedShell.shellCommandPrefix ? `${reviewedShell.shellCommandPrefix}\n${draft.command}` : draft.command),
+        draft.excludeFromContext
+          ? (zh ? "!! 命令的结果保留在 Pi 会话里，不进入下一次模型请求。" : "!! keeps its result in the Pi session and out of the next model request.")
+          : (zh ? "! 命令的结果会随下一次对话发给模型。" : "! includes its result in the next model request."),
+        artifact
+          ? (zh ? "Pi 使用当前会话分支的副本。" : "Pi continues a copy of the current session branch.")
+          : temporary ? (zh ? "Pi 使用新的临时会话。" : "Pi opens a new temporary session.")
+            : (zh ? "Pi 使用新的会话。在首条对话消息后落盘。" : "Pi opens a new session that is saved on the first chat message."),
+        zh ? "受控 Shell 关闭。已审核命令在使用本机账户权限的 Pi 终端中执行。此标签的 Shell 命令沿用上方的配置前缀。"
+          : "Controlled Shell is disabled. Run the reviewed command in Pi with local account permissions. Shell commands in this tab use the reviewed prefix.",
+      ].join("\n\n");
+      const allowed = await ask(zh ? "在 Pi 兼容模式审核此 Shell 命令？" : "Review this Shell command for Pi compatibility mode?", plan, windowLifetime.signal);
+      audit(workspaceId, "compatibility", allowed ? "allowed" : "denied", sessionId);
+      if (!allowed) return libraryReply();
+      const current = await loadSettings(workspace);
+      if (current.user.layer.revision !== user.layer.revision || current.project?.layer.revision !== project?.layer.revision) {
+        throw new Error("Shell settings changed after approval. Review the command again.");
+      }
+      if (artifact?.sourcePath) {
+        const checked = await engine.send({ kind: "checkSessionExport", ...scope, revision: artifact.revision });
+        if (!checked.ok) return checked;
+        assertSessionUnleased(artifact.sourcePath);
+      }
+      assertSession();
+      executable.check();
+      const copy = artifact?.sourcePath ? writeTerminalSnapshot(artifact.sourcePath, Buffer.from(artifact.snapshot), workspace.root) : undefined;
+      const sessionFile = copy ?? (temporary ? undefined
+        : join(privateDirectory(workspaceSessionDirectory(dataDir, workspace.root)), `${randomUUID()}.jsonl`));
+      try {
+        await piTerminal(workspace, mode, () => { assertSession(); executable.check(); }, { sessionFile, draft: text, reviewedShell,
+          finish: async () => {
+            if (sessionFile && !closing) await engine.send({ kind: "refreshSavedSessions", workspaceId });
+          },
+        });
+      } catch (error) {
+        if (copy) await unlink(copy);
+        throw error;
+      }
+      return { ok: true, state: engine.state, shellDraftOpened: true };
+    });
+  }
+
+  function openTerminalSnapshot(request: Extract<DesktopRequest, { action: "openTerminalSnapshot" }>) {
+    return localChange(async () => {
+      const { workspaceId, sessionId, generation, mode, source, v } = request;
+      const scope = { workspaceId, sessionId, generation };
+      const { workspace, assertCurrent } = terminalWorkspace(workspaceId);
+      function assertSession() {
+        assertCurrent();
+        const session = engine.state.session;
+        if (session?.id !== sessionId || session.generation !== generation || session.temporary) {
+          throw new Error("The reviewed session is no longer active.");
+        }
+      }
+      assertSession();
+      const staged = await engine.send({ kind: "stageSessionExport", ...scope, format: source === "copy" ? "branch" : "tree" });
+      if (!staged.ok) return staged;
+      const artifact = staged.sessionArtifact;
+      if (!artifact?.sourcePath || !artifact.contents.leaf) throw new Error("Choose a branch with saved messages.");
+      const path = artifact.sourcePath;
+      const directory = workspaceSessionDirectory(dataDir, workspace.root);
+      assertSessionUnleased(path);
+      const reviewed = await readOwnedSession(directory, workspace.root, path);
+      if (reviewed.header.id !== sessionId) throw new Error("The saved session identity changed.");
+      const detail = [
+        workspace.root, path, `Pi TUI · ${mode}`,
+        source === "copy"
+          ? (zh ? "在新标签继续当前分支的独立副本。" : "Continue a separate copy of the active branch in a new tab.")
+          : (zh ? "备份原文件后交给 Pi 写入。从最后保存的节点恢复，退出 Pi 后归还工作台。" : "Back up the original and hand write access to Pi. Pi resumes the last saved node and returns access when it exits."),
+        zh ? "Pi 和模型使用此会话记录。Pi 以本机账户权限运行。" : "The conversation is available to Pi and the selected model. Pi runs with your local account permissions.",
+      ].join("\n\n");
+      const approved = await ask(source === "copy"
+        ? (zh ? "以 Pi 兼容模式打开会话快照副本？" : "Open a session snapshot copy in Pi compatibility mode?")
+        : (zh ? "将原会话的写入租约交给 Pi？" : "Hand the original session's write lease to Pi?"), detail, windowLifetime.signal);
+      audit(workspaceId, "compatibility", approved ? "allowed" : "denied", sessionId);
+      if (!approved) return libraryReply();
+      assertSession();
+      const current = await readOwnedSession(directory, workspace.root, path);
+      if (current.stamp !== reviewed.stamp || !current.bytes.equals(reviewed.bytes)) {
+        throw new Error("The session changed after approval. Review it again.");
+      }
+      const checked = await engine.send({ kind: "checkSessionExport", ...scope, revision: artifact.revision });
+      if (!checked.ok) return checked;
+      assertSession();
+      if (source === "copy") {
+        assertSessionUnleased(path);
+        const sessionFile = writeTerminalSnapshot(path, Buffer.from(artifact.snapshot), workspace.root);
+        try {
+          await piTerminal(workspace, mode, assertCurrent, { sessionFile, finish: async () => {
+            if (!closing) await engine.send({ kind: "refreshSavedSessions", workspaceId });
+          } });
+        } catch (error) {
+          await unlink(sessionFile);
+          throw error;
+        }
+        return libraryReply();
+      }
+
+      const lease = acquireTerminalLease(dataDir, path, current);
+      let returnSession = false;
+      const restore = async () => {
+        if (!returnSession || closing) return;
+        returnSession = false;
+        const restored = await engine.send({ kind: "command",
+          command: { v, requestId: randomUUID(), workspaceId, locator: path, action: "restoreSessionAt" } });
+        if (!restored.ok) throw new Error(restored.error);
+      };
+      try {
+        const suspended = await engine.send({ kind: "suspendTerminalSession", ...scope });
+        if (!suspended.ok) {
+          lease.cancel();
+          return suspended;
+        }
+        returnSession = true;
+        let stopWatching: (() => void) | undefined;
+        await terminals.open({
+          workspaceId, directory: workspace.root, command: `Pi TUI · ${mode} · ${zh ? "原会话" : "original session"}`,
+          assertCurrent: () => { assertCurrent(); lease.check(); },
+          launch: async (publish) => {
+            const child = await startCompatibilityPty({
+              ...piHost, workspace: workspace.root, dataDir, modelEndpoint, mode,
+              appearance: store.appearance().settings.pi, sessionFile: path, assertCurrent,
+              beforeSpawn: () => lease.check(true), publish,
+              finish: async () => {
+                stopWatching?.();
+                try {
+                  lease.finish();
+                  await restore();
+                  audit(workspaceId, "compatibility", "applied", sessionId);
+                } catch {
+                  audit(workspaceId, "compatibility", "failed", sessionId);
+                  publish({ type: "notice", text: zh ? "原会话无法恢复。请检查私有备份和租约。" : "The original session could not be reopened. Review its private backup and lease." });
+                }
+              },
+            });
+            try {
+              stopWatching = lease.watch(() => { void child.close().catch(console.error); });
+            } catch (error) {
+              await child.close();
+              throw error;
+            }
+            return child;
+          },
+        });
+      } catch (error) {
+        lease.cancel();
+        await restore();
+        throw error;
+      }
+      return libraryReply();
+    });
   }
 
   const exportSession = sessionExportCommands({ window, engine, dataDir, signal: windowLifetime.signal, checkWorkspace: requireCurrentFolder });
@@ -948,7 +1179,9 @@ async function runApp() {
     if (!request.success) return { ok: false, error: "Invalid Hadis request." };
     if (request.data.action === "snapshot") return libraryReply();
     if (choosing) return { ok: false, error: "A workspace selection is already in progress." };
-    if (activeTerminal) return { ok: false, error: "Close the Pi compatibility terminal before continuing in Hadis." };
+    if (terminals.running && request.data.action !== "openCompatibilityTerminal" && request.data.action !== "openShellTerminal") {
+      return { ok: false, error: "Close the running terminal before continuing in Hadis." };
+    }
     try {
       if (request.data.action === "previewPiAppearance") {
         return { ok: true, state: engine.state, piAppearance: reviewPiAppearance(request.data.settings) };
@@ -1003,6 +1236,9 @@ async function runApp() {
       if (request.data.action === "openCompatibilityTerminal") {
         return await openCompatibilityTerminal(request.data.workspaceId, request.data.mode);
       }
+      if (request.data.action === "openTerminalSnapshot") return await openTerminalSnapshot(request.data);
+      if (request.data.action === "openShellTerminal") return await openShellTerminal(request.data.workspaceId, request.data.shell);
+      if (request.data.action === "reviewShellDraft") return await reviewShellDraft(request.data);
       if (request.data.action === "configureMcp") return await connectMcp(request.data.workspaceId);
       return await engine.send({ kind: "command", command: request.data });
     } catch (cause) {
@@ -1029,13 +1265,28 @@ async function runApp() {
     stream?.close();
   });
 
+  let shutdownApproved = false;
+  let reviewingShutdown = false;
+  function mayCloseWindow(resume: () => void) {
+    if (shutdownApproved || !terminals.running || window.isDestroyed()) return true;
+    if (!reviewingShutdown) {
+      reviewingShutdown = true;
+      void ask(zh ? "关闭所有运行中的终端？" : "Close all running terminals?",
+        zh ? "关闭工作台会终止这些终端的进程。" : "Closing the workbench terminates the processes in these terminals.",
+        windowLifetime.signal).then((allowed) => {
+        if (allowed) { shutdownApproved = true; resume(); }
+      }).catch(console.error).finally(() => { reviewingShutdown = false; });
+    }
+    return false;
+  }
+  window.on("close", (event) => { if (!closing && !mayCloseWindow(() => window.close())) event.preventDefault(); });
   let engineClosed = false;
   app.on("before-quit", (event) => {
     if (engineClosed) return;
     event.preventDefault();
-    if (closing) return;
+    if (closing || !mayCloseWindow(() => app.quit())) return;
     closing = true;
-    void Promise.allSettled([engine.close(), activeTerminal?.close()]).finally(() => {
+    void Promise.allSettled([engine.close(), terminals.closeAll()]).finally(() => {
       storeClosed = true;
       store.close();
       engineClosed = true;

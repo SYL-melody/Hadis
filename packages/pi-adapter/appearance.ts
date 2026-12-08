@@ -114,3 +114,16 @@ export function normalizePiAppearance(settings: PiAppearance): PiAppearance {
   const migrated = inspectPiBindings(settings.keybindings).migrated;
   return { ...settings, keybindings: `${JSON.stringify(migrated, null, 2)}\n` };
 }
+
+export function compatibilityKeybindings(text: string) {
+  const { actions, migrated } = inspectPiBindings(text);
+  const used = new Set(actions.flatMap((action) => (action.keys ?? action.defaults).map(canonicalKey)));
+  // Give the desktop toolbar an unambiguous native cancel key without overriding the user's keys.
+  for (const [key, sequence] of [["f12", "\x1b[24;8~"], ["f11", "\x1b[23;8~"], ["f10", "\x1b[21;8~"]]) {
+    const binding = `ctrl+alt+shift+${key}`;
+    if (used.has(canonicalKey(binding))) continue;
+    const action = actions.find(({ id }) => id === "app.interrupt");
+    return { keybindings: { ...migrated, "app.interrupt": [...(action?.keys ?? action?.defaults ?? []), binding] }, interrupt: sequence };
+  }
+  throw new Error("The Pi keybindings leave no available key for the desktop terminal interrupt.");
+}

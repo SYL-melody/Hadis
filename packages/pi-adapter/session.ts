@@ -20,6 +20,7 @@ import { controlledWrite } from "./controlled-write.js";
 import { type ControlledMcpProfile, mcpFixtureTools } from "./controlled-mcp.js";
 import { localModelCatalog } from "./local-model.js";
 import { listOwnedSessions, readOwnedSession, resolveSessionLocator, sessionModelReference, workspaceSessionDirectory } from "./session-history.js";
+import { assertSessionUnleased } from "./terminal-session.js";
 import { importSessionCopy } from "./session-import.js";
 import { sessionTreeControls } from "./session-tree.js";
 import { authorizedRead, workspaceResourceLoader } from "./workspace-resources.js";
@@ -197,6 +198,7 @@ export class PiWorkspace {
     // Revalidate before opening since Pi can migrate an older file in place.
     const { header } = await readOwnedSession(this.sessionDir, this.grant.root, item.path);
     if (header.id !== item.id) throw new Error("The selected session changed before it could be opened.");
+    assertSessionUnleased(item.path);
     return SessionManager.open(item.path, this.sessionDir, this.grant.root);
   }
 
