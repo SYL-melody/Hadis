@@ -260,12 +260,12 @@ test("Install and exercise the macOS DMG with no Node on PATH", {
     if (stage === "m2") {
       const desktop = join(evidenceDirectory, "desktop");
       const { stdout, stderr } = await run(process.execPath, [
-        "node_modules/@playwright/test/cli.js", "test", "--grep", "P-A0[345] |P-A10 |P-A11\\.[123] ",
+        "node_modules/@playwright/test/cli.js", "test", "--grep", "P-A0[345] |P-A08 launches the approved native Pi |P-A10 |P-A11\\.[123] ",
         "--output", join(desktop, "electron"),
       ], { env: { ...env, HADIS_TEST_INSTALLED_APP: executable, HADIS_TEST_KEYCHAIN_HOME: homedir(),
         HADIS_EVIDENCE_DIR: join(desktop, "pa11"), HADIS_M03_EVIDENCE_DIR: join(desktop, "m0-3"),
         HADIS_M04_EVIDENCE_DIR: join(desktop, "m0-4"), PLAYWRIGHT_JSON_OUTPUT_FILE: join(desktop, "e2e-report.json"),
-      }, timeout: 240_000, maxBuffer: 1024 * 1024 });
+      }, timeout: 300_000, maxBuffer: 1024 * 1024 });
       process.stdout.write(stdout);
       process.stderr.write(stderr);
     }

@@ -28,7 +28,7 @@ for (const mode of ["regular", "fullscreen"] as const) {
     test.setTimeout(60_000);
     await m1Desktop(async ({ fixture, launch, provider }) => {
       const { app, page } = await launch();
-      const parent = await app.evaluate(() => process.pid);
+      const { parent, packaged } = await app.evaluate(({ app }) => ({ parent: process.pid, packaged: app.isPackaged }));
       await app.evaluate(({ dialog }, approved) => {
         let decisions = 0;
         dialog.showMessageBox = async (...args: unknown[]) => {
@@ -99,7 +99,7 @@ for (const mode of ["regular", "fullscreen"] as const) {
       expect(profiles.some((profile) => profile.startsWith("compatibility-tui-"))).toBe(false);
       await page.getByRole("button", { name: /Return to workbench|返回工作台/ }).click();
       await expect(page.getByTestId("shell-status")).toBeVisible();
-      await evidence(test.info(), { modeFromNativeSettings: mode, rejectedBeforeLaunch: true, wrongWorkspaceRejected: true, pi: "1.8.0",
+      await evidence(test.info(), { modeFromNativeSettings: mode, packaged, rejectedBeforeLaunch: true, wrongWorkspaceRejected: true, pi: "1.8.0",
         before, after, requests: provider.requests.length, exitCode: 0, childGone: true,
         temporaryProfileRemoved: true, controlledShell: "disabled" });
     });

@@ -67,16 +67,22 @@ export const m2DesktopCases = [
   'P-A10 exports a temporary branch only after selection and leaves no workbench transcript',
 ];
 
+export const f01DesktopModes = new Map(['regular', 'fullscreen'].map((mode) => [
+  `P-A08 launches the approved native Pi ${mode} layout and resizes its PTY`, mode,
+]));
+
 export function acceptanceScope(event, repository, pullRequest) {
   const sameRepositoryPr = event === 'pull_request' && repository === 'SYL-melody/Hadis' &&
     pullRequest?.head?.repo?.full_name === repository && pullRequest?.base?.repo?.full_name === repository &&
     pullRequest?.base?.ref === 'main';
   const m1 = sameRepositoryPr && pullRequest.number === 4 && pullRequest.head.ref === 'codex/m1-workbench';
   const m2 = sameRepositoryPr && pullRequest.number === 5 && pullRequest.head.ref === 'codex/m2-session-config';
+  const requireF01 = sameRepositoryPr && pullRequest.head.ref === 'codex/m3-p06-f01';
   const m0Mac = sameRepositoryPr && pullRequest.number === 3 && pullRequest.head.ref === 'codex/m0-5-macos-packaging';
-  const desktopTargets = m1 || m2 ? ciJobs['macos-package'].targets : m0Mac ? ['darwin-arm64'] : ciJobs.pa11.targets;
+  const desktopTargets = m1 || m2 || requireF01 ? ciJobs['macos-package'].targets : m0Mac ? ['darwin-arm64'] : ciJobs.pa11.targets;
   return {
-    packageStage: m2 ? 'm2' : m1 ? 'm1' : 'm0-5',
+    packageStage: m2 || requireF01 ? 'm2' : m1 ? 'm1' : 'm0-5',
+    requireF01,
     desktopTargets,
     regressionMatrix: { include: desktopTargets.map((target) => ({ os: desktopRunners[target], target })) },
   };
