@@ -4,16 +4,16 @@ M3 从 `origin/main` 的 M2 合并提交 `f801ce884292fbd042fc638aa7d90ce5b56f58
 
 | 记录 | 当前值 |
 |---|---|
-| 里程碑状态 | 进行中。P06 已合入 `main`，P09 实施中 |
-| 工作项 | M3-2 P09 资源与包。先实现资源发现和信任审批 |
-| 分支与基线 | `codex/m3-p09-resources` 从已包含 [PR #7](https://github.com/SYL-melody/Hadis/pull/7) 的 `origin/main` 创建。开工工作树干净，`HEAD` 为 `81e75d4d92d5174ad28e99f8f40c35b2e45e207a8353abb7107f9219cd73f0a1` |
-| 待补测 | Windows x64 安装、桌面核心路径、P-A11 和 DPAPI 继续「未验证」。本次工作树的原生 Intel x64 和安装态也待补测。P08 扩展网络和 P12 读屏补测沿用 M2 记录 |
-| 下一步 | 完成本机 macOS arm64 的 P09、H08／P-A11 与安装态回归 |
+| 里程碑状态 | 进行中。P06 已合入 `main`，P09 本机验收通过 |
+| 工作项 | M3-2 P09 资源与包。交接已验收的分支 |
+| 分支与候选 | `codex/m3-p09-resources` 从已包含 [PR #7](https://github.com/SYL-melody/Hadis/pull/7) 的 `origin/main` 创建。开工工作树干净，基线 `81e75d4`。实测应用候选 `094c197`，终端测试同步修正 `44424ca` |
+| 待补测 | 本轮原生 Intel x64、Windows x64 和安装态 Keychain「未验证」。Windows 安装、桌面核心路径、P-A11 与 DPAPI，以及上阶段 P08 扩展网络和 P12 读屏补测继续保留 |
+| 下一步 | M3-3 P10「MCP 服务器」。从 [P10 规格](PRD.md#p10-mcp-服务器) 和本记录接续 |
 
 | 工作项 | 主要验收 | 状态 |
 |---|---|---|
 | M3-1 P06 终端 | F01、F11、F12、F22、F23、F55、H02。P-A08、P-A09 的原生 TUI、终端、Shell 与权限路径 | [PR #7 的双架构 macOS 源码及安装态通过](https://github.com/SYL-melody/Hadis/actions/runs/48062343659#summary-147470658752)。Windows x64「未验证」 |
-| M3-2 P09 资源与包 | F44–F46、F48–F50、F57、H02、H08。P-A06、P-A09，发现、信任、安装、激活、重载、GUI 弹窗与自绘 TUI | 进行中。本轮仅在本机 macOS arm64 验收 |
+| M3-2 P09 资源与包 | F44–F46、F48–F50、F57、H02、H08。P-A06、P-A09，发现、信任、安装、激活、重载、GUI 弹窗与自绘 TUI | [macOS arm64 源码和安装态 P09 验收通过](#m3-p09)。Intel macOS 和 Windows x64「未验证」 |
 | M3-3 P10 MCP | P-A06、P-A09，stdio 与 HTTP、授权、凭据、工具暴露 | 待开始 |
 | M3-4 P13 分享 | P-A09、P-A10，冻结的分享预览、目标及问题报告 | 待开始 |
 | M3-5 P14 高级运行 | P-A08、P-A09，Print、JSON、RPC、原生调用与权限 | 待开始 |
@@ -131,3 +131,65 @@ macOS 15.6 (24G84) arm64，锁定 Node 24.23.0、npm 11.21.3、Pi 1.8.0。被测
 | F48、F49、EXT-06、P-A06／P-A09 扩展 | [结构化 RPC](../packages/runner/extension-rpc.ts) · [兼容 PTY](../packages/runner/compatibility-pty.ts) · [桌面用例](../tests/e2e/m3-resources.spec.ts) | `npm run test:e2e -- --grep 'approved Pi extension serves structured GUI dialogs'` |
 | H08／P-A11 新建、恢复、重载及合约边界 | [合约](../tests/contracts/pa11.test.ts) · [桌面用例](../tests/e2e/pa11.spec.ts) · [接收端约定](ARCHITECTURE.md#p-a11-cases) | `npm run test:contracts`、`npm run test:e2e` |
 | macOS arm64 安装态 | [安装冒烟入口](../tests/package/macos-smoke.test.ts) | `HADIS_PACKAGE_STAGE=m2 npm run package:mac`、`HADIS_PACKAGE_STAGE=m2 HADIS_REQUIRE_P09=true npm run package:smoke` |
+
+### Apple Silicon 源码验收
+
+在本机 macOS 15.6 (24G84) arm64 上，隔离检出 `094c19715dc0ba0919b2d83d6e249fb77bf141959ffea01635b462c8a6dbd7c9`，工作树干净。锁定工具链为 Node 24.23.0、npm 11.21.3、Electron 45.6.1、Pi 1.8.0。以下路径相对于仓库根目录，命令和退出码保存在 `test-results/m3/p09/arm64-094c197/` 的各项日志及 `status.tsv`。
+
+| 命令 | 实测结果 | 证据 |
+|---|---|---|
+| `npm ci --offline --no-audit --no-fund`、`node node_modules/electron/install.js` | 通过。从本地缓存安装 423 个依赖包及锁定的 Electron 二进制 | `npm-ci.log`、`electron-install.log` |
+| `npm run lint`、`npm run typecheck` | 通过 | `lint.log`、`typecheck.log` |
+| `npm run check:upstream`、`npm run check:config`、`npm run check:traceability` | 通过。固定 Pi commit、五份 schema 和本轮用例追踪一致 | `upstream.log`、`config.log`、`traceability.log` |
+| `npm run test:unit` | 21 项通过，零跳过 | `unit.log` |
+| `npm run test:contracts` | 31 项通过，零跳过，含 P-A11.1 至 P-A11.7 | `contracts.log`、`pa11/contracts/darwin-arm64/` |
+| `npm run test:e2e -- --output <证据目录>/electron` | 44 项通过，零跳过，含 4 项 P09、8 项 P06 和 3 项 P-A11 桌面核心场景 | `e2e-report.json`，SHA-256 `91620427a670c0d0d9d2a92d833dabde24ef6f8fdd3db14dbfb22400a38687a2` |
+
+| P-A06／P-A09 场景 | 本机实测 |
+|---|---|
+| Skills、Prompt Templates、Themes | 拒绝后保持停用。覆盖约定目录、显式路径、配置排除、越界路径、同名胜出和被覆盖来源。实际模型收到 Pi 展开后的引号参数及位置参数，手动 Skill 的支持文件由真实 Pi `read` 读取，结果 ID 匹配。自定义主题成功应用 |
+| 运行中延期重载 | 模型流保持打开时，批准项目模板后显示待重载。当前回合收敛后应用并切换胜出项。过期来源修订被拒。已批准快照发生变化时，重载报告失败，恢复快照后重载成功 |
+| npm 包 | 拒绝来源访问时本地 registry 未收到请求，拒绝下载时未取归档。批准后按版本和 SHA-512 下载示例 npm 包及依赖，安装脚本的哨兵文件未产生。单独激活，真实模型分别收到 1.0.0 和 2.0.0 的模板。更新暂存期间 1.0.0 继续生效，空过滤、关闭自动加载、显式选择和移除通过 |
+| Git 和本地包 | 用本机临时 Git 仓库验证真实提交固定、暂存和激活。修改本地包内容使旧批准失效，重复使用一次性下载批准被拒。项目包和用户包均可见，移除胜出包后，模型实际收到用户包模板 |
+| Extensions | 发现、启用及拒绝启动时未运行示例代码。单独批准后实测原生 RPC 的确认、取消、选项、输入、编辑、标题、状态和文本控件。原生 Pi TUI 渲染自绘组件，接收 `q` 并完成退出，退出码 0 |
+
+四项场景证据在 `test-results/m3/p09/arm64-094c197/electron/m3-resources-*/observations.json`。保留早期聚焦记录 `test-results/m3/p09/focused-1/` 至 `focused-3/`。早期发现工作台发送入口关闭了模板展开，以及测试在过滤操作收敛前读库存。修正后以干净候选的全量结果验收。
+
+### macOS arm64 安装包
+
+同一干净候选使用锁定的本地 Node 归档执行 `HADIS_PACKAGE_STAGE=m2 npm run package:mac`，构建通过。DMG 和 ZIP 保留在 `test-results/m3/p09/arm64-094c197/checkout/release/m2/darwin-arm64/`，构建日志为 `package-mac.log`。
+
+| 构建产物 | SHA-256 |
+|---|---|
+| `Hadis-0.0.0-macos-arm64.dmg` | `38b4a6d08359027add3eeb334e977a8d029934b246d506baeea34c9faf156584` |
+| `Hadis-0.0.0-macos-arm64.zip` | `bbb2c9c3a3fed73d61bcbb70969795d1d1c27f7d8c829486d5c25b5c107b1b3d` |
+
+`HADIS_PACKAGE_STAGE=m2 HADIS_REQUIRE_P09=true npm run package:smoke` 挂载 DMG、复制并启动了测试包。安装后的模型对话和 PTY 已执行。后续原生钥匙串验证等待系统授权，达到 480 秒上限。完整安装冒烟退出码为 1，安装态 Keychain 结果「未验证」，日志保留为 `test-results/m3/p09/arm64-094c197/package-smoke.log`。该项可在允许本地测试应用的一次性系统授权后复跑。
+
+首次独立安装回归验证了 P09 静态资源、npm、Git／本地包和 H08 三项。自绘用例逐字输入时受 Pi 的补全时序影响，原生终端最终收到 `/p0p09-dialog`，未执行预期命令。报告保留在 `test-results/m3/p09/arm64-094c197/installed-p09/`。测试提交 `44424cadebdee09557faeaad5d5d1d35d3deff04a647e1c66f78833c428ddd62` 改为一次粘贴，并先核对完整命令，再按 Enter。该提交只改测试，安装包内的应用仍为上表对应源码候选 `094c197`。
+
+| 修正后命令 | 实测结果 | 证据 |
+|---|---|---|
+| `npm run lint`、`npm run typecheck` | 在 `44424ca` 干净检出中通过 | `recheck-44424ca/lint.log`、`recheck-44424ca/typecheck.log` |
+| `npm run test:e2e` 聚焦 P09 和 P-A11.1 至 P-A11.3 | 7 项通过，零跳过。证据在 `recheck-44424ca/source/` | Playwright 报告 SHA-256 `b6a7fd1d78aa7b2bca26f1de0dcc439a0cb56c744ca1606b4fd14814f88466d8` |
+| 从 DMG 独立安装后，用锁定 Node 执行 `node_modules/@playwright/test/cli.js test`，聚焦同样的 P09 和 P-A11 场景 | 7 项通过，零跳过。安装后的扩展 GUI、自绘 TUI 和退出通过。证据在 `recheck-44424ca/installed/` | Playwright 报告 SHA-256 `91972387ce51f2ea45464e5a557fe702d33cc5ba72e596ec6e107faf5ea5804b` |
+
+独立安装先执行 `shasum -a 256 -c SHA256SUMS`，随后用 `hdiutil attach -readonly -nobrowse -mountpoint` 挂载、`ditto` 复制、`hdiutil detach` 卸载，在干净应用目录启动。应用的 PATH 为 `/usr/bin:/bin:/usr/sbin:/sbin`，实测无 Node 和 npm。`lipo -archs` 验证安装包内的 `pty.node` 为 `arm64`。两个 Playwright 命令都用 `--grep 'm3-resources\.spec\.js|P-A11\.[123] '`。安装态由 `HADIS_TEST_INSTALLED_APP` 指定安装后的可执行文件。`recheck-44424ca/installed/run.log` 保留安装命令结果及应用内嵌候选 SHA。
+
+### H08／P-A11 模型接收端
+
+从本机 HTTP 接收端证据逐项复核 20 份请求往返。首次源码 12 份，测试修正后源码 4 份，安装态 4 份，含各次重载前对照。每次初始及回传请求各有一份 Hadis 身份。获准的 `AGENTS.md` 与 `.pi/APPEND_SYSTEM.md` 分别出现在 `project_context` 和 `addendum`，Pi `read` 声明包含必填 `path`，获准文件的实际结果与模型发出的调用 ID 对应。审计文件 `test-results/m3/p09/arm64-094c197/receiver-audit.json` 的 SHA-256 为 `b417531e425aac24195809d69f6f768c1d51f915972f1d918b773b64928223f4`。
+
+| 用例 | macOS arm64 实测 |
+|---|---|
+| P-A11.1 新建 | 合约、源码桌面、安装态通过。两次请求均含获准指令和 Hadis 身份，`read` 返回实际文件内容 |
+| P-A11.2 恢复 | 合约、源码桌面、安装态通过。恢复 JSONL v3 后，模型收到已保存回合、当前获准指令和匹配的工具结果 |
+| P-A11.3 重载 | 合约、源码桌面、安装态与重载前对照通过。新指令标记替换旧标记，身份和 `read` 结果继续匹配 |
+| P-A11.4、P-A11.5 | 合约通过。历史副本补齐身份，自定义 `SYSTEM.md` 位于原生前言，实际读取成功 |
+| P-A11.6、P-A11.7 | 合约通过。关闭披露时请求无两个项目标记，越界读取返回对应调用 ID 的拒绝结果 |
+
+### 交接与待补测
+
+P09 的本轮验收范围为本机 Apple Silicon。Intel macOS 和 Windows x64 的源码、安装和 P09／P-A11 继续「未验证」，在各自目标系统复跑上述命令。公网 npm registry 与外部 HTTPS Git 传输「未验证」，本轮分别使用回环 registry 和真实本地 Git 仓库。任意第三方扩展经单独批准后在 Pi 兼容进程内使用本机账户权限，Hadis 受控暂存保持包生命周期脚本关闭。Windows DPAPI、系统剪贴板互操作及真实 Shell 隔离执行器按既有记录补测。
+
+交接分支 `codex/m3-p09-resources`。M3 保持进行中，下一项为 P10「MCP 服务器」。[GitHub 分支](https://github.com/SYL-melody/Hadis/tree/codex/m3-p09-resources)
