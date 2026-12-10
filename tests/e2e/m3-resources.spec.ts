@@ -447,9 +447,12 @@ test("P-A06/P-A09 approved Pi extension serves structured GUI dialogs and a nati
     const terminal = page.getByTestId("compatibility-screen");
     const display = terminal.locator(".xterm-accessibility-tree");
     await expect(display).toContainText("1.8.0");
-    await terminal.locator(".xterm-helper-textarea").focus();
-    await page.keyboard.type("/p09-draw");
-    await page.keyboard.press("Enter");
+    // Paste the complete command in one event to avoid racing Pi's slash-command completion.
+    await app.evaluate(({ clipboard }) => { clipboard.readText = async () => "/p09-draw "; });
+    const pane = page.locator(".compatibility-terminal:visible");
+    await pane.getByRole("button", { name: /^(Paste|粘贴)$/ }).click();
+    await expect(display).toContainText("/p09-draw");
+    await terminal.locator(".xterm-helper-textarea").press("Enter");
     await expect(display).toContainText("P09_NATIVE_CUSTOM_WIDGET");
     await page.keyboard.press("q");
     await expect(display).toContainText("P09_WIDGET_CLOSED");
