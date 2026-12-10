@@ -120,6 +120,17 @@ button:not(:disabled) {
 .session-tree-dialog header { justify-content: space-between; }
 .session-tree-dialog h2 { margin: 0 0 8px; font-size: 1.2rem; }
 .session-tree-dialog dd, .tree-preview p { overflow-wrap: anywhere; }
+.resources-dialog { width: min(940px, calc(100vw - 36px)); }
+.resources-dialog h3 { margin: 6px 0; }
+.resources-dialog p { overflow-wrap: anywhere; }
+.resource-grid { display: grid; grid-template-columns: minmax(170px, 1fr) minmax(220px, 2fr); gap: 16px; }
+.resource-list { list-style: none; padding: 0; margin: 6px 0; }
+.resource-list li, .resource-package { border-top: 1px solid var(--border); padding: 8px 0; }
+.resource-list small { display: block; overflow-wrap: anywhere; margin-top: 3px; }
+.resource-preview { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; max-height: 48vh; overflow: auto; }
+.resource-filters { display: grid; gap: 6px; margin: 8px 0; }
+.resource-filters textarea, .extension-dialog textarea { display: block; width: 100%; }
+.extension-dialog { border: 1px solid var(--border); border-radius: 6px; padding: 12px; margin-top: 8px; }
 .tree-controls { margin: 8px 0; }
 .tree-controls input, .tree-preview input:where(:not([type="checkbox"])), .tree-preview textarea { min-width: 0; padding: 6px; }
 .tree-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }

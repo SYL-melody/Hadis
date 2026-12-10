@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, realpath, stat } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import type { ImageContent } from "@earendil-works/pi-ai/compat";
 import {
   type AgentSession,
@@ -141,7 +141,8 @@ async function runTurn(
   try {
     await session.prompt(text, {
       images,
-      expandPromptTemplates: false,
+      // Pi uses this switch for extension command dispatch as well as static expansion.
+      expandPromptTemplates: text.startsWith("/") && !session.extensionRunner.getCommand(text.slice(1).split(" ", 1)[0]),
       preflightResult(disposition) {
         started = disposition === "started";
         if (signal.aborted) queueMicrotask(abort);
@@ -238,7 +239,7 @@ export class PiWorkspace {
       },
       { projectTrusted: false },
     );
-    const resources = await workspaceResourceLoader(this.grant, this.agentDir, settingsManager, edit, mcpProfile);
+    const resources = await workspaceResourceLoader(this.grant, this.agentDir, settingsManager, edit, mcpProfile, dirname(this.agentDir));
     const catalog = await localModelCatalog(models);
     let scope = await catalog.scope(preferences.enabledModels ?? []);
     function preferred(prefs: WorkbenchPreferences) {
@@ -267,7 +268,7 @@ export class PiWorkspace {
       scopedModels: scope.models,
       tools: selectedTools,
       customTools: [
-        ...(read ? [authorizedRead(this.grant)] : []),
+        ...(read ? [authorizedRead(this.grant, resources.readRootForSkill)] : []),
         ...(edit ? [controlledEdit(this.grant.root, () => turnAccess), controlledWrite(this.grant.root, () => turnAccess)] : []),
       ],
       excludeTools: [

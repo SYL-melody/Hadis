@@ -33,7 +33,7 @@ export class WorkbenchEngine {
   private mcp?: ControlledMcpProfile;
   private operation?: Promise<unknown>;
   private treeOperation?: PiSession;
-  private running?: { id: string; abort: AbortController; done?: Promise<void> };
+  private running?: { id: string; abort: AbortController; done?: Promise<void>; reloadResources?: boolean };
   private generation = 0;
   private closed = false;
   private needsReload = false;
@@ -100,7 +100,7 @@ export class WorkbenchEngine {
       await this.detachWorkspace();
       if (settings) this.preferences = settings;
       this.workspace = next;
-      this.update({ workspace: grant, savedSessions, session: null, lastRun: null, error: null, mcpProfile: "disabled",
+      this.update({ workspace: grant, savedSessions, session: null, lastRun: null, error: null, mcpProfile: "disabled", resourceReload: undefined,
         queue: emptyQueue, returnedDraft: null, tools: [], changes: [], retryCount: 0, activeModel: null, modelNotice: null });
     });
   }
@@ -119,7 +119,7 @@ export class WorkbenchEngine {
       this.requireWorkspace(workspaceId);
       await this.detachWorkspace();
       this.workspace = undefined;
-      this.update({ workspace: null, savedSessions: [], session: null, lastRun: null, error: null, mcpProfile: "disabled",
+      this.update({ workspace: null, savedSessions: [], session: null, lastRun: null, error: null, mcpProfile: "disabled", resourceReload: undefined,
         queue: emptyQueue, returnedDraft: null, tools: [], changes: [], retryCount: 0, activeModel: null, modelNotice: null });
     });
   }
@@ -318,6 +318,29 @@ export class WorkbenchEngine {
 
   refreshSavedSessions(workspaceId: string) {
     return this.exclusive(async () => this.update({ savedSessions: await this.requireWorkspace(workspaceId).savedSessions() }));
+  }
+
+  async reloadManagedResources(workspaceId: string): Promise<DesktopState> {
+    this.requireWorkspace(workspaceId);
+    if (this.running) {
+      this.running.reloadResources = true;
+      this.update({ resourceReload: "pending" });
+      return this.state;
+    }
+    return this.exclusive(async () => {
+      await this.applyManagedResources(this.session);
+    });
+  }
+
+  private async applyManagedResources(session?: PiSession) {
+    try {
+      await session?.reload();
+      this.needsReload = false;
+      this.update({ resourceReload: "applied", error: null });
+    } catch (error) {
+      this.needsReload = true;
+      this.update({ resourceReload: "failed", error: error instanceof Error ? error.message : "Resource reload failed." });
+    }
   }
 
   lastAssistantText(request: SessionScope) {
@@ -534,6 +557,11 @@ export class WorkbenchEngine {
     } finally {
       await Promise.allSettled(this.queueOperations);
       if (run.abort.signal.aborted || lastRun === "failed") this.returnQueue(session, run.id);
+      while (run.reloadResources && !this.closed) {
+        run.reloadResources = false;
+        await this.applyManagedResources(session);
+      }
+      if (this.state.resourceReload === "failed") error ??= this.state.error;
       const view = this.state.session;
       this.running = undefined;
       this.update({
@@ -596,6 +624,7 @@ export class WorkbenchEngine {
       case "compatibilityProbe":
       case "openCompatibilityTerminal":
       case "openTerminalSnapshot":
+      case "resources":
       case "openShellTerminal":
       case "reviewShellDraft":
       case "configureMcp":

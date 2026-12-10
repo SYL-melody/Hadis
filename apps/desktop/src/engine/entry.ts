@@ -55,6 +55,7 @@ async function handle(input: unknown): Promise<void> {
       case "checkSessionExport": state = await engine.checkSessionExport(request); break;
       case "suspendTerminalSession": state = await engine.suspendTerminalSession(request); break;
       case "refreshSavedSessions": state = await engine.refreshSavedSessions(request.workspaceId); break;
+      case "reloadManagedResources": state = await engine.reloadManagedResources(request.workspaceId); break;
       case "lastAssistantText": {
         const lastAssistantText = engine.lastAssistantText(request);
         send({ v: 1, kind: "reply", id: request.id, reply: { ok: true, state: engine.snapshot(), lastAssistantText } });

@@ -13,6 +13,7 @@ import type { WorkspaceGrant } from "../contracts/desktop.js";
 import { instructionFilenames, type WorkspaceContext, type WorkspaceContextSource } from "../contracts/workspace-files.js";
 import { isWithin, readAuthorizedFile, resolveAuthorizedFile, workspacePath } from "../policy/workspace-read.js";
 import type { ControlledMcpProfile } from "./controlled-mcp.js";
+import { effectiveResources } from "./resource-catalog.js";
 
 export const HADIS_IDENTITY =
   "You are the assistant in the Hadis desktop app. When asked your assistant or app name, identify yourself as Hadis. Pi is the underlying agent engine.";
@@ -114,9 +115,13 @@ export async function workspaceResourceLoader(
   settingsManager: SettingsManager,
   enableCodemode: boolean,
   mcp?: ControlledMcpProfile,
+  dataDir?: string,
 ) {
   let activeGrant = grant;
   let instructions = await loadAuthorizedInstructions(activeGrant);
+  const loadResources = (next: WorkspaceGrant) => dataDir ? effectiveResources(dataDir, next) :
+    Promise.resolve({ skills: [], prompts: [], paths: new Map<string, string>() });
+  let selected = await loadResources(activeGrant);
   const loader = new DefaultResourceLoader({
     cwd: grant.root,
     agentDir,
@@ -146,6 +151,8 @@ export async function workspaceResourceLoader(
     // Disable filesystem discovery for project prompt inputs. The approved files are read above.
     systemPrompt: "",
     appendSystemPrompt: [],
+    skillsOverride: () => ({ skills: selected.skills, diagnostics: [] }),
+    promptsOverride: () => ({ prompts: selected.prompts, diagnostics: [] }),
     agentsFilesOverride: () => ({ agentsFiles: instructions.agentsFiles }),
     systemPromptOverride: (base) => instructions.system || base,
     appendSystemPromptOverride: (base) => [
@@ -157,16 +164,28 @@ export async function workspaceResourceLoader(
   await loader.reload();
   return {
     loader,
-    context: () => instructions.context,
+    context: () => ({ ...instructions.context, sources: [
+      ...instructions.context.sources.filter(({ kind }) => (kind !== "skills" || !selected.skills.length) && (kind !== "templates" || !selected.prompts.length)),
+      ...selected.skills.map(({ name, description, disableModelInvocation }) => ({
+        id: `skill:${name}`, kind: "skills" as const, status: "loaded" as const, text: `${name}: ${description}${disableModelInvocation ? " (manual only)" : ""}`,
+      })),
+      ...selected.prompts.map(({ name, description }) => ({
+        id: `template:${name}`, kind: "templates" as const, status: "loaded" as const, text: `${name}: ${description}`,
+      })),
+    ] }),
+    readRootForSkill(path: string) { return selected.paths.get(path); },
     async reloadWith(reload: () => Promise<void>, nextGrant = activeGrant) {
-      const next = await loadAuthorizedInstructions(nextGrant);
+      const [next, nextResources] = await Promise.all([loadAuthorizedInstructions(nextGrant), loadResources(nextGrant)]);
       const previous = instructions;
+      const previousResources = selected;
       instructions = next;
+      selected = nextResources;
       try {
         await reload();
         activeGrant = nextGrant;
       } catch (error) {
         instructions = previous;
+        selected = previousResources;
         throw error;
       }
     },
@@ -179,18 +198,18 @@ const readInput = z.strictObject({
   limit: z.int().positive().optional(),
 });
 
-export function authorizedRead(grant: WorkspaceGrant): ToolDefinition {
+export function authorizedRead(grant: WorkspaceGrant, skillRoot?: (path: string) => string | undefined): ToolDefinition {
   function requireReadGrant() {
     if (!grant.readFiles) throw new Error("Read denied: workspace reads have not been authorized.");
   }
   const operations: ReadOperations = {
     async access(path) {
       requireReadGrant();
-      await resolveAuthorizedFile(grant.root, path);
+      await resolveAuthorizedFile(skillRoot?.(path) ?? grant.root, path);
     },
     async readFile(path) {
       requireReadGrant();
-      return readAuthorizedFile(grant.root, path, 1024 * 1024);
+      return readAuthorizedFile(skillRoot?.(path) ?? grant.root, path, 1024 * 1024);
     },
   };
   const read = createReadToolDefinition(grant.root, { operations });
@@ -203,7 +222,7 @@ export function authorizedRead(grant: WorkspaceGrant): ToolDefinition {
         ...read.parameters.properties,
         path: {
           ...read.parameters.properties.path,
-          description: "Relative path within the authorized workspace.",
+          description: "Relative path within the authorized workspace, or an exact approved skill path.",
         },
       },
     },
@@ -216,7 +235,7 @@ export function authorizedRead(grant: WorkspaceGrant): ToolDefinition {
     execute(id, args, signal, update, context) {
       requireReadGrant();
       const input = readInput.parse(args);
-      const path = relative(grant.root, workspacePath(grant.root, input.path));
+      const path = skillRoot?.(input.path) ? input.path : relative(grant.root, workspacePath(grant.root, input.path));
       return read.execute(id, { ...input, path }, signal, update, context);
     },
   };

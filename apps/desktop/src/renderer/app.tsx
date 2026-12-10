@@ -17,6 +17,7 @@ import { AppearancePane } from "./appearance.js";
 import { ModelControls, ModelSettings } from "./model-settings.js";
 import { PiSettingsPane } from "./pi-settings.js";
 import { PermissionsPane } from "./permissions.js";
+import { ResourcesPane } from "./resources.js";
 import { SessionExportDialog } from "./session-export.js";
 import { SessionLibrary } from "./session-library.js";
 import { SessionImportDialog, SessionTreePane } from "./session-tree.js";
@@ -115,6 +116,8 @@ function App() {
   const [showContext, setShowContext] = useState(false);
   const [showPiSettings, setShowPiSettings] = useState(false);
   const [showPermissions, setShowPermissions] = useState(false);
+  const [resourceWorkspace, setResourceWorkspace] = useState<string>();
+  const [resourceCommand, setResourceCommand] = useState<{ workspaceId: string; text: string }>();
   const [exportScope, setExportScope] = useState<string>();
   const [filesPane, setFilesPane] = useState<{ workspaceId: string; path?: string }>();
   const [drafts, setDrafts] = useState<Record<string, string>>({});
@@ -334,6 +337,8 @@ function App() {
         <div className="brand"><span aria-hidden="true">H</span><h1>Hadis</h1></div>
         <ModelSettings profiles={state.modelProfiles} patterns={library?.preferences.enabledModels ?? []} idle={idle} zh={zh} invoke={invoke} />
         <button type="button" disabled={!idle} onClick={() => setShowPiSettings(true)}>{zh ? "Pi 设置" : "Pi settings"}</button>
+        {workspace && <button type="button" disabled={Boolean(terminal) || terminalRunning || waiting}
+          onClick={() => setResourceWorkspace(workspace.id)}>{zh ? "资源与包" : "Resources and packages"}</button>}
         <button type="button" disabled={!idle || !appearance} onClick={() => setShowAppearance(true)}>
           {zh ? "外观与快捷键" : "Appearance and shortcuts"}
         </button>
@@ -545,6 +550,13 @@ function App() {
             setShowContext(false);
             setFilesPane({ workspaceId: scope.workspaceId, path });
           } : undefined} />}
+        {workspace && resourceWorkspace === workspace.id && <ResourcesPane key={workspace.id} workspaceId={workspace.id} zh={zh}
+          reload={state.resourceReload} close={() => setResourceWorkspace(undefined)} receiveReply={receiveSettings}
+          openCommand={(command) => {
+            setResourceWorkspace(undefined);
+            setResourceCommand({ workspaceId: workspace.id, text: command });
+            setPalette(command);
+          }} />}
         {showPiSettings && <PiSettingsPane key={workspace?.id ?? "user"} workspaceId={workspace?.id} zh={zh}
           close={() => setShowPiSettings(false)} receive={receiveSettings} />}
         {showAppearance && appearance && <AppearancePane profile={appearance} zh={zh} close={() => setShowAppearance(false)} receive={receiveSettings} />}
@@ -692,6 +704,12 @@ function App() {
           {commands.filter(({ label }) => label.toLowerCase().includes(palette.toLowerCase())).map(({ label, action }) => (
             <button type="button" key={label} onClick={() => { setPalette(undefined); void invoke(action); }}>{label}</button>
           ))}
+          {resourceCommand && resourceCommand.workspaceId === workspace?.id && resourceCommand.text.includes(palette) &&
+            <button type="button" onClick={() => {
+              setText(`${resourceCommand.text} `);
+              setPalette(undefined);
+              requestAnimationFrame(() => promptInput.current?.focus());
+            }}>{resourceCommand.text}</button>}
         </dialog>}
       </main>}
       </div>

@@ -4,16 +4,16 @@ M3 从 `origin/main` 的 M2 合并提交 `f801ce884292fbd042fc638aa7d90ce5b56f58
 
 | 记录 | 当前值 |
 |---|---|
-| 里程碑状态 | 进行中。P06 的 macOS arm64 本地源码验收通过 |
-| 工作项 | M3-1 P06 的终端标签、会话快照与 Shell 已验收。M3-2 P09 待开始 |
-| 分支与基线 | `codex/m3-p06-terminal-handoff` 接续 `codex/m3-p06-terminal` 的已测工作树。基线为 [PR #6](https://github.com/SYL-melody/Hadis/pull/6) 的合并提交 `5fba6d8cf61b3dccdc4df09c9785ad7b495732bec5661cf63a0b326337bd84ed`。实现与本地验收记录提交为 `3a654a7`，门禁另有独立提交 |
+| 里程碑状态 | 进行中。P06 已合入 `main`，P09 实施中 |
+| 工作项 | M3-2 P09 资源与包。先实现资源发现和信任审批 |
+| 分支与基线 | `codex/m3-p09-resources` 从已包含 [PR #7](https://github.com/SYL-melody/Hadis/pull/7) 的 `origin/main` 创建。开工工作树干净，`HEAD` 为 `81e75d4d92d5174ad28e99f8f40c35b2e45e207a8353abb7107f9219cd73f0a1` |
 | 待补测 | Windows x64 安装、桌面核心路径、P-A11 和 DPAPI 继续「未验证」。本次工作树的原生 Intel x64 和安装态也待补测。P08 扩展网络和 P12 读屏补测沿用 M2 记录 |
-| 下一步 | P09「资源与包」。从资源发现和信任审批开始，按 P-A06／P-A09 验证安装、激活和重载 |
+| 下一步 | 完成本机 macOS arm64 的 P09、H08／P-A11 与安装态回归 |
 
 | 工作项 | 主要验收 | 状态 |
 |---|---|---|
-| M3-1 P06 终端 | F01、F11、F12、F22、F23、F55、H02。P-A08、P-A09 的原生 TUI、终端、Shell 与权限路径 | macOS arm64 本地验收通过。Windows x64 与本轮原生 Intel x64「未验证」 |
-| M3-2 P09 资源与包 | P-A06、P-A09，发现、信任、安装、激活、重载与自绘 TUI | 待开始 |
+| M3-1 P06 终端 | F01、F11、F12、F22、F23、F55、H02。P-A08、P-A09 的原生 TUI、终端、Shell 与权限路径 | [PR #7 的双架构 macOS 源码及安装态通过](https://github.com/SYL-melody/Hadis/actions/runs/48062343659#summary-147470658752)。Windows x64「未验证」 |
+| M3-2 P09 资源与包 | F44–F46、F48–F50、F57、H02、H08。P-A06、P-A09，发现、信任、安装、激活、重载、GUI 弹窗与自绘 TUI | 进行中。本轮仅在本机 macOS arm64 验收 |
 | M3-3 P10 MCP | P-A06、P-A09，stdio 与 HTTP、授权、凭据、工具暴露 | 待开始 |
 | M3-4 P13 分享 | P-A09、P-A10，冻结的分享预览、目标及问题报告 | 待开始 |
 | M3-5 P14 高级运行 | P-A08、P-A09，Print、JSON、RPC、原生调用与权限 | 待开始 |
@@ -116,3 +116,18 @@ macOS 15.6 (24G84) arm64，锁定 Node 24.23.0、npm 11.21.3、Pi 1.8.0。被测
 交接工作树在 macOS 15.6 (24G84) arm64 用锁定工具链复验。Lint、类型、上游、配置、追踪通过。单元 21 项、合约 31 项通过。`npm run test:e2e -- --grep 'm3-terminal\.spec\.js|P-A11\.[123] ' --output test-results/m3/p06/handoff/local/electron` 的 11 项通过，零跳过。证据在 `test-results/m3/p06/handoff/local/`，`e2e-report.json` SHA-256 为 `9c050cca7e5956fff2215b1e150a81c4eb009b91d6318427dc099b754568f97b`。
 
 候选的检出 SHA、CI 与合并记录以 [P06 交接 PR](https://github.com/SYL-melody/Hadis/pulls?q=is%3Apr+head%3Acodex%2Fm3-p06-terminal-handoff) 为准。M3 保持进行中，下一项为 P09「资源与包」。
+
+<a id="m3-p09"></a>
+
+## M3-2 P09 资源与包
+
+发现项目和 Hadis 用户配置的资源，预览内容并按修订批准。Pi 原生解析获准的 Skills、Prompt Templates 和包过滤。扩展由单独获准的 Pi 兼容进程加载，标准弹窗使用结构化 RPC，自绘组件走原生 TUI。包下载使用私有暂存区，npm 校验 SHA-512，Git 核对 commit，本地目录核对内容摘要。暂存和激活分别审批。[P09](PRD.md#p09-资源与包) · [功能矩阵](FEATURE_MATRIX.md) · [配置映射](CONFIG_MAPPING.md#资源安装元数据与兼容--p08p09p15) · [架构](ARCHITECTURE.md#assistant-identity)
+
+| 验收 | 实现与测试 | 本机复验命令 |
+|---|---|---|
+| F44–F46、H02、P-A06／P-A09 静态资源 | [资源发现与优先级](../packages/pi-adapter/resource-catalog.ts) · [Pi 工作区资源](../packages/pi-adapter/workspace-resources.ts) · [桌面用例](../tests/e2e/m3-resources.spec.ts) | `npm run test:e2e -- --grep 'approves static Pi resources'` |
+| F50、F57、P-A06／P-A09 npm 与作用域过滤 | [来源固定及暂存](../packages/runner/package-sources.ts) · [审批与激活](../apps/desktop/src/main/resource-commands.ts) · [桌面用例](../tests/e2e/m3-resources.spec.ts) | `npm run test:e2e -- --grep 'stages npm pins without scripts'` |
+| F50、H02、P-A09 Git 与本地包 | [来源固定及暂存](../packages/runner/package-sources.ts) · [桌面用例](../tests/e2e/m3-resources.spec.ts) | `npm run test:e2e -- --grep 'pins Git and local packages'` |
+| F48、F49、EXT-06、P-A06／P-A09 扩展 | [结构化 RPC](../packages/runner/extension-rpc.ts) · [兼容 PTY](../packages/runner/compatibility-pty.ts) · [桌面用例](../tests/e2e/m3-resources.spec.ts) | `npm run test:e2e -- --grep 'approved Pi extension serves structured GUI dialogs'` |
+| H08／P-A11 新建、恢复、重载及合约边界 | [合约](../tests/contracts/pa11.test.ts) · [桌面用例](../tests/e2e/pa11.spec.ts) · [接收端约定](ARCHITECTURE.md#p-a11-cases) | `npm run test:contracts`、`npm run test:e2e` |
+| macOS arm64 安装态 | [安装冒烟入口](../tests/package/macos-smoke.test.ts) | `HADIS_PACKAGE_STAGE=m2 npm run package:mac`、`HADIS_PACKAGE_STAGE=m2 HADIS_REQUIRE_P09=true npm run package:smoke` |

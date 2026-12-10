@@ -210,6 +210,19 @@ function checkM3() {
     checkReference(implementation);
     assert.ok(progress.includes(`(../${implementation})`), `P06: missing implementation reference for ${implementation}`);
   }
+  checkReference('docs/M3_VALIDATION.md#m3-p09');
+  const resources = 'tests/e2e/m3-resources.spec.ts';
+  checkReference(resources);
+  assert.ok(progress.includes(`(../${resources})`), 'P09: missing desktop tests in the validation record');
+  for (const scenario of ['approves static Pi resources', 'stages npm pins without scripts', 'pins Git and local packages',
+    'approved Pi extension serves structured GUI dialogs']) {
+    assert.ok(read(resources).includes(scenario) && progress.includes(scenario), `P09: missing trace for ${scenario}`);
+  }
+  for (const implementation of ['packages/pi-adapter/resource-catalog.ts', 'packages/pi-adapter/workspace-resources.ts',
+    'packages/runner/package-sources.ts', 'apps/desktop/src/main/resource-commands.ts', 'packages/runner/extension-rpc.ts']) {
+    checkReference(implementation);
+    assert.ok(progress.includes(`(../${implementation})`), `P09: missing implementation reference for ${implementation}`);
+  }
 }
 
 try {
@@ -224,7 +237,7 @@ try {
   console.log('Traceability verified for M0-1 through M0-6, all P-A11 cases/targets and all installation targets');
   console.log('Traceability verified for M1 P01, P02, P03, P07 and P-A01 through P-A03');
   console.log('Traceability verified for the M2 work order and local P04, P05, P08, P11, P12 and P13 scenarios');
-  console.log('Traceability verified for the M3 work order and P06 terminal, session and Shell scenarios');
+  console.log('Traceability verified for the M3 work order, P06 terminal, session and Shell, and P09 resources and packages');
 } catch (error) {
   console.error(`Hadis traceability: ${error.message}`);
   process.exitCode = 1;

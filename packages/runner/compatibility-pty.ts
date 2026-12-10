@@ -16,7 +16,7 @@ function signalGroup(pid: number, signal: NodeJS.Signals) {
 
 interface PtyScope {
   workspace: string;
-  assertCurrent: () => void;
+  assertCurrent: () => void | Promise<void>;
   publish: (event: TerminalEvent) => void;
 }
 
@@ -29,7 +29,7 @@ async function startPty(options: PtyScope, command: {
 }) {
   const { spawn } = await import("node-pty");
   if (await realpath(options.workspace) !== options.workspace) throw new Error("The compatibility workspace changed.");
-  options.assertCurrent();
+  await options.assertCurrent();
   const pty = spawn(command.file, command.args, {
     cwd: options.workspace, name: "xterm-256color", cols: 80, rows: 24, env: { ...command.env, COLORTERM: "truecolor" },
   });
@@ -75,8 +75,9 @@ export async function startCompatibilityPty(options: PiCliHost & PtyScope & {
   mode: PiTuiMode;
   sessionFile?: string;
   reviewedShell?: ReviewedPiShell;
+  extensionPath?: string;
   finish?: () => Promise<void>;
-  beforeSpawn?: () => void;
+  beforeSpawn?: () => void | Promise<void>;
 }) {
   if (process.platform !== "darwin") throw new Error("The Pi compatibility terminal is available on macOS.");
   const profile = await prepareCompatibilityProfile(
@@ -84,11 +85,12 @@ export async function startCompatibilityPty(options: PiCliHost & PtyScope & {
   );
   try {
     const { node, cli, env } = piCliRuntime(options);
-    return await startPty({ ...options, assertCurrent() {
-      options.assertCurrent();
-      options.beforeSpawn?.();
+    return await startPty({ ...options, async assertCurrent() {
+      await options.assertCurrent();
+      await options.beforeSpawn?.();
     } }, {
-      file: node, args: [cli, ...profile.tuiArgs], env: { ...env, PI_CODING_AGENT_DIR: profile.path }, interrupt: profile.interrupt,
+      file: node, args: [cli, ...profile.tuiArgs, ...(options.extensionPath ? ["--no-approve", "--extension", options.extensionPath] : [])],
+      env: { ...env, PI_CODING_AGENT_DIR: profile.path }, interrupt: profile.interrupt,
       async finish() {
         try { await profile.close(); }
         finally { await options.finish?.(); }

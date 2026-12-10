@@ -29,6 +29,7 @@ import { instructionFilenames } from "../../../../packages/contracts/workspace-f
 import type { WorkbenchPreferences } from "../../../../packages/contracts/workspace.js";
 import { probeCompatibility } from "../../../../packages/pi-adapter/compatibility-probe.js";
 import { inspectPiTheme, normalizePiAppearance, reviewPiAppearance } from "../../../../packages/pi-adapter/appearance.js";
+import { clearUnreferencedResources } from "../../../../packages/pi-adapter/resource-catalog.js";
 import { readSessionImport } from "../../../../packages/pi-adapter/session-import.js";
 import { clearSessionExportStaging } from "../../../../packages/pi-adapter/session-export.js";
 import { readOwnedSession, workspaceSessionDirectory } from "../../../../packages/pi-adapter/session-history.js";
@@ -45,6 +46,7 @@ import { configureMcpFixture } from "./mcp-fixture.js";
 import { systemMcpKeySealer } from "./mcp-platform-storage.js";
 import { previewPiImport } from "./pi-import.js";
 import { readPiSettingsLayer, reviewPiSettings } from "./pi-settings.js";
+import { resourceCommands } from "./resource-commands.js";
 import { sessionExportCommands } from "./session-export.js";
 import { terminalTabs } from "./terminal-tabs.js";
 import { inspectWorkspace, workspaceDirectory, WorkspaceStore } from "./workspace-store.js";
@@ -73,6 +75,7 @@ async function runApp() {
   await mkdir(appData, { recursive: true, mode: 0o700 });
   const dataDir = await realpath(appData);
   await clearSessionExportStaging(dataDir);
+  await clearUnreferencedResources(dataDir).catch(() => console.error("Could not clean up unused resource revisions."));
   const profileDir = privateDirectory(join(dataDir, "pi-agent"));
   const store = await WorkspaceStore.open(dataDir);
   let zh: boolean;
@@ -895,7 +898,7 @@ async function runApp() {
     workspace: WorkspaceGrant,
     mode: PiTuiMode,
     assertCurrent: () => void,
-    parameters: Pick<Parameters<typeof startCompatibilityPty>[0], "sessionFile" | "beforeSpawn" | "finish" | "reviewedShell"> & {
+    parameters: Pick<Parameters<typeof startCompatibilityPty>[0], "sessionFile" | "beforeSpawn" | "finish" | "reviewedShell" | "extensionPath"> & {
       draft?: string;
     } = {},
   ) {
@@ -1173,16 +1176,40 @@ async function runApp() {
   }
 
   const exportSession = sessionExportCommands({ window, engine, dataDir, signal: windowLifetime.signal, checkWorkspace: requireCurrentFolder });
+  const managedResources = resourceCommands({
+    window, dataDir, engine, piHost, modelEndpoint, chinese: () => zh, signal: windowLifetime.signal, currentFolder: requireCurrentFolder, ask, audit,
+    applyTheme(text) {
+      const current = store.appearance();
+      const pi = normalizePiAppearance({ ...current.settings.pi, theme: "custom", customTheme: text });
+      const next = { ...current.settings, pi };
+      store.saveAppearance(current.revision, next);
+      return libraryReply();
+    },
+    openTui(workspace, path, beforeSpawn) {
+      const { assertCurrent } = terminalWorkspace(workspace.id);
+      return piTerminal(workspace, "fullscreen", assertCurrent, { extensionPath: path, beforeSpawn });
+    },
+  });
   ipcMain.handle("hadis:command", async (event, input): Promise<DesktopReply> => {
     if (!trustedFrame(event, window)) return { ok: false, error: "Unrecognized Hadis window." };
     const request = desktopRequest.safeParse(input);
     if (!request.success) return { ok: false, error: "Invalid Hadis request." };
     if (request.data.action === "snapshot") return libraryReply();
     if (choosing) return { ok: false, error: "A workspace selection is already in progress." };
+    if (managedResources.running && request.data.action !== "resources") {
+      return { ok: false, error: "Close the compatibility extension before continuing in Hadis." };
+    }
     if (terminals.running && request.data.action !== "openCompatibilityTerminal" && request.data.action !== "openShellTerminal") {
       return { ok: false, error: "Close the running terminal before continuing in Hadis." };
     }
     try {
+      if (request.data.action === "resources") {
+        const { workspaceId, operation } = request.data;
+        if (["list", "extensionStatus"].includes(operation.kind)) return await managedResources.handle(workspaceId, operation);
+        choosing = true;
+        try { return await managedResources.handle(workspaceId, operation); }
+        finally { choosing = false; }
+      }
       if (request.data.action === "previewPiAppearance") {
         return { ok: true, state: engine.state, piAppearance: reviewPiAppearance(request.data.settings) };
       }
@@ -1286,7 +1313,7 @@ async function runApp() {
     event.preventDefault();
     if (closing || !mayCloseWindow(() => app.quit())) return;
     closing = true;
-    void Promise.allSettled([engine.close(), terminals.closeAll()]).finally(() => {
+    void Promise.allSettled([engine.close(), terminals.closeAll(), managedResources.close()]).finally(() => {
       storeClosed = true;
       store.close();
       engineClosed = true;
