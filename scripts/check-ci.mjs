@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { appendFileSync, createReadStream, copyFileSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { arch, platform, release } from 'node:os';
 import { basename, dirname, isAbsolute, join, relative } from 'node:path';
+import { checkM3Contracts, checkM3Observation, m3Cases, m3Contracts, m3Groups } from './m3-checks.mjs';
 import { acceptanceScope, ciJobs, f01DesktopModes, m2DesktopCases, p06DesktopCases, pa11Evidence } from './m0-checks.mjs';
 
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
@@ -56,7 +57,7 @@ function m2Regression(job, target, scope) {
   const installed = job === 'macos-package';
   const base = installed ? `m2/${target}/desktop/` : '';
   const cases = [...m2DesktopCases, ...(scope.requireF01 ? f01DesktopModes.keys() : []),
-    ...(scope.requireP06 ? Object.values(p06DesktopCases) : [])];
+    ...(scope.requireP06 ? Object.values(p06DesktopCases) : []), ...(scope.requireM3 ? Object.values(m3Cases) : [])];
   return {
     cases,
     report: installed ? `${base}e2e-report.json` : 'pa11/e2e-report.json',
@@ -70,13 +71,16 @@ function proofFiles(job, target, scope) {
   const files = job === 'macos-package' ? [`${scope.packageStage}/${target}/installed-smoke.json`, 'SHA256SUMS'] : desktopProofFiles(target);
   if (scope.packageStage === 'm2') {
     const { report, observations, receiver } = m2Regression(job, target, scope);
-    return [...new Set([...files, report, ...observations, ...receiver])];
+    const extra = scope.requireM3 && job === 'pa11' ? m3Contracts.map(name => `rpc/${name}.json`) : [];
+    return [...new Set([...files, report, ...observations, ...receiver, ...extra])];
   }
   return files;
 }
 
-function acceptedChecks(job) {
-  return Object.entries(ciJobs[job].steps).map(([step, command]) => ({ step, command, outcome: 'success' }));
+function acceptedChecks(job, scope) {
+  const steps = { ...ciJobs[job].steps };
+  if (scope.requireM3 && job === 'pa11') steps.m3 = 'M3 extension events and native npm lifecycle';
+  return Object.entries(steps).map(([step, command]) => ({ step, command, outcome: 'success' }));
 }
 
 function checkReceiver(report, file, scope) {
@@ -98,6 +102,10 @@ function checkReceiver(report, file, scope) {
       assert.equal(prompt.split(identity).length - 1, 1, `${file}: exactly one Hadis identity`);
       assert.deepEqual(markers.map((marker) => prompt.split(`HADIS_FIXTURE_${marker}`).length - 1), expected,
         `${file}: current authorized workspace markers`);
+    }
+    if (scope.requireM3) {
+      assert.equal(issuedToolCall.path, report.authorization?.requestedPath, `${file}: actual Pi read target`);
+      assert.doesNotMatch(toolReturn.content, /HADIS_FIXTURE_UNAUTHORIZED_CONTENT/, `${file}: unauthorized file disclosure`);
     }
     if (report.case === 'P-A11.7') {
       assert.match(toolReturn.content, /outside the authorized workspace/, `${file}: Pi read denial`);
@@ -207,7 +215,18 @@ function checkP06(proof, title, installed, target) {
 function checkM2Regression(directory, job, target, scope) {
   const { cases, report, observations, receiver } = m2Regression(job, target, scope);
   const [expectedPlatform, expectedArch] = target.split('-');
-  m2Observations(readJson(join(directory, report)), target, cases);
+  const desktop = readJson(join(directory, report));
+  const attachments = m2Observations(desktop, target, cases);
+  if (scope.requireM3) {
+    const specs = playwrightSpecs(desktop.suites);
+    assert.ok(desktop.stats.expected >= (job === 'pa11' ? 62 : 46) && specs.length === desktop.stats.expected &&
+      specs.every(s => s.ok && s.tests.length === 1 && s.tests[0].status === 'expected' &&
+        s.tests[0].results.length === 1 && s.tests[0].results[0].status === 'passed'), 'Incomplete M3 desktop run');
+    assert.equal(new Set(attachments).size, cases.length, 'Reused M3 observation');
+    for (const id of ['P-A11.1', 'P-A11.2', 'P-A11.3']) {
+      assert.equal(specs.filter(s => s.title.startsWith(id + ' ')).length, 1, `Missing ${id} desktop test`);
+    }
+  }
   for (const [index, path] of observations.entries()) {
     const proof = readJson(join(directory, path));
     assert.deepEqual(proof.environment, { platform: expectedPlatform, arch: expectedArch, node: `v${manifest.engines.node}` },
@@ -216,6 +235,9 @@ function checkM2Regression(directory, job, target, scope) {
     const mode = f01DesktopModes.get(title);
     if (mode) checkF01(proof, mode, job, target);
     if (Object.hasOwn(p06RequiredFlags, title)) checkP06(proof, title, job === 'macos-package', target);
+    if (scope.requireM3 && Object.values(m3Cases).includes(title)) {
+      checkM3Observation(title, proof, manifest.dependencies['@earendil-works/pi-coding-agent']);
+    }
     if (title.includes('real macOS backup')) {
       assert.ok(proof.nativeKeychain && proof.credentialMasked && proof.restoredLegacyLayerReloaded && proof.reopenedLegacyLayer &&
         proof.backupBytes > 0 && sha256Pattern.test(proof.backupSha256) && sha256Pattern.test(proof.originalSha256) &&
@@ -260,7 +282,10 @@ function checkDesktopEvidence(directory, target, scope) {
     assert.equal(report.layer, layer, `${file}: test layer`);
     const { platform, arch, node } = report.environment;
     assert.deepEqual([platform, arch, node], [platformName, archName, manifest.engines.node], `${file}: test runtime`);
-    if (suite === 'pa11') checkReceiver(report, file, scope);
+    if (suite === 'pa11') {
+      if (scope.requireM3 && layer === 'e2e') assert.equal(report.desktop?.packaged, false, 'Source desktop required');
+      checkReceiver(report, file, scope);
+    }
     if (report.case === 'M0-4.6-system-storage') {
       const { launches, vault } = report.observations;
       assert.deepEqual(launches.map((entry) => entry.existingSealedKey), [false, true], `${file}: seal and reopen`);
@@ -270,6 +295,7 @@ function checkDesktopEvidence(directory, target, scope) {
     }
   }
   if (scope.packageStage === 'm2') checkM2Regression(directory, 'pa11', target, scope);
+  if (scope.requireM3) checkM3Contracts(name => readJson(join(directory, 'rpc', name + '.json')));
 }
 
 function checkInstalledEvidence(directory, target, candidate, scope) {
@@ -305,6 +331,7 @@ function checkInstalledEvidence(directory, target, candidate, scope) {
   for (const { file, sha256 } of smoke.artifacts) {
     assert.ok(sha256Pattern.test(sha256) && sums.includes(`${sha256}  ${file}`), `${target}: missing checksum for ${file}`);
   }
+  if (scope.requireM3) assert.deepEqual(smoke.requiredRegressions, m3Groups, 'All five M3 installation suites required');
   if (scope.packageStage === 'm2') checkM2Regression(directory, 'macos-package', target, scope);
   return smoke;
 }
@@ -314,13 +341,13 @@ function artifactName(job, target, candidate) {
 }
 
 async function record(job, target, candidate, scope) {
-  const targets = job === 'pa11' ? scope.desktopTargets : ciJobs[job]?.targets;
+  const targets = job === 'pa11' ? scope.desktopTargets : job === 'macos-package' ? scope.packageTargets : undefined;
   assert.ok(targets?.includes(target), `Unexpected job or platform for this PR: ${job}/${target}`);
   assert.equal(`${platform()}-${arch()}`, target, 'Producer architecture');
   assert.equal(execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), candidate.testedSha, 'Producer HEAD');
   assert.equal(execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim(), '', 'Producer worktree must be clean');
   const steps = JSON.parse(process.env.HADIS_CI_STEPS);
-  const checks = acceptedChecks(job);
+  const checks = acceptedChecks(job, scope);
   for (const { step, command } of checks) {
     assert.ok(steps[step]?.outcome === 'success' && steps[step]?.conclusion === 'success', `${target}: ${command} did not pass`);
   }
@@ -368,8 +395,8 @@ async function record(job, target, candidate, scope) {
 
 function verify(directory, candidate, scope) {
   const summary = [];
-  for (const [job, { targets }] of Object.entries(ciJobs)) {
-    for (const target of job === 'pa11' ? scope.desktopTargets : targets) {
+  for (const job of Object.keys(ciJobs)) {
+    for (const target of job === 'pa11' ? scope.desktopTargets : scope.packageTargets) {
       const name = artifactName(job, target, candidate);
       const path = join(directory, name);
       const proof = readJson(join(path, 'verification.json'));
@@ -378,7 +405,7 @@ function verify(directory, candidate, scope) {
       assert.deepEqual([proof.job, proof.target], [job, target], `${name}: source job and target`);
       assert.equal(`${proof.environment.platform}-${proof.environment.arch}`, target, `${name}: producer architecture`);
       assert.equal(proof.environment.node, manifest.engines.node, `${name}: producer Node version`);
-      assert.deepEqual(proof.checks, acceptedChecks(job), `${name}: required command results`);
+      assert.deepEqual(proof.checks, acceptedChecks(job, scope), `${name}: required command results`);
       const files = proofFiles(job, target, scope);
       assert.deepEqual(Object.keys(proof.files).sort(), files.toSorted(), `${name}: required evidence files`);
       for (const file of files) {
@@ -395,14 +422,20 @@ function verify(directory, candidate, scope) {
     }
   }
   if (scope.packageStage !== 'm0-5' && process.env.GITHUB_STEP_SUMMARY) {
+    const hosts = scope.requireM3 ? 'native macOS arm64' : 'both native macOS targets';
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, [
-      `## ${scope.requireP06 ? 'M3 P06' : scope.requireF01 ? 'M3 P06/F01' : scope.packageStage.toUpperCase()} macOS acceptance`, '',
+      `## ${scope.requireM3 ? 'M3' : scope.requireP06 ? 'M3 P06' : scope.requireF01 ? 'M3 P06/F01' : scope.packageStage.toUpperCase()} macOS acceptance`, '',
       `PR head \`${candidate.headSha}\``,
       `Checked-out candidate \`${candidate.testedSha}\``, '',
       scope.packageStage === 'm2'
-        ? 'Clean DMG installation, P-A03–P-A05, local P-A10, native Keychain configuration recovery and H08/P-A11 passed on both native macOS targets.'
+        ? `Clean DMG installation, P-A03–P-A05, local P-A10, native Keychain configuration recovery and H08/P-A11 passed on ${hosts}.`
         : 'P-A01 installation, desktop P-A02 and P-A03, and H08/P-A11 passed on both native macOS targets.', '',
-      ...(scope.requireF01 ? ['F01 regular and fullscreen passed in the source and installed desktop on both native macOS targets.', ''] : []),
+      ...(scope.requireF01 ? [`F01 regular and fullscreen passed in the source and installed desktop on ${hosts}.`, ''] : []),
+      ...(scope.requireM3 ? [
+        'All 30 M3 scenarios passed in source and installed runs (P06, P09, P10, P13, P14).',
+        'Verified 33 RPC commands, 41 extension events and all 16 H08/P-A11 receiver records.',
+        'Intel macOS and Windows x64 remain unverified for this PR.', '',
+      ] : []),
       ...(scope.requireP06 ? ['P-A08/P-A09 terminal tabs, session snapshots and leases, and native Shell regressions passed in both source and installed tests.', ''] : []),
       '| Target | macOS | Artifact | SHA-256 |',
       '|---|---|---|---|',
@@ -416,7 +449,8 @@ try {
   const scope = scopeFromEnv();
   if (mode === 'scope' && !first) {
     appendFileSync(process.env.GITHUB_OUTPUT,
-      `regression-matrix=${JSON.stringify(scope.regressionMatrix)}\npackage-stage=${scope.packageStage}\nrequire-p06=${scope.requireP06}\n`);
+      [`regression-matrix=${JSON.stringify(scope.regressionMatrix)}`, `package-matrix=${JSON.stringify(scope.packageMatrix)}`,
+        `package-stage=${scope.packageStage}`, `require-p06=${scope.requireP06}`, `require-m3=${scope.requireM3}`, ''].join('\n'));
   } else if (mode === 'record' && first && second) {
     await record(first, second, candidateFromEnv(), scope);
   } else if (mode === 'jobs' && !first) {

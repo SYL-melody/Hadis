@@ -5,10 +5,10 @@ M3 从 `origin/main` 的 M2 合并提交 `f801ce884292fbd042fc638aa7d90ce5b56f58
 | 记录 | 当前值 |
 |---|---|
 | 里程碑状态 | 进行中。P06 已合入 `main`，P09、P10、P13、P14 已通过本机 macOS arm64 预检。跨平台验收保留待补测状态 |
-| 工作项 | [M3-5 P14 高级运行与自动化](#m3-p14) 本机验收及 [M3 覆盖审计](M3_AUDIT.md) 完成，进入分支交接 |
+| 工作项 | [M3 统一合并验收](#m3-integration)，沿用 [M3 覆盖审计](M3_AUDIT.md) 范围，核对源码及安装态五组回归 |
 | 分支与候选 | `codex/m3-p14-automation`，源码及 DMG 候选 `87a17b5`，补测脚本截至 `88bbc72`，其后为本文及审计记录。分支从已核对的本地和远端 P13 验收提交 `a1adb20` 创建，包含 P09 `b59414e` 与 P10 `3f1a945`。开工时工作树干净 |
-| 待补测 | 本轮只验本机 macOS arm64。Intel macOS、Windows x64 和远程 CI「未验证」。Windows 安装、桌面核心路径、P-A11 与 DPAPI，以及上阶段 P08 扩展网络和 P12 读屏补测继续保留 |
-| 下一步 | 停在 P14 分支交接点。维护者确认后再安排 PR、合并及 M4。后续 PR 需单独核验五项安装态开关、候选证据与 required-checks |
+| 待补测 | 统一合并按维护者指定范围验收 GitHub Actions macOS arm64。Intel macOS 与 Windows x64 本轮「未验证」。Windows 安装、桌面核心路径、P-A11 与 DPAPI，以及上阶段 P08 扩展网络和 P12 读屏补测继续保留 |
+| 下一步 | 以本分支到 `main` 的 PR 及其最新 Actions 汇总核对合并结果。合并后暂停，等待维护者另行确认 M4 |
 
 | 工作项 | 主要验收 | 状态 |
 |---|---|---|
@@ -403,3 +403,14 @@ npm run package:smoke
 - **H08／P-A11**　合约 .1–.7、源码桌面 .1–.3、安装桌面 .1–.3 连同三份重载前记录，合计 16 组初始和工具回传请求。接收端实测生效系统提示中 Hadis 身份各一次，每个获准的 `AGENTS.md` 和 `.pi/APPEND_SYSTEM.md` 标记各一次，重载后旧标记归零。逐条核对真实 Pi `read` 路径、必需参数、调用 ID 和返回的 `HADIS_FIXTURE_READ_CONTENT`。未获准的上下文没有进入请求，越界场景按 ID 返回拒绝，无越界文件内容。
 - **独立复核**　从仓库根目录运行 `python3 test-results/m3/p14/audit-candidate.py 87a17b5` 和 `python3 test-results/m3/p14/verify-delivery.py`。两份 278 文件清单一致，检查前后均未变化。见 `install-87a17b5/{audit.log,candidate-audit.json,unchanged.log}`。证据生成脚本和原始接收记录只保存在本机。进入 P14 证据根目录运行 `shasum -a 256 -c install-87a17b5/evidence.sha256`，398/398 通过。清单自身的 SHA-256 为 `c7991d8630914767857bec1e67586f4f3f104861116933c5d3b5313e24f77ab0`。复核日志在 `handoff-87a17b5/`。增加两份补测脚本和验收记录后复跑 `npm run lint`、`npm run typecheck` 和 `npm run check:traceability`，均退出 0，见 `handoff-87a17b5/final/status.tsv`。`git diff --check a1adb20` 通过。
 - **待补测与交接**　Intel macOS、Windows x64（含桌面、安装、P-A11、DPAPI、PowerShell 和 Git Bash）、远程 CI 均「未验证」。真实 Shell 隔离执行器、文件替换的外部并发、跨应用剪贴板、实体输入法、系统读屏、外部编辑器、公网 npm latest 和真实第三方账户「未验证」。按[补测方式](M3_AUDIT.md#剩余取证边界)在对应环境复验。本轮使用合成数据及本地服务，离线更新路径已实测。保留 P09、P10、P13 完整历史，交接分支为 `codex/m3-p14-automation`。仅推送该分支，等待维护者决定 PR、合并与 M4。
+
+<a id="m3-integration"></a>
+
+## M3 统一合并验收
+
+2026-12-12 从 `codex/m3-p14-automation` 的 `7412df6` 接续。开工时本地、远端分支一致且工作树干净。`git fetch origin` 后 `origin/main` 为 PR #7 的 `81e75d4`，已包含 P06。通过 `git merge-base --is-ancestor` 核对 P09 `b59414e`、P10 `3f1a945`、P13 `a1adb20` 与 P14 `7412df6`。新增 15 个独立提交，`git merge-tree --write-tree origin/main HEAD` 与原分支文件树一致，未发现冲突。合并前的本机证据在 `test-results/m3/integration/`。
+
+- **范围**　仅同仓库 `codex/m3-p14-automation` 到 `main` 的合并请求在 `macos-15` 上选取原生 arm64。源码和 DMG 矩阵均由 [范围解析器](../scripts/m0-checks.mjs) 生成，[汇总检查](../scripts/check-ci.mjs) 从同一 PR 事件独立解析目标。其他分支、外部 PR 及手动工作流的范围保持原状。Intel macOS、Windows x64 本次均「未验证」，后续在对应平台按[补测清单](M3_AUDIT.md#剩余取证边界)复验。
+- **验收条件**　沿用 `HADIS_PACKAGE_STAGE=m2`。要求 `HADIS_REQUIRE_P06`、`HADIS_REQUIRE_P09`、`HADIS_REQUIRE_P10`、`HADIS_REQUIRE_P13`、`HADIS_REQUIRE_P14` 全部开启。两层均验上表的 30 场景，并检查 P-A11 共 16 组实收请求。源码另验 33 个 RPC 命令、41 个扩展事件和原生包行为。[M3 证据检查](../scripts/m3-checks.mjs) 和 [CI 故障测试](../tests/ci/m0-ci.test.mjs) 与已有的原生架构、Keychain、候选 SHA、运行批次、文件摘要和安装包校验一起生效。
+- **本地预检**　macOS arm64，Node 24.23.0 和 npm 11.21.3。首次追踪检查误选了 P14 超时配置行，改为匹配实际添加测试的代码行。复跑 `npm run lint`、`npm run typecheck`、`npm run test:unit`（35/35）、`npm run check:traceability`、`npm run check:config`、`npm run check:upstream` 通过。逐个移除五个开关均使追踪失败。模拟任务跳过、仅提交旧 P06 证据、明文残留或异常重放，汇总或场景校验均拒绝。证据位于 `test-results/m3/integration/local/`，含 `status.tsv`、`test:unit.log` 和 `missing-switches.json`。前述 P14 本机清单复核 398/398，历史记录不替代本次候选实测。
+- **合并记录**　以[本分支到 main 的 PR](https://github.com/SYL-melody/Hadis/pulls?q=is%3Apr+base%3Amain+head%3Acodex%2Fm3-p14-automation) 和其中链接的最新 Actions 运行、`required-checks` 汇总、实际安装包为准。按[架构合并检查](ARCHITECTURE.md#merge-gates)在 PR 上记录源提交、测试合并提交、通过情况和摘要，避免记录结果本身改变候选。只允许在适用任务通过并保留原提交历史后合并。M4 尚未开始。

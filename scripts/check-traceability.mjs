@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import { ciJobs, pa11Evidence, pa11Layers } from './m0-checks.mjs';
+import { m3Cases, m3Groups } from './m3-checks.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
@@ -197,6 +198,22 @@ function checkM3() {
   const progress = read('docs/M3_VALIDATION.md');
   const sequence = [...progress.matchAll(/^\| M3-\d (P\d\d) /gm)].map((match) => match[1]);
   assert.deepEqual(sequence, ['P06', 'P09', 'P10', 'P13', 'P14'], 'M3 progress must follow the PRD sequence');
+  checkReference('docs/M3_VALIDATION.md#m3-integration');
+  const suites = { P06: 'terminal', P09: 'resources', P10: 'mcp', P13: 'sharing', P14: 'automation' };
+  const installWorkflow = read('.github/workflows/macos-package.yml');
+  const smoke = read('tests/package/macos-smoke.test.ts');
+  for (const id of m3Groups) {
+    const flag = 'HADIS_REQUIRE_' + id;
+    const input = id === 'P06' ? 'require-p06' : 'require-m3';
+    assert.ok(installWorkflow.includes(flag + ': ${{ inputs.' + input + ' }}'), `${id}: missing installation switch`);
+    const file = 'm3-' + suites[id] + '.spec';
+    const line = smoke.split('\n').find(s => s.includes('process.env.' + flag + ' === "true"') && s.includes('regression.push'));
+    assert.ok(line?.replaceAll('\\', '').includes(file + '.js'), `${id}: missing installed suite`);
+    const tests = read('tests/e2e/' + file + '.ts');
+    for (const [name, title] of Object.entries(m3Cases)) {
+      if (name.startsWith(id + '.')) assert.ok(tests.includes(title), `${name}: missing M3 test ${title}`);
+    }
+  }
   checkReference('docs/M3_VALIDATION.md#m3-p06');
   const test = 'tests/e2e/m3-terminal.spec.ts';
   checkReference(test);

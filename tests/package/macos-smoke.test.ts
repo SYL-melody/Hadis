@@ -281,6 +281,7 @@ test("Install and exercise the macOS DMG with no Node on PATH", {
       artifacts: [{ file: basename(dmg), sha256: digest }, { file: basename(zip), sha256: zipDigest }],
       installation: { method: "read-only DMG mount + ditto", copyDurationMs, detachedBeforeLaunch: true,
         freshHome: true, path: env.PATH, nodeOrNpmOnPath: false, app: { ...actualApp, path: "<installation>/Hadis.app/Contents/Resources/app" } },
+      requiredRegressions: ["P06", "P09", "P10", "P13", "P14"].filter(id => process.env["HADIS_REQUIRE_" + id] === "true"),
       installedRuntime: { node: installedNode, npm: npm.stdout.trim(), pi: pi.stdout.trim(), nativeArch, lipoArch },
       cli, assets, keychain: storage, m1, nativeHost,
       desktop: { response: "M05_INSTALLED_DESKTOP_REPLY", provider: desktopRequest?.model, persisted },

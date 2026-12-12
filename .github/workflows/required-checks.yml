@@ -15,6 +15,8 @@ jobs:
     timeout-minutes: 5
     outputs:
       regression-matrix: ${{ steps.resolve.outputs.regression-matrix }}
+      package-matrix: ${{ steps.resolve.outputs.package-matrix }}
+      require-m3: ${{ steps.resolve.outputs.require-m3 }}
       package-stage: ${{ steps.resolve.outputs.package-stage }}
       require-p06: ${{ steps.resolve.outputs.require-p06 }}
     steps:
@@ -32,10 +34,13 @@ jobs:
     uses: ./.github/workflows/pa11.yml
     with:
       regression-matrix: ${{ needs.scope.outputs.regression-matrix }}
+      require-m3: ${{ needs.scope.outputs.require-m3 == 'true' }}
   macos-package:
     needs: scope
     uses: ./.github/workflows/macos-package.yml
     with:
+      package-matrix: ${{ needs.scope.outputs.package-matrix }}
+      require-m3: ${{ needs.scope.outputs.require-m3 == 'true' }}
       package-stage: ${{ needs.scope.outputs.package-stage }}
       require-p06: ${{ needs.scope.outputs.require-p06 == 'true' }}
   required-checks:

@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { checkM3Observation, m3Cases, m3Groups } from '../../scripts/m3-checks.mjs';
 import { acceptanceScope, ciJobs, f01DesktopModes, m2DesktopCases, p06DesktopCases, pa11Evidence } from '../../scripts/m0-checks.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -405,4 +406,63 @@ test('The full P06 gate rejects missing or invalid terminal proofs for the curre
   const leaked = run('check-ci.mjs', args, needs, event);
   assert.equal(leaked.status, 1, leaked.stderr);
   assert.match(leaked.stderr, /darwin-x64: P06 !! output excluded/);
+});
+
+test('M3 handoff selects native arm64 for both workflows only on the same-repo PR to main', t => {
+  const pr = pullRequest(undefined, 'codex/m3-p14-automation');
+  const scope = acceptanceScope('pull_request', repository, pr);
+  assert.deepEqual(scope.desktopTargets, ['darwin-arm64']);
+  assert.deepEqual(scope.packageTargets, scope.desktopTargets);
+  assert.deepEqual(scope.regressionMatrix.include, [{ os: 'macos-15', target: 'darwin-arm64' }]);
+  assert.deepEqual(scope.packageMatrix.include, [{ os: 'macos-15', arch: 'arm64' }]);
+  assert.ok(scope.requireM3 && scope.requireF01 && scope.requireP06);
+  assert.equal(scope.packageStage, 'm2');
+  const directory = tempDirectory(t);
+  const file = join(directory, 'outputs');
+  const result = run('check-ci.mjs', ['scope'], needs, { ...eventFile(directory, pr), GITHUB_OUTPUT: file });
+  assert.equal(result.status, 0, result.stderr);
+  const output = Object.fromEntries(readFileSync(file, 'utf8').trim().split('\n').map(line => line.split('=')));
+  assert.deepEqual(JSON.parse(output['package-matrix']), scope.packageMatrix);
+  assert.deepEqual(JSON.parse(output['regression-matrix']), scope.regressionMatrix);
+  assert.deepEqual([output['package-stage'], output['require-p06'], output['require-m3']], ['m2', 'true', 'true']);
+  for (const other of [
+    { ...pr, base: { ...pr.base, ref: 'release' } },
+    { ...pr, head: { ...pr.head, repo: { full_name: 'fork/Hadis' } } },
+    pullRequest(9, 'codex/m3-p14-automation-other'),
+  ]) {
+    const otherScope = acceptanceScope('pull_request', repository, other);
+    assert.equal(otherScope.requireM3, false);
+    assert.deepEqual(otherScope.desktopTargets, ciJobs.pa11.targets);
+    assert.deepEqual(otherScope.packageTargets, ciJobs['macos-package'].targets);
+  }
+  assert.equal(acceptanceScope('workflow_dispatch', repository, pr).requireM3, false);
+});
+
+test('M3 rejects skipped jobs and previous P06-only receipts for the same candidate', t => {
+  const dir = tempDirectory(t);
+  const event = eventFile(dir, pullRequest(8, 'codex/m3-p14-automation'));
+  for (const job of Object.keys(ciJobs)) {
+    const skipped = run('check-ci.mjs', ['jobs'], { ...needs, [job]: { result: 'skipped' } }, event);
+    assert.equal(skipped.status, 1);
+    assert.match(skipped.stderr, new RegExp(job + ' returned skipped'));
+  }
+  for (const job of Object.keys(ciJobs)) writeArtifact(dir, job, 'darwin-arm64', 'm2', { p06: true });
+  const result = run('check-ci.mjs', ['verify', dir], needs, event);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /pa11-darwin-arm64.*required command results/);
+});
+
+test('M3 requires distinct observations for every additional desktop scenario', () => {
+  assert.deepEqual(m3Groups, ['P06', 'P09', 'P10', 'P13', 'P14']);
+  assert.equal(new Set(Object.values(m3Cases)).size, 22);
+  for (const title of Object.values(m3Cases)) {
+    assert.throws(() => checkM3Observation(title, {}, '1.8.0'), /Invalid M3 observation/);
+  }
+  assert.throws(() => checkM3Observation(m3Cases['P10.oauth'], {
+    counts: { exchanges: 1 }, logout: true, audit: { profileKeySealed: true, scannedFiles: 3, plaintextMatches: 1 },
+  }, '1.8.0'), /P10.oauth/);
+  assert.throws(() => checkM3Observation(m3Cases['P13.recover'], { unconfirmed: 2, uploads: 2, replay: 1 }, '1.8.0'), /P13.recover/);
+  const cli = { authPrintDenied: true, versions: ['1.8.0', '1.8.0', '1.8.0'], path: '/usr/bin:/bin' };
+  checkM3Observation(m3Cases['P14.cli'], cli, '1.8.0');
+  assert.throws(() => checkM3Observation(m3Cases['P14.cli'], { ...cli, versions: cli.versions.slice(1) }, '1.8.0'), /P14.cli/);
 });
