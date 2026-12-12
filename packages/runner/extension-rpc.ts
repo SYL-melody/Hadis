@@ -1,3 +1,4 @@
+import { ui } from "../pi-adapter/rpc-protocol.js";
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { StringDecoder } from "node:string_decoder";
@@ -5,23 +6,9 @@ import { z } from "zod";
 import type { ExtensionPrompt, ExtensionView } from "../contracts/resources.js";
 import { type PiCliHost, piCliRuntime, prepareCompatibilityProfile } from "../pi-adapter/cli-runtime.js";
 
-const headline = z.string().max(512);
 const uuid = z.uuid();
 const response = z.object({ type: z.literal("response"), id: uuid, command: z.string(), success: z.boolean(),
   data: z.object({ commands: z.array(z.object({ name: z.string().max(96), source: z.string() })).max(256).optional() }).optional() });
-const ui = z.discriminatedUnion("method", [
-  z.object({ method: z.literal("confirm"), id: uuid, title: headline, message: z.string().max(8192) }),
-  z.object({ method: z.literal("select"), id: uuid, title: headline, options: z.array(headline).min(1).max(48) }),
-  z.object({ method: z.literal("input"), id: uuid, title: headline, placeholder: headline.optional() }),
-  z.object({ method: z.literal("editor"), id: uuid, title: headline, prefill: z.string().max(8192).optional() }),
-  z.object({ method: z.literal("notify"), id: uuid, message: z.string().max(8192) }),
-  z.object({ method: z.literal("setStatus"), id: uuid, statusKey: headline, statusText: headline.optional() }),
-  z.object({ method: z.literal("setTitle"), id: uuid, title: headline }),
-  z.object({ method: z.literal("setWidget"), id: uuid, widgetKey: headline, widgetLines: z.array(headline).max(16).optional(),
-    widgetPlacement: z.enum(["aboveEditor", "belowEditor"]).optional() }),
-  z.object({ method: z.literal("set_editor_text"), id: uuid, text: z.string().max(8192) }),
-]);
-
 export async function openExtensionRpc(options: PiCliHost & {
   dataDir: string; workspace: string; extensionPath: string; name: string; endpoint: string; assertCurrent: () => Promise<void>;
 }) {

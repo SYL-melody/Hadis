@@ -21,7 +21,7 @@ interface PtyScope {
   publish: (event: TerminalEvent) => void;
 }
 
-async function startPty(options: PtyScope, command: {
+export async function startPty(options: PtyScope, command: {
   file: string;
   args: string[];
   env: NodeJS.ProcessEnv;

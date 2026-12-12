@@ -19,6 +19,7 @@ import { PiSettingsPane } from "./pi-settings.js";
 import { PermissionsPane } from "./permissions.js";
 import { McpServers } from "./mcp-servers.js";
 import { ResourcesPane } from "./resources.js";
+import { Automation } from "./automation.js";
 import { SharingDialog } from "./sharing.js";
 import { SessionExportDialog } from "./session-export.js";
 import { SessionLibrary } from "./session-library.js";
@@ -104,6 +105,8 @@ const workbenchCopy = (zh: boolean) => zh
       absentModel: "No model is connected. You can draft a message now.",
     };
 function App() {
+  const [automation,setAutomation]=useState<string>();
+  const closeAutomation=useCallback(()=>setAutomation(undefined),[]);
   const [state, setState] = useState<DesktopState>();
   const [appearance, setAppearance] = useState<AppearanceProfile>();
   const [showAppearance, setShowAppearance] = useState(false);
@@ -357,6 +360,9 @@ function App() {
           onClick={() => setResourceWorkspace(workspace.id)}>{zh ? "资源与包" : "Resources and packages"}</button>}
         {workspace && <button type="button" data-testid="mcp-servers" disabled={Boolean(terminal) || terminalRunning || waiting}
           onClick={() => setMcpWorkspace(workspace.id)}>{zh ? "MCP 服务器" : "MCP servers"}</button>}
+        {workspace && macTerminal && <button type="button" data-testid="automation" disabled={!idle}
+          onClick={()=>setAutomation(workspace.id)}>{zh?"高级运行":"Advanced runs"}</button>}
+        {workspace && automation===workspace.id&&<Automation key={workspace.id} workspaceId={workspace.id} zh={zh} close={closeAutomation}/>}
         {workspace && !scope && <button type="button" data-testid="report-open" disabled={!idle}
           onClick={() => setSharing({ key: workspace.id, report: true })}>{zh ? "准备问题报告" : "Prepare issue report"}</button>}
         {workspace && pendingShares > 0 && <p className="share-warning" data-testid="pending-shares" role="alert">

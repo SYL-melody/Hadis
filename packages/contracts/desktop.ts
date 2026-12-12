@@ -1,3 +1,4 @@
+import { automationAction, type AutomationView } from "./automation.js";
 import { sharingAction, type SharingResult } from "./sharing.js";
 import { z } from "zod";
 import { type EditApproval, editDecision } from "./approval.js";
@@ -41,6 +42,7 @@ export const desktopRequest = z.discriminatedUnion("action", [
     fileEdits: z.boolean().optional(),
     temporary: z.boolean().optional(),
   }),
+  z.strictObject({ ...meta, ...workspace, action: z.literal("automation"), operation: automationAction }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("compatibilityProbe") }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("openCompatibilityTerminal"), mode: piTuiMode.optional() }),
   z.strictObject({ ...meta, ...session, action: z.literal("openTerminalSnapshot"), mode: piTuiMode, source: z.enum(["copy", "original"]), native: z.enum(["/share", "/bug"]).optional() }),
@@ -237,7 +239,7 @@ export type DesktopReply =
       sessionTree?: SessionTree; sessionImport?: SessionImportPreview; files?: WorkspaceFileList; file?: WorkspaceFile;
       fileChange?: FileChange; workspaceContext?: WorkspaceContext; piSettings?: PiSettingsView; workspacePermissions?: WorkspacePermissionsView;
       auditExported?: boolean; appearance?: AppearanceProfile; piAppearance?: PiAppearanceReview; importedPiTheme?: string;
-      sharing?: SharingResult; themeExported?: boolean; sessionExport?: SessionExportPreview; sessionExported?: true;
+      automation?: AutomationView; sharing?: SharingResult; themeExported?: boolean; sessionExport?: SessionExportPreview; sessionExported?: true;
       sessionArtifact?: SessionExportArtifact; lastAssistantText?: string; shellDraftOpened?: true; resourcePanel?: ResourcePanel; mcpPanel?: McpPanel; mcpLive?: McpLive[] }
   | { ok: false; error: string };
 export type EngineMessage =

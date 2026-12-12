@@ -45,7 +45,7 @@ export interface TerminalTab {
   workspaceId: string;
   directory: string;
   command: string;
-  nativeDraft?: "/share" | "/bug";
+  nativeDraft?: (typeof import("./automation.js").terminalCommands)[number];
   shellDraft?: { excludeFromContext: boolean };
 }
 

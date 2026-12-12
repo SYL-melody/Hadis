@@ -53,6 +53,7 @@ import { reportGateway, viewerBase } from "../../../../packages/pi-adapter/share
 import { githubBinary } from "../../../../packages/runner/share-delivery.js";
 import { shareDestination } from "../../../../packages/contracts/sharing.js";
 import { sessionExportCommands } from "./session-export.js";
+import { automationCommands } from "./automation.js";
 import { terminalTabs } from "./terminal-tabs.js";
 import { inspectWorkspace, workspaceDirectory, WorkspaceStore } from "./workspace-store.js";
 
@@ -1200,6 +1201,8 @@ async function runApp() {
     });
   }
 
+  const nativeRuns=automationCommands({window,dataDir,piHost,terminals,endpoint:modelEndpoint,signal:windowLifetime.signal,
+    zh:()=>zh,scope:terminalWorkspace,ask,audit:(id,result)=>audit(id,"compatibility",result,engine.state.session?.id)});
   const sharing = sharingCommands({
     window, engine, dataDir, signal: windowLifetime.signal, zh: () => zh, ask, audit, currentFolder: requireCurrentFolder,
     async settings(workspace) {
@@ -1241,6 +1244,11 @@ async function runApp() {
       return { ok: false, error: "Close the running terminal before continuing in Hadis." };
     }
     try {
+      if (request.data.action === "automation") {
+        const {workspaceId,operation}=request.data;
+        return await localChange(async()=>({ok:true,state:engine.state,automation:await nativeRuns.handle(workspaceId,operation)}));
+      }
+      if(nativeRuns.running) return {ok:false,error:"Stop the active Pi automation run first."};
       if (request.data.action === "sharing") {
         const command = request.data;
         return await localChange(() => sharing(command));
@@ -1343,7 +1351,7 @@ async function runApp() {
   let shutdownApproved = false;
   let reviewingShutdown = false;
   function mayCloseWindow(resume: () => void) {
-    if (shutdownApproved || !terminals.running || window.isDestroyed()) return true;
+    if (shutdownApproved || (!terminals.running && !nativeRuns.running) || window.isDestroyed()) return true;
     if (!reviewingShutdown) {
       reviewingShutdown = true;
       void ask(zh ? "关闭所有运行中的终端？" : "Close all running terminals?",
@@ -1361,7 +1369,7 @@ async function runApp() {
     event.preventDefault();
     if (closing || !mayCloseWindow(() => app.quit())) return;
     closing = true;
-    void Promise.allSettled([engine.close(), terminals.closeAll(), managedResources.close()]).finally(() => {
+    void Promise.allSettled([engine.close(), terminals.closeAll(), nativeRuns.close(), managedResources.close()]).finally(() => {
       storeClosed = true;
       store.close();
       engineClosed = true;

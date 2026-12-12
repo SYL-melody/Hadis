@@ -626,6 +626,7 @@ export class WorkbenchEngine {
       case "commitPiImport":
       case "previewSessionImport":
       case "commitSessionImport":
+      case "automation":
       case "sharing":
       case "previewSessionExport":
       case "saveSessionExport":
