@@ -38,6 +38,9 @@ export const wbFiles = [
   "apps/desktop/src/main/main.ts",
   ...[
     "app.tsx",
+    "ui/controls.tsx",
+    "ui/overlays.tsx",
+    "ui/ui.css",
     "pi-settings.tsx",
     "style.css",
     "workbench.css",
@@ -50,9 +53,12 @@ export const wbFiles = [
 export const sha = (value) => createHash("sha256").update(value).digest("hex");
 const hash = (s) => typeof s === "string" && /^[a-f0-9]{64}$/.test(s) && !/^([a-f0-9])\1+$/.test(s);
 export const serialized = (data) => `${JSON.stringify(data, null, 2)}\n`;
-export function batch(candidate, layer) {
+export function batch(candidate, layer, installationBatch) {
+  assert.match(installationBatch, /^dmg-[0-9]{2,}$/, "UI-03 installation batch");
   const base = `test-results/m3-5/M3.5-3/${candidate}/`;
-  return base + (layer === "source" ? "source-01/source/" : "dmg-01/installed/darwin-arm64/desktop/");
+  return (
+    base + (layer === "source" ? "source-01/source/" : `${installationBatch}/installed/darwin-arm64/desktop/`)
+  );
 }
 export function validateLayer(run, layer, candidate) {
   const name = `UI-03 ${layer}`;
@@ -65,7 +71,7 @@ export function validateLayer(run, layer, candidate) {
   );
   assert(
     hash(run.report) &&
-      run.passed >= (layer === "source" ? 73 : 57) &&
+      run.passed >= (layer === "source" ? 75 : 59) &&
       run.skipped === 0 &&
       run.retries === 0,
     `${name} incomplete suite`,
@@ -98,7 +104,33 @@ export function validateLayer(run, layer, candidate) {
         `${name} missing observation`,
       );
     }
-    const { workspace, connection, history, frames, continuity } = cases;
+    const { workspace, connection, history, frames, continuity, focus } = cases;
+    const states = ["online", "offline"].flatMap((network) =>
+      ["light", "dark", "system"].flatMap((theme) =>
+        [1040, 680].map((width) => [network, theme, width].join("-")),
+      ),
+    );
+    assert(
+      focus?.layer === layer &&
+        focus.locale === locale &&
+        focus.environment.platform === "darwin" &&
+        focus.environment.arch === "arm64",
+      `${name} focus provenance`,
+    );
+    assert.deepEqual(
+      [...focus.samples].sort(),
+      states.flatMap((key) => [`${key}-mouse`, `${key}-key`]).sort(),
+      `${name} overlay navigation`,
+    );
+    assert.deepEqual(
+      focus.images.map((x) => x.name).sort(),
+      states.flatMap((key) => [`overlay-${key}`, `draft-${key}`]).sort(),
+      `${name} focus images`,
+    );
+    assert(
+      focus.images.every((x) => hash(x.sha256)),
+      `${name} focus digests`,
+    );
     assert(workspace.draftIsolation && workspace.denied && workspace.externalRequests === 0, `${name} trust`);
     assert(
       connection.cancelRequests === 0 &&
@@ -214,6 +246,8 @@ export function verifyWorkbench(read, item, receipts) {
   const data = JSON.parse(read(wbIndex));
   const { candidate, installation } = data;
   assert(data.design === "A 1.0" && hash(candidate) && data.platform === "darwin-arm64", "UI-03 version");
+  const components = JSON.parse(read("docs/m3-5-traceability.json")).items[1].evidence;
+  assert.equal(JSON.parse(read(components)).head, candidate, "UI-03 component candidate");
   for (const path of wbFiles)
     assert.equal(sha(read(path).replaceAll("\r\n", "\n")), data.files[path], `UI-03 changed ${path}`);
   assert(
@@ -264,7 +298,7 @@ export function verifyWorkbench(read, item, receipts) {
       const link = layer === "source" ? row : row.installed;
       assert(
         link?.layer === layer &&
-          link.artifact === `${batch(candidate, layer)}workbench.json` &&
+          link.artifact === `${batch(candidate, layer, installation.batch)}workbench.json` &&
           link.sha256 === digest,
         `UI-03 ${layer} evidence ${id}`,
       );

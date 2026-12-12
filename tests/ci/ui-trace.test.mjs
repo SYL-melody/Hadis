@@ -18,6 +18,30 @@ const modify = (change) => (s) => {
 };
 const mutations = [
   [
+    "keyboard activation missing at minimum width",
+    workbenchIndex,
+    modify((proof) => {
+      proof.installed.scenarios.en.focus.samples = proof.installed.scenarios.en.focus.samples.filter(
+        (item) => item !== "offline-system-680-key",
+      );
+    }),
+    /UI-03 installed overlay navigation/,
+  ],
+  [
+    "missing connected composer capture",
+    workbenchIndex,
+    modify((proof) => {
+      proof.source.scenarios["zh-CN"].focus.images.pop();
+    }),
+    /UI-03 source focus images/,
+  ],
+  [
+    "stale common tooltip",
+    "apps/desktop/src/renderer/ui/controls.tsx",
+    (s) => `${s}\n// changed`,
+    /UI-03 changed .*controls\.tsx/,
+  ],
+  [
     "missing original screenshot digest",
     "docs/evidence/m3-5/workbench/screens.sha256",
     (s) => s.split("\n").slice(1).join("\n"),
@@ -118,7 +142,7 @@ const mutations = [
   ],
   [
     "stale preview without scope recovery",
-    "docs/evidence/m3-5/components/preview-02.json",
+    JSON.parse(readFileSync(join(root, map), "utf8")).items[1].evidence,
     (s) => {
       const proof = JSON.parse(s);
       proof.checks = proof.checks.filter((entry) => !entry.includes("separate scope drafts"));

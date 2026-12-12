@@ -1,31 +1,34 @@
 {
-  "candidate": "c71392f2310578a0a77cf8311702da445d50201b1e03cb9560107c67a5a0acf6",
+  "candidate": "8fcd31e3ab36777376eb22fcf5ca0383dac653ec08217337969500d5b9e0faed",
   "platform": "darwin-arm64",
   "design": "A 1.0",
   "files": {
-    "tests/e2e/m35-workbench.spec.ts": "d074a1a7b6dadee1fb568adc05b5b922f1ef0af89e734a5ef1264184fad33ab6",
+    "tests/e2e/m35-workbench.spec.ts": "4a0058bbbb0ddc8103eaa1844b4613ead16111866007380f3a354b4b33d673c9",
     "tests/e2e/pa11.spec.ts": "a5cfb9c04dde6af6d71bf7bb438bba73358d2d2b2444afe8124afc2ac7361146",
     "tests/package/macos-smoke.test.ts": "44ea518f3ff2a3833253d8c7064c12b41e4bcfa57c3f4e64da50a5789dd43320",
     "tests/package/installed-workbench.ts": "a0f1daf14c198b58bf3be0afd123c80a350d84a4fe4ef542ceec8b8943f5c13d",
     "tests/support/m1-desktop.ts": "c06dfce314cc50268e22221783c2012b1111c25f59e5bfbfca51833631918bcf",
     "apps/desktop/src/main/main.ts": "8ded28c56c126aa8ad22f6433be8d50f9e71798c8a29fd872199134b4af5c935",
     "apps/desktop/src/renderer/app.tsx": "24f7d61ce58340c6f93e7e99466cc997bcbd056da63c5b80d55b74fb860fe371",
+    "apps/desktop/src/renderer/ui/controls.tsx": "7fb64e6dba554bb4298ec12df9290920005e29a9865aabe5e1b634198c765246",
+    "apps/desktop/src/renderer/ui/overlays.tsx": "b50307afc374f56c8dcd245523e7e6d5893e6ee1c289808f1416799f9faf18a3",
+    "apps/desktop/src/renderer/ui/ui.css": "22df256714e597392acea098b25fc7f5784b5af157db40b978877d75d329dcb8",
     "apps/desktop/src/renderer/pi-settings.tsx": "f555da22ba1fb4353d00f86ff56343edd5b9b19ee83c0ae1a7d2c18f4f02d10a",
-    "apps/desktop/src/renderer/style.css": "607d28e7c47d92ae077798f20354b3a4eb4d6d73bf9f4b60207fc18d1078cd29",
-    "apps/desktop/src/renderer/workbench.css": "f7781037800e22136ddaac3607d1201187402332142d05221897840ad4479a06",
-    "apps/desktop/src/renderer/workbench.tsx": "8c21d250c2448ad27e20dc8dd5683457d02bb27c88e26ce92b40def950b8b64d",
+    "apps/desktop/src/renderer/style.css": "cba46d669fa05565b4e61b7e6c9544d0c466bd69cdd60590d5e8298cafa97dd9",
+    "apps/desktop/src/renderer/workbench.css": "ec2777316123468c018f4e08806132f6ff7c2d19e14676489284bb6bc22bcc34",
+    "apps/desktop/src/renderer/workbench.tsx": "e49ddda38a425469ec8ede810f5f41014e3837cb55736ccfbdbc98877caf3495",
     "apps/desktop/src/renderer/session-library.tsx": "dd90efa9a4b1548a9479ec9d662bd6f07e992d13b3fdd5a31b2e08e7170e5727",
     "apps/desktop/src/renderer/model-settings.tsx": "246990ffdf8a521761541c3ea8c1d0d98151b41fcbff116429371838362f3dae",
     "apps/desktop/src/renderer/workspace-library.tsx": "4c5e38c1e77c10ce0fddca305a5196bdc29654abbc2090149f6f990558fcec10"
   },
   "source": {
-    "candidate": "c71392f2310578a0a77cf8311702da445d50201b1e03cb9560107c67a5a0acf6",
+    "candidate": "8fcd31e3ab36777376eb22fcf5ca0383dac653ec08217337969500d5b9e0faed",
     "platform": "darwin-arm64",
     "design": "A 1.0",
     "layer": "source",
     "result": "passed",
-    "report": "6af98c898c24342a43c64685abed89ee2d32219e01e31cfa836927a18d2a9c6e",
-    "passed": 73,
+    "report": "9f898862eb9c7896a2ede55e06a56243c312f2e3bbaf67c36b8da3a22cf79b0b",
+    "passed": 75,
     "skipped": 0,
     "retries": 0,
     "transitions": [
@@ -397,14 +400,14 @@
           "images": [
             {
               "name": "chat-zh-CN-light-1040",
-              "sha256": "25d387536f665e4327ef483e9bacac115aa4f8740d222e16629cf790797ad711",
+              "sha256": "fe1fe915cf59339eb36e948b51f3840907b97d39befb850822bcb9dfc1373bfb",
               "width": 1040,
               "height": 760,
               "scale": 1
             },
             {
               "name": "settings-zh-CN-light-1040",
-              "sha256": "eb5ea2737a3f885640df853a713cbb8182b48b7bb12649645d673433f8bce6b2",
+              "sha256": "df3794d04705cd4d7dafef78b63ac5f9a166c808084637de95a35adc37513ca8",
               "width": 1040,
               "height": 760,
               "scale": 1
@@ -418,7 +421,7 @@
             },
             {
               "name": "settings-zh-CN-dark-1040",
-              "sha256": "8f34db4dd8c41714cfca70f334c2d0e8d43da639c01c4d14e9e3f02d7d31b006",
+              "sha256": "4e31a4fcfd184a2151425663c0fb45cd43248968f3b9aada7b3c4e3af0e4f4f7",
               "width": 1040,
               "height": 760,
               "scale": 1
@@ -432,7 +435,7 @@
             },
             {
               "name": "settings-zh-CN-light-680",
-              "sha256": "fd682f99038dd700d3fc2bd5e28ccd3b0752ab727d765789fe717f136a0c8ee0",
+              "sha256": "ab89739f687a576f51364e1de004d8accb8629a754bf8e5a639e137dd4653015",
               "width": 680,
               "height": 560,
               "scale": 1
@@ -446,7 +449,7 @@
             },
             {
               "name": "settings-zh-CN-dark-680",
-              "sha256": "4d06f8cf91ecc11d16a27c9cb1a23b97b52b208f05ab01d85dad344c95e2dd1c",
+              "sha256": "8769416776921b50635d725f67d42715fd90c44cd3bea5abc700dfa5481029d3",
               "width": 680,
               "height": 560,
               "scale": 1
@@ -458,6 +461,139 @@
           "legacyScreens": [
             "chat",
             "settings"
+          ]
+        },
+        "focus": {
+          "environment": {
+            "platform": "darwin",
+            "arch": "arm64",
+            "node": "v24.23.0"
+          },
+          "locale": "zh-CN",
+          "layer": "source",
+          "samples": [
+            "offline-system-1040-mouse",
+            "offline-system-1040-key",
+            "offline-system-680-mouse",
+            "offline-system-680-key",
+            "offline-light-1040-mouse",
+            "offline-light-1040-key",
+            "offline-light-680-mouse",
+            "offline-light-680-key",
+            "offline-dark-1040-mouse",
+            "offline-dark-1040-key",
+            "offline-dark-680-mouse",
+            "offline-dark-680-key",
+            "online-system-1040-mouse",
+            "online-system-1040-key",
+            "online-system-680-mouse",
+            "online-system-680-key",
+            "online-light-1040-mouse",
+            "online-light-1040-key",
+            "online-light-680-mouse",
+            "online-light-680-key",
+            "online-dark-1040-mouse",
+            "online-dark-1040-key",
+            "online-dark-680-mouse",
+            "online-dark-680-key"
+          ],
+          "images": [
+            {
+              "name": "draft-offline-system-1040",
+              "sha256": "a986254bc6d53d23f8ec9b27061c719497fea19cd5b84dcb0ce67d941e72c862"
+            },
+            {
+              "name": "overlay-offline-system-1040",
+              "sha256": "c8010de5e48998804e2dfb6c6abc25481d480b7f47dd91aff7e4aa7181c06d35"
+            },
+            {
+              "name": "draft-offline-system-680",
+              "sha256": "0c300a82eee6a9877157cc7eafbf616455bc8f8026745253068a1cd264f74fd1"
+            },
+            {
+              "name": "overlay-offline-system-680",
+              "sha256": "aaaef5f26a6494a5189150de229afe14061120c24654b3d1b9342286892ea6ef"
+            },
+            {
+              "name": "draft-offline-light-1040",
+              "sha256": "9dac4a6be96bce66fca26f28f20a52f9fe35b76e66719c714b0dc09be3d0961e"
+            },
+            {
+              "name": "overlay-offline-light-1040",
+              "sha256": "f0981e314a963665519944b1e68b213cbb804d363ecca2ffdcea842ee2dbc49b"
+            },
+            {
+              "name": "draft-offline-light-680",
+              "sha256": "a1edae617a12309ac393b5a7fdf5979fc5513ba7d8f78652e0f3bcdebacf48b2"
+            },
+            {
+              "name": "overlay-offline-light-680",
+              "sha256": "fbb5481e4370b6553f10d2d3f7c986313c4eeeb0c5f7ae43330f9abdd5d1f159"
+            },
+            {
+              "name": "draft-offline-dark-1040",
+              "sha256": "a986254bc6d53d23f8ec9b27061c719497fea19cd5b84dcb0ce67d941e72c862"
+            },
+            {
+              "name": "overlay-offline-dark-1040",
+              "sha256": "da5c387f40a055531b1be5f9f2a0f202b40116dba69ab2667746a4bcf7729a05"
+            },
+            {
+              "name": "draft-offline-dark-680",
+              "sha256": "0c300a82eee6a9877157cc7eafbf616455bc8f8026745253068a1cd264f74fd1"
+            },
+            {
+              "name": "overlay-offline-dark-680",
+              "sha256": "aaaef5f26a6494a5189150de229afe14061120c24654b3d1b9342286892ea6ef"
+            },
+            {
+              "name": "draft-online-system-1040",
+              "sha256": "b3fada0d9e9794adafbf61431d3d8495326d8b97eaf5dba94c8b5a1ab7477682"
+            },
+            {
+              "name": "overlay-online-system-1040",
+              "sha256": "92436e3597f5892af6be8cc533d85df5dbe6982ef1c7625065325e0f1a6d7117"
+            },
+            {
+              "name": "draft-online-system-680",
+              "sha256": "4d82f90734793adc453fe4952bc112c73efe532e16cedd12b8b4cb8ac8ada09f"
+            },
+            {
+              "name": "overlay-online-system-680",
+              "sha256": "5ef7a5cf80d4dd34285a5ae1c996b642f58a38c76af0d7752a11fa5efe9e573c"
+            },
+            {
+              "name": "draft-online-light-1040",
+              "sha256": "045a1f5d7920fe1fcae5f1a3fcfe0375d7c2796dfbb8cfa7b414bb251b60af09"
+            },
+            {
+              "name": "overlay-online-light-1040",
+              "sha256": "5d680eb2cf3d69408ecda8647099c1f4b1e2eafcf4133f1ee0ed5929067b10eb"
+            },
+            {
+              "name": "draft-online-light-680",
+              "sha256": "2d2b06e976aea3e1b7b36880c323c6fe6ba2100f3ec6b75bb8eb296051df9977"
+            },
+            {
+              "name": "overlay-online-light-680",
+              "sha256": "9378692a969cb31c55f2f74e279b0ba51a951bfe53c4abfed4889447ceabbe54"
+            },
+            {
+              "name": "draft-online-dark-1040",
+              "sha256": "b3fada0d9e9794adafbf61431d3d8495326d8b97eaf5dba94c8b5a1ab7477682"
+            },
+            {
+              "name": "overlay-online-dark-1040",
+              "sha256": "55cb75d86fcd10fe8f517a09250c1b34c505bfbd4bd73d423971ccdde88d28a2"
+            },
+            {
+              "name": "draft-online-dark-680",
+              "sha256": "4d82f90734793adc453fe4952bc112c73efe532e16cedd12b8b4cb8ac8ada09f"
+            },
+            {
+              "name": "overlay-online-dark-680",
+              "sha256": "5ef7a5cf80d4dd34285a5ae1c996b642f58a38c76af0d7752a11fa5efe9e573c"
+            }
           ]
         }
       },
@@ -820,14 +956,14 @@
           "images": [
             {
               "name": "chat-en-light-1040",
-              "sha256": "02b6cf1fd78997a9d496abba70aa087ccb0a32819cf6da1647dc0d7cd8cb5441",
+              "sha256": "2d070aaaf2b8c59d1e6a16bcadd509050d9af007e23bc58dbfe3379345e5d82b",
               "width": 1040,
               "height": 760,
               "scale": 1
             },
             {
               "name": "settings-en-light-1040",
-              "sha256": "df6be5d0c4473eff0305d6f8dd2475210a2ff2651407d81de902976b4c0046a3",
+              "sha256": "95e95aa763709bfb83925c8ae756ef0031cd423ab9b9cb569f4a006457d3bc33",
               "width": 1040,
               "height": 760,
               "scale": 1
@@ -841,7 +977,7 @@
             },
             {
               "name": "settings-en-dark-1040",
-              "sha256": "8651a6b2c5d0ebd066857b935682bc0f0068877f2fd73515e6bf824223727523",
+              "sha256": "4ec4657cfef086b6d0e049d1e35824fe854748c14e70e27417c12ed4642b630e",
               "width": 1040,
               "height": 760,
               "scale": 1
@@ -855,7 +991,7 @@
             },
             {
               "name": "settings-en-light-680",
-              "sha256": "2bb9aaea330e08aa10596fe3bb7624897b568596f12dbbf582bd84666bdd5cfb",
+              "sha256": "e070f3fef173366f95b1d30103bb3a1c3dd429d45b624e785c3c84cd2fbe5809",
               "width": 680,
               "height": 560,
               "scale": 1
@@ -869,7 +1005,7 @@
             },
             {
               "name": "settings-en-dark-680",
-              "sha256": "71119cff1ded3a00c2cf04544e324dcd0893924d6108534e38e952edd6dcdd58",
+              "sha256": "f96f4597664e968d7887878af99b9c15f540f6b293a924804d2f91a4cf0f1716",
               "width": 680,
               "height": 560,
               "scale": 1
@@ -881,19 +1017,152 @@
           "legacyScreens": [
             "chat",
             "settings"
+          ]
+        },
+        "focus": {
+          "environment": {
+            "platform": "darwin",
+            "arch": "arm64",
+            "node": "v24.23.0"
+          },
+          "locale": "en",
+          "layer": "source",
+          "samples": [
+            "offline-system-1040-mouse",
+            "offline-system-1040-key",
+            "offline-system-680-mouse",
+            "offline-system-680-key",
+            "offline-light-1040-mouse",
+            "offline-light-1040-key",
+            "offline-light-680-mouse",
+            "offline-light-680-key",
+            "offline-dark-1040-mouse",
+            "offline-dark-1040-key",
+            "offline-dark-680-mouse",
+            "offline-dark-680-key",
+            "online-system-1040-mouse",
+            "online-system-1040-key",
+            "online-system-680-mouse",
+            "online-system-680-key",
+            "online-light-1040-mouse",
+            "online-light-1040-key",
+            "online-light-680-mouse",
+            "online-light-680-key",
+            "online-dark-1040-mouse",
+            "online-dark-1040-key",
+            "online-dark-680-mouse",
+            "online-dark-680-key"
+          ],
+          "images": [
+            {
+              "name": "draft-offline-system-1040",
+              "sha256": "0eca9d9b5f586793010a7f080848d71004827fb9df179e18d7504ceeb6c94f64"
+            },
+            {
+              "name": "overlay-offline-system-1040",
+              "sha256": "5b9f87b79960f0e1ad1d2506a6510702ba6457d5e9ee81e146a6cb09cb6a8e1d"
+            },
+            {
+              "name": "draft-offline-system-680",
+              "sha256": "1786d67e58a3693cb35682fd08f00a70022391e99ccf35422400d7536320be82"
+            },
+            {
+              "name": "overlay-offline-system-680",
+              "sha256": "2d80f05a9c68c9e068bda2769bc6f217cf18eb55f04f6b03ce0a55329562ff80"
+            },
+            {
+              "name": "draft-offline-light-1040",
+              "sha256": "4f291d21a210886543d3338d94f61c6ba45690ae545365acd25809559ee29475"
+            },
+            {
+              "name": "overlay-offline-light-1040",
+              "sha256": "9543314cd0708f759ba8f313728098a2c31e3deae19400b26b0a488fae2d3c86"
+            },
+            {
+              "name": "draft-offline-light-680",
+              "sha256": "f6db6f960b2f42f9b14f3858075f17571be8e17ecd998104835d386ca50883b1"
+            },
+            {
+              "name": "overlay-offline-light-680",
+              "sha256": "137d1963691867bf8c7fa531733b2339a52516578e23ae47fbec2ca516bf850b"
+            },
+            {
+              "name": "draft-offline-dark-1040",
+              "sha256": "0eca9d9b5f586793010a7f080848d71004827fb9df179e18d7504ceeb6c94f64"
+            },
+            {
+              "name": "overlay-offline-dark-1040",
+              "sha256": "1f7685343e400189672b71f5a3183044ba929a5773ded63f4d29fd12d8b53b98"
+            },
+            {
+              "name": "draft-offline-dark-680",
+              "sha256": "1786d67e58a3693cb35682fd08f00a70022391e99ccf35422400d7536320be82"
+            },
+            {
+              "name": "overlay-offline-dark-680",
+              "sha256": "2d80f05a9c68c9e068bda2769bc6f217cf18eb55f04f6b03ce0a55329562ff80"
+            },
+            {
+              "name": "draft-online-system-1040",
+              "sha256": "a88e2d0f1f20aa4b12a4a6ee0cf8fa8a73b519b9de2cb4e121374dfd2c548e47"
+            },
+            {
+              "name": "overlay-online-system-1040",
+              "sha256": "c5b2d0714ff0333bf7470b9c0056a7b7ef17489a2fb3d8f681c749f52eccbbae"
+            },
+            {
+              "name": "draft-online-system-680",
+              "sha256": "b04044337b91db06293a7a4987e9bea504f66485fa5e953665cc103e76c9947f"
+            },
+            {
+              "name": "overlay-online-system-680",
+              "sha256": "e28b2c94a9fcefb8e36a8cd28318b22b06e5d15b9adbc7c3f8677d7ed90d5537"
+            },
+            {
+              "name": "draft-online-light-1040",
+              "sha256": "c16e17a144a79e2e7fd0bd648b895cbbae6062dbcf2b6aba24b48cf6dcca171b"
+            },
+            {
+              "name": "overlay-online-light-1040",
+              "sha256": "b5fe1cffc56eed23c9105e1d31503da6f487158eed5f9fc26d330600029e78eb"
+            },
+            {
+              "name": "draft-online-light-680",
+              "sha256": "b481104d84009cc91b296101cde0d70a7fc39709e1c0aaa3370b2e91b461c2e3"
+            },
+            {
+              "name": "overlay-online-light-680",
+              "sha256": "0f6f6ce9d40bfa2811959e6fa2ad15f6ff861ca8096c8fcd18d0df1c5723374f"
+            },
+            {
+              "name": "draft-online-dark-1040",
+              "sha256": "a88e2d0f1f20aa4b12a4a6ee0cf8fa8a73b519b9de2cb4e121374dfd2c548e47"
+            },
+            {
+              "name": "overlay-online-dark-1040",
+              "sha256": "68a708c100ac32aa846b3d19cc7efc5aa85e1ae8456c78105582645a8607f637"
+            },
+            {
+              "name": "draft-online-dark-680",
+              "sha256": "b04044337b91db06293a7a4987e9bea504f66485fa5e953665cc103e76c9947f"
+            },
+            {
+              "name": "overlay-online-dark-680",
+              "sha256": "e28b2c94a9fcefb8e36a8cd28318b22b06e5d15b9adbc7c3f8677d7ed90d5537"
+            }
           ]
         }
       }
     }
   },
   "installed": {
-    "candidate": "c71392f2310578a0a77cf8311702da445d50201b1e03cb9560107c67a5a0acf6",
+    "candidate": "8fcd31e3ab36777376eb22fcf5ca0383dac653ec08217337969500d5b9e0faed",
     "platform": "darwin-arm64",
     "design": "A 1.0",
     "layer": "installed",
     "result": "passed",
-    "report": "4f7f9c09a7d77d66081d64bab9663014834a02e4cf91881447d4070a1b836ae3",
-    "passed": 57,
+    "report": "8b72a5ca1feb297951818e551ce2e10e93b6b4b1cd9fac84c8915beb3c776aaf",
+    "passed": 59,
     "skipped": 0,
     "retries": 0,
     "transitions": [
@@ -1265,14 +1534,14 @@
           "images": [
             {
               "name": "chat-zh-CN-light-1040",
-              "sha256": "25d387536f665e4327ef483e9bacac115aa4f8740d222e16629cf790797ad711",
+              "sha256": "fe1fe915cf59339eb36e948b51f3840907b97d39befb850822bcb9dfc1373bfb",
               "width": 1040,
               "height": 760,
               "scale": 1
             },
             {
               "name": "settings-zh-CN-light-1040",
-              "sha256": "2b854b49e98fffd97598d6c5f517239c71ae4a4dee0beba9d7a3247a778e510a",
+              "sha256": "ec4f278d54b338326c42129961ab504125463b4c4f54dfbc0a7ff69c34eb54d1",
               "width": 1040,
               "height": 760,
               "scale": 1
@@ -1286,7 +1555,7 @@
             },
             {
               "name": "settings-zh-CN-dark-1040",
-              "sha256": "ee2d8b8d20e64fcbb182f4a5820066f99d566f99f632748714e588248ce282f1",
+              "sha256": "6d8c0cee8e5d9224a78e7da85709f62d738e53d76c07edbe9353f63f1e6f9aea",
               "width": 1040,
               "height": 760,
               "scale": 1
@@ -1300,7 +1569,7 @@
             },
             {
               "name": "settings-zh-CN-light-680",
-              "sha256": "080a22bfe8e424b94966f883089db02fb957d9ce174c86fbfc8949e262439d3f",
+              "sha256": "d6f3ca26609fc8252a1c98a5bdcc97e0f8fc9e9eba99b62813db4731badbfbfd",
               "width": 680,
               "height": 560,
               "scale": 1
@@ -1314,7 +1583,7 @@
             },
             {
               "name": "settings-zh-CN-dark-680",
-              "sha256": "e0ce174a9a0d8812630b7b3833519eb42ef36dddb8ed8d608e6a37af0d18c725",
+              "sha256": "f0095ec571c84753078f2ba9d6ebbf8c34280525ec5008d1c6c787adccb47b8f",
               "width": 680,
               "height": 560,
               "scale": 1
@@ -1326,6 +1595,139 @@
           "legacyScreens": [
             "chat",
             "settings"
+          ]
+        },
+        "focus": {
+          "environment": {
+            "platform": "darwin",
+            "arch": "arm64",
+            "node": "v24.23.0"
+          },
+          "locale": "zh-CN",
+          "layer": "installed",
+          "samples": [
+            "offline-system-1040-mouse",
+            "offline-system-1040-key",
+            "offline-system-680-mouse",
+            "offline-system-680-key",
+            "offline-light-1040-mouse",
+            "offline-light-1040-key",
+            "offline-light-680-mouse",
+            "offline-light-680-key",
+            "offline-dark-1040-mouse",
+            "offline-dark-1040-key",
+            "offline-dark-680-mouse",
+            "offline-dark-680-key",
+            "online-system-1040-mouse",
+            "online-system-1040-key",
+            "online-system-680-mouse",
+            "online-system-680-key",
+            "online-light-1040-mouse",
+            "online-light-1040-key",
+            "online-light-680-mouse",
+            "online-light-680-key",
+            "online-dark-1040-mouse",
+            "online-dark-1040-key",
+            "online-dark-680-mouse",
+            "online-dark-680-key"
+          ],
+          "images": [
+            {
+              "name": "draft-offline-system-1040",
+              "sha256": "a986254bc6d53d23f8ec9b27061c719497fea19cd5b84dcb0ce67d941e72c862"
+            },
+            {
+              "name": "overlay-offline-system-1040",
+              "sha256": "c8010de5e48998804e2dfb6c6abc25481d480b7f47dd91aff7e4aa7181c06d35"
+            },
+            {
+              "name": "draft-offline-system-680",
+              "sha256": "0c300a82eee6a9877157cc7eafbf616455bc8f8026745253068a1cd264f74fd1"
+            },
+            {
+              "name": "overlay-offline-system-680",
+              "sha256": "aaaef5f26a6494a5189150de229afe14061120c24654b3d1b9342286892ea6ef"
+            },
+            {
+              "name": "draft-offline-light-1040",
+              "sha256": "9dac4a6be96bce66fca26f28f20a52f9fe35b76e66719c714b0dc09be3d0961e"
+            },
+            {
+              "name": "overlay-offline-light-1040",
+              "sha256": "f0981e314a963665519944b1e68b213cbb804d363ecca2ffdcea842ee2dbc49b"
+            },
+            {
+              "name": "draft-offline-light-680",
+              "sha256": "a1edae617a12309ac393b5a7fdf5979fc5513ba7d8f78652e0f3bcdebacf48b2"
+            },
+            {
+              "name": "overlay-offline-light-680",
+              "sha256": "fbb5481e4370b6553f10d2d3f7c986313c4eeeb0c5f7ae43330f9abdd5d1f159"
+            },
+            {
+              "name": "draft-offline-dark-1040",
+              "sha256": "a986254bc6d53d23f8ec9b27061c719497fea19cd5b84dcb0ce67d941e72c862"
+            },
+            {
+              "name": "overlay-offline-dark-1040",
+              "sha256": "da5c387f40a055531b1be5f9f2a0f202b40116dba69ab2667746a4bcf7729a05"
+            },
+            {
+              "name": "draft-offline-dark-680",
+              "sha256": "0c300a82eee6a9877157cc7eafbf616455bc8f8026745253068a1cd264f74fd1"
+            },
+            {
+              "name": "overlay-offline-dark-680",
+              "sha256": "aaaef5f26a6494a5189150de229afe14061120c24654b3d1b9342286892ea6ef"
+            },
+            {
+              "name": "draft-online-system-1040",
+              "sha256": "b3fada0d9e9794adafbf61431d3d8495326d8b97eaf5dba94c8b5a1ab7477682"
+            },
+            {
+              "name": "overlay-online-system-1040",
+              "sha256": "92436e3597f5892af6be8cc533d85df5dbe6982ef1c7625065325e0f1a6d7117"
+            },
+            {
+              "name": "draft-online-system-680",
+              "sha256": "4d82f90734793adc453fe4952bc112c73efe532e16cedd12b8b4cb8ac8ada09f"
+            },
+            {
+              "name": "overlay-online-system-680",
+              "sha256": "5ef7a5cf80d4dd34285a5ae1c996b642f58a38c76af0d7752a11fa5efe9e573c"
+            },
+            {
+              "name": "draft-online-light-1040",
+              "sha256": "045a1f5d7920fe1fcae5f1a3fcfe0375d7c2796dfbb8cfa7b414bb251b60af09"
+            },
+            {
+              "name": "overlay-online-light-1040",
+              "sha256": "5d680eb2cf3d69408ecda8647099c1f4b1e2eafcf4133f1ee0ed5929067b10eb"
+            },
+            {
+              "name": "draft-online-light-680",
+              "sha256": "2d2b06e976aea3e1b7b36880c323c6fe6ba2100f3ec6b75bb8eb296051df9977"
+            },
+            {
+              "name": "overlay-online-light-680",
+              "sha256": "9378692a969cb31c55f2f74e279b0ba51a951bfe53c4abfed4889447ceabbe54"
+            },
+            {
+              "name": "draft-online-dark-1040",
+              "sha256": "b3fada0d9e9794adafbf61431d3d8495326d8b97eaf5dba94c8b5a1ab7477682"
+            },
+            {
+              "name": "overlay-online-dark-1040",
+              "sha256": "55cb75d86fcd10fe8f517a09250c1b34c505bfbd4bd73d423971ccdde88d28a2"
+            },
+            {
+              "name": "draft-online-dark-680",
+              "sha256": "4d82f90734793adc453fe4952bc112c73efe532e16cedd12b8b4cb8ac8ada09f"
+            },
+            {
+              "name": "overlay-online-dark-680",
+              "sha256": "5ef7a5cf80d4dd34285a5ae1c996b642f58a38c76af0d7752a11fa5efe9e573c"
+            }
           ]
         }
       },
@@ -1688,14 +2090,14 @@
           "images": [
             {
               "name": "chat-en-light-1040",
-              "sha256": "02b6cf1fd78997a9d496abba70aa087ccb0a32819cf6da1647dc0d7cd8cb5441",
+              "sha256": "2d070aaaf2b8c59d1e6a16bcadd509050d9af007e23bc58dbfe3379345e5d82b",
               "width": 1040,
               "height": 760,
               "scale": 1
             },
             {
               "name": "settings-en-light-1040",
-              "sha256": "c3e91cdd8d342fda6004e731c84c9007facb619248e60ec1c8d8cfd19281a014",
+              "sha256": "e8fd9f9d59402e0f914ed999c423fa5d9a1ecb6b444785045aed8dfa7b78522b",
               "width": 1040,
               "height": 760,
               "scale": 1
@@ -1709,7 +2111,7 @@
             },
             {
               "name": "settings-en-dark-1040",
-              "sha256": "e2c00246ac3d6fafaa22c4616d3aa11f64b176bb2b979d99ff6c406b18c70612",
+              "sha256": "9cd53d70d2a347943ad101b0e544d842fbef8abee84c66ad0c5afa20eb7c4e3d",
               "width": 1040,
               "height": 760,
               "scale": 1
@@ -1723,7 +2125,7 @@
             },
             {
               "name": "settings-en-light-680",
-              "sha256": "2e33df35b5fc0263b943dd6c0b6ce21f8c52c82b522134f065be9c6113e2b67e",
+              "sha256": "18c6db33eefdd5139ec292d015ff639a1d0b4f8e9de98230cc556268bdd90cd6",
               "width": 680,
               "height": 560,
               "scale": 1
@@ -1737,7 +2139,7 @@
             },
             {
               "name": "settings-en-dark-680",
-              "sha256": "995d5e396738fefbb708aa61c7fd835b4e8cd97107354281d39ee910d59ffae8",
+              "sha256": "e0e7ee23d768ad72d7d096576744bb79197856ef1e0baf654b5aba6e57d8c952",
               "width": 680,
               "height": 560,
               "scale": 1
@@ -1750,16 +2152,150 @@
             "chat",
             "settings"
           ]
+        },
+        "focus": {
+          "environment": {
+            "platform": "darwin",
+            "arch": "arm64",
+            "node": "v24.23.0"
+          },
+          "locale": "en",
+          "layer": "installed",
+          "samples": [
+            "offline-system-1040-mouse",
+            "offline-system-1040-key",
+            "offline-system-680-mouse",
+            "offline-system-680-key",
+            "offline-light-1040-mouse",
+            "offline-light-1040-key",
+            "offline-light-680-mouse",
+            "offline-light-680-key",
+            "offline-dark-1040-mouse",
+            "offline-dark-1040-key",
+            "offline-dark-680-mouse",
+            "offline-dark-680-key",
+            "online-system-1040-mouse",
+            "online-system-1040-key",
+            "online-system-680-mouse",
+            "online-system-680-key",
+            "online-light-1040-mouse",
+            "online-light-1040-key",
+            "online-light-680-mouse",
+            "online-light-680-key",
+            "online-dark-1040-mouse",
+            "online-dark-1040-key",
+            "online-dark-680-mouse",
+            "online-dark-680-key"
+          ],
+          "images": [
+            {
+              "name": "draft-offline-system-1040",
+              "sha256": "0eca9d9b5f586793010a7f080848d71004827fb9df179e18d7504ceeb6c94f64"
+            },
+            {
+              "name": "overlay-offline-system-1040",
+              "sha256": "5b9f87b79960f0e1ad1d2506a6510702ba6457d5e9ee81e146a6cb09cb6a8e1d"
+            },
+            {
+              "name": "draft-offline-system-680",
+              "sha256": "1786d67e58a3693cb35682fd08f00a70022391e99ccf35422400d7536320be82"
+            },
+            {
+              "name": "overlay-offline-system-680",
+              "sha256": "2d80f05a9c68c9e068bda2769bc6f217cf18eb55f04f6b03ce0a55329562ff80"
+            },
+            {
+              "name": "draft-offline-light-1040",
+              "sha256": "4f291d21a210886543d3338d94f61c6ba45690ae545365acd25809559ee29475"
+            },
+            {
+              "name": "overlay-offline-light-1040",
+              "sha256": "9543314cd0708f759ba8f313728098a2c31e3deae19400b26b0a488fae2d3c86"
+            },
+            {
+              "name": "draft-offline-light-680",
+              "sha256": "f6db6f960b2f42f9b14f3858075f17571be8e17ecd998104835d386ca50883b1"
+            },
+            {
+              "name": "overlay-offline-light-680",
+              "sha256": "137d1963691867bf8c7fa531733b2339a52516578e23ae47fbec2ca516bf850b"
+            },
+            {
+              "name": "draft-offline-dark-1040",
+              "sha256": "0eca9d9b5f586793010a7f080848d71004827fb9df179e18d7504ceeb6c94f64"
+            },
+            {
+              "name": "overlay-offline-dark-1040",
+              "sha256": "1f7685343e400189672b71f5a3183044ba929a5773ded63f4d29fd12d8b53b98"
+            },
+            {
+              "name": "draft-offline-dark-680",
+              "sha256": "1786d67e58a3693cb35682fd08f00a70022391e99ccf35422400d7536320be82"
+            },
+            {
+              "name": "overlay-offline-dark-680",
+              "sha256": "2d80f05a9c68c9e068bda2769bc6f217cf18eb55f04f6b03ce0a55329562ff80"
+            },
+            {
+              "name": "draft-online-system-1040",
+              "sha256": "a88e2d0f1f20aa4b12a4a6ee0cf8fa8a73b519b9de2cb4e121374dfd2c548e47"
+            },
+            {
+              "name": "overlay-online-system-1040",
+              "sha256": "c5b2d0714ff0333bf7470b9c0056a7b7ef17489a2fb3d8f681c749f52eccbbae"
+            },
+            {
+              "name": "draft-online-system-680",
+              "sha256": "b04044337b91db06293a7a4987e9bea504f66485fa5e953665cc103e76c9947f"
+            },
+            {
+              "name": "overlay-online-system-680",
+              "sha256": "e28b2c94a9fcefb8e36a8cd28318b22b06e5d15b9adbc7c3f8677d7ed90d5537"
+            },
+            {
+              "name": "draft-online-light-1040",
+              "sha256": "c16e17a144a79e2e7fd0bd648b895cbbae6062dbcf2b6aba24b48cf6dcca171b"
+            },
+            {
+              "name": "overlay-online-light-1040",
+              "sha256": "b5fe1cffc56eed23c9105e1d31503da6f487158eed5f9fc26d330600029e78eb"
+            },
+            {
+              "name": "draft-online-light-680",
+              "sha256": "b481104d84009cc91b296101cde0d70a7fc39709e1c0aaa3370b2e91b461c2e3"
+            },
+            {
+              "name": "overlay-online-light-680",
+              "sha256": "0f6f6ce9d40bfa2811959e6fa2ad15f6ff861ca8096c8fcd18d0df1c5723374f"
+            },
+            {
+              "name": "draft-online-dark-1040",
+              "sha256": "a88e2d0f1f20aa4b12a4a6ee0cf8fa8a73b519b9de2cb4e121374dfd2c548e47"
+            },
+            {
+              "name": "overlay-online-dark-1040",
+              "sha256": "68a708c100ac32aa846b3d19cc7efc5aa85e1ae8456c78105582645a8607f637"
+            },
+            {
+              "name": "draft-online-dark-680",
+              "sha256": "b04044337b91db06293a7a4987e9bea504f66485fa5e953665cc103e76c9947f"
+            },
+            {
+              "name": "overlay-online-dark-680",
+              "sha256": "e28b2c94a9fcefb8e36a8cd28318b22b06e5d15b9adbc7c3f8677d7ed90d5537"
+            }
+          ]
         }
       }
     }
   },
   "installation": {
-    "sourceCommit": "c71392f2310578a0a77cf8311702da445d50201b1e03cb9560107c67a5a0acf6",
+    "batch": "dmg-02",
+    "sourceCommit": "8fcd31e3ab36777376eb22fcf5ca0383dac653ec08217337969500d5b9e0faed",
     "dirty": false,
     "nodeOrNpmOnPath": false,
     "keychain": true,
-    "receipt": "531beaa8aa34d7f733c9df9625cba9376bcfaee5cb00a227ca7c092bf054bd10",
+    "receipt": "94862d8454e73f6c452d322f40ccac1bf7aa94cf3cc60d95e0a1cacb6e3705d4",
     "switches": [
       "P06",
       "P09",
@@ -1767,33 +2303,33 @@
       "P13",
       "P14"
     ],
-    "dmg": "485f82f861fc3848d2ca331ae17719ead98ebeba7824056fe8010db3cfe23a1e",
-    "zip": "ace1f5522c6a28f922b6fc67422e5a2058562b57a3c02a97b73e0259e0b2f415"
+    "dmg": "4a5408055508c94c7e75302d74275913b19614a35ce9a664016f47d15282d35b",
+    "zip": "c6e96fccdf8e464165414c76a3822fbf372e253dfaa7867ba35ca8fcb2358273"
   },
   "receiver": {
     "rounds": 16,
     "contracts": {
-      "P-A11.1": "76b2781df1f953ceca56e65ca5a569adb3104aa6367bbe42ddd2e63deff68568",
-      "P-A11.2": "55d05bd3a75611687601d7d43d612917a64e4f305a6baea9dad840b4b2c254d4",
-      "P-A11.3": "b321e4ca751c47ab6472117d45276ff832e4f0796f4a472901081245548229a8",
-      "P-A11.4": "e283c127f042c7bd4c1fe8bf118023509c22af128bc81f4b11a7fe1ab6d3dfac",
-      "P-A11.5": "974f773fa30952b78d3159732ebcc81755441baaad89698707b751453e518592",
-      "P-A11.6": "bfad0ee97c675cc892a439068ce7c1b44e74496a9b6aa493161a7ae44f3d94bf",
-      "P-A11.7": "cbf218a04f65af8292acd6fcec60a81da9bb9207cbe7e8d91843862c36aa5556",
-      "P-A11.3-before": "cdf0aec5877ef3ffa26a668cb145cec07f36264b4363e6100ae8b07dd0109372"
+      "P-A11.1": "34d9ec529c29079c8839e192ac395b1dcebf02c20ec465f58afa6fbeaa72a60c",
+      "P-A11.2": "6a93d6149032e53f888dfac66b5d96345c29ca0fdae083e65a81a2e4fa27fa2e",
+      "P-A11.3": "ba3156267e5ddd7c5e33fc3673bd866fee6f0ca0e4ce6ce11cb07f5d8e83cc35",
+      "P-A11.4": "8735df83e00edd260a14360151baea39a74521123a1d32a55691eb4301fe021b",
+      "P-A11.5": "0dcd7cf55e10e638641738b5ef3ee78146f8c3d734caba3f836ea4d9bdbc7ab9",
+      "P-A11.6": "ec53651d79c8c0cd1d8fc1a7d20f027005ad33fe2df4b02cd510707684099c1c",
+      "P-A11.7": "226df385a28231e072bd2bbd643574fb687fab3859c1358b97ac3a619039a5ef",
+      "P-A11.3-before": "a4f9e84adf5893a9b7bc58d5626d8d2577797757e189809cad554c9ac172fb29"
     },
     "source": {
-      "P-A11.1": "61df3cdc3997b13903cdafa24323ea28d1ea0758265ebb5b8ca1a881b036bf28",
-      "P-A11.2": "2e80c1703fd8963ab7b82e75469c67fd5668fb823ac2efbe6bbd9e1b40a03a40",
-      "P-A11.3": "572c434fe1c933f0194450e8ac98a9ecae52917cfebc0d88034a783c970a0e41",
-      "P-A11.3-before": "808b4cc3e81262547db74295da58d624451d2209fcdf4d46f7e41fe885c4a1d5"
+      "P-A11.1": "555b83156c048edf66674b4c1ca9a32b1a8e283874e1c7ff3f1f1c1d92d78b55",
+      "P-A11.2": "58b5a4000eebbfa111daf1189bf57124e0f99409ba5717b27d36710c93d0de67",
+      "P-A11.3": "200104041c8c24412a45e94203c7e3430fb8405af7d7ef751f89a8e203f4a478",
+      "P-A11.3-before": "9ba1dccecf93934ab0a1ee18017fed83555a8c76835029496fd96cd25761eedd"
     },
     "installed": {
-      "P-A11.1": "8769bcc3b942da60b11a9901b0a3d1964edef025c2eabe13966230dd76f2ede4",
-      "P-A11.2": "e5cdb37edf743a29ea910d5bbf134320acbb8509f5a3a2b645f0e6b944b98f49",
-      "P-A11.3": "94f655f1cd6a8bafb6b04039e43593f18e4596abcf1114436ff6881156f312aa",
-      "P-A11.3-before": "c7d0adf47ae7041a55be916eb61b654754db74f468fcef0fd430aaef7d2f6700"
+      "P-A11.1": "cf349f4094c09746028c4d95274365984c51d275a199cd64a0d7b158e3bd992d",
+      "P-A11.2": "eae44dafd08d1ce05dc51851191948bda77a2565da19b7717ac204b0171b863c",
+      "P-A11.3": "9c3605d0b9bdb5ff816322be4fc65ff02fc82228a38f90ab00384b500e929628",
+      "P-A11.3-before": "dc951277f19fd1a1972e3128c37f3f46480e4e08a9107d518a40519bf269acc9"
     },
-    "sha256": "2afaa6c6b5a56604d5714a7417cb41e14732bd7f775a5873fdb032b0c8b6426f"
+    "sha256": "4ed4328c1669a19eda55eb037283b4b017e9b300632f967af46885c0e4ba60f1"
   }
 }

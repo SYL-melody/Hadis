@@ -1,7 +1,7 @@
 // Build the product records only from a local, completed source + DMG batch.
 // No application data, raw receiver payloads or paths from test homes enter the repository.
 import assert from "node:assert/strict";
-import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync, existsSync, mkdtempSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
 import { execFileSync } from "node:child_process";
 import {
@@ -17,21 +17,31 @@ import {
 } from "../../scripts/workbench-proof.mjs";
 
 const candidate = process.argv[2];
+const refresh = process.argv[3] === "--refresh";
 assert.match(candidate, /^[a-f0-9]{64}$/);
 const root = `test-results/m3-5/M3.5-3/${candidate}`;
 const raw = (path) => readFileSync(path);
 const text = (path) => raw(path).toString("utf8");
 const json = (path) => JSON.parse(text(path));
+const priorRun = json(wbIndex);
+const installationBatch =
+  process.argv[4] ?? (priorRun.candidate === candidate ? priorRun.installation.batch : "dmg-01");
 const metadata = { candidate, platform: "darwin-arm64", design: "A 1.0" };
 const locales = ["zh-CN", "en"];
 function archive(path, value) {
   mkdirSync(dirname(path), { recursive: true });
   const result = serialized(value);
-  if (existsSync(path)) assert.equal(text(path), result, path);
+  if (existsSync(path) && refresh && path.startsWith("docs/evidence/m3-5/") && result !== text(path)) {
+    // Only replace committed receipts from a different candidate. Never touch retained raw batches.
+    const previous = execFileSync("git", ["show", `HEAD:${path}`], { encoding: "utf8" });
+    assert.equal(text(path), previous, path);
+    assert.notEqual(JSON.parse(previous).candidate, candidate, path);
+    writeFileSync(path, result);
+  } else if (existsSync(path)) assert.equal(text(path), result, path);
   else writeFileSync(path, result, { flag: "wx" });
 }
 function collect(layer) {
-  const dir = batch(candidate, layer);
+  const dir = batch(candidate, layer, installationBatch);
   const report = `${dir}e2e-report.json`;
   const { suites, stats, errors } = json(report);
   assert.equal(errors.length + stats.skipped + stats.unexpected + stats.flaky, 0, report);
@@ -69,6 +79,7 @@ function collect(layer) {
     for (const key of ["workspace", "connection", "history", "frames", "continuity"]) {
       cases[key] = observation(`${key} · ${locale}`);
     }
+    cases.focus = observation(`dialog hints and draft focus · ${locale}`);
     scenarios[locale] = cases;
   }
   const run = {
@@ -88,8 +99,8 @@ function collect(layer) {
 }
 const source = collect("source");
 const installed = collect("installed");
-const sourceRoot = batch(candidate, "source");
-const installedRoot = batch(candidate, "installed");
+const sourceRoot = batch(candidate, "source", installationBatch);
+const installedRoot = batch(candidate, "installed", installationBatch);
 assert(text(`${sourceRoot}environment.log`).startsWith(`${candidate}\n`));
 const status = new Map(
   text(`${sourceRoot}status.tsv`)
@@ -102,19 +113,19 @@ for (const key of [
   "typecheck",
   "check:upstream",
   "check:config",
-  "check:traceability",
-  "test:unit",
+  // Approval of the two receipt-dependent checks requires a fresh run after collecting both layers.
   "test:contracts",
   "test:mcp-platform",
   "test:e2e",
 ])
   assert.equal(status.get(key), "0", key);
-assert.equal(text(`${root}/dmg-01/installed/status.log`).trim(), "smoke 0");
+assert.equal(text(`${root}/${installationBatch}/installed/status.log`).trim(), "smoke 0");
 const smokePath = resolve(installedRoot, "../installed-smoke.json");
 const smoke = json(smokePath);
 assert.equal(smoke.result, "passed");
 assert(smoke.installation.detachedBeforeLaunch && smoke.installation.freshHome);
 const installation = {
+  batch: installationBatch,
   sourceCommit: smoke.build.sourceCommit,
   dirty: smoke.build.dirty,
   nodeOrNpmOnPath: smoke.installation.nodeOrNpmOnPath,
@@ -125,7 +136,7 @@ const installation = {
 for (const ext of ["dmg", "zip"]) {
   const entry = smoke.artifacts.find((a) => a.file.endsWith(`.${ext}`));
   assert.match(entry.file, /^Hadis-[\w.-]+$/);
-  const product = `${root}/dmg-01/checkout/release/m2/darwin-arm64/${entry.file}`;
+  const product = `${root}/${installationBatch}/checkout/release/m2/darwin-arm64/${entry.file}`;
   assert.equal(entry.sha256, sha(raw(product)));
   installation[ext] = entry.sha256;
 }
@@ -255,7 +266,7 @@ const ledger = "docs/evidence/m3-5/migration.tsv";
 const product = "docs/evidence/m3-5/product/";
 const proof = (run) => ({
   layer: run.layer,
-  artifact: `${batch(candidate, run.layer)}workbench.json`,
+  artifact: `${batch(candidate, run.layer, installationBatch)}workbench.json`,
   sha256: sha(serialized(run)),
 });
 const updated = text(ledger)
@@ -294,4 +305,29 @@ for (const run of [source, installed]) archive(proof(run).artifact, run);
 archive(wbIndex, index);
 for (const [id, receipt] of receipts) archive(`${product + id}.json`, receipt);
 if (text(ledger) !== updated) writeFileSync(ledger, updated);
-console.log("UI-03", candidate, source.passed, installed.passed, receipts.size, "product records");
+// Preserve the first status log. A pre-migration run must fail on stale hashes.
+const finalChecks = ["check:traceability", "test:unit"];
+for (const task of finalChecks) assert(status.has(task), `missing first result for ${task}`);
+// Regeneration is complete only if both the positive check and the fault drills run successfully.
+const gate = mkdtempSync(join(root, "receipt-checks-"));
+for (const task of finalChecks) {
+  const logfile = join(gate, `${task.split(":").at(-1)}.log`);
+  try {
+    const result = execFileSync("npm", ["run", task], { encoding: "utf8", maxBuffer: 10 * 1024 * 1024 });
+    writeFileSync(logfile, result, { flag: "wx" });
+    if (task === "test:unit") assert.match(result, /skipped 0\b/);
+  } catch (error) {
+    if (!existsSync(logfile))
+      writeFileSync(logfile, String(error.stdout) + String(error.stderr), { flag: "wx" });
+    throw error;
+  }
+  writeFileSync(join(gate, "status.tsv"), `${task}\t0\n`, { flag: "a" });
+}
+const latest = new Map(
+  text(join(gate, "status.tsv"))
+    .trim()
+    .split("\n")
+    .map((line) => line.split("\t")),
+);
+for (const task of finalChecks) assert.equal(latest.get(task), "0", task);
+console.log("UI-03", candidate, source.passed, installed.passed, receipts.size, "product records", gate);

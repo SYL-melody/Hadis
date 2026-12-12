@@ -1,7 +1,7 @@
 {
   "id": "UI1-0354",
   "route": "搜索会话 → 全部 → 目录授权 / Search sessions → All folders → Folder approval",
-  "candidate": "c71392f2310578a0a77cf8311702da445d50201b1e03cb9560107c67a5a0acf6",
+  "candidate": "8fcd31e3ab36777376eb22fcf5ca0383dac653ec08217337969500d5b9e0faed",
   "implementation": "apps/desktop/src/renderer/session-library.tsx",
   "test": "tests/e2e/m35-workbench.spec.ts",
   "platform": "darwin-arm64",
@@ -13,11 +13,11 @@
   "outcome": "all folders returned owned chats, current empty folder excluded them",
   "result": "passed",
   "layer": "source",
-  "artifact": "test-results/m3-5/M3.5-3/c71392f2310578a0a77cf8311702da445d50201b1e03cb9560107c67a5a0acf6/source-01/source/workbench.json",
-  "sha256": "75fab319b2b4eea7aeed9c3e7fb35ce5a9e900ff8f216db2f27b5661cb5af238",
+  "artifact": "test-results/m3-5/M3.5-3/8fcd31e3ab36777376eb22fcf5ca0383dac653ec08217337969500d5b9e0faed/source-01/source/workbench.json",
+  "sha256": "216e5199ce642d1f4302b503c09d4c72afd4d29c130c4e8e0316963507bef40b",
   "installed": {
     "layer": "installed",
-    "artifact": "test-results/m3-5/M3.5-3/c71392f2310578a0a77cf8311702da445d50201b1e03cb9560107c67a5a0acf6/dmg-01/installed/darwin-arm64/desktop/workbench.json",
-    "sha256": "01c656970bfb761e439bc40800b35dd30055dfeebdba930b33974ed71bc3ddbe"
+    "artifact": "test-results/m3-5/M3.5-3/8fcd31e3ab36777376eb22fcf5ca0383dac653ec08217337969500d5b9e0faed/dmg-02/installed/darwin-arm64/desktop/workbench.json",
+    "sha256": "f69c70e6f7ecdc3c445f6070d377098e1ca5127a773e4e242924c4944f5a4707"
   }
 }

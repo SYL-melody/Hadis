@@ -1,9 +1,9 @@
 {
   "test": "tests/ui/verify-workbench-window.mjs",
-  "screens": "daa3ee07c13d2c035710a4709a63b0286d466fb1e51c723dd52779d8faa3f9b0",
+  "screens": "720eb2fbe0f4244084b1f3ac9fce0cb6a0b5a112162b292a5f9545b729b9cc16",
   "testSha256": "806e16883cad348887341c20d7495e100bfd09c07cc035198973877f9c9fc816",
   "source": {
-    "candidate": "c71392f2310578a0a77cf8311702da445d50201b1e03cb9560107c67a5a0acf6",
+    "candidate": "8fcd31e3ab36777376eb22fcf5ca0383dac653ec08217337969500d5b9e0faed",
     "layer": "source",
     "geometry": [
       {
@@ -116,7 +116,7 @@
     "requests": 1
   },
   "installed": {
-    "candidate": "c71392f2310578a0a77cf8311702da445d50201b1e03cb9560107c67a5a0acf6",
+    "candidate": "8fcd31e3ab36777376eb22fcf5ca0383dac653ec08217337969500d5b9e0faed",
     "layer": "installed",
     "geometry": [
       {

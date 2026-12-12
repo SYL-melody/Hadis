@@ -76,3 +76,22 @@
 - `node --test tests/ci/ui-trace.test.mjs` 在临时副本执行，完整与还原副本通过。原 9 项与新增 13 项共 22 个错误样本均被拒绝。覆盖截图清单缺失、外框与内容尺寸冲突、状态回退、错版、漏安装记录、两层摘要混用、跳过、伪装安装、英文动作缺失、原生窗口切换丢草稿、P14 开关缺失、重用重载记录和源码变化。见 `R/trace-01/{drills-02.log,collect-02.log,visual.log}`。
 - 实体鼠标拖动、双击标题栏与原生按钮点击、实屏 Retina、实体中文输入法、VoiceOver、真实系统剪贴板互操作未验证。后续在实机切换系统主题与缩放，逐一用鼠标和键盘操作标题区，检查输入法选词回车、读屏名称与焦点归还，在另一应用粘贴合成 ID 和路径。系统弹窗人工操作另验。
 - Intel macOS、Windows x64、DPAPI、远程 CI 均未验证。真实外部服务、受控 Shell 的实际隔离执行、外部并发替换风险维持原状态。既有 P03、P07 缺口见首表下方。停在本机安装复核，未经用户确认不启动下一项。
+
+## 用户安装反馈与 UI-03 补修
+
+2026-12-13，用户已安装 `c71392f` 的交付包，认可 A 1.0 方向并报告两个焦点问题。工作台分支本地和 origin 都从 `90ddcab` 继续。候选补丁 `Hadis-M3.5-3-focus.patch` 已阅读且 `git apply --check` 通过。以下为独立复现和改进实现。以复现截图为依据，保留前文所述的首批记录和原始安装包。
+
+- UI-02 通用提示和 UI-03 交叉。原生 showModal 会主动聚焦关闭按钮，之前对所有焦点事件排队显示提示。基线实测鼠标未悬停，530 ms 后出现「关闭」。补修明确区分弹窗、抽屉及浮层主动移焦与用户键盘导航，避免只依赖 relatedTarget。保留安全初始焦点、Tab 环绕、悬停、延时、Esc 和焦点归还。卸载时清理待显示计时器。
+- UI-03 离线输入框。修复前外框已有 1px 松绿描边，共用控件又在内层文本域生成 2px 方形轮廓。将聚焦提示限定在包含当前文本域的圆角容器上，工具栏焦点单独显示，保留其他控件的键盘轮廓。同步覆盖已连接的原编辑器。未借此改变后续聊天功能。
+- `test-results/m3-5/M3.5-3/focus-work/` 下的 `before-01.log`、`before-01/` 是修复前实际源码结果。定向 `npm run test:e2e -- --output … -g 'UI-03 dialog hints'` 两语言 2/2，见 `cases01`。组件先跑 `npm run test:ui -- focus-before-commit-01`。定向与提交后完整回归分开保存。首次样式顺序检查见 `lint.log`，重排后见 `lint2.log`。
+
+
+### 补修专用批次
+
+代码候选 `8fcd31e3ab36777376eb22fcf5ca0383dac653ec08217337969500d5b9e0faed` 位于 `codex/m3-5-workbench`。本节用 `F` 表示 `test-results/m3-5/M3.5-3/8fcd31e3ab36777376eb22fcf5ca0383dac653ec08217337969500d5b9e0faed`。本次只修已交付入口，累计 48/2710，未新增迁移。早期工作台索引可用 `git show 90ddcab:docs/evidence/m3-5/workbench/acceptance.json` 定位。原安装批次及历史文件保留。
+
+- 环境和五组回归开关同上。`F/source-01/source/` 中 lint 通过，旧 8 个 CSS 警告已清理，类型、上游与配置通过。合约 52/52，平台 1/1，桌面 75/75，含 2 个新的双语焦点用例。源码与安装版各运行 2 语言 × 3 主题设置 × 2 窗口 × 2 种连接状态 × 鼠标／键盘打开。每次还检查延迟后无提示、悬停和移出、Tab 与 Shift+Tab、Esc 和焦点归还，连同空输入、有内容、失焦及工具栏焦点。跟随系统通过媒体信号模拟。组件 `npm run test:ui -- verified-01` 57 张图和交互通过。
+- 首次 `npm run check:traceability` 准确拒绝旧用例摘要，单元里的两个追踪检查随之失败。保留原始 `status.tsv`、`unit.log`、`traceability.log`。每次刷新必须实际运行追踪和全套单元测试，结果写入独立 `receipt-checks-*/`，不把旧失败改为成功。
+- `F/dmg-01/installed/` 首次安装 58/59。F51/F56/F58 等待 cli-update 时页面意外关闭。未确定关闭原因。相同 DMG 的独立副本通过 `playwright test -g "F51 F56 F58 management CLI" --repeat-each 2` 连续安装、更新、强制重装 2/2，见 `F/cli-recheck-01/`。复测目录 `F/dmg-02/` 使用逐文件重验的相同提交和同一交付包，重新执行完整 `npm run package:smoke`，保留首次失败和新的完整报告。
+- 复测 59/59 通过。两层 H08 实际接收端 16/16，窗口复核见 `F/native-01`。安装后与修复前的设置和输入框对照分别在 `F/focus-01/settings.png`、`F/focus-01/draft.png`，独立 A 1.0 对照在 `F/visual-01/visual/index.html`。刷新后 `F/final-01/receipt-01` 的 lint、类型、配置、上游、追踪、单元 61/61、反例 26/26、文档均通过。实体输入法、VoiceOver、Retina 实屏、Intel、Windows、DPAPI 和远程 CI 未验证。
+- `F/dmg-01/delivery` 内 DMG SHA-256 为 `4a5408055508c94c7e75302d74275913b19614a35ce9a664016f47d15282d35b`，ZIP 为 `c6e96fccdf8e464165414c76a3822fbf372e253dfaa7867ba35ca8fcb2358273`。
