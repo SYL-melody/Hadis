@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; frame-src file: 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'">
+<title>Hadis · M3.5-2A 设计评审 · 1.0</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e6e9e6;color:#222a25;font:14px/1.55 -apple-system,"PingFang SC",sans-serif}
+header,.info,.bar,.artboard,nav,.choice,a{display:flex;align-items:center}
+header{padding:18px clamp(14px,3vw,52px);justify-content:space-between;gap:12px;background:#fbfcfa;border-bottom:1px solid #dfe1df;flex-wrap:wrap}
+.info{gap:12px;font-size:18px;font-weight:680;letter-spacing:-.6px}.info small{font-size:12px;font-weight:450;color:#626b66;letter-spacing:.02em}
+.bar{gap:10px;flex-wrap:wrap}
+button,select,a{font:inherit;font-size:13px;border:1px solid #d5dad5;border-radius:8px;padding:7px 12px;height:36px;background:white;color:inherit;text-decoration:none;cursor:pointer}select{padding:0 10px}a{background:#1d5345;color:white;border:none;gap:5px}
+nav{border-radius:10px;padding:3px;background:#f0f2ee;gap:2px}nav button{border:none;background:none;padding:0 14px;height:32px}nav .active{background:white;box-shadow:0 1px 5px #14281f1c;color:#175746;font-weight:600}
+button:hover,select:hover{color:#0c674b;border-color:#679587}
+section{max-width:1180px;margin:auto;padding:20px 24px}.choice{justify-content:space-between;gap:16px;margin-bottom:17px;flex-wrap:wrap}h1{font-size:17px;margin:0 0 3px;letter-spacing:-.3px}p{font-size:13px;color:#535f58;margin:0}small{font-size:12px}
+.artboard{justify-content:center;margin:0 auto;position:relative}
+iframe{border:0;border-radius:13px;box-shadow:0 18px 45px #1d28232b,0 0 0 1px #17291e18;background:white;transform-origin:top left;position:absolute;left:0;top:0}
+footer{text-align:center;margin:19px auto 0;font-size:12px;color:#52645b}body.b{background:#dfe0ea}body.b .active{color:#544293}
+:focus-visible{outline:2px solid #176552;outline-offset:2px}
+</style></head>
+<body>
+<header>
+<div class="info"><svg aria-hidden="true" width="27" height="27" viewBox="0 0 32 32" fill="#176552"><path d="M2 10Q2 3 11 2v10L2 19ZM30 22q0 7-9 8V20l9-7ZM2 22 23 5q3-2.6 7-2.6V10L9 27q-3 2.5-7 2.5Z"/></svg>Hadis <small>设计评审　/　1.0</small></div>
+<nav aria-label="设计方向"><button type="button" id="a" class="active">A　纸白与松绿</button><button type="button" id="b">B　靛蓝工作室</button></nav>
+<div class="bar"><button type="button" id="size">1040 × 760　⌄</button><button type="button" id="reset">重置</button><a id="open" href="index.html" target="_blank" rel="noopener">独立打开　↗</a></div></header>
+<section><div class="choice"><div><h1 id="title">A　对话优先 · 推荐</h1><p id="desc">会话单独滚动，工具按需展开。直接在改动旁决定是否写入。</p></div>
+<div class="bar" id="modes">
+<select aria-label="场景" id="scene">
+<option value="chat">对话与文件审批</option><option value="start">首次启动与工作区</option><option value="offline">未连接模型</option><option value="model">连接与选择模型</option><option value="settings">设置中心</option><option value="files">编辑器与终端</option><option value="terminal">模拟终端</option><option value="extensions">扩展与资源</option><option value="mcp">MCP 服务器</option><option value="permissions">权限与记录</option><option value="automation">高级运行</option>
+</select>
+<select id="theme" aria-label="主题"><option value="light">浅色</option><option value="dark">深色</option></select>
+<select id="lang" aria-label="语言"><option value="zh-CN">简体中文</option><option value="en">English</option></select>
+</div></div>
+<div class="artboard"><iframe title="Hadis 设计方向" src="about:blank"></iframe></div>
+<footer id="foot"></footer>
+</section>
+<script src="review.js"></script></body></html>

@@ -8,7 +8,7 @@ Hadis 将 [Pi Coding Agent SDK](https://github.com/earendil-works/pi/releases/ta
 
 [M1 工作台](docs/M1_VALIDATION.md)、[M2 会话与配置](docs/M2_VALIDATION.md) 和 M3 扩展与全模式已合入主线。各平台的实际结果见 [M3 验收记录](docs/M3_VALIDATION.md) 和 [覆盖审计](docs/M3_AUDIT.md)。下表保留 M0 的历史结果。
 
-[PR #8](https://github.com/SYL-melody/Hadis/pull/8) 的 [macOS arm64 验收](https://github.com/SYL-melody/Hadis/actions/runs/48979522607) 已通过。下一里程碑为 [M3.5 — Hadis UI/UX 全面重构与品牌统一](docs/M3_5_VALIDATION.md#current-work-item)。目前停在计划确认点，尚未启动界面审计。计划获准后先盘点旧入口，再提交可点击高保真原型。只有用户明确确认具体设计版本后，才实现组件、工作台、聊天、全量设置中心及其余页面。
+[PR #8](https://github.com/SYL-melody/Hadis/pull/8) 的 [macOS arm64 验收](https://github.com/SYL-melody/Hadis/actions/runs/48979522607) 已通过。[M3.5 — Hadis UI/UX 全面重构与品牌统一](docs/M3_5_VALIDATION.md#current-work-item)的计划已经获准，[PR #9](https://github.com/SYL-melody/Hadis/pull/9) 仍受 Windows 检查阻塞。本分支保留[现状审计](docs/evidence/m3-5/audit/README.md)和独立的[设计评审页与打开方法](design/m3-5/README.md)。A 1.0 等待用户确认，正式产品界面尚未改动。
 
 M3.5 开发期仅在本机 macOS arm64 复验源码和独立 DMG。Intel macOS、Windows x64、DPAPI 和远程 CI 在本阶段均为「未验证」。原 M3-5 仍是 P14 高级运行与自动化。M4 公开首发和 M5 后续平台的范围及验收条件不变。
 

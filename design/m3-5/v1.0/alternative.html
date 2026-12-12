@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src 'none'; base-uri 'none'">
+<title>Hadis · 方向 B · 靛蓝工作室</title>
+<style>
+*{box-sizing:border-box;min-width:0}body{--line:#2a2f47;--dim:#9aa1bf;--lit:#c1b3ff;margin:0;color:#eceefc;background:#101322;font:14px/1.6 -apple-system,"PingFang SC",sans-serif;display:grid;grid-template-rows:46px 1fr 24px;height:100dvh;overflow:hidden}h1,h2,p{margin:0}
+header,div,nav,footer,b,label{display:flex;align-items:center;gap:10px}svg{display:inline;vertical-align:middle;flex:none}header{justify-content:space-between;background:#161a2d;border-bottom:1px solid var(--line);padding:0 17px;font-size:12px}
+i{width:11px;height:11px;background:#ff6259;border-radius:100%}i+i{background:#ffc355}i+i+i{background:#40d58b}
+.finder{background:#22263d;border:1px solid #343855;color:var(--dim);padding:4px 16px;border-radius:7px;width:34%;justify-content:space-between}
+main{display:grid;grid-template-columns:54px 1.47fr 1fr;min-height:0}
+aside{background:#13172a;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:24px;padding:19px 0;color:var(--dim)}.brand,.active,.brandname,strong{color:var(--lit)}
+aside .active{background:#2d2950;padding:8px;border-radius:8px}
+aside span:last-child{margin-top:auto}.code,.talk{display:flex;flex-direction:column;min-height:0}.code{border-right:1px solid var(--line);background:radial-gradient(ellipse at 50% 0%,#171b30,transparent 55%)}
+nav{border-bottom:1px solid var(--line);height:44px;flex:none;padding:0 17px;font-size:13px}.code nav{padding-left:0}nav b{padding:0 16px;height:100%;border-top:2px solid #b5a3ff;background:#20243a}nav small{margin:0 12px}
+.mut{color:var(--dim)}.path,small{font-size:12px;color:var(--dim)}.path{padding:11px 18px}pre{font:13px/2.18 "SF Mono",Menlo,monospace;overflow:auto;flex:1;margin:0;counter-reset:line 11;white-space:pre;tab-size:2;padding-bottom:10px}
+code{font:inherit;color:#d3dbf7;display:block;min-width:max-content;padding-right:14px}code:before{counter-increment:line;content:counter(line);display:inline-block;width:40px;text-align:right;margin-right:22px;color:#727b9c}
+del,ins{text-decoration:none;display:block}del{background:#422636}ins{background:#173635}del code{color:#ff9baf}ins code,em{color:#82e6bf}em{font-style:normal}u{text-decoration:none;color:#8cc7ff}
+.stub{padding:0 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);height:39px;font-size:12px;color:var(--dim);gap:23px}.stub b{color:white;border-bottom:2px solid #b6a5ff;height:100%}
+.logs{font:12px/2 "SF Mono",Menlo,monospace;color:#abb3d2;padding:15px 22px 23px;white-space:pre;overflow:auto}
+.talk{background:#191d31}.content{flex:1;overflow:auto;padding:22px}.pill,.approve{display:block;border:1px solid #343955;background:#242944;border-radius:12px;padding:14px 17px;font-size:14px;margin-bottom:22px}
+p{color:#d3d7eb;margin:8px 0 12px}.progress{font-size:12px;margin:16px 0;color:#b7c2de;gap:10px}
+.approve{margin:20px 0 0;background:#1e233b;border-color:#504774}.approve b{color:#ffc079}.approve p{font-size:13px}.approve div{font-size:12px}.allow{margin-left:auto;padding:6px 13px;background:#b9a8ff;border-radius:6px;color:#1c1834;font-weight:600}.composer{margin:16px;background:#222840;border:1px solid #464f70;border-radius:13px;padding:12px 14px}.composer div{font-size:12px;margin-top:25px}
+footer{justify-content:space-between;background:#30285e;color:#d3cdff;font-size:11px;padding:0 14px}
+@media(max-width:800px){main{grid-template-columns:42px 1fr 1fr}.content{padding:14px}.composer{margin:8px}.composer div{margin-top:10px}pre{font-size:11px}.logs{font-size:10px;padding:10px}.finder{display:none}.path{padding:8px}code:before{margin-right:6px;width:22px}}
+</style>
+</head>
+<body>
+<header><div><i></i><i></i><i></i></div><b><span data-i="folder"></span>Luma Studio <span class="mut">/</span> <span data-i="branch"></span>main</b><div class="finder"><span data-i="search"></span>查找文件或运行命令 <span>⌘ K</span></div><div data-i="split"></div></header>
+<main>
+<aside><span data-mark></span><span class="active" data-i="files"></span><span data-i="search"></span><span data-i="branch"></span><span data-i="play"></span><span data-i="box"></span><span data-i="plug"></span><span data-i="gear"></span></aside>
+<section class="code">
+<nav><b><strong>TS</strong> Welcome.tsx <span class="mut">×</span></b><small> App.tsx </small><small> theme.css </small></nav>
+<div class="path">src　/　Welcome.tsx　/　<strong>Welcome</strong></div>
+<pre><code><strong>import</strong> { OpenFolderButton } <strong>from</strong> <em>'./actions'</em></code><code> </code><code><strong>export function</strong> <u>Welcome</u>() {</code><code>  <strong>return</strong> (</code><code>    &lt;<u>main</u>&gt;</code><code>      &lt;<u>Header</u> /&gt;</code><code>      &lt;<u>section</u> className=<em>"welcome"</em>&gt;</code><del><code>−       &lt;h1&gt;请选择工作区。&lt;/h1&gt;</code></del><ins><code>+       &lt;h1&gt;欢迎使用 Luma&lt;/h1&gt;</code><code>+       &lt;OpenFolderButton /&gt;</code></ins><code>      &lt;/<u>section</u>&gt;</code><code>    &lt;/<u>main</u>&gt;</code><code>  )</code><code>}</code></pre>
+<div class="stub"><b>终端</b>输出　 问题　 任务</div>
+<section class="logs"><strong>❯</strong>  npm run check
+<em>✓</em>  12 checks passed   <span class="mut">218 ms</span>
+<strong>❯</strong>  ▍</section>
+</section>
+<section class="talk"><nav><span data-i="chat"></span>改进首次启动体验<span style="margin-left:auto" data-i="clock"></span><span data-i="plus"></span></nav>
+<section class="content">
+<section class="pill">首次打开有点空，帮我加个欢迎标题和打开文件夹的入口。</section>
+<b class="brandname"><span data-mark></span> Hadis</b><p>我会保留现有逻辑，把首次操作放回欢迎页。左侧是待审核的修改。</p>
+<div class="progress"><em>✓</em> 已读取 src/Welcome.tsx</div>
+<div class="progress"><em>✓</em> 找到可复用组件 OpenFolderButton</div>
+<section class="approve"><b><span data-i="shield"></span>等待批准写入</b><p>Luma Studio / src / Welcome.tsx<br>受控编辑 · 1 个文件 · <em>+2</em> <span style="color:#ff9baf">−1</span></p>
+<div>拒绝 <span class="allow">允许一次</span></div></section></section>
+<section class="composer"><span class="mut">给 Hadis 发消息…</span><div><span data-i="plus"></span>Sonnet 4.6 ⌄<span class="allow" data-i="arrow"></span></div></section>
+</section>
+</main>
+<footer><div>⎇　main　　✓ 已就绪</div><div>TSX　 UTF-8　 受控编辑　 ·　 B　静态设计稿</div></footer>
+<script src="icons.js"></script><script src="alternative.js"></script>
+</body></html>

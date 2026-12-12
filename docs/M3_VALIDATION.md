@@ -8,7 +8,7 @@ M3 从 `origin/main` 的 M2 合并提交 `f801ce884292fbd042fc638aa7d90ce5b56f58
 | 合并验收 | [PR #8 首次运行](https://github.com/SYL-melody/Hadis/actions/runs/48979522607) 四项通过。源提交 `1367450`，测试合并 `d49d78e` 与最终合并文件树相同。源码 62/62、安装版 46/46，均含 M3 五组 30 项，H08 接收端 16 组通过。见[验收范围](#m3-integration)及[覆盖审计](M3_AUDIT.md) |
 | 合并前本机候选 | `codex/m3-p14-automation`，源码及 DMG 候选 `87a17b5`，补测脚本截至 `88bbc72`，其后为本文及审计记录。分支从已核对的本地和远端 P13 验收提交 `a1adb20` 创建，包含 P09 `b59414e` 与 P10 `3f1a945`。开工时工作树干净 |
 | 待补测 | Intel macOS 与 Windows x64 对 PR #8 均「未验证」。Windows 安装、桌面核心路径、P-A11 与 DPAPI，以及上阶段 P08 扩展网络和 P12 读屏补测继续保留 |
-| 下一步 | 停在 [M3.5 计划确认点](M3_5_VALIDATION.md#current-work-item)。M3-5 仍为 P14。M4 另行启动 |
+| 下一步 | M3.5 计划获准，独立分支停在 [2A 设计评审](M3_5_VALIDATION.md#current-work-item)，计划 PR 尚待处理。M3-5 仍为 P14。M4 另行启动 |
 
 下表及各工作项按原候选、时间和实测平台保留。早期分支的「远程 CI 未验证」与后续 PR #8 的 arm64 结果分别记录。
 
