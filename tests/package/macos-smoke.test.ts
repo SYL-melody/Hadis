@@ -97,7 +97,7 @@ async function verifyInstalledKeychain(executablePath: string, env: NodeJS.Proce
 }
 
 test("Install and exercise the macOS DMG with no Node on PATH", {
-  timeout: process.env.HADIS_PACKAGE_STAGE === "m2" ? 480_000 : 220_000,
+  timeout: process.env.HADIS_REQUIRE_P14 === "true" ? 900_000 : process.env.HADIS_PACKAGE_STAGE === "m2" ? 480_000 : 220_000,
 }, async () => {
   assert.equal(process.platform, "darwin", "Use a matching macOS machine for this smoke test.");
   const { version } = JSON.parse(await readFile("package.json", "utf8"));
@@ -259,15 +259,19 @@ test("Install and exercise the macOS DMG with no Node on PATH", {
     await mkdir(evidenceDirectory, { recursive: true });
     if (stage === "m2") {
       const desktop = join(evidenceDirectory, "desktop");
-      const regression = "P-A0[345] |P-A08 launches the approved native Pi |P-A10 |P-A11\\.[123] ";
-      const grep = process.env.HADIS_REQUIRE_P06 === "true" ? `${regression}|m3-terminal\\.spec\\.js` : regression;
+      const regression = ["P-A0[345] ", "P-A08 launches the approved native Pi ", "P-A10 ", "P-A11\\.[123] "];
+      if (process.env.HADIS_REQUIRE_P06 === "true") regression.push("m3-terminal\\.spec\\.js");
+      if (process.env.HADIS_REQUIRE_P09 === "true") regression.push("m3-resources\\.spec\\.js");
+      if (process.env.HADIS_REQUIRE_P10 === "true") regression.push("m3-mcp\\.spec\\.js");
+      if (process.env.HADIS_REQUIRE_P14 === "true") regression.push("m3-automation\\.spec\\.js");
+      if (process.env.HADIS_REQUIRE_P13 === "true") regression.push("m3-sharing\\.spec\\.js");
       const { stdout, stderr } = await run(process.execPath, [
-        "node_modules/@playwright/test/cli.js", "test", "--grep", grep,
+        "node_modules/@playwright/test/cli.js", "test", "--grep", regression.join("|"),
         "--output", join(desktop, "electron"),
       ], { env: { ...env, HADIS_TEST_INSTALLED_APP: executable, HADIS_TEST_KEYCHAIN_HOME: homedir(),
         HADIS_EVIDENCE_DIR: join(desktop, "pa11"), HADIS_M03_EVIDENCE_DIR: join(desktop, "m0-3"),
         HADIS_M04_EVIDENCE_DIR: join(desktop, "m0-4"), PLAYWRIGHT_JSON_OUTPUT_FILE: join(desktop, "e2e-report.json"),
-      }, timeout: 300_000, maxBuffer: 1024 * 1024 });
+      }, timeout: process.env.HADIS_REQUIRE_P14 === "true" ? 720_000 : 300_000, maxBuffer: 1024 * 1024 });
       process.stdout.write(stdout);
       process.stderr.write(stderr);
     }
@@ -277,6 +281,7 @@ test("Install and exercise the macOS DMG with no Node on PATH", {
       artifacts: [{ file: basename(dmg), sha256: digest }, { file: basename(zip), sha256: zipDigest }],
       installation: { method: "read-only DMG mount + ditto", copyDurationMs, detachedBeforeLaunch: true,
         freshHome: true, path: env.PATH, nodeOrNpmOnPath: false, app: { ...actualApp, path: "<installation>/Hadis.app/Contents/Resources/app" } },
+      requiredRegressions: ["P06", "P09", "P10", "P13", "P14"].filter(id => process.env["HADIS_REQUIRE_" + id] === "true"),
       installedRuntime: { node: installedNode, npm: npm.stdout.trim(), pi: pi.stdout.trim(), nativeArch, lipoArch },
       cli, assets, keychain: storage, m1, nativeHost,
       desktop: { response: "M05_INSTALLED_DESKTOP_REPLY", provider: desktopRequest?.model, persisted },

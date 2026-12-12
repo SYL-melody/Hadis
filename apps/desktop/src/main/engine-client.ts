@@ -13,6 +13,7 @@ import {
   type EngineRequest,
   initialState,
 } from "../../../../packages/contracts/desktop.js";
+import { type McpReview, mcpReview } from "../../../../packages/contracts/mcp-servers.js";
 import type { PermissionEvent } from "../../../../packages/contracts/permissions.js";
 
 type Command<T = EngineRequest> = T extends { v: 1; id: string } ? Omit<T, "v" | "id"> : never;
@@ -22,6 +23,7 @@ export class EngineClient {
   private readonly ready: Promise<boolean>;
   private readonly pending = new Map<string, (reply: DesktopReply) => void>();
   private available = true;
+  private readonly mcpReviews = new Map<string, AbortController>();
   private reviews = Promise.resolve();
   private currentReview?: { approval: EditApproval; cancel: AbortController };
   private unavailableReason = "The Hadis Engine stopped. Restart Hadis to restore a saved session.";
@@ -34,6 +36,7 @@ export class EngineClient {
     private readonly presentEdit: (approval: EditApproval, signal: AbortSignal) => Promise<boolean>,
     mcpEndpoint = "",
     auditPermission?: (event: PermissionEvent) => void,
+    reviewMcp?: (review:McpReview,signal:AbortSignal) => Promise<boolean>,
   ) {
     this.state = initialState(Boolean(endpoint), Boolean(mcpEndpoint));
     const env: Record<string, string> = {};
@@ -77,6 +80,20 @@ export class EngineClient {
           this.currentReview.cancel.abort();
         }
         this.publish(this.state);
+      } else if (message.kind === "cancelMcpReview") {
+        this.mcpReviews.get(message.id)?.abort();
+      } else if (message.kind === "mcpReview") {
+        const review = mcpReview.safeParse(message.review);
+        if (!review.success) return;
+        const item = review.data;
+        const controller = new AbortController();
+        this.mcpReviews.set(item.id,controller);
+        this.reviews = this.reviews.then(async () => {
+          const current = () => !controller.signal.aborted && this.state.workspace?.id === item.workspaceId;
+          const allow = current() && await reviewMcp?.(item,controller.signal).catch(() => false);
+          this.mcpReviews.delete(item.id);
+          await this.send({ kind:"mcpDecision",reviewId:item.id,allow:!!allow && current() });
+        });
       } else if (message.kind === "editApproval") {
         const parsed = editApproval.safeParse(message.approval);
         if (!parsed.success) return;
@@ -156,6 +173,7 @@ export class EngineClient {
   }
 
   async close(): Promise<void> {
+    for (const controller of this.mcpReviews.values()) controller.abort();
     this.currentReview?.cancel.abort();
     // Native refresh can wait 25s for Pi's lock, then up to 8s for the token response and atomic write.
     const forceStop = setTimeout(() => this.process.kill(), this.state.mcpFixtureOffered ? 36_000 : 2500);

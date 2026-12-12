@@ -3,6 +3,9 @@ name: Hadis P-A11
 on:
   workflow_call:
     inputs:
+      require-m3:
+        type: boolean
+        required: true
       regression-matrix:
         type: string
         required: true
@@ -24,6 +27,7 @@ jobs:
       HADIS_EVIDENCE_DIR: test-results/ci/${{ github.run_id }}-${{ github.run_attempt }}/desktop-${{ matrix.target }}/pa11
       HADIS_M03_EVIDENCE_DIR: test-results/ci/${{ github.run_id }}-${{ github.run_attempt }}/desktop-${{ matrix.target }}/m0-3
       HADIS_M04_EVIDENCE_DIR: test-results/ci/${{ github.run_id }}-${{ github.run_attempt }}/desktop-${{ matrix.target }}/m0-4
+      HADIS_P14_EVIDENCE_DIR: test-results/ci/${{ github.run_id }}-${{ github.run_attempt }}/desktop-${{ matrix.target }}/rpc
       PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/ci/${{ github.run_id }}-${{ github.run_attempt }}/desktop-${{ matrix.target }}/pa11/e2e-report.json
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -65,6 +69,13 @@ jobs:
           if-no-files-found: ignore
       - id: storage
         run: npm run test:mcp-platform
+      - name: Verify all extension events and native package behavior
+        id: m3
+        if: ${{ inputs.require-m3 }}
+        run: |
+          node tests/support/m3-lifecycle.mjs "$HADIS_P14_EVIDENCE_DIR" "$HADIS_P14_EVIDENCE_DIR/lifecycle.json"
+          env -i PATH="$PATH" HOME="$RUNNER_TEMP" TMPDIR="$RUNNER_TEMP" LANG=en_US.UTF-8 \
+            node tests/support/m3-package-lifecycle.mjs "$HADIS_CI_EVIDENCE_DIR/electron" "$HADIS_P14_EVIDENCE_DIR/packages.json"
       - name: Record candidate evidence
         env:
           HADIS_CI_STEPS: ${{ toJSON(steps) }}

@@ -70,13 +70,13 @@ export function sessionTreeControls(session: AgentSession, manager: SessionManag
 
   return {
     lastAssistantText: () => session.getLastAssistantText(),
-    async stageExport(format: SessionExportKind, dataDir: string) {
+    async stageExport(format: SessionExportKind, dataDir: string, share?: "radius" | "branch-html") {
       if (manager.getEntries().length === 0) throw new Error("Start a conversation before exporting it.");
       const before = revision();
       const saved = await savedSession();
       if (saved && saved.header.id !== manager.getSessionId()) throw new Error("The saved session identity changed.");
       assertRevision(before);
-      const artifact = await exportPiSession({ format, dataDir, session, manager, persisted: saved?.bytes });
+      const artifact = await exportPiSession({ format, share, dataDir, session, manager, persisted: saved?.bytes });
       assertRevision(before);
       return { ...artifact, revision: exportRevision(before, saved?.bytes), sourcePath: saved?.path };
     },

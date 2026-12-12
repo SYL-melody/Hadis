@@ -1,3 +1,5 @@
+import { automationAction, type AutomationView } from "./automation.js";
+import { sharingAction, type SharingResult } from "./sharing.js";
 import { z } from "zod";
 import { type EditApproval, editDecision } from "./approval.js";
 import { appearanceSettings, type AppearanceProfile, piAppearance, type PiAppearanceReview } from "./appearance.js";
@@ -9,6 +11,8 @@ import { type SessionImportPreview, type SessionTree, summaryInstructions, treeE
 import { type McpProfileStatus, trustedMcpSetup } from "./mcp.js";
 import { configScope, type PiSettingsView } from "./pi-config.js";
 import { permissionAuditFilter, type PermissionEvent, workspacePermission, type WorkspacePermissionsView } from "./permissions.js";
+import { mcpAction, mcpControl, type McpReview, type McpPanel, type McpLive } from "./mcp-servers.js";
+import { resourceAction, type ResourcePanel } from "./resources.js";
 import { type CompatibilityTerminal, piTuiMode, shellDraft, terminalShell } from "./terminal.js";
 import { importField, modelName, type PiImportPreview, queueMode, thinkingLevels, type WorkspaceLibrary, workbenchPreferences } from "./workspace.js";
 import { directoryIdentity, directoryPath, editPreviewBytes, fileDigest, filePath, instructionRootKind, instructionRoots,
@@ -38,9 +42,10 @@ export const desktopRequest = z.discriminatedUnion("action", [
     fileEdits: z.boolean().optional(),
     temporary: z.boolean().optional(),
   }),
+  z.strictObject({ ...meta, ...workspace, action: z.literal("automation"), operation: automationAction }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("compatibilityProbe") }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("openCompatibilityTerminal"), mode: piTuiMode.optional() }),
-  z.strictObject({ ...meta, ...session, action: z.literal("openTerminalSnapshot"), mode: piTuiMode, source: z.enum(["copy", "original"]) }),
+  z.strictObject({ ...meta, ...session, action: z.literal("openTerminalSnapshot"), mode: piTuiMode, source: z.enum(["copy", "original"]), native: z.enum(["/share", "/bug"]).optional() }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("openShellTerminal"), shell: terminalShell }),
   z.strictObject({ ...meta, ...session, action: z.literal("reviewShellDraft"), mode: piTuiMode, text: shellDraft }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("configureMcp") }),
@@ -49,6 +54,8 @@ export const desktopRequest = z.discriminatedUnion("action", [
   z.strictObject({ ...meta, ...session, action: z.literal("nameSession"), name: z.string().trim().max(120) }),
   z.strictObject({ ...meta, action: z.literal("listWorkspaceSessions") }),
   z.strictObject({ ...meta, ...session, action: z.literal("inspectSessionTree"), entryId: treeEntryId.optional() }),
+  z.strictObject({ ...meta, ...workspace, action: z.literal("sharing"), sessionId: z.uuid().optional(),
+    generation: z.int().positive().optional(), operation: sharingAction }),
   z.strictObject({ ...meta, ...session, action: z.literal("previewSessionExport"), format: sessionExportKind }),
   z.strictObject({ ...meta, ...session, action: z.literal("saveSessionExport"), previewId: z.uuid() }),
   z.strictObject({ ...meta, ...session, action: z.literal("discardSessionExport"), previewId: z.uuid() }),
@@ -92,6 +99,8 @@ export const desktopRequest = z.discriminatedUnion("action", [
   z.strictObject({ ...meta, ...session, action: z.literal("saveModelThinking"), model: modelChoice, thinking: z.enum(thinkingLevels) }),
   z.strictObject({ ...meta, action: z.literal("saveModelScope"), patterns: z.array(modelName).max(128) }),
   z.strictObject({ ...meta, ...session, action: z.literal("reloadResources") }),
+  z.strictObject({ ...meta, ...workspace, action: z.literal("mcpServers"), operation: mcpAction }),
+  z.strictObject({ ...meta, ...workspace, action: z.literal("resources"), operation: resourceAction }),
   z.strictObject({
     ...meta,
     ...session,
@@ -133,16 +142,19 @@ export const engineRequest = z.discriminatedUnion("kind", [
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("importSession"), ...workspace,
     path: z.string().min(1).max(4096), sourceSha256: treeRevision }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("forkSessionAcrossFolders"), ...tree, target: workspaceGrant, settings: workbenchPreferences.optional() }),
-  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("stageSessionExport"), ...session, format: sessionExportKind }),
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("stageSessionExport"), ...session, share: z.enum(["radius", "branch-html"]).optional(), format: sessionExportKind }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("checkSessionExport"), ...session, revision: treeRevision }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("suspendTerminalSession"), ...session }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("refreshSavedSessions"), ...workspace }),
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("reloadManagedResources"), ...workspace }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("lastAssistantText"), ...session }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("instructionAccess"), ...session,
     discloseInstructions: z.boolean(), instructionRoots }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("workspaceAccess"), ...workspace,
     readFiles: z.boolean(), discloseInstructions: z.boolean(), settings: workbenchPreferences }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("editDecision"), decision: editDecision }),
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("mcpControl"), ...workspace, operation: mcpControl }),
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("mcpDecision"), reviewId: z.uuid(), allow: z.boolean() }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("configureMcp"), setup: trustedMcpSetup }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("mcpStorageUnavailable"), ...workspace }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("close") }),
@@ -182,6 +194,7 @@ export interface DesktopState {
   lastRun: "completed" | "cancelled" | "failed" | null;
   error: string | null;
   controlledShell: "disabled";
+  resourceReload?: "pending" | "applied" | "failed";
   mcpFixtureOffered: boolean;
   mcpProfile: McpProfileStatus;
 }
@@ -226,12 +239,14 @@ export type DesktopReply =
       sessionTree?: SessionTree; sessionImport?: SessionImportPreview; files?: WorkspaceFileList; file?: WorkspaceFile;
       fileChange?: FileChange; workspaceContext?: WorkspaceContext; piSettings?: PiSettingsView; workspacePermissions?: WorkspacePermissionsView;
       auditExported?: boolean; appearance?: AppearanceProfile; piAppearance?: PiAppearanceReview; importedPiTheme?: string;
-      themeExported?: boolean; sessionExport?: SessionExportPreview; sessionExported?: true;
-      sessionArtifact?: SessionExportArtifact; lastAssistantText?: string; shellDraftOpened?: true }
+      automation?: AutomationView; sharing?: SharingResult; themeExported?: boolean; sessionExport?: SessionExportPreview; sessionExported?: true;
+      sessionArtifact?: SessionExportArtifact; lastAssistantText?: string; shellDraftOpened?: true; resourcePanel?: ResourcePanel; mcpPanel?: McpPanel; mcpLive?: McpLive[] }
   | { ok: false; error: string };
 export type EngineMessage =
   | { v: 1; kind: "hello" }
   | { v: 1; kind: "state"; state: DesktopState }
+  | { v: 1; kind: "mcpReview"; review: McpReview }
+  | { v: 1; kind: "cancelMcpReview"; id: string }
   | { v: 1; kind: "editApproval"; approval: EditApproval }
   | { v: 1; kind: "permissionAudit"; event: PermissionEvent }
   | { v: 1; kind: "reply"; id: string; reply: DesktopReply };

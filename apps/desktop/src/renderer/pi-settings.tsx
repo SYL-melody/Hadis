@@ -16,9 +16,10 @@ const sections = [
   ["网络与重试", "Network and retry", [["retry", "重试设置", "Retry settings"], ["transport", "传输方式", "Transport"],
     ["cacheWarming", "缓存保温", "Cache warming"], ["httpProxy", "HTTP 代理", "HTTP proxy"]]],
   ["资源", "Resources", [["packages", "包", "Packages"], ["skills", "Skills", "Skills"], ["extensions", "扩展", "Extensions"],
-    ["prompts", "提示模板", "Prompt templates"]]],
+    ["prompts", "提示模板", "Prompt templates"], ["themes", "主题路径", "Theme paths"],
+    ["sessionShareDestination", "分享目的地", "Share destination"]]],
 ] as const;
-const appliesAtIdle = new Set<string>(["enabledModels", "compaction", "branchSummary", "defaultTools", "hadis", "retry", "transport", "cacheWarming"]);
+const appliesAtIdle = new Set<string>(["codemode", "enabledModels", "compaction", "branchSummary", "defaultTools", "hadis", "retry", "transport", "cacheWarming"]);
 const appliesToNewSession = new Set<string>(["defaultModel", "defaultProvider", "defaultThinkingLevel", "steeringMode", "followUpMode"]);
 
 function parseDraft(text: string): ConfigRecord | undefined {

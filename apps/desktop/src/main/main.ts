@@ -29,6 +29,7 @@ import { instructionFilenames } from "../../../../packages/contracts/workspace-f
 import type { WorkbenchPreferences } from "../../../../packages/contracts/workspace.js";
 import { probeCompatibility } from "../../../../packages/pi-adapter/compatibility-probe.js";
 import { inspectPiTheme, normalizePiAppearance, reviewPiAppearance } from "../../../../packages/pi-adapter/appearance.js";
+import { clearUnreferencedResources } from "../../../../packages/pi-adapter/resource-catalog.js";
 import { readSessionImport } from "../../../../packages/pi-adapter/session-import.js";
 import { clearSessionExportStaging } from "../../../../packages/pi-adapter/session-export.js";
 import { readOwnedSession, workspaceSessionDirectory } from "../../../../packages/pi-adapter/session-history.js";
@@ -41,11 +42,18 @@ import { matchingPermissions } from "../../../../packages/policy/workspace-permi
 import { isWithin } from "../../../../packages/policy/workspace-read.js";
 import { startCompatibilityPty, startShellPty, terminalShellPath } from "../../../../packages/runner/compatibility-pty.js";
 import { EngineClient } from "./engine-client.js";
+import { mcpCommands } from "./mcp-commands.js";
 import { configureMcpFixture } from "./mcp-fixture.js";
 import { systemMcpKeySealer } from "./mcp-platform-storage.js";
 import { previewPiImport } from "./pi-import.js";
 import { readPiSettingsLayer, reviewPiSettings } from "./pi-settings.js";
+import { resourceCommands } from "./resource-commands.js";
+import { sharingCommands, pendingShares } from "./sharing.js";
+import { reportGateway, viewerBase } from "../../../../packages/pi-adapter/share-payload.js";
+import { githubBinary } from "../../../../packages/runner/share-delivery.js";
+import { shareDestination } from "../../../../packages/contracts/sharing.js";
 import { sessionExportCommands } from "./session-export.js";
+import { automationCommands } from "./automation.js";
 import { terminalTabs } from "./terminal-tabs.js";
 import { inspectWorkspace, workspaceDirectory, WorkspaceStore } from "./workspace-store.js";
 
@@ -73,6 +81,7 @@ async function runApp() {
   await mkdir(appData, { recursive: true, mode: 0o700 });
   const dataDir = await realpath(appData);
   await clearSessionExportStaging(dataDir);
+  await clearUnreferencedResources(dataDir).catch(() => console.error("Could not clean up unused resource revisions."));
   const profileDir = privateDirectory(join(dataDir, "pi-agent"));
   const store = await WorkspaceStore.open(dataDir);
   let zh: boolean;
@@ -169,10 +178,16 @@ async function runApp() {
   }
   const terminals = terminalTabs(window, () => zh, ask);
 
+  let managedMcp: ReturnType<typeof mcpCommands>;
+  let mcpWorkspace: string | undefined;
   const engine = new EngineClient(
     dataDir,
     modelEndpoint,
     (state) => {
+      if (mcpWorkspace !== state.workspace?.id) {
+        managedMcp?.reset();
+        mcpWorkspace = state.workspace?.id;
+      }
       if (auditSession !== state.session?.id) { auditSession = state.session?.id; auditedChanges.clear(); }
       for (const change of state.changes) {
         if (auditedChanges.has(change.id)) continue;
@@ -184,7 +199,9 @@ async function runApp() {
     (approval, signal) => confirmEdit(approval, signal, approval.scope),
     mcpEndpoint,
     (event) => recordPermission(event),
+    (review,signal) => managedMcp.review(review,signal),
   );
+  managedMcp = mcpCommands({ engine,window,dataDir,sealer:systemMcpKeySealer(),zh:() => zh,currentFolder:requireCurrentFolder,ask,audit });
 
   function recordPermission(event: PermissionEvent) {
     if (storeClosed) return;
@@ -216,7 +233,7 @@ async function runApp() {
     }
   }
 
-  function libraryReply(state = engine.state): DesktopReply {
+  function libraryReply(state = engine.state): Extract<DesktopReply, { ok: true }> {
     return { ok: true, state, appearance: store.appearance(),
       library: { recents: store.list(), resources, preferences: store.preferences().settings } };
   }
@@ -332,7 +349,7 @@ async function runApp() {
     fileUndo.clear();
     store.remember({ id, ...folder });
     resources = found;
-    return libraryReply(bound.state);
+    return { ...libraryReply(bound.state), sharing: { uncertain: pendingShares(dataDir, id).receipts().length } };
   }
 
   async function requireCurrentFolder(workspaceId: string) {
@@ -891,11 +908,15 @@ async function runApp() {
     return { workspace, assertCurrent };
   }
 
+  const nativeNotice = () => zh
+    ? "Pi 原生 /share 独立于 Hadis 授权。Radius 向组织分享活动分支、系统提示与工具定义。Gist 可包含所有已加载分支的 HTML，持链接者可读。/bug 面向 Pi 开发者。"
+    : "Native /share uses Pi's own consent flow. Radius shares the branch, system prompt and tool schemas with the organization. Gist HTML may include all loaded branches and is readable by link. /bug reports go to Pi developers.";
+
   function piTerminal(
     workspace: WorkspaceGrant,
     mode: PiTuiMode,
     assertCurrent: () => void,
-    parameters: Pick<Parameters<typeof startCompatibilityPty>[0], "sessionFile" | "beforeSpawn" | "finish" | "reviewedShell"> & {
+    parameters: Pick<Parameters<typeof startCompatibilityPty>[0], "sessionFile" | "beforeSpawn" | "finish" | "reviewedShell" | "extensionPath" | "nativeOutput"> & {
       draft?: string;
     } = {},
   ) {
@@ -906,6 +927,7 @@ async function runApp() {
       workspaceId: workspace.id, directory: workspace.root, command: `${title} · ${mode}`,
       assertCurrent,
       draft: parameters.draft,
+      nativeDraft: parameters.nativeOutput?.command,
       shellDraft: shellDraft ? { excludeFromContext: shellDraft.excludeFromContext } : undefined,
       launch: (publish) => startCompatibilityPty({
         ...piHost, workspace: workspace.root, dataDir, modelEndpoint, mode, ...parameters,
@@ -927,7 +949,7 @@ async function runApp() {
         zh ? "以 Pi 兼容模式打开终端？" : "Open a terminal in Pi compatibility mode?",
         `${workspace.root}\n${layout}\n\n${zh
           ? "Pi 以本机账户权限运行，可访问此目录及账户可访问的文件并执行本机命令。此次使用独立的临时 Pi 配置。"
-          : "Pi runs with your local account permissions. It can access files available to that account and run local commands. This session uses a separate, temporary Pi profile."}`,
+          : "Pi runs with your local account permissions. It can access files available to that account and run local commands. This session uses a separate, temporary Pi profile."}\n\n${nativeNotice()}`,
       );
       const sessionId = engine.state.session?.id;
       audit(workspaceId, "compatibility", allowed ? "allowed" : "denied", sessionId);
@@ -1063,7 +1085,8 @@ async function runApp() {
 
   function openTerminalSnapshot(request: Extract<DesktopRequest, { action: "openTerminalSnapshot" }>) {
     return localChange(async () => {
-      const { workspaceId, sessionId, generation, mode, source, v } = request;
+      const { workspaceId, sessionId, generation, mode, source, native, v } = request;
+      if (native && source !== "copy") throw new Error("Pi output commands require a separate snapshot.");
       const scope = { workspaceId, sessionId, generation };
       const { workspace, assertCurrent } = terminalWorkspace(workspaceId);
       function assertSession() {
@@ -1083,7 +1106,13 @@ async function runApp() {
       assertSessionUnleased(path);
       const reviewed = await readOwnedSession(directory, workspace.root, path);
       if (reviewed.header.id !== sessionId) throw new Error("The saved session identity changed.");
+      const nativeOutput = native === "/bug" ? { command: native, gateway: reportGateway() } :
+        native === "/share" ? { command: native, viewer: viewerBase(), gh: githubBinary(workspace.root) } : undefined;
       const detail = [
+        nativeNotice(),
+        ...(nativeOutput ? [nativeOutput.command, nativeOutput.gateway
+          ? (zh ? "可选择向 Pi 私下上传报告，或将 ZIP 写入工作区。接收方 " : "Optional private report upload to Pi or ZIP in workspace. Recipient ") + nativeOutput.gateway
+          : [nativeOutput.gh ?? "gh unavailable", nativeOutput.viewer].join("\n")] : []),
         workspace.root, path, `Pi TUI · ${mode}`,
         source === "copy"
           ? (zh ? "在新标签继续当前分支的独立副本。" : "Continue a separate copy of the active branch in a new tab.")
@@ -1107,7 +1136,7 @@ async function runApp() {
         assertSessionUnleased(path);
         const sessionFile = writeTerminalSnapshot(path, Buffer.from(artifact.snapshot), workspace.root);
         try {
-          await piTerminal(workspace, mode, assertCurrent, { sessionFile, finish: async () => {
+          await piTerminal(workspace, mode, assertCurrent, { sessionFile, draft: native, nativeOutput, finish: async () => {
             if (!closing) await engine.send({ kind: "refreshSavedSessions", workspaceId });
           } });
         } catch (error) {
@@ -1172,17 +1201,71 @@ async function runApp() {
     });
   }
 
+  const nativeRuns=automationCommands({window,dataDir,piHost,terminals,endpoint:modelEndpoint,signal:windowLifetime.signal,
+    zh:()=>zh,scope:terminalWorkspace,ask,audit:(id,result)=>audit(id,"compatibility",result,engine.state.session?.id)});
+  const sharing = sharingCommands({
+    window, engine, dataDir, signal: windowLifetime.signal, zh: () => zh, ask, audit, currentFolder: requireCurrentFolder,
+    async settings(workspace) {
+      const { user, project, resolved } = await loadSettings(workspace);
+      const preferred = shareDestination.parse(resolved.effective.sessionShareDestination ?? "auto");
+      const revision = createHash("sha256").update(JSON.stringify([user.layer.revision, project?.layer.revision,
+        user.layer.status, project?.layer.status, workspace.readFiles, workspace.discloseInstructions, preferred])).digest("hex");
+      return { preferred, revision };
+    },
+  });
   const exportSession = sessionExportCommands({ window, engine, dataDir, signal: windowLifetime.signal, checkWorkspace: requireCurrentFolder });
+  const managedResources = resourceCommands({
+    window, dataDir, engine, piHost, modelEndpoint, chinese: () => zh, signal: windowLifetime.signal, currentFolder: requireCurrentFolder, ask, audit,
+    applyTheme(text) {
+      const current = store.appearance();
+      const pi = normalizePiAppearance({ ...current.settings.pi, theme: "custom", customTheme: text });
+      const next = { ...current.settings, pi };
+      store.saveAppearance(current.revision, next);
+      return libraryReply();
+    },
+    openTui(workspace, path, beforeSpawn) {
+      const { assertCurrent } = terminalWorkspace(workspace.id);
+      return piTerminal(workspace, "fullscreen", assertCurrent, { extensionPath: path, beforeSpawn });
+    },
+  });
   ipcMain.handle("hadis:command", async (event, input): Promise<DesktopReply> => {
     if (!trustedFrame(event, window)) return { ok: false, error: "Unrecognized Hadis window." };
     const request = desktopRequest.safeParse(input);
     if (!request.success) return { ok: false, error: "Invalid Hadis request." };
     if (request.data.action === "snapshot") return libraryReply();
+    if (request.data.action === "sharing" && request.data.operation.kind === "cancel") return sharing(request.data);
+    if (request.data.action === "mcpServers" && request.data.operation.kind === "cancel")
+      return managedMcp.handle(request.data.workspaceId,request.data.operation).catch(() => ({ ok:false,error:"MCP cancellation failed." }));
     if (choosing) return { ok: false, error: "A workspace selection is already in progress." };
+    if (managedResources.running && request.data.action !== "resources") {
+      return { ok: false, error: "Close the compatibility extension before continuing in Hadis." };
+    }
     if (terminals.running && request.data.action !== "openCompatibilityTerminal" && request.data.action !== "openShellTerminal") {
       return { ok: false, error: "Close the running terminal before continuing in Hadis." };
     }
     try {
+      if (request.data.action === "automation") {
+        const {workspaceId,operation}=request.data;
+        return await localChange(async()=>({ok:true,state:engine.state,automation:await nativeRuns.handle(workspaceId,operation)}));
+      }
+      if(nativeRuns.running) return {ok:false,error:"Stop the active Pi automation run first."};
+      if (request.data.action === "sharing") {
+        const command = request.data;
+        return await localChange(() => sharing(command));
+      }
+      if (request.data.action === "mcpServers") {
+        const { workspaceId,operation } = request.data;
+        choosing = true;
+        try { return await managedMcp.handle(workspaceId,operation); }
+        finally { choosing = false; }
+      }
+      if (request.data.action === "resources") {
+        const { workspaceId, operation } = request.data;
+        if (["list", "extensionStatus"].includes(operation.kind)) return await managedResources.handle(workspaceId, operation);
+        choosing = true;
+        try { return await managedResources.handle(workspaceId, operation); }
+        finally { choosing = false; }
+      }
       if (request.data.action === "previewPiAppearance") {
         return { ok: true, state: engine.state, piAppearance: reviewPiAppearance(request.data.settings) };
       }
@@ -1268,7 +1351,7 @@ async function runApp() {
   let shutdownApproved = false;
   let reviewingShutdown = false;
   function mayCloseWindow(resume: () => void) {
-    if (shutdownApproved || !terminals.running || window.isDestroyed()) return true;
+    if (shutdownApproved || (!terminals.running && !nativeRuns.running) || window.isDestroyed()) return true;
     if (!reviewingShutdown) {
       reviewingShutdown = true;
       void ask(zh ? "关闭所有运行中的终端？" : "Close all running terminals?",
@@ -1286,7 +1369,7 @@ async function runApp() {
     event.preventDefault();
     if (closing || !mayCloseWindow(() => app.quit())) return;
     closing = true;
-    void Promise.allSettled([engine.close(), terminals.closeAll()]).finally(() => {
+    void Promise.allSettled([engine.close(), terminals.closeAll(), nativeRuns.close(), managedResources.close()]).finally(() => {
       storeClosed = true;
       store.close();
       engineClosed = true;

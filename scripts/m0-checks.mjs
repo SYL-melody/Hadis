@@ -86,14 +86,20 @@ export function acceptanceScope(event, repository, pullRequest) {
     pullRequest?.base?.ref === 'main';
   const m1 = sameRepositoryPr && pullRequest.number === 4 && pullRequest.head.ref === 'codex/m1-workbench';
   const m2 = sameRepositoryPr && pullRequest.number === 5 && pullRequest.head.ref === 'codex/m2-session-config';
-  const requireP06 = sameRepositoryPr && pullRequest.head.ref === 'codex/m3-p06-terminal-handoff';
+  // Like the P06 handoff, resolve this before the first PR run. Forks and manual runs keep the default scope.
+  const requireM3 = sameRepositoryPr && pullRequest.head.ref === 'codex/m3-p14-automation';
+  const requireP06 = requireM3 || sameRepositoryPr && pullRequest.head.ref === 'codex/m3-p06-terminal-handoff';
   const requireF01 = requireP06 || sameRepositoryPr && pullRequest.head.ref === 'codex/m3-p06-f01';
   const m0Mac = sameRepositoryPr && pullRequest.number === 3 && pullRequest.head.ref === 'codex/m0-5-macos-packaging';
-  const desktopTargets = m1 || m2 || requireF01 ? ciJobs['macos-package'].targets : m0Mac ? ['darwin-arm64'] : ciJobs.pa11.targets;
+  const packageTargets = requireM3 ? ['darwin-arm64'] : ciJobs['macos-package'].targets;
+  const desktopTargets = m1 || m2 || requireF01 ? packageTargets : m0Mac ? ['darwin-arm64'] : ciJobs.pa11.targets;
   return {
     packageStage: m2 || requireF01 ? 'm2' : m1 ? 'm1' : 'm0-5',
     requireF01,
     requireP06,
+    requireM3,
+    packageTargets,
+    packageMatrix: { include: packageTargets.map((target) => ({ os: desktopRunners[target], arch: target.split('-')[1] })) },
     desktopTargets,
     regressionMatrix: { include: desktopTargets.map((target) => ({ os: desktopRunners[target], target })) },
   };

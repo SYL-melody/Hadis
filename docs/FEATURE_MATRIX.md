@@ -2,7 +2,7 @@
 
 **核对基线**　Pi Coding Agent `v1.8.0` · `@earendil-works/pi-coding-agent@1.8.0` · `867444aa64f64a5dd69efe74a620530fa5fd37ea` · 核对日期 2026-12-06。[发布说明](https://github.com/earendil-works/pi/releases/tag/v1.8.0) · [固定源码](https://github.com/earendil-works/pi/tree/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent) · [SDK 包清单](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/package.json)
 
-**阅读方式**　N 复用 Pi 原生 SDK 或上游内置扩展，C 通过兼容层复用同版 Pi CLI/TUI、协议或文件，H 表示 Hadis 新增能力。表中的类型表示主要交付方式。所有 F 项是首发目标，当前状态统一为 **Planned**。通过栏列验收规则。M0 进度与证据入口在 `docs/M0_VALIDATION.md`，后续以工作项和测试证据追踪。[PRD 页面](PRD.md) · [实施里程碑](PRD.md#5-实施顺序与发布条件)
+**阅读方式**　N 复用 Pi 原生 SDK 或上游内置扩展，C 通过兼容层复用同版 Pi CLI/TUI、协议或文件，H 表示 Hadis 新增能力。表中的类型表示主要交付方式。所有 F 项是首发目标。通过栏列验收规则，分支实际覆盖、限制与补测见 [M3 审计](M3_AUDIT.md) 和 [M3 进度](M3_VALIDATION.md)。M0 进度与证据入口在 `docs/M0_VALIDATION.md`，后续以工作项和测试证据追踪。[PRD 页面](PRD.md) · [实施里程碑](PRD.md#5-实施顺序与发布条件)
 
 **覆盖口径**　核对该 commit 的公开命令、运行模式、内置工具、公开扩展接口、配置、协议和存储契约。同一机制的可枚举协议项在后文逐项关联；动态提供方、扩展注册内容及模型由固定 SDK 枚举并测试。第三方资源只验兼容契约，monorepo 的其他应用和开发者实验代码属于各自产品。Pi README 提到的 plan mode、通用子代理工作台属于据需安装的扩展方向。Hadis 1.0 的覆盖声明使用该 commit 和本表。[基线 README](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/README.md)
 

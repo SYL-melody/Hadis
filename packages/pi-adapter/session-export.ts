@@ -41,7 +41,7 @@ function inspect(format: SessionExportKind, data: HtmlSessionData): SessionExpor
   };
 }
 
-function htmlData(bytes: Buffer): HtmlSessionData {
+export function htmlData(bytes: Buffer): HtmlSessionData {
   const encoded = /<script id="session-data" type="application\/json">([A-Za-z0-9+/=]+)<\/script>/.exec(bytes.toString("utf8"))?.[1];
   if (!encoded) throw new Error("The locked Pi HTML exporter did not produce a session snapshot.");
   return JSON.parse(Buffer.from(encoded, "base64").toString("utf8")) as HtmlSessionData;
@@ -65,6 +65,10 @@ async function redactedHtml(directory: string, output: string, entries: readonly
   const source = join(directory, "redacted.jsonl");
   const header = { ...filtered.getHeader(), timestamp: new Date(first).toISOString(), cwd: "" };
   await writeFile(source, `${[header, ...filtered.getEntries()].map((entry) => JSON.stringify(entry)).join("\n")}\n`, { flag: "wx", mode: 0o600 });
+  await htmlFromFile(source, output);
+}
+
+async function htmlFromFile(source: string, output: string) {
   // The public interactive export accepts the live session. The locked CLI helper accepts a filtered file.
   const { exportFromFile } = await import(new URL("core/export-html/index.js", import.meta.resolve("@earendil-works/pi-coding-agent")).href) as {
     exportFromFile(input: string, options: { outputPath: string; themeName: string }): Promise<string>;
@@ -78,6 +82,7 @@ export async function exportPiSession(options: {
   manager: SessionManager;
   dataDir: string;
   persisted?: Buffer;
+  share?: "radius" | "branch-html";
 }) {
   const { format, session, manager } = options;
   if (format === "tree") {
@@ -85,19 +90,36 @@ export async function exportPiSession(options: {
     const [header, ...entries] = parseSessionEntries(options.persisted.toString("utf8")) as [SessionHeader, ...SessionEntry[]];
     return { snapshot: options.persisted, contents: inspect(format, { header, entries, leafId: entries.at(-1)?.id ?? null }) };
   }
-  if (format === "html" && !options.persisted) throw new Error("Save a normal session before exporting native HTML.");
+  if (format === "html" && !options.share && !options.persisted) throw new Error("Save a normal session before exporting native HTML.");
   const directory = await mkdtemp(join(stagingDirectory(options.dataDir), stagePrefix));
   try {
     if (format === "branch") {
       const path = join(directory, "branch.jsonl");
-      session.exportToJsonl(path);
+      if (options.share === "radius") {
+        // Use the same branch serializer and trailing pi.share entry as Pi 1.8.0 /share.
+        const { exportSessionForShare } = await import(new URL("modes/interactive/session-share.js",
+          import.meta.resolve("@earendil-works/pi-coding-agent")).href) as {
+          exportSessionForShare(file: string, session: AgentSession): void;
+        };
+        exportSessionForShare(path, session);
+      } else session.exportToJsonl(path);
       const snapshot = readPrivateFile(path, sessionExportLimit);
       if (!snapshot) throw new Error("Pi did not write the active-branch export.");
       const [header, ...entries] = parseSessionEntries(snapshot.toString("utf8")) as [SessionHeader, ...SessionEntry[]];
-      return { snapshot, contents: inspect(format, { header, entries, leafId: entries.at(-1)?.id ?? null }) };
+      const tail = entries.at(-1);
+      if (options.share === "radius") {
+        if (tail?.type !== "custom" || tail.customType !== "pi.share") throw new Error("Missing Pi sharing metadata.");
+        const { systemPrompt, tools } = tail.data as Pick<HtmlSessionData, "systemPrompt" | "tools">;
+        return { snapshot, contents: inspect(format, { header, entries, leafId: tail.parentId, systemPrompt, tools }) };
+      }
+      return { snapshot, contents: inspect(format, { header, entries, leafId: tail?.id ?? null }) };
     }
     const path = join(directory, "session.html");
-    if (format === "html") await session.exportToHtml(path);
+    if (options.share === "branch-html") {
+      const source = join(directory, "active.jsonl");
+      session.exportToJsonl(source);
+      await htmlFromFile(source, path);
+    } else if (format === "html") await session.exportToHtml(path);
     else await redactedHtml(directory, path, manager.getBranch());
     const snapshot = readPrivateFile(path, sessionExportLimit);
     if (!snapshot) throw new Error("Pi did not write the reviewed HTML export.");

@@ -25,6 +25,7 @@ export const workbenchPreferences = importablePreferences.extend({
     provider: z.strictObject({ timeoutMs: nonnegative, maxRetries: nonnegative, maxRetryDelayMs: nonnegative }).partial() }).partial(),
   cacheWarming: z.enum(["off", "streaming", "idle"]),
   transport: z.enum(["auto", "sse", "websocket", "websocket-cached"]),
+  codemode: z.strictObject({ mode: z.enum(["on", "only"]), inlineBudget: z.number().nonnegative() }).partial(),
   configuredTools: z.array(modelName).nullable(),
   disableAllTools: z.boolean(),
 }).partial();

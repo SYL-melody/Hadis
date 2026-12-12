@@ -17,7 +17,7 @@ export async function m1Desktop(run: (context: {
   provider: FakeProvider;
   launch: (withEndpoint?: boolean) => Promise<{ app: ElectronApplication; page: Page }>;
   close: () => Promise<void>;
-}) => Promise<void>, options: { nativeKeychain?: boolean } = {}) {
+}) => Promise<void>, options: { nativeKeychain?: boolean; environment?: NodeJS.ProcessEnv } = {}) {
   const fixture = await createFixture();
   const provider = await startFakeProvider();
   let app: ElectronApplication | undefined;
@@ -28,7 +28,7 @@ export async function m1Desktop(run: (context: {
   }
   try {
     await run({ fixture, provider, close, async launch(withEndpoint = true) {
-      app = await electron.launch({ ...desktopExecutable(options.nativeKeychain), env: { ...process.env,
+      app = await electron.launch({ ...desktopExecutable(options.nativeKeychain), env: { ...process.env, ...options.environment,
         ...(options.nativeKeychain && process.env.HADIS_TEST_KEYCHAIN_HOME ? { HOME: process.env.HADIS_TEST_KEYCHAIN_HOME } : {}),
         HADIS_DATA_DIR: fixture.appData, HADIS_MODEL_URL: withEndpoint ? provider.endpoint : "", HADIS_MCP_URL: "",
       } });

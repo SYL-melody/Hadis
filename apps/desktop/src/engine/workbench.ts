@@ -11,6 +11,8 @@ import { localMcpEndpoint, type TrustedMcpSetup } from "../../../../packages/con
 import type { PermissionEvent } from "../../../../packages/contracts/permissions.js";
 import { parseShellDraft } from "../../../../packages/contracts/terminal.js";
 import type { WorkbenchPreferences } from "../../../../packages/contracts/workspace.js";
+import { ManagedMcp } from "../../../../packages/pi-adapter/managed-mcp.js";
+import type { McpControl, McpLive, McpReview } from "../../../../packages/contracts/mcp-servers.js";
 import { ControlledMcpProfile } from "../../../../packages/pi-adapter/controlled-mcp.js";
 import { localModelCatalog, probeLocalModel } from "../../../../packages/pi-adapter/local-model.js";
 import { PiWorkspace, type PiSession } from "../../../../packages/pi-adapter/session.js";
@@ -22,7 +24,7 @@ import type { AppliedFileChange } from "../../../../packages/policy/workspace-ed
 type SessionScope = Pick<Extract<DesktopRequest, { action: "send" }>, "workspaceId" | "sessionId" | "generation">;
 
 function runtimeSettingsKey(settings: WorkbenchPreferences) {
-  return JSON.stringify([settings.configuredTools ?? null, settings.disableAllTools ?? false, settings.compaction ?? null,
+  return JSON.stringify([settings.codemode ?? null, settings.configuredTools ?? null, settings.disableAllTools ?? false, settings.compaction ?? null,
     settings.branchSummary ?? null, settings.retry ?? null, settings.cacheWarming ?? "off", settings.transport ?? "auto"]);
 }
 
@@ -31,9 +33,10 @@ export class WorkbenchEngine {
   private workspace?: PiWorkspace;
   private session?: PiSession;
   private mcp?: ControlledMcpProfile;
+  private managed?: ManagedMcp;
   private operation?: Promise<unknown>;
   private treeOperation?: PiSession;
-  private running?: { id: string; abort: AbortController; done?: Promise<void> };
+  private running?: { id: string; abort: AbortController; done?: Promise<void>; reloadResources?: boolean };
   private generation = 0;
   private closed = false;
   private needsReload = false;
@@ -51,6 +54,7 @@ export class WorkbenchEngine {
     presentEdit?: (approval: EditApproval) => void,
     private readonly mcpEndpoint?: string,
     auditPermission?: (event: PermissionEvent) => void,
+    private readonly reviewMcp?: (request: McpReview, signal: AbortSignal) => Promise<boolean>,
   ) {
     this.fixtureModel = startupModelProfile(endpoint);
     this.state = {
@@ -100,13 +104,15 @@ export class WorkbenchEngine {
       await this.detachWorkspace();
       if (settings) this.preferences = settings;
       this.workspace = next;
-      this.update({ workspace: grant, savedSessions, session: null, lastRun: null, error: null, mcpProfile: "disabled",
+      this.update({ workspace: grant, savedSessions, session: null, lastRun: null, error: null, mcpProfile: "disabled", resourceReload: undefined,
         queue: emptyQueue, returnedDraft: null, tools: [], changes: [], retryCount: 0, activeModel: null, modelNotice: null });
     });
   }
 
   private async detachWorkspace() {
     await this.session?.dispose();
+    await this.managed?.close();
+    this.managed = undefined;
     this.mcp?.close();
     this.mcp = undefined;
     this.session = undefined;
@@ -119,7 +125,7 @@ export class WorkbenchEngine {
       this.requireWorkspace(workspaceId);
       await this.detachWorkspace();
       this.workspace = undefined;
-      this.update({ workspace: null, savedSessions: [], session: null, lastRun: null, error: null, mcpProfile: "disabled",
+      this.update({ workspace: null, savedSessions: [], session: null, lastRun: null, error: null, mcpProfile: "disabled", resourceReload: undefined,
         queue: emptyQueue, returnedDraft: null, tools: [], changes: [], retryCount: 0, activeModel: null, modelNotice: null });
     });
   }
@@ -182,9 +188,34 @@ export class WorkbenchEngine {
     return sessions.sort((a, b) => b.updatedAt - a.updatedAt || a.path.localeCompare(b.path));
   }
 
+  async controlMcp(workspaceId: string, operation: McpControl): Promise<McpLive[]> {
+    const workspace = this.requireWorkspace(workspaceId);
+    if (this.mcp) throw new Error("Close the fixture workspace before managing MCP.");
+    this.managed ??= new ManagedMcp(this.dataDir,workspace.grant.root,async (request,signal) => {
+      const session = this.session;
+      const run = this.running;
+      const combined = AbortSignal.any([signal,AbortSignal.timeout(120_000),...(run ? [run.abort.signal] : [])]);
+      const allow = await this.reviewMcp?.({ ...request,id:randomUUID(),workspaceId },combined);
+      return !!allow && !this.closed && !combined.aborted && workspace === this.workspace && session === this.session && run === this.running;
+    });
+    const manager = this.managed;
+    if (operation.kind === "cancel" || operation.kind === "list") return manager.control(operation);
+    let result: McpLive[] = [];
+    await this.exclusive(async () => {
+      const connected = manager.connected;
+      result = await manager.control(operation);
+      const current = this.state.session;
+      if ((connected || manager.connected) && current && this.session && !["test","refresh","read"].includes(operation.kind)) {
+        await this.replaceSession(workspace,{ prepared:this.session.sessionManagerForReload(),
+          temporary:current.temporary,fileEdits:current.fileEdits });
+      }
+    });
+    return result;
+  }
+
   private requireMcpSetup(workspaceId: string): PiWorkspace {
     const workspace = this.requireWorkspace(workspaceId);
-    if (!this.mcpEndpoint || this.session || this.mcp) {
+    if (!this.mcpEndpoint || this.session || this.mcp || this.managed?.connected) {
       throw new Error("Connect the offered MCP fixture before opening a session.");
     }
     return workspace;
@@ -239,7 +270,7 @@ export class WorkbenchEngine {
 
   private async replaceSession(workspace: PiWorkspace, options: Parameters<PiWorkspace["open"]>[0] = {}): Promise<void> {
     const sameFolder = workspace === this.workspace;
-    const next = await workspace.open({ ...options, mcp: sameFolder ? this.mcp : undefined, preferences: this.preferences,
+    const next = await workspace.open({ ...options, mcp: sameFolder ? this.mcp ?? (this.managed?.connected ? this.managed : undefined) : undefined, preferences: this.preferences,
       profiles: this.state.modelProfiles });
     let savedSessions: DesktopState["savedSessions"];
     try {
@@ -295,7 +326,7 @@ export class WorkbenchEngine {
     let artifact: SessionExportArtifact | undefined;
     await this.exclusive(async () => {
       const session = this.requireSession(request);
-      artifact = await session.tree.stageExport(request.format, this.dataDir);
+      artifact = await session.tree.stageExport(request.format, this.dataDir, request.share);
     });
     if (!artifact) throw new Error("The export snapshot is unavailable.");
     return artifact;
@@ -318,6 +349,29 @@ export class WorkbenchEngine {
 
   refreshSavedSessions(workspaceId: string) {
     return this.exclusive(async () => this.update({ savedSessions: await this.requireWorkspace(workspaceId).savedSessions() }));
+  }
+
+  async reloadManagedResources(workspaceId: string): Promise<DesktopState> {
+    this.requireWorkspace(workspaceId);
+    if (this.running) {
+      this.running.reloadResources = true;
+      this.update({ resourceReload: "pending" });
+      return this.state;
+    }
+    return this.exclusive(async () => {
+      await this.applyManagedResources(this.session);
+    });
+  }
+
+  private async applyManagedResources(session?: PiSession) {
+    try {
+      await session?.reload();
+      this.needsReload = false;
+      this.update({ resourceReload: "applied", error: null });
+    } catch (error) {
+      this.needsReload = true;
+      this.update({ resourceReload: "failed", error: error instanceof Error ? error.message : "Resource reload failed." });
+    }
   }
 
   lastAssistantText(request: SessionScope) {
@@ -534,6 +588,11 @@ export class WorkbenchEngine {
     } finally {
       await Promise.allSettled(this.queueOperations);
       if (run.abort.signal.aborted || lastRun === "failed") this.returnQueue(session, run.id);
+      while (run.reloadResources && !this.closed) {
+        run.reloadResources = false;
+        await this.applyManagedResources(session);
+      }
+      if (this.state.resourceReload === "failed") error ??= this.state.error;
       const view = this.state.session;
       this.running = undefined;
       this.update({
@@ -567,6 +626,8 @@ export class WorkbenchEngine {
       case "commitPiImport":
       case "previewSessionImport":
       case "commitSessionImport":
+      case "automation":
+      case "sharing":
       case "previewSessionExport":
       case "saveSessionExport":
       case "discardSessionExport":
@@ -596,8 +657,10 @@ export class WorkbenchEngine {
       case "compatibilityProbe":
       case "openCompatibilityTerminal":
       case "openTerminalSnapshot":
+      case "resources":
       case "openShellTerminal":
       case "reviewShellDraft":
+      case "mcpServers":
       case "configureMcp":
         throw new Error("This operation requires the main process.");
       case "inspectSessionTree":
@@ -712,6 +775,7 @@ export class WorkbenchEngine {
 
   async close(): Promise<void> {
     this.closed = true;
+    this.managed?.cancel();
     this.treeOperation?.tree.cancel();
     this.running?.abort.abort();
     await this.running?.done;
@@ -720,6 +784,7 @@ export class WorkbenchEngine {
       await this.session?.dispose();
     } finally {
       this.session = undefined;
+      await this.managed?.close();
       this.mcp?.close();
       this.mcp = undefined;
     }
