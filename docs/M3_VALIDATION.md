@@ -4,17 +4,17 @@ M3 从 `origin/main` 的 M2 合并提交 `f801ce884292fbd042fc638aa7d90ce5b56f58
 
 | 记录 | 当前值 |
 |---|---|
-| 里程碑状态 | 进行中。P06 已合入 `main`，P09 本机验收通过 |
-| 工作项 | M3-3 P10 MCP 服务器，F19、F51–F53、H08 |
-| 分支与候选 | `origin/main` 在 [PR #7](https://github.com/SYL-melody/Hadis/pull/7) 的 `81e75d4`，尚未包含 P09。开工工作树干净，`codex/m3-p10-mcp` 继承本地及远端 `codex/m3-p09-resources` 的 `b59414e` |
+| 里程碑状态 | 进行中。P06 已合入 `main`，P09、P10 已通过本机 macOS arm64 验收 |
+| 工作项 | [M3-3 P10 MCP 服务器](#m3-p10)，F19、F51–F53、H08。本轮停在分支交接点 |
+| 分支与候选 | [codex/m3-p10-mcp](https://github.com/SYL-melody/Hadis/tree/codex/m3-p10-mcp)，源码和 DMG 候选 `d287e7c`。开工时 `origin/main` 在 [PR #7](https://github.com/SYL-melody/Hadis/pull/7) 的 `81e75d4`，尚未包含 P09。从干净的 `codex/m3-p09-resources`（本地与远端均为 `b59414e`）创建本分支 |
 | 待补测 | 本轮只验本机 macOS arm64。Intel macOS、Windows x64 和远程 CI「未验证」。Windows 安装、桌面核心路径、P-A11 与 DPAPI，以及上阶段 P08 扩展网络和 P12 读屏补测继续保留 |
-| 下一步 | 按 [P10 规格](PRD.md#p10-mcp-服务器) 实现受控管理和 Pi 原生连接，复验安装态 Keychain、P-A06、P-A09、P-A11 |
+| 下一步 | M3-4 [P13 分享与问题报告](PRD.md#p13-导出分享与问题报告)。沿用 M2 本地导出，先核对冻结预览与授权失效，按 P-A09、P-A10 验收。PR 和合并另行安排 |
 
 | 工作项 | 主要验收 | 状态 |
 |---|---|---|
 | M3-1 P06 终端 | F01、F11、F12、F22、F23、F55、H02。P-A08、P-A09 的原生 TUI、终端、Shell 与权限路径 | [PR #7 的双架构 macOS 源码及安装态通过](https://github.com/SYL-melody/Hadis/actions/runs/48062343659#summary-147470658752)。Windows x64「未验证」 |
 | M3-2 P09 资源与包 | F44–F46、F48–F50、F57、H02、H08。P-A06、P-A09，发现、信任、安装、激活、重载、GUI 弹窗与自绘 TUI | [macOS arm64 源码和安装态 P09 验收通过](#m3-p09)。Intel macOS 和 Windows x64「未验证」 |
-| M3-3 P10 MCP | P-A06、P-A09，stdio 与 HTTP、授权、凭据、工具暴露 | 进行中 |
+| M3-3 P10 MCP | F19、F51–F53、H08。P-A06、P-A09 的 MCP 场景和 P-A11 | [macOS arm64 源码及安装态通过，P09 安装版 Keychain 补测通过](#m3-p10)。Intel macOS、Windows x64、远程 CI「未验证」 |
 | M3-4 P13 分享 | P-A09、P-A10，冻结的分享预览、目标及问题报告 | 待开始 |
 | M3-5 P14 高级运行 | P-A08、P-A09，Print、JSON、RPC、原生调用与权限 | 待开始 |
 
@@ -231,3 +231,25 @@ P09 的本轮验收范围为本机 Apple Silicon。Intel macOS 和 Windows x64 �
 - P-A09 的导入与保存不启动服务。未授权项目、提供方目的地拒绝、OAuth 来源不匹配、回调 state 错误、取消、审批后改配置、越权传输、间接拒绝与超时均无对应未批准操作。直接与脚本工具在最终发送前逐次审核。强制退出时服务仅收到一次请求，重启显示 1 个结果未确认的操作，自动连接数为 0，未重放。受控 Shell 缺少隔离执行器，命令型凭据求值保持关闭。
 - H08 的初始和回传请求中 Hadis 身份各出现一次。P-A11.1、.2 和两次重载前对照均为原始 AGENTS 与 APPEND 标记各一次，.3 只含两个新标记。核对 `project_context`、`addendum`、真实 Pi read 参数、调用 ID 与下一请求工具结果。普通路径返回 `HADIS_FIXTURE_READ_CONTENT`，.4、.5 保留身份，.6 无工作区标记，.7 在相同调用 ID 下返回越界拒绝。
 - 首轮聚焦复验暴露了会话工具白名单遗漏、测试服务未处理 Streamable HTTP 可选 GET、取证少算 `m0-2` 数据层和取消时重复关闭未等待子进程退出。修复和复跑保留在 `focused-1/` 至 `focused-6/`、`ui-1/` 与 `ui-2/`。完整源码验收后仅为安装冒烟增加 `HADIS_REQUIRE_P10` 开关。已复跑 lint、类型及追踪检查，见 `precommit-*.log`。
+
+### 提交候选与安装态复验
+
+2026-12-12 在同一台 macOS 15.6 (24G84) arm64 上从干净的 `d287e7cf80d24691b851d08ee97236fb6093bb043704ee508c28f53e7b258f91` 复跑。下列路径均相对本机 `test-results/m3/p10/`，源码、安装态与 P09 补测各用独立目录。构建产物、临时工作区和原始模型请求只留本机。
+
+- `arm64-d287e7c/` 按上表重跑全部 9 条 npm 检查，`status.tsv` 全为 0。单元 26/26、合约 39/39、系统存储 1/1、桌面 49/49 通过。`environment.log` 固定候选与环境，`shasum -a 256 -c sources.sha256` 校验 255 个文件均未改变，见 `unchanged.log`。`audit.log` 和 `receiver-audit.json` 记录源码接收端的 12 次核对。
+- 在 `install-d287e7c/checkout/` 用该提交的干净副本与锁定依赖构建。`HADIS_NODE_ARCHIVE="$P10/runtime/node-v24.23.0-darwin-arm64.tar.gz" HADIS_PACKAGE_STAGE=m2 npm run package:mac` 和产物目录下的 `shasum -a 256 -c SHA256SUMS` 通过。`P10` 为证据根目录的绝对路径，`m2` 为现有打包脚本的阶段名，实际打包的是上述 P10 提交。详见 `install-d287e7c/` 下的 `environment.log`、`source-match.log`、`package.log` 和 `sha-verified.log`。仅测试签名，正式签名与公证按 M4 验收。
+
+| 本地产物，位于 `install-d287e7c/checkout/release/m2/darwin-arm64/` | SHA-256 |
+|---|---|
+| `Hadis-0.0.0-macos-arm64.dmg` | `ce68bdccbd04865300597e92c14f1b4203c81de93efeca8c4783a160ad87505e` |
+| `Hadis-0.0.0-macos-arm64.zip` | `ea9c69dd9c4542bf122469b14f728d0fbca52619966182fa7a715fe8295aa7b7` |
+
+- 在上述副本执行 `HADIS_PACKAGE_STAGE=m2 HADIS_REQUIRE_P09=true HADIS_REQUIRE_P10=true HADIS_M05_EVIDENCE_DIR="$P10/install-d287e7c/smoke" npm run package:smoke`。实际只读挂载 DMG，复制应用并卸载镜像，使用不含全局 Node 和 npm 的 PATH 启动。外部 stdio 样例服务使用测试机上显式批准的绝对可执行路径。安装冒烟 1/1、安装态桌面 27/27 通过，无跳过、失败或重试。`install-d287e7c/smoke/run.log` 与 `install-d287e7c/smoke/darwin-arm64/installed-smoke.json` 记录 `dirty=false`、arm64、内置 Node、Pi CLI、PTY、对话、恢复和原生 Keychain，`mock=false`、`available=true`、`roundTrip=true`、`sealedBytes=51`。P09 原包与 P10 新包均未再出现授权超时。
+- 安装态桌面报告在 `install-d287e7c/smoke/darwin-arm64/desktop/e2e-report.json`。与源码相同的 5 项 P10 场景全部通过，见同目录 `electron/m3-mcp-*/observations.json`。两轮各扫描 65 个文件、7 个合成凭据标记，明文命中均为 0。拒绝提供方目的地后未发请求，强制退出重启后均只发现 1 个未确认操作，未自动重连或重放。测试驱动代答应用内批准与拒绝，浏览器跳转交给本机回环服务完成 PKCE，系统 Keychain 使用登录账户真实后端。
+- `python3 "$P10/audit-candidate.py"` 复核同一提交的合约、源码桌面与安装态桌面 8 + 4 + 4 份 H08 接收端记录，含三份重载前对照。新建、恢复、重载的两次请求各含一次 Hadis 身份、一次当前获准的 `AGENTS.md` 和 `.pi/APPEND_SYSTEM.md` 标记。重载后旧标记为 0。逐条核对真实 Pi `read` 路径、调用 ID、下一请求的工具返回内容和越界拒绝。原始记录在各自的 `pa11/{contracts,e2e}/darwin-arm64/`，汇总见 `install-d287e7c/audit.log` 和 `install-d287e7c/candidate-audit.json`（SHA-256 `33aceafa278adb22848c937c8ddd03935ac7bed649888bc3422ca1b34f84a567`）。在证据根目录执行 `shasum -a 256 -c install-d287e7c/evidence.sha256`，两份桌面报告、安装记录及汇总均匹配。更新验收记录后再次执行 `npm run check:traceability`，结果见 `install-d287e7c/handoff-traceability.log`。
+
+### P10 交接与边界
+
+- 本轮 P-A06、P-A09 的 P10 范围及 H08／P-A11 在本机 macOS arm64 通过。Intel macOS、Windows x64（含安装、桌面、P-A11、DPAPI）与远程 CI 均为「未验证」。补测时在对应目标机重跑源码、原生存储、平台安装及 P10 桌面场景，单独核对接收端和安装包候选。保留过往平台记录。
+- 本轮验证使用本地 stdio、回环 Streamable HTTP、合成 OAuth 与已注册的本地模型提供方。公网 HTTPS 与第三方账号「未验证」。真实 Shell 隔离执行器仍待补测，命令型凭据求值关闭。原生 CLI `pi mcp`、`--no-mcp` 与兼容模式同名扩展替换随 P14 复验。
+- [工作分支](https://github.com/SYL-melody/Hadis/tree/codex/m3-p10-mcp) 保留 P09 与 P10 提交。本次交接仅提交、推送并核对远端分支，PR 与合并另行安排。M3 进行中，下一项为 M3-4 P13「分享与问题报告」。
