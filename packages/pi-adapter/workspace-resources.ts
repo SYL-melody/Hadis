@@ -1,7 +1,7 @@
 import { realpath, stat } from "node:fs/promises";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import {
-  createCodemodeExtension,
+  createCodemodeExtension, createToolSearchExtension,
   createReadToolDefinition,
   DefaultResourceLoader,
   type ReadOperations,
@@ -12,6 +12,7 @@ import { z } from "zod";
 import type { WorkspaceGrant } from "../contracts/desktop.js";
 import { instructionFilenames, type WorkspaceContext, type WorkspaceContextSource } from "../contracts/workspace-files.js";
 import { isWithin, readAuthorizedFile, resolveAuthorizedFile, workspacePath } from "../policy/workspace-read.js";
+import type { ManagedMcp } from "./managed-mcp.js";
 import type { ControlledMcpProfile } from "./controlled-mcp.js";
 import { effectiveResources } from "./resource-catalog.js";
 
@@ -114,9 +115,10 @@ export async function workspaceResourceLoader(
   agentDir: string,
   settingsManager: SettingsManager,
   enableCodemode: boolean,
-  mcp?: ControlledMcpProfile,
+  mcp?: ControlledMcpProfile | ManagedMcp,
   dataDir?: string,
 ) {
+  const managed = mcp && "connected" in mcp;
   let activeGrant = grant;
   let instructions = await loadAuthorizedInstructions(activeGrant);
   const loadResources = (next: WorkspaceGrant) => dataDir ? effectiveResources(dataDir, next) :
@@ -138,14 +140,16 @@ export async function workspaceResourceLoader(
         api.on("context_with_system", ({ messages }) => ({ messages: messages.map((message) =>
           message.role === "system" ? { ...message, content: "" } : message) }));
       } },
-      ...(enableCodemode
+      ...(enableCodemode || managed
         ? [{ name: "codemode", builtin: true, factory: createCodemodeExtension({ mode: "on", models: false }) }]
         : []),
+      ...(managed ? [{ name: "tool-search", builtin: true, factory: createToolSearchExtension() }] : []),
       ...(mcp ? [{ name: "mcp", builtin: true, factory: mcp.extension() }] : []),
     ],
     additionalExtensionPaths: [
       "builtin:hadis-workbench-context",
-      ...(enableCodemode ? ["builtin:codemode"] : []),
+      ...(enableCodemode || managed ? ["builtin:codemode"] : []),
+      ...(managed ? ["builtin:tool-search"] : []),
       ...(mcp ? ["builtin:mcp"] : []),
     ],
     // Disable filesystem discovery for project prompt inputs. The approved files are read above.
@@ -202,14 +206,21 @@ export function authorizedRead(grant: WorkspaceGrant, skillRoot?: (path: string)
   function requireReadGrant() {
     if (!grant.readFiles) throw new Error("Read denied: workspace reads have not been authorized.");
   }
+  async function checkedRoot(path:string) {
+    requireReadGrant();
+    const root = skillRoot?.(path) ?? grant.root;
+    const resolved = await resolveAuthorizedFile(root,path);
+    // Existing project mcp.json files can contain plain third-party secrets.
+    if (resolved.toLowerCase() === join(grant.root,".pi","mcp.json").toLowerCase())
+      throw new Error("Read denied: use the redacted MCP settings panel.");
+    return root;
+  }
   const operations: ReadOperations = {
     async access(path) {
-      requireReadGrant();
-      await resolveAuthorizedFile(skillRoot?.(path) ?? grant.root, path);
+      await checkedRoot(path);
     },
     async readFile(path) {
-      requireReadGrant();
-      return readAuthorizedFile(skillRoot?.(path) ?? grant.root, path, 1024 * 1024);
+      return readAuthorizedFile(await checkedRoot(path), path, 1024 * 1024);
     },
   };
   const read = createReadToolDefinition(grant.root, { operations });

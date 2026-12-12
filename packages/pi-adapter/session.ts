@@ -17,6 +17,7 @@ import type { FileEditAccess } from "../policy/workspace-edit.js";
 import { checkShellIsolation, unmediatedTools } from "../runner/controlled-shell.js";
 import { controlledEdit } from "./controlled-edit.js";
 import { controlledWrite } from "./controlled-write.js";
+import type { ManagedMcp } from "./managed-mcp.js";
 import { type ControlledMcpProfile, mcpFixtureTools } from "./controlled-mcp.js";
 import { localModelCatalog } from "./local-model.js";
 import { listOwnedSessions, readOwnedSession, resolveSessionLocator, sessionModelReference, workspaceSessionDirectory } from "./session-history.js";
@@ -204,7 +205,7 @@ export class PiWorkspace {
   }
 
   async open({ sessionId, fileEdits = false, mcp, preferences = {}, temporary = false, profiles, prepared }: {
-    sessionId?: string; fileEdits?: boolean; mcp?: ControlledMcpProfile; preferences?: WorkbenchPreferences; temporary?: boolean;
+    sessionId?: string; fileEdits?: boolean; mcp?: ControlledMcpProfile | ManagedMcp; preferences?: WorkbenchPreferences; temporary?: boolean;
     profiles?: LocalModelProfile[]; prepared?: SessionManager;
   } = {}): Promise<PiSession> {
     await requireGrantDirectory(this.grant);
@@ -220,7 +221,8 @@ export class PiWorkspace {
     const read = this.grant.readFiles && !disabled;
     const edit = fileEdits && !disabled;
     const mcpProfile = disabled ? undefined : mcp;
-    const allowedTools = [...(read ? ["read"] : []), ...(edit ? ["edit", "write", "codemode"] : []), ...(mcpProfile ? mcpFixtureTools : [])];
+    const managed = mcpProfile && "connected" in mcpProfile;
+    const allowedTools = [...(read ? ["read"] : []), ...(edit ? ["edit", "write", "codemode"] : []), ...(managed ? mcpProfile.toolNames() : mcpProfile ? mcpFixtureTools : [])];
     const selectedTools = (preferences.configuredTools ?? allowedTools).filter((tool) => allowedTools.includes(tool));
     const settingsManager = SettingsManager.inMemory(
       {
@@ -273,7 +275,8 @@ export class PiWorkspace {
       ],
       excludeTools: [
         ...unmediatedTools.filter((name) => name !== "write" || !edit),
-        ...(!edit ? ["edit", "codemode"] : []),
+        ...(!edit ? ["edit"] : []),
+        ...(!edit && !managed ? ["codemode"] : []),
         ...(!read ? ["read"] : []),
       ],
       noTools: "all",

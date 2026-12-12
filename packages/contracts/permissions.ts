@@ -20,7 +20,7 @@ export interface PermissionEvent {
   at: number;
   workspaceId: string;
   sessionId: string | null;
-  action: "workspace.read" | "workspace.instructions" | "file.write" | "file.edit" | "settings.write" | "compatibility" | "mcp.connect" |
+  action: "workspace.read" | "workspace.instructions" | "file.write" | "file.edit" | "settings.write" | "compatibility" | "mcp.connect" | "mcp.call" | "mcp.resource" | "mcp.oauth" | "mcp.config" |
     "resource.activate" | "package.install" | "extension.launch";
   result: PermissionResult;
 }

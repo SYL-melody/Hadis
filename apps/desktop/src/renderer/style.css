@@ -455,3 +455,30 @@ button:not(:disabled) {
 [data-theme="dark"] .file-change .after { background: #24403a; }
 [data-theme="dark"] .error { color: #ffad9d; }
 [data-theme="dark"] :is(button, select, textarea, input):focus-visible { outline-color: #9be4ca; }
+
+.mcp-dialog { overflow: hidden; }
+.mcp-dialog > header { padding-bottom: 12px; border-bottom: 1px solid var(--border, #acb7ac); }
+.mcp-dialog [role="alert"] { color: #b44335; }
+.mcp-grid { display: grid; grid-template-columns: minmax(148px, 26%) minmax(0, 1fr); gap: 18px; }
+.mcp-grid nav, .mcp-detail { min-width: 0; max-height: 65vh; overflow: auto; padding: 12px 4px; }
+.mcp-grid nav { display: flex; flex-direction: column; gap: 6px; }
+.mcp-grid nav button { text-align: left; overflow-wrap: anywhere; }
+.mcp-tool small, .mcp-grid nav small { display: block; opacity: .78; }
+.mcp-grid nav [aria-pressed="true"] { box-shadow: inset 3px 0 #3d866a; background: #418c6a20; }
+.mcp-detail { border: 0; margin: 0; overflow-wrap: anywhere; }
+.mcp-detail .tree-controls, .mcp-detail details { margin: 12px 0; }
+.mcp-editor, .mcp-entries { display: grid; gap: 10px; }
+.mcp-editor fieldset { min-width: 0; border: 1px solid #87968c70; border-radius: 8px; }
+.mcp-editor label:not(:has([type="checkbox"])) { display: grid; gap: 3px; font-size: .88rem; }
+.mcp-row input, .mcp-editor input:not([type="checkbox"]) { border: 1px solid #87968c90; padding: 7px; border-radius: 6px; }
+.mcp-row, .mcp-tool { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.mcp-row > :is(input,label,select) { flex: 1; min-width: 0; }
+.mcp-editor :is(input,select) { min-width: 0; max-width: 100%; }
+.mcp-tool code, .mcp-dialog .mcp-detail small { font-size: .85rem; }
+.mcp-detail [data-status="online"] { color: #398b67; }
+@media (max-width: 680px) {
+  .mcp-grid { grid-template-columns: 1fr; gap: 0; }
+  .mcp-grid nav { flex-direction: row; overflow-x: auto; }
+  .mcp-grid nav button { flex-shrink: 0; }
+  .mcp-detail { max-height: 53vh; }
+}

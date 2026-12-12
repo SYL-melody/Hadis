@@ -9,6 +9,7 @@ import { type SessionImportPreview, type SessionTree, summaryInstructions, treeE
 import { type McpProfileStatus, trustedMcpSetup } from "./mcp.js";
 import { configScope, type PiSettingsView } from "./pi-config.js";
 import { permissionAuditFilter, type PermissionEvent, workspacePermission, type WorkspacePermissionsView } from "./permissions.js";
+import { mcpAction, mcpControl, type McpReview, type McpPanel, type McpLive } from "./mcp-servers.js";
 import { resourceAction, type ResourcePanel } from "./resources.js";
 import { type CompatibilityTerminal, piTuiMode, shellDraft, terminalShell } from "./terminal.js";
 import { importField, modelName, type PiImportPreview, queueMode, thinkingLevels, type WorkspaceLibrary, workbenchPreferences } from "./workspace.js";
@@ -93,6 +94,7 @@ export const desktopRequest = z.discriminatedUnion("action", [
   z.strictObject({ ...meta, ...session, action: z.literal("saveModelThinking"), model: modelChoice, thinking: z.enum(thinkingLevels) }),
   z.strictObject({ ...meta, action: z.literal("saveModelScope"), patterns: z.array(modelName).max(128) }),
   z.strictObject({ ...meta, ...session, action: z.literal("reloadResources") }),
+  z.strictObject({ ...meta, ...workspace, action: z.literal("mcpServers"), operation: mcpAction }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("resources"), operation: resourceAction }),
   z.strictObject({
     ...meta,
@@ -146,6 +148,8 @@ export const engineRequest = z.discriminatedUnion("kind", [
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("workspaceAccess"), ...workspace,
     readFiles: z.boolean(), discloseInstructions: z.boolean(), settings: workbenchPreferences }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("editDecision"), decision: editDecision }),
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("mcpControl"), ...workspace, operation: mcpControl }),
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("mcpDecision"), reviewId: z.uuid(), allow: z.boolean() }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("configureMcp"), setup: trustedMcpSetup }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("mcpStorageUnavailable"), ...workspace }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("close") }),
@@ -231,11 +235,13 @@ export type DesktopReply =
       fileChange?: FileChange; workspaceContext?: WorkspaceContext; piSettings?: PiSettingsView; workspacePermissions?: WorkspacePermissionsView;
       auditExported?: boolean; appearance?: AppearanceProfile; piAppearance?: PiAppearanceReview; importedPiTheme?: string;
       themeExported?: boolean; sessionExport?: SessionExportPreview; sessionExported?: true;
-      sessionArtifact?: SessionExportArtifact; lastAssistantText?: string; shellDraftOpened?: true; resourcePanel?: ResourcePanel }
+      sessionArtifact?: SessionExportArtifact; lastAssistantText?: string; shellDraftOpened?: true; resourcePanel?: ResourcePanel; mcpPanel?: McpPanel; mcpLive?: McpLive[] }
   | { ok: false; error: string };
 export type EngineMessage =
   | { v: 1; kind: "hello" }
   | { v: 1; kind: "state"; state: DesktopState }
+  | { v: 1; kind: "mcpReview"; review: McpReview }
+  | { v: 1; kind: "cancelMcpReview"; id: string }
   | { v: 1; kind: "editApproval"; approval: EditApproval }
   | { v: 1; kind: "permissionAudit"; event: PermissionEvent }
   | { v: 1; kind: "reply"; id: string; reply: DesktopReply };

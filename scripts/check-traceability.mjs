@@ -223,6 +223,27 @@ function checkM3() {
     checkReference(implementation);
     assert.ok(progress.includes(`(../${implementation})`), `P09: missing implementation reference for ${implementation}`);
   }
+  checkReference('docs/M3_VALIDATION.md#m3-p10');
+  const p10 = progress.split('<a id="m3-p10"></a>')[1];
+  const scenarios = {
+    'tests/unit/mcp-config.test.ts': ['project overrides'],
+    'tests/contracts/managed-mcp.test.ts': ['native stdio', 'deferred search', 'forced and fallback stateless',
+      'DCR and CIMD', 'configured server wins'],
+    'tests/e2e/m3-mcp.spec.ts': ['MCP GUI separates approval', 'MCP GUI imports HTTP', 'project MCP requires trust',
+      'provider and Authorization header', 'interrupted MCP tools'],
+  };
+  for (const path of [...Object.keys(scenarios), 'packages/contracts/mcp-servers.ts', 'packages/pi-adapter/mcp-config.ts',
+    'packages/pi-adapter/managed-mcp.ts', 'packages/pi-adapter/mcp-network.ts', 'apps/desktop/src/main/mcp-commands.ts',
+    'apps/desktop/src/renderer/mcp-servers.tsx', 'tests/support/pa11.ts', 'tests/e2e/pa11.spec.ts']) {
+    checkReference(path);
+    assert.ok(p10.includes(`(../${path})`), `P10: missing reference for ${path}`);
+    for (const scenario of scenarios[path] ?? []) {
+      assert.ok(read(path).includes(scenario) && p10.includes(scenario), `P10: missing trace for ${scenario}`);
+    }
+  }
+  for (const id of ['F19', 'F51', 'F52', 'F53', 'H08', 'P-A06', 'P-A09', 'P-A11']) {
+    assert.ok(p10.includes(id), `P10: missing requirement ${id}`);
+  }
 }
 
 try {
@@ -237,7 +258,7 @@ try {
   console.log('Traceability verified for M0-1 through M0-6, all P-A11 cases/targets and all installation targets');
   console.log('Traceability verified for M1 P01, P02, P03, P07 and P-A01 through P-A03');
   console.log('Traceability verified for the M2 work order and local P04, P05, P08, P11, P12 and P13 scenarios');
-  console.log('Traceability verified for the M3 work order, P06 terminal, session and Shell, and P09 resources and packages');
+  console.log('Traceability verified for the M3 work order, P06 terminal, P09 resources and P10 MCP servers');
 } catch (error) {
   console.error(`Hadis traceability: ${error.message}`);
   process.exitCode = 1;

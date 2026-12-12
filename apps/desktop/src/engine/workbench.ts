@@ -11,6 +11,8 @@ import { localMcpEndpoint, type TrustedMcpSetup } from "../../../../packages/con
 import type { PermissionEvent } from "../../../../packages/contracts/permissions.js";
 import { parseShellDraft } from "../../../../packages/contracts/terminal.js";
 import type { WorkbenchPreferences } from "../../../../packages/contracts/workspace.js";
+import { ManagedMcp } from "../../../../packages/pi-adapter/managed-mcp.js";
+import type { McpControl, McpLive, McpReview } from "../../../../packages/contracts/mcp-servers.js";
 import { ControlledMcpProfile } from "../../../../packages/pi-adapter/controlled-mcp.js";
 import { localModelCatalog, probeLocalModel } from "../../../../packages/pi-adapter/local-model.js";
 import { PiWorkspace, type PiSession } from "../../../../packages/pi-adapter/session.js";
@@ -31,6 +33,7 @@ export class WorkbenchEngine {
   private workspace?: PiWorkspace;
   private session?: PiSession;
   private mcp?: ControlledMcpProfile;
+  private managed?: ManagedMcp;
   private operation?: Promise<unknown>;
   private treeOperation?: PiSession;
   private running?: { id: string; abort: AbortController; done?: Promise<void>; reloadResources?: boolean };
@@ -51,6 +54,7 @@ export class WorkbenchEngine {
     presentEdit?: (approval: EditApproval) => void,
     private readonly mcpEndpoint?: string,
     auditPermission?: (event: PermissionEvent) => void,
+    private readonly reviewMcp?: (request: McpReview, signal: AbortSignal) => Promise<boolean>,
   ) {
     this.fixtureModel = startupModelProfile(endpoint);
     this.state = {
@@ -107,6 +111,8 @@ export class WorkbenchEngine {
 
   private async detachWorkspace() {
     await this.session?.dispose();
+    await this.managed?.close();
+    this.managed = undefined;
     this.mcp?.close();
     this.mcp = undefined;
     this.session = undefined;
@@ -182,9 +188,34 @@ export class WorkbenchEngine {
     return sessions.sort((a, b) => b.updatedAt - a.updatedAt || a.path.localeCompare(b.path));
   }
 
+  async controlMcp(workspaceId: string, operation: McpControl): Promise<McpLive[]> {
+    const workspace = this.requireWorkspace(workspaceId);
+    if (this.mcp) throw new Error("Close the fixture workspace before managing MCP.");
+    this.managed ??= new ManagedMcp(this.dataDir,workspace.grant.root,async (request,signal) => {
+      const session = this.session;
+      const run = this.running;
+      const combined = AbortSignal.any([signal,AbortSignal.timeout(120_000),...(run ? [run.abort.signal] : [])]);
+      const allow = await this.reviewMcp?.({ ...request,id:randomUUID(),workspaceId },combined);
+      return !!allow && !this.closed && !combined.aborted && workspace === this.workspace && session === this.session && run === this.running;
+    });
+    const manager = this.managed;
+    if (operation.kind === "cancel" || operation.kind === "list") return manager.control(operation);
+    let result: McpLive[] = [];
+    await this.exclusive(async () => {
+      const connected = manager.connected;
+      result = await manager.control(operation);
+      const current = this.state.session;
+      if ((connected || manager.connected) && current && this.session && !["test","refresh","read"].includes(operation.kind)) {
+        await this.replaceSession(workspace,{ prepared:this.session.sessionManagerForReload(),
+          temporary:current.temporary,fileEdits:current.fileEdits });
+      }
+    });
+    return result;
+  }
+
   private requireMcpSetup(workspaceId: string): PiWorkspace {
     const workspace = this.requireWorkspace(workspaceId);
-    if (!this.mcpEndpoint || this.session || this.mcp) {
+    if (!this.mcpEndpoint || this.session || this.mcp || this.managed?.connected) {
       throw new Error("Connect the offered MCP fixture before opening a session.");
     }
     return workspace;
@@ -239,7 +270,7 @@ export class WorkbenchEngine {
 
   private async replaceSession(workspace: PiWorkspace, options: Parameters<PiWorkspace["open"]>[0] = {}): Promise<void> {
     const sameFolder = workspace === this.workspace;
-    const next = await workspace.open({ ...options, mcp: sameFolder ? this.mcp : undefined, preferences: this.preferences,
+    const next = await workspace.open({ ...options, mcp: sameFolder ? this.mcp ?? (this.managed?.connected ? this.managed : undefined) : undefined, preferences: this.preferences,
       profiles: this.state.modelProfiles });
     let savedSessions: DesktopState["savedSessions"];
     try {
@@ -627,6 +658,7 @@ export class WorkbenchEngine {
       case "resources":
       case "openShellTerminal":
       case "reviewShellDraft":
+      case "mcpServers":
       case "configureMcp":
         throw new Error("This operation requires the main process.");
       case "inspectSessionTree":
@@ -741,6 +773,7 @@ export class WorkbenchEngine {
 
   async close(): Promise<void> {
     this.closed = true;
+    this.managed?.cancel();
     this.treeOperation?.tree.cancel();
     this.running?.abort.abort();
     await this.running?.done;
@@ -749,6 +782,7 @@ export class WorkbenchEngine {
       await this.session?.dispose();
     } finally {
       this.session = undefined;
+      await this.managed?.close();
       this.mcp?.close();
       this.mcp = undefined;
     }

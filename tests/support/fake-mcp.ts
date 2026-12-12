@@ -8,6 +8,9 @@ interface Options {
   protocol?: "2025-11-25" | "2026-07-28";
   authorizationServer?: string;
   callbackStateMismatch?: boolean;
+  streamable?: boolean;
+  registration?: "cimd" | "dcr";
+  expectedHeader?: string;
 }
 
 function reply(res: ServerResponse, body: object, status = 200): void {
@@ -29,6 +32,7 @@ async function read(req: IncomingMessage): Promise<string> {
 export async function startFakeMcp(options: Options = {}) {
   const protocol = options.protocol ?? "2025-11-25";
   let origin = "";
+  const expectedClient = options.registration === "cimd" ? "https://pi.dev/oauth/client.json" : "hadis-local-fixture";
   const calls: { id: string | number; name: string; tokenGeneration: number }[] = [];
   const methods: string[] = [];
   const cancelled: (number | string)[] = [];
@@ -49,6 +53,7 @@ export async function startFakeMcp(options: Options = {}) {
   let accessToken = "";
   let refreshToken = "";
   let rejectUntilRefresh = false;
+  let challenged = 0;
   const bothRejected = Promise.withResolvers<void>();
   const unblockWait = Promise.withResolvers<void>();
 
@@ -63,6 +68,10 @@ export async function startFakeMcp(options: Options = {}) {
   async function receive(req: IncomingMessage, res: ServerResponse) {
     const url = new URL(req.url ?? "/", origin);
     routes.push([req.method, url.pathname].join(" "));
+    if (options.streamable && url.pathname === "/mcp" && req.method === "GET") {
+      res.writeHead(405,{ allow:"POST" }).end();
+      return;
+    }
     if (req.method === "GET") {
       if (url.pathname === "/.well-known/oauth-protected-resource/mcp") {
         return reply(res, { resource: `${origin}/mcp`, authorization_servers: [options.authorizationServer ?? origin] });
@@ -70,6 +79,10 @@ export async function startFakeMcp(options: Options = {}) {
       if (url.pathname === "/.well-known/oauth-authorization-server") {
         return reply(res, {
           issuer: origin,
+          ...(options.registration ? {
+            registration_endpoint:origin + "/register", token_endpoint_auth_methods_supported:["none"],
+            authorization_response_iss_parameter_supported:true, client_id_metadata_document_supported:options.registration === "cimd",
+          } : {}),
           authorization_endpoint: `${origin}/authorize`,
           token_endpoint: `${origin}/token`,
           response_types_supported: ["code"],
@@ -77,7 +90,7 @@ export async function startFakeMcp(options: Options = {}) {
         });
       }
       if (url.pathname === "/authorize") {
-        assert.equal(url.searchParams.get("client_id"), "hadis-local-fixture");
+        assert.equal(url.searchParams.get("client_id"),expectedClient);
         assert.equal(url.searchParams.get("scope"), "fixture:read");
         assert.equal(url.searchParams.get("code_challenge_method"), "S256");
         const challenge = url.searchParams.get("code_challenge");
@@ -96,9 +109,15 @@ export async function startFakeMcp(options: Options = {}) {
         return;
       }
     }
+    if (options.registration === "dcr" && req.method === "POST" && url.pathname === "/register") {
+      const registration = JSON.parse(await read(req));
+      assert.equal(registration.client_name,"pi");
+      assert.ok(registration.redirect_uris[0].startsWith("http://127.0.0.1:"));
+      return reply(res,{ ...registration,client_id:expectedClient },201);
+    }
     if (req.method === "POST" && url.pathname === "/token") {
       const form = new URLSearchParams(await read(req));
-      assert.equal(form.get("client_id"), "hadis-local-fixture");
+      assert.equal(form.get("client_id"),expectedClient);
       if (form.get("grant_type") === "authorization_code") {
         assert.ok(grant && form.get("code") === code && form.get("redirect_uri") === grant.redirect);
         const verifier = form.get("code_verifier");
@@ -127,11 +146,13 @@ export async function startFakeMcp(options: Options = {}) {
     assert.equal(req.method, "POST");
     const request = JSON.parse(await read(req));
     assert.equal(request.jsonrpc, "2.0");
-    if (!accessToken || req.headers.authorization !== `Bearer ${accessToken}` || rejectUntilRefresh) {
-      assert.ok(typeof req.headers.authorization === "string", "expected the transport to supply OAuth");
+    if (options.expectedHeader) {
+      assert.ok(req.headers.authorization === options.expectedHeader, "Unexpected test authorization header.");
+    } else if (!accessToken || req.headers.authorization !== `Bearer ${accessToken}` || rejectUntilRefresh) {
+      if (!options.streamable) assert.ok(typeof req.headers.authorization === "string", "expected the transport to supply OAuth");
       rejected += 1;
       if (rejectUntilRefresh) {
-        if (rejected === 2) bothRejected.resolve();
+        if (++challenged === 2) bothRejected.resolve();
         await Promise.race([bothRejected.promise, delay(3_000, undefined, { ref: false })]);
       }
       res.writeHead(401, { "www-authenticate": "Bearer error=invalid_token" }).end();

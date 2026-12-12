@@ -5,6 +5,7 @@ const parent = process.parentPort;
 if (!parent) throw new Error("Hadis Engine must be launched as an Electron utility process.");
 
 const send = (message: EngineMessage) => parent.postMessage(message);
+const reviews = new Map<string,(allow:boolean) => void>();
 const engine = new WorkbenchEngine(
   process.argv[2],
   process.argv[3] ?? "",
@@ -12,6 +13,21 @@ const engine = new WorkbenchEngine(
   (approval) => send({ v: 1, kind: "editApproval", approval }),
   process.argv[4] || undefined,
   (event) => send({ v: 1, kind: "permissionAudit", event }),
+  (review,signal) => new Promise<boolean>((resolve) => {
+    if (signal.aborted) return resolve(false);
+    const cancel = () => {
+      send({ v:1,kind:"cancelMcpReview",id:review.id });
+      reviews.delete(review.id);
+      resolve(false);
+    };
+    signal.addEventListener("abort",cancel,{ once:true });
+    reviews.set(review.id,(allow) => {
+      signal.removeEventListener("abort",cancel);
+      reviews.delete(review.id);
+      resolve(allow);
+    });
+    send({ v:1,kind:"mcpReview",review });
+  }),
 );
 
 async function handle(input: unknown): Promise<void> {
@@ -64,6 +80,15 @@ async function handle(input: unknown): Promise<void> {
       case "instructionAccess": state = await engine.setInstructionAccess(request); break;
       case "workspaceAccess": state = await engine.setWorkspaceAccess(request); break;
       case "editDecision": state = engine.decideEdit(request.decision); break;
+      case "mcpDecision":
+        reviews.get(request.reviewId)?.(request.allow);
+        state = engine.snapshot();
+        break;
+      case "mcpControl": {
+        const mcpLive = await engine.controlMcp(request.workspaceId,request.operation);
+        send({ v:1,kind:"reply",id:request.id,reply:{ ok:true,state:engine.snapshot(),mcpLive } });
+        return;
+      }
       case "configureMcp": state = await engine.configureMcp(request.setup); break;
       case "mcpStorageUnavailable": state = await engine.reportMcpStorageUnavailable(request.workspaceId); break;
       case "close": await engine.close(); state = engine.snapshot(); break;

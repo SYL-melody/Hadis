@@ -5,16 +5,16 @@ M3 从 `origin/main` 的 M2 合并提交 `f801ce884292fbd042fc638aa7d90ce5b56f58
 | 记录 | 当前值 |
 |---|---|
 | 里程碑状态 | 进行中。P06 已合入 `main`，P09 本机验收通过 |
-| 工作项 | M3-2 P09 资源与包。交接已验收的分支 |
-| 分支与候选 | `codex/m3-p09-resources` 从已包含 [PR #7](https://github.com/SYL-melody/Hadis/pull/7) 的 `origin/main` 创建。开工工作树干净，基线 `81e75d4`。实测应用候选 `094c197`，终端测试同步修正 `44424ca` |
-| 待补测 | 本轮原生 Intel x64、Windows x64 和安装态 Keychain「未验证」。Windows 安装、桌面核心路径、P-A11 与 DPAPI，以及上阶段 P08 扩展网络和 P12 读屏补测继续保留 |
-| 下一步 | M3-3 P10「MCP 服务器」。从 [P10 规格](PRD.md#p10-mcp-服务器) 和本记录接续 |
+| 工作项 | M3-3 P10 MCP 服务器，F19、F51–F53、H08 |
+| 分支与候选 | `origin/main` 在 [PR #7](https://github.com/SYL-melody/Hadis/pull/7) 的 `81e75d4`，尚未包含 P09。开工工作树干净，`codex/m3-p10-mcp` 继承本地及远端 `codex/m3-p09-resources` 的 `b59414e` |
+| 待补测 | 本轮只验本机 macOS arm64。Intel macOS、Windows x64 和远程 CI「未验证」。Windows 安装、桌面核心路径、P-A11 与 DPAPI，以及上阶段 P08 扩展网络和 P12 读屏补测继续保留 |
+| 下一步 | 按 [P10 规格](PRD.md#p10-mcp-服务器) 实现受控管理和 Pi 原生连接，复验安装态 Keychain、P-A06、P-A09、P-A11 |
 
 | 工作项 | 主要验收 | 状态 |
 |---|---|---|
 | M3-1 P06 终端 | F01、F11、F12、F22、F23、F55、H02。P-A08、P-A09 的原生 TUI、终端、Shell 与权限路径 | [PR #7 的双架构 macOS 源码及安装态通过](https://github.com/SYL-melody/Hadis/actions/runs/48062343659#summary-147470658752)。Windows x64「未验证」 |
 | M3-2 P09 资源与包 | F44–F46、F48–F50、F57、H02、H08。P-A06、P-A09，发现、信任、安装、激活、重载、GUI 弹窗与自绘 TUI | [macOS arm64 源码和安装态 P09 验收通过](#m3-p09)。Intel macOS 和 Windows x64「未验证」 |
-| M3-3 P10 MCP | P-A06、P-A09，stdio 与 HTTP、授权、凭据、工具暴露 | 待开始 |
+| M3-3 P10 MCP | P-A06、P-A09，stdio 与 HTTP、授权、凭据、工具暴露 | 进行中 |
 | M3-4 P13 分享 | P-A09、P-A10，冻结的分享预览、目标及问题报告 | 待开始 |
 | M3-5 P14 高级运行 | P-A08、P-A09，Print、JSON、RPC、原生调用与权限 | 待开始 |
 
@@ -193,3 +193,41 @@ macOS 15.6 (24G84) arm64，锁定 Node 24.23.0、npm 11.21.3、Pi 1.8.0。被测
 P09 的本轮验收范围为本机 Apple Silicon。Intel macOS 和 Windows x64 的源码、安装和 P09／P-A11 继续「未验证」，在各自目标系统复跑上述命令。公网 npm registry 与外部 HTTPS Git 传输「未验证」，本轮分别使用回环 registry 和真实本地 Git 仓库。任意第三方扩展经单独批准后在 Pi 兼容进程内使用本机账户权限，Hadis 受控暂存保持包生命周期脚本关闭。Windows DPAPI、系统剪贴板互操作及真实 Shell 隔离执行器按既有记录补测。
 
 交接分支 `codex/m3-p09-resources`。M3 保持进行中，下一项为 P10「MCP 服务器」。[GitHub 分支](https://github.com/SYL-melody/Hadis/tree/codex/m3-p09-resources)
+
+<a id="m3-p10"></a>
+
+## M3-3 P10 MCP 服务器
+
+本轮范围见 [P10](PRD.md#p10-mcp-服务器)、[MCP 连接、认证与生命周期](ARCHITECTURE.md#mcp-连接认证与生命周期)、[F19、F51–F53](FEATURE_MATRIX.md) 和 [mcp.json 配置](CONFIG_MAPPING.md#3-mcpjson--p10)。接续 P09 的 `b59414e`，保留上次的候选、安装包和验收记录。证据根目录为本机 `test-results/m3/p10/`，使用临时工作区、回环 HTTP 服务及合成凭据。
+
+| 追踪项 | 实现与验收 |
+|---|---|
+| F51、F52 配置与信任 | [参数合约](../packages/contracts/mcp-servers.ts)、[配置合并与版本核对](../packages/pi-adapter/mcp-config.ts)、[Main 事务](../apps/desktop/src/main/mcp-commands.ts)。[单元测试](../tests/unit/mcp-config.test.ts) 覆盖 project overrides、字段冲突、项目替换、路径、版本冲突及窄 IPC |
+| F19、F51、F53 协议与工具 | [Pi 原生接线](../packages/pi-adapter/workspace-resources.ts)、[连接、审批和订阅](../packages/pi-adapter/managed-mcp.ts)。[合约测试](../tests/contracts/managed-mcp.test.ts) 覆盖 native stdio、deferred search、forced and fallback stateless、configured server wins、列表变化、模板与读取、拒绝后无请求。与 Pi 同名的项目注册不能覆盖已批准的条目 |
+| F52 OAuth | [受控传输和 PKCE](../packages/pi-adapter/mcp-network.ts)、[M0-4 加密后端](../packages/pi-adapter/mcp-credential-store.ts)。合约覆盖 DCR and CIMD、刷新锁、回调状态、目的地及取消。复用原有 Pi 导出补丁 |
+| P-A06、P-A09 | [管理面板](../apps/desktop/src/renderer/mcp-servers.tsx)、[桌面测试](../tests/e2e/m3-mcp.spec.ts) 覆盖 MCP GUI separates approval、MCP GUI imports HTTP、project MCP requires trust、provider and Authorization header、interrupted MCP tools。合约复验拒绝、变更和间接调用 |
+| H08、P-A11 | [接收端断言](../tests/support/pa11.ts)、[桌面回归](../tests/e2e/pa11.spec.ts)，逐次核对初始与工具结果回传的系统提示、真实文件内容和调用 ID |
+
+### 上轮安装版 Keychain 补测
+
+对原 P09 应用 `094c197` 的 DMG 重新校验 SHA-256，值为 `38b4a6d08359027add3eeb334e977a8d029934b246d506baeea34c9faf156584`。在 `b59414e` 开工代码上执行 `HADIS_PACKAGE_STAGE=m2 HADIS_REQUIRE_P09=true HADIS_M05_DMG=<原 P09 DMG 绝对路径> HADIS_M05_EVIDENCE_DIR=<本轮证据根>/p09-keychain-1 npm run package:smoke`。只读挂载、复制、卸载后启动，系统 PATH 无 Node 和 npm。原生 Keychain 的 `mock=false`、`available=true`、`roundTrip=true`、`sealedBytes=51`，安装态 22 项通过。详见 `p09-keychain-1/candidate.log`、`package-smoke.log`、`darwin-arm64/installed-smoke.json` 和 `darwin-arm64/desktop/e2e-report.json`。本项解决 P09 安装态授权超时的补测，只证明该 DMG。
+
+### P10 本机源码验收
+
+2026-12-12，本机 macOS 15.6 (24G84) Apple Silicon，Node 24.23.0、npm 11.21.3、Electron 45.6.1、Pi 1.8.0。原 Node 目录的 npm 链接缺失，恢复锁定版到 `test-results/m3/p10/toolchain/` 后置于 PATH 首位，未修改依赖或锁文件。以下证据在 `arm64-1/`，`environment.log` 记的是开发基线，`sources.sha256` 和 `unchanged.log` 固定并复核实际测试文件。设置 `HADIS_EVIDENCE_DIR`、`HADIS_M03_EVIDENCE_DIR`、`HADIS_M04_EVIDENCE_DIR` 和 `PLAYWRIGHT_JSON_OUTPUT_FILE` 分别指向该目录下的 `pa11/`、`m0-3/`、`m0-4/` 和 `e2e-report.json`。
+
+| 命令 | 结果 | 本机证据 |
+|---|---|---|
+| `npm run lint`、`npm run typecheck` | 通过。Biome 仅有信息级提示 | `lint.log`、`typecheck.log` |
+| `npm run check:upstream`、`npm run check:config`、`npm run check:traceability` | 通过。Pi 版本、既有导出补丁、五份 schema 及 M3 场景追踪通过 | `upstream.log`、`config.log`、`traceability.log` |
+| `npm run test:unit` | 26/26，含 P10 5 项 | `unit.log` |
+| `npm run test:contracts` | 39/39，含 P10 8 项、P-A11.1 至 P-A11.7 | `contracts.log`、`pa11/contracts/darwin-arm64/` |
+| `npm run test:mcp-platform` | 1/1，Electron 原生 Keychain 封存、重开、不可用关闭、跨进程刷新 | `mcp-platform.log`、`m0-4/platform/darwin-arm64/` |
+| `npm run test:e2e -- --output "$out/electron"` | 49/49，无重试、失败或跳过，含 P10 5 项、P06、P09 和 P-A11.1 至 P-A11.3 | `e2e.log`、`e2e-report.json`、`electron/m3-mcp-*/observations.json` |
+| `python3 test-results/m3/p10/audit-receivers.py "$out"` | 12 份模型接收端往返核对通过，含两次重载前对照 | `audit.log`、`receiver-audit.json`、`pa11/e2e/darwin-arm64/` |
+
+- P-A06 的 stdio 服务收到独立 argv，父进程标记未继承。托管 MCP 由 Pi Client 保持一条连接，SDK 原生扩展在会话内复用。首轮声明含直接工具、Codemode、tool_search 和三个资源工具。递次搜索后 deferred 可达，hidden 既不能被搜索加载，也不能从脚本调用。协商、强制与回退到 2026-07-28、订阅更新、资源模板和实际读取通过。未载入 MCP Apps UI，sampling 和 elicitation 都返回 `-32601`。同名动态注册由配置优先，其他未经批准的注册没有连接。
+- F52 使用本机合成 OAuth。PKCE、state、DCR、CIMD 和重启复用通过。两连接同时收到 401 后只刷新一次。GUI 在真实 Keychain 重开后检查 65 个受控文件与 7 个合成敏感标记，明文命中 0，未出现 `mcp-auth.json`。退出清除所选 OAuth 身份。受控配置中的密钥字段为密封引用，禁用、删除和编辑断开连接，保留加密凭据。提供方路径使用已注册的本地模型，发送给指定地址需要额外批准。
+- P-A09 的导入与保存不启动服务。未授权项目、提供方目的地拒绝、OAuth 来源不匹配、回调 state 错误、取消、审批后改配置、越权传输、间接拒绝与超时均无对应未批准操作。直接与脚本工具在最终发送前逐次审核。强制退出时服务仅收到一次请求，重启显示 1 个结果未确认的操作，自动连接数为 0，未重放。受控 Shell 缺少隔离执行器，命令型凭据求值保持关闭。
+- H08 的初始和回传请求中 Hadis 身份各出现一次。P-A11.1、.2 和两次重载前对照均为原始 AGENTS 与 APPEND 标记各一次，.3 只含两个新标记。核对 `project_context`、`addendum`、真实 Pi read 参数、调用 ID 与下一请求工具结果。普通路径返回 `HADIS_FIXTURE_READ_CONTENT`，.4、.5 保留身份，.6 无工作区标记，.7 在相同调用 ID 下返回越界拒绝。
+- 首轮聚焦复验暴露了会话工具白名单遗漏、测试服务未处理 Streamable HTTP 可选 GET、取证少算 `m0-2` 数据层和取消时重复关闭未等待子进程退出。修复和复跑保留在 `focused-1/` 至 `focused-6/`、`ui-1/` 与 `ui-2/`。完整源码验收后仅为安装冒烟增加 `HADIS_REQUIRE_P10` 开关。已复跑 lint、类型及追踪检查，见 `precommit-*.log`。

@@ -17,6 +17,7 @@ import { AppearancePane } from "./appearance.js";
 import { ModelControls, ModelSettings } from "./model-settings.js";
 import { PiSettingsPane } from "./pi-settings.js";
 import { PermissionsPane } from "./permissions.js";
+import { McpServers } from "./mcp-servers.js";
 import { ResourcesPane } from "./resources.js";
 import { SessionExportDialog } from "./session-export.js";
 import { SessionLibrary } from "./session-library.js";
@@ -116,6 +117,7 @@ function App() {
   const [showContext, setShowContext] = useState(false);
   const [showPiSettings, setShowPiSettings] = useState(false);
   const [showPermissions, setShowPermissions] = useState(false);
+  const [mcpWorkspace,setMcpWorkspace] = useState<string>();
   const [resourceWorkspace, setResourceWorkspace] = useState<string>();
   const [resourceCommand, setResourceCommand] = useState<{ workspaceId: string; text: string }>();
   const [exportScope, setExportScope] = useState<string>();
@@ -292,6 +294,11 @@ function App() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!scope || !canSubmit) return;
+    if (/^\/mcp(?:\s|$)/.test(text.trim()) && workspace) {
+      setMcpWorkspace(workspace.id);
+      setText("");
+      return;
+    }
     const submitted = shellInput
       ? await invoke({ ...scope, action: "reviewShellDraft", text, mode: terminalMode })
       : await invoke({ ...scope, action: "send", text, attachments: attachments.map(({ attachment }) => attachment) });
@@ -339,6 +346,8 @@ function App() {
         <button type="button" disabled={!idle} onClick={() => setShowPiSettings(true)}>{zh ? "Pi 设置" : "Pi settings"}</button>
         {workspace && <button type="button" disabled={Boolean(terminal) || terminalRunning || waiting}
           onClick={() => setResourceWorkspace(workspace.id)}>{zh ? "资源与包" : "Resources and packages"}</button>}
+        {workspace && <button type="button" data-testid="mcp-servers" disabled={Boolean(terminal) || terminalRunning || waiting}
+          onClick={() => setMcpWorkspace(workspace.id)}>{zh ? "MCP 服务器" : "MCP servers"}</button>}
         <button type="button" disabled={!idle || !appearance} onClick={() => setShowAppearance(true)}>
           {zh ? "外观与快捷键" : "Appearance and shortcuts"}
         </button>
@@ -550,6 +559,8 @@ function App() {
             setShowContext(false);
             setFilesPane({ workspaceId: scope.workspaceId, path });
           } : undefined} />}
+        {workspace && mcpWorkspace === workspace.id && <McpServers key={workspace.id} workspaceId={workspace.id} zh={zh}
+          close={() => setMcpWorkspace(undefined)} running={state.status !== "idle"} />}
         {workspace && resourceWorkspace === workspace.id && <ResourcesPane key={workspace.id} workspaceId={workspace.id} zh={zh}
           reload={state.resourceReload} close={() => setResourceWorkspace(undefined)} receiveReply={receiveSettings}
           openCommand={(command) => {

@@ -42,6 +42,7 @@ import { matchingPermissions } from "../../../../packages/policy/workspace-permi
 import { isWithin } from "../../../../packages/policy/workspace-read.js";
 import { startCompatibilityPty, startShellPty, terminalShellPath } from "../../../../packages/runner/compatibility-pty.js";
 import { EngineClient } from "./engine-client.js";
+import { mcpCommands } from "./mcp-commands.js";
 import { configureMcpFixture } from "./mcp-fixture.js";
 import { systemMcpKeySealer } from "./mcp-platform-storage.js";
 import { previewPiImport } from "./pi-import.js";
@@ -172,10 +173,16 @@ async function runApp() {
   }
   const terminals = terminalTabs(window, () => zh, ask);
 
+  let managedMcp: ReturnType<typeof mcpCommands>;
+  let mcpWorkspace: string | undefined;
   const engine = new EngineClient(
     dataDir,
     modelEndpoint,
     (state) => {
+      if (mcpWorkspace !== state.workspace?.id) {
+        managedMcp?.reset();
+        mcpWorkspace = state.workspace?.id;
+      }
       if (auditSession !== state.session?.id) { auditSession = state.session?.id; auditedChanges.clear(); }
       for (const change of state.changes) {
         if (auditedChanges.has(change.id)) continue;
@@ -187,7 +194,9 @@ async function runApp() {
     (approval, signal) => confirmEdit(approval, signal, approval.scope),
     mcpEndpoint,
     (event) => recordPermission(event),
+    (review,signal) => managedMcp.review(review,signal),
   );
+  managedMcp = mcpCommands({ engine,window,dataDir,sealer:systemMcpKeySealer(),zh:() => zh,currentFolder:requireCurrentFolder,ask,audit });
 
   function recordPermission(event: PermissionEvent) {
     if (storeClosed) return;
@@ -1195,6 +1204,8 @@ async function runApp() {
     const request = desktopRequest.safeParse(input);
     if (!request.success) return { ok: false, error: "Invalid Hadis request." };
     if (request.data.action === "snapshot") return libraryReply();
+    if (request.data.action === "mcpServers" && request.data.operation.kind === "cancel")
+      return managedMcp.handle(request.data.workspaceId,request.data.operation).catch(() => ({ ok:false,error:"MCP cancellation failed." }));
     if (choosing) return { ok: false, error: "A workspace selection is already in progress." };
     if (managedResources.running && request.data.action !== "resources") {
       return { ok: false, error: "Close the compatibility extension before continuing in Hadis." };
@@ -1203,6 +1214,12 @@ async function runApp() {
       return { ok: false, error: "Close the running terminal before continuing in Hadis." };
     }
     try {
+      if (request.data.action === "mcpServers") {
+        const { workspaceId,operation } = request.data;
+        choosing = true;
+        try { return await managedMcp.handle(workspaceId,operation); }
+        finally { choosing = false; }
+      }
       if (request.data.action === "resources") {
         const { workspaceId, operation } = request.data;
         if (["list", "extensionStatus"].includes(operation.kind)) return await managedResources.handle(workspaceId, operation);
