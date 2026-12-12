@@ -4,11 +4,11 @@ M3 从 `origin/main` 的 M2 合并提交 `f801ce884292fbd042fc638aa7d90ce5b56f58
 
 | 记录 | 当前值 |
 |---|---|
-| 里程碑状态 | 进行中。P06 已合入 `main`，P09、P10、P13 已通过本机 macOS arm64 验收 |
-| 工作项 | [M3-5 P14 高级运行与自动化](#m3-p14)，原生 CLI、RPC-01 至 RPC-09、F51 补测与 M3 覆盖审计 |
-| 分支与候选 | `codex/m3-p14-automation`，起点为已核对的本地和远端 P13 验收提交 `a1adb20`，包含 P09 `b59414e` 与 P10 `3f1a945`。开工时工作树干净 |
+| 里程碑状态 | 进行中。P06 已合入 `main`，P09、P10、P13、P14 已通过本机 macOS arm64 预检。跨平台验收保留待补测状态 |
+| 工作项 | [M3-5 P14 高级运行与自动化](#m3-p14) 本机验收及 [M3 覆盖审计](M3_AUDIT.md) 完成，进入分支交接 |
+| 分支与候选 | `codex/m3-p14-automation`，源码及 DMG 候选 `87a17b5`，补测脚本截至 `88bbc72`，其后为本文及审计记录。分支从已核对的本地和远端 P13 验收提交 `a1adb20` 创建，包含 P09 `b59414e` 与 P10 `3f1a945`。开工时工作树干净 |
 | 待补测 | 本轮只验本机 macOS arm64。Intel macOS、Windows x64 和远程 CI「未验证」。Windows 安装、桌面核心路径、P-A11 与 DPAPI，以及上阶段 P08 扩展网络和 P12 读屏补测继续保留 |
-| 下一步 | 在审计修正后的同一候选上复跑源码和独立安装态，复核模型接收端与上传内容。PR、合并与 M4 等待确认 |
+| 下一步 | 停在 P14 分支交接点。维护者确认后再安排 PR、合并及 M4。后续 PR 需单独核验五项安装态开关、候选证据与 required-checks |
 
 | 工作项 | 主要验收 | 状态 |
 |---|---|---|
@@ -16,7 +16,7 @@ M3 从 `origin/main` 的 M2 合并提交 `f801ce884292fbd042fc638aa7d90ce5b56f58
 | M3-2 P09 资源与包 | F44–F46、F48–F50、F57、H02、H08。P-A06、P-A09，发现、信任、安装、激活、重载、GUI 弹窗与自绘 TUI | [macOS arm64 源码和安装态 P09 验收通过](#m3-p09)。Intel macOS 和 Windows x64「未验证」 |
 | M3-3 P10 MCP | F19、F51–F53、H08。P-A06、P-A09 的 MCP 场景和 P-A11 | [macOS arm64 源码及安装态通过，P09 安装版 Keychain 补测通过](#m3-p10)。Intel macOS、Windows x64、远程 CI「未验证」 |
 | M3-4 P13 分享 | F38–F40、H08。P-A09、P-A10 的分享及问题报告和 P-A11 | [macOS arm64 源码与安装态通过](#m3-p13)。Intel macOS、Windows x64、远程 CI「未验证」 |
-| M3-5 P14 高级运行 | P-A08、P-A09，Print、JSON、RPC、原生调用与权限 | 进行中 |
+| M3-5 P14 高级运行 | P-A08、P-A09，Print、JSON、RPC、原生调用与权限 | [macOS arm64 源码、DMG 和专项复验通过](#m3-p14)。Intel macOS、Windows x64、远程 CI「未验证」 |
 
 <a id="m3-p06"></a>
 
@@ -340,3 +340,66 @@ P09 的本轮验收范围为本机 Apple Silicon。Intel macOS 和 Windows x64 �
 - `npm run test:contracts` 关联[原生合约](../tests/contracts/automation.test.ts)的 `all 33 native commands`、`Print and JSON`、`locked RpcClient`、`pi mcp, --no-mcp`、`real pipe backpressure`、`virtual state and lifecycle`、`both OpenRouter image protocols`、`auth status and expiry`、`native CLI package scope`，以及[间接审批](../tests/contracts/controlled-edit.test.ts)的 `Codemode only honors zero budget`。
 - `npm run test:e2e` 和 `npm run package:smoke` 关联[桌面测试](../tests/e2e/m3-automation.spec.ts)的 `encrypted config and denial`、`live reconnect and persisted recovery`、`crash do not replay`、`separate user install`、`real local router menu`，[资源测试](../tests/e2e/m3-resources.spec.ts)的 `resource edits revoke activation` 和[安装态开关](../tests/package/macos-smoke.test.ts)的 `HADIS_REQUIRE_P14`。H08 复用[模型接收端断言](../tests/support/pa11.ts)和[桌面三场景](../tests/e2e/pa11.spec.ts)。
 - `npm run check:traceability` 比较锁定 SDK 的 RpcCommand、矩阵和 DTO，每条命令在 `rpc/rpc.json` 中按调用 ID 记录。RPC-01 输入、排队、取消和新会话，RPC-02 消息与状态，RPC-03 模型，RPC-04 思考等级与队列，RPC-05 压缩与重试，RPC-06 Shell，RPC-07 分叉、复制和切换，RPC-08 统计、读取、命名和导出，RPC-09 命令与扩展交互。独立的 `extension_ui_request`／`extension_ui_response` 子协议包括 select、confirm、input、editor 及通知 notify、setStatus、setWidget、setTitle、set_editor_text。
+
+### 2026-12-12 本机 arm64 复验
+
+**环境和基线**　macOS 15.6（24G84），Darwin arm64，Node 24.23.0，npm 11.21.3，Electron 45.6.1，Pi 1.8.0。源码与独立 DMG 使用同一干净候选 `87a17b5ab2ae4afeed3319d234b839a9828c20c1f77cfe58775c5fdd38deab3a`。在本地克隆目录构建，保持工作树、原分支和历史证据独立。后续 `e0b398c`、`88bbc72` 只新增 SDK 生命周期和原生包复验脚本。最终验收提交只改文档。
+
+**证据目录**　以下路径相对仓库内的 `test-results/m3/p14/`。源码为 `arm64-87a17b5/`，独立安装为 `install-87a17b5/`。两边的 `environment.log` 和 `sources.sha256` 记录候选与源文件。首轮 `install-245a685/` 保留 44 项安装态通过记录。开发时曾遇到压缩对话太短、跨模式继续时选到了刚取消的会话、未知提供方返回 not_ready、按项目移除本地包缺少本次信任等问题。根据实际 Pi 行为修正夹具及参数校验，早期失败日志原样保留在 `native-*`、`gui-*`、`audit-*` 和 `cli-files-1/`。
+
+| 检查和命令 | 实际结果与证据 |
+|---|---|
+| `npm run lint`、`npm run typecheck` | 通过。lint 只有提示。源码目录的 `lint.log`、`typecheck.log`，所有命令退出状态在 `status.tsv` |
+| `npm run check:upstream`、`npm run check:config`、`npm run check:traceability` | 通过。上游版本、五份 schema、功能与用例关联、33 条命令、9 种 UI 方法及 41 个扩展事件定义匹配。见 `upstream.log`、`config.log`、`traceability.log` |
+| `npm run test:unit`、`npm run test:contracts` | 32/32 和 52/52 通过，无跳过。见 `unit.log`、`contracts.log`、`rpc/`、`m0-3/`、`m0-4/` 和 `pa11/contracts/darwin-arm64/` |
+| `npm run test:mcp-platform` | 1/1 通过。真实 Electron Keychain 封存和跨进程解封、无安全存储时关闭、并发刷新互斥。见 `mcp-platform.log`、`m0-4/platform/darwin-arm64/` |
+| `npm run test:e2e -- --output test-results/m3/p14/arm64-87a17b5/electron` | 62/62 通过，无跳过、重试或意外结果。见 `e2e.log`、`e2e-report.json`、`electron/*/observations.json`、`pa11/e2e/darwin-arm64/`、`source-wire-audit.json` |
+| [补测脚本](../tests/support/m3-lifecycle.mjs) | 从仓库根目录运行 `node tests/support/m3-lifecycle.mjs test-results/m3/p14/arm64-87a17b5/rpc test-results/m3/p14/hooks-87a17b5/observed.json`。与原生 RPC 合并，实际触发 41/41 个事件，未见扩展错误。输出使用新文件，复跑请另选文件名 |
+
+**原生协议与兼容边界**　`rpc/rpc.json` 有 49 次独立请求，33 种命令逐一收到 ID 匹配的响应。未知模型、不存在的增量起点、空会话压缩按预期失败，另有成功压缩和重试、取消与错误出口。Print 和 JSON 实测多消息、文件、stdin、退出、中断和继续，JSON 捕获工具及重试事件。RPC 在实例仍运行时重连，退出后从持久文件恢复。对话框完成及取消、通知、背压、损坏帧定位、异常退出和禁止重放均有证据。`rpc/print-json.json`、`rpc/auth.json`、`rpc/cli-files.json` 分别记录输出、认证状态与有效期、包和跨目录会话。未知提供方返回 1，无法解析的模型返回 2，有效合成凭据返回 0。临时密钥未进入预览和配置。
+
+**P10 补测与扩展**　`rpc/native-mcp.json` 对照原生启用、关闭、替换、替换加关闭四组结果，实际运行 `pi mcp add`、`list`、`remove`。`--no-mcp` 关闭内置实现且不清除同名替代命令。虚拟模型选择与实际应答、工具回传、分支状态、注销及错误路由见 `rpc/virtual-provider.json`。本地 llama.cpp 路由、System One、OpenRouter 两种图像协议和用量见 `rpc/model-apis.json`。另在真实 TUI 验证 `/llama` 列出模型时没有提前加载。
+
+### 安装、候选与复验方法
+
+- 使用锁定工具链，在本地干净候选运行 `/bin/bash test-results/m3/p14/verify-m3.sh`。其中 `source.sh` 设置独立的 `HADIS_P14_EVIDENCE_DIR`、`HADIS_EVIDENCE_DIR`、`HADIS_M03_EVIDENCE_DIR`、`HADIS_M04_EVIDENCE_DIR` 和 `PLAYWRIGHT_JSON_OUTPUT_FILE`，执行上表命令。另在 `install-87a17b5/checkout` 独立检出相同源码并复制锁定依赖。用 `package-candidate.sh` 运行以下构建与冒烟命令。沿用 m2 安装阶段，显式要求五个 M3 工作项，复跑须为证据选择空目录。
+
+```sh
+export HADIS_PACKAGE_STAGE=m2 HADIS_REQUIRE_P06=true HADIS_REQUIRE_P09=true
+export HADIS_REQUIRE_P10=true HADIS_REQUIRE_P13=true HADIS_REQUIRE_P14=true
+mkdir -p test-results/m3/p14
+export HADIS_M05_EVIDENCE_DIR="$(mktemp -d "$PWD/test-results/m3/p14/install-run.XXXXXX")"
+npm run package:mac
+(cd release/m2/darwin-arm64 && shasum -a 256 -c SHA256SUMS)
+npm run package:smoke
+```
+
+- 构建与两件产物的 SHA-256 检查通过，见 `install-87a17b5/package.log` 和 `sha-verified.log`。目录 `install-87a17b5/checkout/release/m2/darwin-arm64/` 下的两件产物均仅保留在本机。DMG 交付副本用 `cmp` 和 `shasum -a 256 -c SHA256SUMS` 复核，正式签名和公证留到 M4。
+
+| 文件 | SHA-256 |
+|---|---|
+| `Hadis-0.0.0-macos-arm64.dmg`，交付副本 `delivery-87a17b5/Hadis-0.0.0-macos-arm64.dmg` | `83c8b49643c01b22645f75948c10a4088f2ccf788547d4766ccc75ec1f83ba2f` |
+| `Hadis-0.0.0-macos-arm64.zip` | `5271a4f935cfa0f59bc979621cb4844950690c34854dbf6a1900c0448953303e` |
+
+**首次安装态回归**　候选 `87a17b5` 在 `install-87a17b5/smoke/` 的首次冒烟退出 1。桌面 45/46 通过，唯一失败为 P-A08 fullscreen 达到 60 秒上限。报告未指明超时的具体操作。保留 `run.log`、`darwin-arm64/desktop/e2e-report.json` 和 `darwin-arm64/desktop/electron/m3-terminal-P-A08-launches-658dd--layout-and-resizes-its-PTY/error-context.md`。没有调整超时、重试次数、断言或筛选条件。
+
+**独立重装复验**　以 `/usr/bin/caffeinate -i /bin/bash test-results/m3/p14/reinstall-87a17b5.sh` 在新证据目录 `install-87a17b5/smoke-recheck/` 重新执行上述 `npm run package:smoke`。安装 1/1 通过，桌面 46/46 通过，没有跳过、重试或意外结果。只读挂载 DMG，以 ditto 复制，卸载镜像后在全新 HOME 启动，PATH 仅有系统目录，经检查找不到 Node.js 和 npm。安装版实测内置 Node、npm、Pi、PTY 原生 arm64 二进制、WASM、worker 和运行资源，验证对话、重启恢复、临时会话和 Print、JSON、RPC、TUI。系统 Keychain 真实封存 51 字节并成功解封。详见 `run.log`、`darwin-arm64/installed-smoke.json`、`darwin-arm64/desktop/e2e-report.json` 和各用例的 `observations.json`。
+
+**全屏稳定性补测**　从 `install-87a17b5/checkout/` 运行 `/usr/bin/caffeinate -i node "$P/repeat-pty-87a17b5.mjs"`，其中 `P` 指本机 P14 证据根目录的绝对路径。直接用交付副本再次独立安装，核对源码 SHA 与安装包摘要。Playwright 选择 `--grep "P-A08 launches the approved native Pi " --repeat-each 3 --workers 1 --retries 0`。regular、fullscreen 各 3/3 通过。每次均验证了拒绝后不启动、原生布局、模型对话、缩放、退出码 0、PTY 与临时目录回收。见 `pty-repeat-87a17b5/{install.json,e2e-report.json,playwright.log,electron/}`。此前单次超时未复现，根因仍未定位。
+
+### M3 总体验收核对
+
+源码和重装后的整套回归均包含下列 30 个 M3 桌面场景。计数已包括在 62 和 46 中。逐项规格、配置与边界见 [M3 审计](M3_AUDIT.md)。
+
+| 范围 | 源码 | 独立安装 | 实测内容与证据目录名 |
+|---|---|---|---|
+| P06 · P-A08、P-A09 | 8/8 | 8/8 | `m3-terminal-*`。常规与全屏、标签操作、快照副本、写租约、崩溃、Shell 目录与进程、`!` 与 `!!` 上下文。无合格隔离时受控 Shell 关闭 |
+| P09 · P-A06、P-A09 | 5/5 | 5/5 | `m3-resources-*`。作用域与信任、冲突和延期重载、npm/Git/本地包、GUI 弹窗及原生 overlay、编辑器、页脚，受控编辑使旧批准失效 |
+| P10 · P-A06、P-A09 | 5/5 | 5/5 | `m3-mcp-*`。stdio、HTTP、合成 OAuth、实际 Keychain、项目覆盖、端点及异常恢复。双方受控路径扫描的明文匹配数均为 0。四种工具曝光与间接审批另见合约 |
+| P13 · P-A09、P-A10 | 7/7 | 7/7 | `m3-sharing-*` 和另计的 M2 导出。每层逐一比对 5 份已授权文件的预览与回环接收哈希，9 种失效情形没有上传。中断后无重放，报告脱敏、ZIP 回退、原生分享和问题报告通过 |
+| P14 · P-A08、P-A09 | 5/5 | 5/5 | `m3-automation-*`。运行预览、复制、加密保存、拒绝、取消、异常、RPC 对话框与恢复、管理入口和真实 TUI 菜单。独立用户 CLI 在仅含系统命令的 PATH 下安装、更新及强制重装，三次均运行出版本 1.8.0。机密输出拒绝后不启动 |
+
+- **F50 专项**　运行 `node tests/support/m3-package-lifecycle.mjs <桌面证据目录>/electron <新输出文件>`，分别以源码和重装后的受控包证据为输入。使用清空继承变量后仅指定工具链 PATH、临时 HOME、TMPDIR 和语言的环境。[脚本](../tests/support/m3-package-lifecycle.mjs) 用固定 Pi 的参数解析器、原生包管理器和本机回环 npm 复验。离线及拒绝阶段共 0 个请求。允许自动补装时原生安装脚本实际写入版本标记，临时 `-e` 包刷新到 2.0.0，用户副本仍为 1.0.0。对照 GUI 证据，拒绝访问元数据或下载时未发生对应请求，受控暂存没有执行脚本。见 `npm-87a17b5/{source,installed}.json`。
+- **H08／P-A11**　合约 .1–.7、源码桌面 .1–.3、安装桌面 .1–.3 连同三份重载前记录，合计 16 组初始和工具回传请求。接收端实测生效系统提示中 Hadis 身份各一次，每个获准的 `AGENTS.md` 和 `.pi/APPEND_SYSTEM.md` 标记各一次，重载后旧标记归零。逐条核对真实 Pi `read` 路径、必需参数、调用 ID 和返回的 `HADIS_FIXTURE_READ_CONTENT`。未获准的上下文没有进入请求，越界场景按 ID 返回拒绝，无越界文件内容。
+- **独立复核**　从仓库根目录运行 `python3 test-results/m3/p14/audit-candidate.py 87a17b5` 和 `python3 test-results/m3/p14/verify-delivery.py`。两份 278 文件清单一致，检查前后均未变化。见 `install-87a17b5/{audit.log,candidate-audit.json,unchanged.log}`。证据生成脚本和原始接收记录只保存在本机。进入 P14 证据根目录运行 `shasum -a 256 -c install-87a17b5/evidence.sha256`，398/398 通过。清单自身的 SHA-256 为 `c7991d8630914767857bec1e67586f4f3f104861116933c5d3b5313e24f77ab0`。复核日志在 `handoff-87a17b5/`。增加两份补测脚本和验收记录后复跑 `npm run lint`、`npm run typecheck` 和 `npm run check:traceability`，均退出 0，见 `handoff-87a17b5/final/status.tsv`。`git diff --check a1adb20` 通过。
+- **待补测与交接**　Intel macOS、Windows x64（含桌面、安装、P-A11、DPAPI、PowerShell 和 Git Bash）、远程 CI 均「未验证」。真实 Shell 隔离执行器、文件替换的外部并发、跨应用剪贴板、实体输入法、系统读屏、外部编辑器、公网 npm latest 和真实第三方账户「未验证」。按[补测方式](M3_AUDIT.md#剩余取证边界)在对应环境复验。本轮使用合成数据及本地服务，离线更新路径已实测。保留 P09、P10、P13 完整历史，交接分支为 `codex/m3-p14-automation`。仅推送该分支，等待维护者决定 PR、合并与 M4。
