@@ -80,7 +80,7 @@ function checkDesign(read) {
 }
 
 function componentProof(read, path) {
-  assert.equal(path, `${base}components/component-01.json`);
+  assert.match(path, /^docs\/evidence\/m3-5\/components\/preview-\d+\.json$/, "UI-02 preview evidence");
   const run = JSON.parse(read(path));
   assert(
     validSha(run.head) &&
@@ -91,6 +91,10 @@ function componentProof(read, path) {
     "component run",
   );
   assert.deepEqual(run.errors, []);
+  assert(
+    run.checks.some((x) => x.includes("separate scope drafts")),
+    "UI-02 missing scope recovery",
+  );
   assert.equal(Object.keys(run.screens).length, 57);
   assert(
     Object.values(run.screens).every(validSha) && run.checks.some((x) => x.includes("focus restoration")),

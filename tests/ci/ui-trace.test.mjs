@@ -11,6 +11,16 @@ const ledger = "docs/evidence/m3-5/migration.tsv";
 const sdk = "node_modules/@earendil-works/pi-coding-agent/dist/";
 const mutations = [
   [
+    "stale preview without scope recovery",
+    "docs/evidence/m3-5/components/preview-02.json",
+    (s) => {
+      const proof = JSON.parse(s);
+      proof.checks = proof.checks.filter((entry) => !entry.includes("separate scope drafts"));
+      return JSON.stringify(proof);
+    },
+    /UI-02 missing scope recovery/,
+  ],
+  [
     "missing UI-04",
     map,
     (s) => {

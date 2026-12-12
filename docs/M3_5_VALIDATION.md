@@ -13,8 +13,8 @@
 | 分支与 HEAD | 在干净的 `codex/m3-5-prototype` 提交 `e201e2d` 上新建 [组件分支](https://github.com/SYL-melody/Hadis/tree/codex/m3-5-design-system)。按顺序继承 `c88115c → a535b4c → 7c6cb62 → e201e2d`。本机及远端已对齐这四个起点，PR #9 的 head 与测试合并引用未变 |
 | 计划确认 | 2026-12-12 用户明确批准 `a535b4c`，允许通过现有检查后合并计划，以及单独提交并推送审计和 2A 设计。审计和原型均不发起 PR |
 | 设计确认 | **A 1.0 · 纸白与松绿，已确认**。见[正式确认记录](#design-review)。B 仅供历史参考 |
-| 检查与证据 | [审计](evidence/m3-5/audit/README.md)与[设计记录](evidence/m3-5/design/README.md)分列。32 组离线原型场景通过，产品回归未验证 |
-| 下一步 | 已从 `4a66012` 建立 [Renderer 基础组件](../apps/desktop/src/renderer/ui/index.ts)，初次类型检查通过，初次静态检查发现语义和键盘标记问题，修正后复查。从 `1ebc4a1` 制作的组件预览通过 57 图预检与 8 组审批卡对照（`lab-05`，含未提交改动），下一步在干净候选复验。`c676b25` 的 `component-01` 干净复测通过。`b57ce14` 源码 62/62，安装版复验中。发现并修正隔离预览的作用域布局和示例保存，待复测。已接入 UI-01 至 UI-08 追踪，8 个反例均被拒绝。下一步按本机范围验收、更新记录并推送。保留 PR #9 及 Windows 失败记录，不创建 PR、不合并 |
+| 检查与证据 | [审计](evidence/m3-5/audit/README.md)、[原型](evidence/m3-5/design/README.md)、[组件与本机回归](evidence/m3-5/components/README.md)分列。`b57ce14` 源码 62/62、DMG 46/46、接收端 16/16。优化后的预览 `5461212` 通过，新增作用域与草稿断言，9 个故障演练均拒绝 |
+| 下一步 | 复核最终追踪、文档与提交并推送。保留 PR #9 的失败记录和当前范围，2B 交接后暂停 |
 | 范围 | 开发期间仅本机 macOS arm64。Intel macOS、Windows x64、DPAPI、远程 CI 分别保留「未验证」。原 CI、合并和发布要求不变 |
 
 **换会话或压缩后**，先读[根目录指引](../AGENTS.md)和本表，对照 `git status -sb`、`git rev-parse HEAD`、`git log -3 --oneline` 及实际差异，保护已有改动。依次核对[产品范围](PRD.md#m35-ui)、[架构约束](ARCHITECTURE.md#m35-architecture)、[功能矩阵](FEATURE_MATRIX.md#m35-coverage)和[配置与品牌](CONFIG_MAPPING.md#m35-labels)。对照计划授权、设计版本、未完成入口与最后一条验收记录。确认缺失时停在对应确认点，不能按第一条未完成任务自动开工。已合入当前分支的计划补丁不要重复应用。
