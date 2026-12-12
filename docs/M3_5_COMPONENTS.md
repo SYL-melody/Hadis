@@ -13,7 +13,7 @@
 
 ## 在 Renderer 中使用
 
-沿用 React 19.3.1、TypeScript 5.9.3、Vite 8.4.1。以有作用域的 CSS 变量、原生表单控件、dialog 和 Popover API 实现。项目已有外观 DTO 和构建链路。Tailwind CSS 需增加样式编译与全局重置协调，shadcn/ui 会引入另一套组件约定与上游维护，Lucide 与现有已确认线性图形重叠。直接复用自绘 H 和图标几何，未引入这些依赖、字体或远程资源。锁文件不变，新增依赖体积为零。组件和 CSS 由使用页面显式引入，本阶段正式应用尚无引用。独立 Vite 任务从 tests/ui 引入相同组件，构建输出和测试依赖均在发行范围外。
+沿用 React 19.3.1、TypeScript 5.9.3、Vite 8.4.1。以有作用域的 CSS 变量、原生表单控件、dialog 和 Popover API 实现。项目已有外观 DTO 和构建链路。Tailwind CSS 需增加样式编译与全局重置协调，shadcn/ui 会引入另一套组件约定与上游维护，Lucide 与现有已确认线性图形重叠。直接复用自绘 H 和图标几何，未引入这些依赖、字体或远程资源。锁文件不变，新增依赖体积为零。组件和 CSS 由使用页面显式引入。2B 交付时正式应用尚无引用。UI-03 已接入[主窗口与工作台](../apps/desktop/src/renderer/workbench.tsx)，外观作用域与原有对话、终端和专业页隔离。详见[两层产品回归](evidence/m3-5/workbench/README.md)。独立 Vite 任务从 tests/ui 引入相同组件，构建输出和测试依赖均在发行范围外。
 
 以下示例位于 `apps/desktop/src/renderer/`，作用域从 Theme 开始。调用者传入已经解析的语言、现有外观值和动作。主题变化不得刷新会话或按语言重建组件树。
 
