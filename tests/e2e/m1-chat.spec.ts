@@ -141,6 +141,7 @@ test("P02 previews selected attachments and preserves a draft when the model rej
   await m1Desktop(async ({ provider, launch }) => {
     const { page } = await launch();
     await page.getByTestId("new").click();
+    await expect(page.getByTestId("status")).toHaveAttribute("data-session-id", /[0-9a-f-]{36}/);
     const input = page.getByTestId("attachment-input");
     const text = "M1 attached fixture content";
     await input.setInputFiles([

@@ -142,7 +142,10 @@ function App() {
     return () => observer.disconnect();
   }, [followTail]);
   const [error, setError] = useState("");
-  const [waiting, setWaiting] = useState(false);
+  const [requestPending, setWaiting] = useState(false);
+  // Keep the current draft mounted until its files are ready to move with it.
+  const [staging, setStaging] = useState(false);
+  const waiting = requestPending || staging;
   const [compat, setCompat] = useState<CompatibilityProbe>();
   const [terminalList, setTerminalList] = useState<{ connection: CompatibilityTerminal; running: boolean }[]>([]);
   const [selectedTerminal, selectTerminal] = useState<string>();
@@ -383,6 +386,7 @@ function App() {
     if (!workspace || terminal || waiting) return;
     const selected = [...incoming];
     if (selected.length + attachments.length > 4) { setError(zh ? "每条消息最多四个附件。" : "Attach up to four files per message."); return; }
+    setStaging(true);
     try {
       const staged = await Promise.all(selected.map(async (file) => ({
         id: crypto.randomUUID(),
@@ -391,6 +395,8 @@ function App() {
       setFiles((previous) => ({ ...previous, [draftKey]: [...(previous[draftKey] ?? []), ...staged].slice(0, 4) }));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
+    } finally {
+      setStaging(false);
     }
   }
 
@@ -414,10 +420,10 @@ function App() {
   const home = Boolean(workspace && !session && !terminal);
   const blocked = zh ? "请先结束当前操作" : "Finish the current operation first";
   const draftField = <>
-          <input ref={fileInput} type="file" data-testid="attachment-input" hidden multiple onChange={({ target }) => {
+          {!requestPending && <input ref={fileInput} type="file" data-testid={home ? "draft-attachment-input" : "attachment-input"} disabled={staging} hidden multiple onChange={({ target }) => {
             if (target.files) void addFiles(target.files);
             target.value = "";
-          }} />
+          }} />}
           {attachments.length > 0 && <ul className="attachments" aria-label={zh ? "附件" : "Attachments"}>
             {attachments.map(({ id, attachment }) => <li key={id}>
               <details>
@@ -439,11 +445,11 @@ function App() {
             placeholder={home ? zh?"给 Hadis 发消息，用 @ 引用文件…":"Message Hadis, use @ to add files…" : copy.message}
             value={text}
             maxLength={32768}
-            disabled={!workspace || Boolean(terminal) || (home && waiting)}
+            disabled={!workspace || Boolean(terminal) || (home && requestPending)}
             onChange={(event) => setText(event.target.value)}
             onPaste={(event) => { if (event.clipboardData.files.length) { event.preventDefault(); void addFiles(event.clipboardData.files); } }}
             onKeyDown={(event) => {
-              if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+              if (event.nativeEvent.isComposing || event.keyCode === 229 || waiting) return;
               if (event.key === "/" && !text) { event.preventDefault(); setPalette(""); }
               else if (event.key === "@" && !text) { event.preventDefault(); fileInput.current?.click(); }
             }}
@@ -662,7 +668,7 @@ function App() {
           )}
           {draftField}
           <div className="composer-actions">
-          <button type="button" className="quiet" disabled={!workspace} onClick={() => fileInput.current?.click()}>
+          <button type="button" className="quiet" disabled={!workspace || waiting} onClick={() => fileInput.current?.click()}>
             {zh ? "添加附件" : "Attach file"}
           </button>
           {scope && state.runId && state.status !== "idle" ? (

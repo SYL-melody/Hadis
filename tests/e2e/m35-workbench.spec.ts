@@ -199,6 +199,12 @@ for (const lang of ["zh-CN", "en"] as const) {
       const draft = "keep this unsubmitted draft";
       await localeFor(page, lang);
       await el("prompt").fill(draft);
+      await el("draft-attachment-input").setInputFiles({
+        name: "before-connection.txt",
+        mimeType: "text/plain",
+        buffer: Buffer.from("UI03_PENDING_FILE"),
+      });
+      await expect(page.locator(".attachments")).toContainText("before-connection.txt");
       await el("connect-open").click();
       const pane = el("model-settings");
       const profiles = el("model-profile");
@@ -233,6 +239,7 @@ for (const lang of ["zh-CN", "en"] as const) {
       expect(provider.requests).toHaveLength(2);
       expect(provider.requests[1].model).toBe("orchard-local");
       expect(JSON.stringify(provider.requests)).not.toContain(draft);
+      expect(JSON.stringify(provider.requests)).not.toContain("UI03_PENDING_FILE");
       const state = await snapshot(page);
       expect(state.activeModel).toBeNull();
       expect(state.modelProfiles).toHaveLength(1);
@@ -279,6 +286,7 @@ for (const lang of ["zh-CN", "en"] as const) {
       await el("new").click();
       await expect(el("active-model")).toHaveValue(profile.provider);
       await expect(el("prompt")).toHaveValue(draft);
+      await expect(page.locator(".attachments")).toContainText("before-connection.txt");
       const original = await snapshot(page);
       await el("quick-theme").click();
       await el("quick-locale").click();
@@ -290,6 +298,8 @@ for (const lang of ["zh-CN", "en"] as const) {
       provider.planText("Actual conversation");
       await el("send").click();
       await completed(page, "Actual conversation");
+      expect(JSON.stringify(provider.requests[2])).toContain("UI03_PENDING_FILE");
+      await expect(page.locator(".attachments")).toHaveCount(0);
       expect(provider.requests).toHaveLength(3);
       await el("settings-menu").click();
       await el("models-menu").click();
@@ -298,7 +308,13 @@ for (const lang of ["zh-CN", "en"] as const) {
       await expect(profiles.locator("option", { hasText: "Orchard" })).toHaveCount(0);
       expect((await snapshot(page)).modelProfiles).toHaveLength(0);
       obs.verified("approved removal cleared the saved profile", 249);
-      await obs.finish({ cancelRequests: 0, probes: 2, messages: 1, sessionPreserved: true });
+      await obs.finish({
+        cancelRequests: 0,
+        probes: 2,
+        messages: 1,
+        sessionPreserved: true,
+        attachmentIsolated: true,
+      });
     });
   });
 
