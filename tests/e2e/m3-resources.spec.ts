@@ -34,6 +34,7 @@ async function inventory(page: Page) {
 }
 
 async function resources(page: Page) {
+  await page.getByTestId("tools-menu").click();
   await page.getByRole("button", { name: /^(Resources and packages|资源与包)$/ }).click();
   return page.getByRole("dialog", { name: /Resources and packages|资源与包/ });
 }
@@ -514,10 +515,12 @@ test("P-A06 P-A09 F44 F45 F59 resource edits revoke activation and palette disco
     await activate.click();
     await expect(activate).toHaveCount(0);
     await closeResources(panel);
+    await page.getByTestId("session-menu").click();
     await page.getByRole("button",{name:/^(命令|Commands)$/}).click();
     const palette = page.getByRole("dialog", { name: /Command palette|命令面板/ });
     await palette.getByRole("button",{name:"/palette-proof",exact:true}).click();
     await expect(page.getByTestId("prompt")).toHaveValue("/palette-proof ");
+    await page.getByTestId("session-menu").click();
     await page.getByRole("button",{name:/^(命令|Commands)$/}).click();
     await palette.getByRole("button",{name:"/llama · Pi TUI"}).click();
     await expect(page.getByTestId("auto-mode")).toHaveValue("tui");

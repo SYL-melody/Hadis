@@ -144,6 +144,7 @@ test("P-A11.2 Desktop restores the saved JSONL v3 from a restarted application",
     await close();
 
     const { window, runtime } = await open();
+    await window.getByTestId("search-menu").click();
     await window.getByTestId("saved").selectOption(id ?? "");
     await window.getByTestId("restore").click();
     await expect(window.getByTestId("status")).toHaveAttribute("data-session-id", id ?? "");
@@ -173,7 +174,21 @@ test("P-A11.3 Desktop resource reload replaces the two current workspace markers
     await assertRoundAndSave(fixture, provider, before, "P-A11.3-before", "e2e", {}, { desktop: runtime });
 
     const id = await window.getByTestId("status").getAttribute("data-session-id");
+    const beforeAppearance = await window.evaluate(async () => {
+      const data = await globalThis.window.hadis.invoke({ action: "snapshot" });
+      return data.ok ? data.state.session : null;
+    });
+    await window.getByTestId("quick-locale").click();
+    await window.getByTestId("quick-theme").click();
+    await window.getByTestId("sidebar-toggle").click();
+    await window.getByTestId("sidebar-toggle").click();
+    expect(await window.evaluate(async () => {
+      const data = await globalThis.window.hadis.invoke({ action: "snapshot" });
+      return data.ok ? data.state.session : null;
+    })).toEqual(beforeAppearance);
+    expect(provider.requests).toHaveLength(2);
     await fixture.alterInstructions();
+    await window.getByTestId("session-menu").click();
     await window.getByTestId("reload").click();
     await expect(window.getByTestId("status")).toHaveAttribute("data-session-id", id ?? "");
     const after = provider.planRead("sample.txt", "Read after reloading");
@@ -233,7 +248,10 @@ test("M0-3 desktop confirms the Pi edit and starts a separately labelled compati
       },
       { before, after },
     );
+    await window.getByTestId("terminal-menu").click();
     await expect(window.getByTestId("shell-status")).toBeVisible();
+    await window.keyboard.press("Escape");
+    await window.getByTestId("new-menu").click();
     await window.getByTestId("new-edit").click();
     const round = provider.planTool(
       "edit",
@@ -248,6 +266,7 @@ test("M0-3 desktop confirms the Pi edit and starts a separately labelled compati
     expect(wire?.tool_call_id).toBe(round.id);
     expect(wire?.content).toEqual(expect.stringMatching(/Successfully replaced/));
     provider.assertDrained();
+    await window.getByTestId("terminal-menu").click();
     await window.getByTestId("compatibility").click();
     const compatibility = window.getByTestId("compatibility-result");
     await expect(compatibility).toContainText("1.8.0");
@@ -282,6 +301,7 @@ test("M0-4 desktop requires approval and keeps MCP closed when only mock storage
           return { response: attempts === 1 ? 1 : 0, checkboxChecked: false };
         };
       }, { root: fixture.workspace, endpoint: mcp.endpoint });
+      await window.getByTestId("terminal-menu").click();
       const connect = window.getByTestId("connect-mcp");
       await connect.click();
       await expect(connect).toBeEnabled();
@@ -289,6 +309,7 @@ test("M0-4 desktop requires approval and keeps MCP closed when only mock storage
       expect(mcp.routes).toEqual([]);
       await connect.click();
       await expect(window.getByTestId("mcp-status")).toHaveAttribute("data-profile", "secure-storage-unavailable");
+      await window.keyboard.press("Escape");
       await window.getByTestId("new").click();
       provider.planText("MCP stayed disabled.");
       await send(window, "Verify the unavailable MCP backend.");

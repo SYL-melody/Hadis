@@ -15,6 +15,7 @@ async function chooseDestination(app: ElectronApplication, filePath?: string) {
 }
 
 async function exporter(page: Page) {
+  await page.getByTestId("session-menu").click();
   await page.getByRole("button", { name: /^(Export session|会话导出)$/ }).click();
   return page.getByRole("dialog", { name: /^(Export session|会话导出)$/ });
 }
@@ -47,11 +48,13 @@ test("P-A10 exports the active branch, original tree, native HTML and redacted H
       dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [source] });
       clipboard.writeText = async (text) => { Reflect.set(globalThis, "hadisTestClipboard", text); };
     }, input);
+    await page.getByTestId("new-menu").click();
     await page.getByRole("button", { name: /Import session JSONL|导入会话 JSONL/ }).click();
     await page.getByRole("button", { name: /Create copy|创建副本/ }).click();
     await expect(page.getByTestId("message").last()).toContainText("P13 saved sibling reply");
     const { id, path } = await owned(page, fixture.appData);
     const savedBytes = await readFile(path);
+    await page.getByTestId("session-menu").click();
     await page.getByRole("button", { name: /^(Session tree|会话树)$/ }).click();
     const tree = page.getByTestId("session-tree");
     await tree.getByTestId("tree-node").filter({ hasText: marker.live }).click();
@@ -167,6 +170,7 @@ test("P-A10 export handles a cancelled destination, collisions and a changed sav
 test("P-A10 exports a temporary branch only after selection and leaves no workbench transcript", async () => {
   await m1Desktop(async ({ fixture, provider, launch, close }) => {
     const { app, page } = await launch();
+    await page.getByTestId("new-menu").click();
     await page.getByTestId("new-temporary").click();
     await expect(page.getByTestId("temporary-note")).toBeVisible();
     provider.planText("P13 temporary answer");
@@ -181,6 +185,7 @@ test("P-A10 exports a temporary branch only after selection and leaves no workbe
     expect(bytes.toString()).toContain("P13 temporary answer");
     await close();
     const { page: reopened } = await launch();
+    await reopened.getByTestId("search-menu").click();
     await expect(reopened.getByTestId("restore")).toBeDisabled();
     expect(await reopened.evaluate(async () => {
       const snapshot = await window.hadis.invoke({ action: "snapshot" });

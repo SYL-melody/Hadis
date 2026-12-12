@@ -12,6 +12,7 @@ const exec = promisify(execFile);
 function controls(page: Page) {
   const get = (name: string) => page.getByTestId("auto-" + name);
   const open = async () => {
+    await page.getByTestId("tools-menu").click();
     await page.getByTestId("automation").click();
     await expect(get("preview")).toContainText("PI_CODING_AGENT_DIR");
   };
@@ -343,6 +344,7 @@ test("P-A08 F30 F59 approved /llama opens the real local router menu without loa
     await m1Desktop(
       async ({ launch, provider }) => {
         const { page } = await launch();
+        await page.getByTestId("session-menu").click();
         await page.getByRole("button", { name: /^(命令|Commands)$/ }).click();
         await page.getByRole("button", { name: "/llama · Pi TUI" }).click();
         const { get, run } = controls(page);

@@ -186,7 +186,9 @@ test("Install and exercise the macOS DMG with no Node on PATH", {
     win.setDefaultTimeout(12_000);
     await win.getByTestId("pick").click();
     await expect(win.getByTestId("workspace")).toHaveText(fixture.workspace);
+    await win.getByTestId("terminal-menu").click();
     await expect(win.getByTestId("shell-status")).toBeVisible();
+    await win.keyboard.press("Escape");
     await win.getByTestId("new").click();
     await expect(win.getByTestId("prompt")).toBeEnabled();
     provider.planText("M05_INSTALLED_DESKTOP_REPLY");
@@ -200,6 +202,7 @@ test("Install and exercise the macOS DMG with no Node on PATH", {
     assert.ok(sessionId);
     const persisted = await assertPersisted(dataDir, sessionId);
 
+    await win.getByTestId("terminal-menu").click();
     const openTerminal = win.getByTestId("open-compatibility-terminal");
     const wrongWorkspace = await win.evaluate(() => window.hadis.invoke({
       action: "openCompatibilityTerminal", workspaceId: crypto.randomUUID(),
@@ -259,7 +262,7 @@ test("Install and exercise the macOS DMG with no Node on PATH", {
     await mkdir(evidenceDirectory, { recursive: true });
     if (stage === "m2") {
       const desktop = join(evidenceDirectory, "desktop");
-      const regression = ["P-A0[345] ", "P-A08 launches the approved native Pi ", "P-A10 ", "P-A11\\.[123] "];
+      const regression = ["m35-workbench\\.spec\\.js", "P-A0[345] ", "P-A08 launches the approved native Pi ", "P-A10 ", "P-A11\\.[123] "];
       if (process.env.HADIS_REQUIRE_P06 === "true") regression.push("m3-terminal\\.spec\\.js");
       if (process.env.HADIS_REQUIRE_P09 === "true") regression.push("m3-resources\\.spec\\.js");
       if (process.env.HADIS_REQUIRE_P10 === "true") regression.push("m3-mcp\\.spec\\.js");

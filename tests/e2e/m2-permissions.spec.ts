@@ -6,7 +6,8 @@ import { assertRoundAndSave, MARKERS } from "../support/pa11.js";
 
 async function permissions(page: Page) {
   const section = page.locator(".workspace-access");
-  if (await section.getAttribute("open") === null) await section.locator("summary").click();
+  await page.getByTestId("tools-menu").click();
+  await page.getByTestId("access-menu").click();
   await section.getByRole("button", { name: /Manage permissions and audit|管理权限与审计/ }).click();
   const pane = page.getByTestId("permissions-pane");
   await expect(pane.getByTestId("permission-read")).toBeVisible();
@@ -16,6 +17,7 @@ async function permissions(page: Page) {
 test("P-A03 audits a denied and applied file write and exports only the selected redacted records", async () => {
   await m1Desktop(async ({ fixture, provider, launch }) => {
     const { app, page } = await launch();
+    await page.getByTestId("new-menu").click();
     await page.getByTestId("new-edit").click();
     const source = "P11_PRIVATE_FILE_BYTES";
     const name = "p11-private-target.txt";
@@ -71,6 +73,7 @@ test("P11 an inherited read grant is scoped by the closest remembered rule and r
       writeFile(join(child, ".pi", "APPEND_SYSTEM.md"), MARKERS.append),
     ]);
     await app.evaluate(({ dialog }, file) => { dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [file] }); }, child);
+    await page.getByTestId("workspace-menu").click();
     await page.getByTestId("pick").click();
     await expect(page.getByTestId("workspace")).toHaveText(child);
     await page.getByTestId("new").click();
@@ -94,6 +97,7 @@ test("P11 an inherited read grant is scoped by the closest remembered rule and r
     const rejected = provider.requests[blocked.position + 1].messages.at(-1);
     expect(rejected?.tool_call_id).toBe(blocked.id);
     expect(String(rejected?.content)).not.toContain(MARKERS.file);
+    await page.getByTestId("workspace-menu").click();
     await page.getByTestId("pick").click();
     const reopened = await permissions(page);
     await expect(reopened.getByTestId("permission-read").getByTestId("permission-state")).toHaveAttribute("data-allowed", "false");
@@ -116,6 +120,7 @@ test("P11 replacing a remembered directory requires a fresh permission decision"
     await app.evaluate(({ dialog }) => {
       dialog.showMessageBox = async () => ({ response: 1, checkboxChecked: false });
     });
+    await page.getByTestId("workspace-menu").click();
     await page.getByTestId("pick").click();
     const replaced = await permissions(page);
     await expect(replaced.getByTestId("permission-read").getByTestId("permission-state")).toHaveAttribute("data-allowed", "false");

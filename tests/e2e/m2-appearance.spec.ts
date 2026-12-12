@@ -4,6 +4,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { completed, evidence, m1Desktop } from "../support/m1-desktop.js";
 
 async function preferences(page: Page) {
+  await page.getByTestId("settings-menu").click();
   await page.getByRole("button", { name: /^(Appearance and shortcuts|外观与快捷键)$/ }).click();
   const pane = page.getByRole("dialog", { name: /^(Appearance and shortcuts|外观与快捷键)$/ });
   await expect(pane).toBeVisible();
@@ -59,7 +60,7 @@ test("P-A07 switches workbench language and appearance, records keys, and preser
     expect(await app.evaluate(({ Menu }) => Menu.getApplicationMenu()?.items.some(({ label }) => label === "编辑"))).toBe(true);
     await close();
     ({ app, page } = await launch());
-    await expect(page.getByTestId("new")).toHaveText("新建会话");
+    await expect(page.getByTestId("new")).toHaveText("新对话");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await expect(page.locator("html")).toHaveCSS("font-size", "18.75px");
     pane = await preferences(page);
@@ -110,6 +111,7 @@ test("P-A07 imports and exports Pi colors and applies a separate binding in the 
     expect(JSON.parse(await readFile(output, "utf8")).vars.customAccent).toBe("#33cc99");
     await pane.getByRole("button", { name: /^(Close|关闭)$/ }).click();
 
+    await page.getByTestId("terminal-menu").click();
     await page.getByTestId("open-compatibility-terminal").click();
     const screen = page.getByTestId("compatibility-screen");
     const launchError = page.locator(".error[role=alert]");

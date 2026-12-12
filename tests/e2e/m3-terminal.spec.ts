@@ -56,7 +56,8 @@ for (const mode of ["regular", "fullscreen"] as const) {
         };
       }, { mode, workspace: fixture.workspace });
 
-      const selector = page.getByRole("combobox", { name: /Pi TUI (startup layout|启动布局)/ });
+      await page.getByTestId("terminal-menu").click();
+      const selector = page.getByRole("combobox", { name: /(Terminal startup layout|终端启动布局)/ });
       await selector.selectOption(mode);
       const launchButton = page.getByTestId("open-compatibility-terminal");
       const screen = page.getByTestId("compatibility-screen");
@@ -107,6 +108,7 @@ for (const mode of ["regular", "fullscreen"] as const) {
       const profiles = await readdir(join(fixture.appData, "m0-2"));
       expect(profiles.some((profile) => profile.startsWith("compatibility-tui-"))).toBe(false);
       await page.getByRole("button", { name: /Return to workbench|返回工作台/ }).click();
+      await page.getByTestId("terminal-menu").click();
       await expect(page.getByTestId("shell-status")).toBeVisible();
       await evidence(test.info(), { modeFromNativeSettings: mode, packaged, rejectedBeforeLaunch: true, wrongWorkspaceRejected: true, pi: "1.8.0",
         before, after, requests: provider.requests.length, exitCode: 0, childGone: true,
@@ -142,12 +144,13 @@ test("P-A09 terminal tabs keep clipboard, interruption and close decisions bound
       };
     }, { multiline, root: fixture.workspace });
     const setClipboard = (text: string) => app.evaluate(({ clipboard }, text) => clipboard.writeText(text), text);
-    const chosenMode = page.getByRole("combobox", { name: /Pi TUI (startup layout|启动布局)/ });
+    const chosenMode = page.getByRole("combobox", { name: /(Terminal startup layout|终端启动布局)/ });
     const open = page.getByTestId("open-compatibility-terminal");
     const activePane = page.locator(".compatibility-terminal:visible");
     const screen = activePane.getByTestId("compatibility-screen");
     const button = (name: RegExp) => activePane.getByRole("button", { name });
 
+    await page.getByTestId("terminal-menu").click();
     await chosenMode.selectOption("regular");
     await open.click();
     const first = await declinePiTrust(page, screen);
@@ -164,6 +167,7 @@ test("P-A09 terminal tabs keep clipboard, interruption and close decisions bound
     await button(/^(Copy|复制)$/).click();
     await expect.poll(() => app.evaluate(({ clipboard }) => clipboard.readText())).toContain("P06_SELECTABLE_REPLY");
 
+    await page.getByTestId("terminal-menu").click();
     await chosenMode.selectOption("fullscreen");
     await open.click();
     const second = await declinePiTrust(page, screen);
@@ -263,6 +267,7 @@ test("P-A08/P-A09 native Pi recovers a snapshot copy and hands back the leased o
       await returnButton.click();
     };
 
+    await page.getByTestId("terminal-menu").click();
     await snapshot.click();
     await expect(snapshot).toBeEnabled();
     expect(await terminalChildren(parent)).toEqual([]);
@@ -286,6 +291,7 @@ test("P-A08/P-A09 native Pi recovers a snapshot copy and hands back the leased o
     );
     expect((await reopen()).ok).toBe(true);
     const lock = `${item.path}.hadis-lease`;
+    await page.getByTestId("terminal-menu").click();
     await original.click();
     await expect(original).toBeEnabled();
     await expect(stat(lock)).rejects.toMatchObject({ code: "ENOENT" });
@@ -317,6 +323,7 @@ test("P-A08/P-A09 native Pi recovers a snapshot copy and hands back the leased o
     expect(returned.includes("P06_ORIGINAL_REPLY")).toBe(true);
     expect(await readFile(duplicate)).toEqual(before);
 
+    await page.getByTestId("terminal-menu").click();
     await original.click();
     await declinePiTrust(page, screen);
     const replaced = join(dirname(item.path), "replacement.jsonl");
@@ -353,6 +360,7 @@ test("P-A09 an interrupted desktop leaves the original session lease and backup 
       return reply.state.savedSessions[0];
     });
     const parent = await app.evaluate(() => process.pid);
+    await page.getByTestId("terminal-menu").click();
     await page.getByTestId("handoff-terminal-session").click();
     await declinePiTrust(page, page.getByTestId("compatibility-screen"));
     const [native] = await terminalChildren(parent);
@@ -424,6 +432,7 @@ test("P-A09 native Shell checks the selected directory and stops its foreground 
       await page.keyboard.press("Enter");
     };
 
+    await page.getByTestId("terminal-menu").click();
     await expect(page.getByTestId("shell-status")).toContainText(/disabled|关闭/);
     await open.click();
     await expect(page.getByRole("alert")).toContainText("inside the active workspace");
@@ -461,6 +470,7 @@ test("P-A09 native Shell checks the selected directory and stops its foreground 
     await expect.poll(() => terminalChildren(parent)).toEqual([]);
     expect(() => process.kill(closed, 0)).toThrow(expect.objectContaining({ code: "ESRCH" }));
 
+    await page.getByTestId("terminal-menu").click();
     await page.getByRole("combobox", { name: /Native Shell|本机 Shell/ }).selectOption("bash");
     await open.click();
     await expect(active).toBeVisible();
@@ -518,7 +528,9 @@ test("P-A08/P-A09 reviewed ! and !! reach native Pi and preserve distinct model 
       const rejected = await page.evaluate((input) => window.hadis.invoke({ action: "send", ...input }), { ...scope, text });
       expect(rejected).toMatchObject({ ok: false, error: expect.stringContaining("Review Shell commands") });
     }
+    await page.getByTestId("terminal-menu").click();
     await expect(page.getByTestId("shell-status")).toContainText(/disabled|关闭/);
+    await page.keyboard.press("Escape");
     await send(page, hidden);
     await expect(page.getByTestId("send")).toBeEnabled();
     await expect(page.getByTestId("prompt")).toHaveValue(hidden);

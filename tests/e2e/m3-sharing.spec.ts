@@ -66,9 +66,11 @@ test("F39 P-A10 Radius and Gist match the frozen preview and branch scope", asyn
     await app.evaluate(({ dialog }, path) => {
       dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [path] });
     }, source);
+    await page.getByTestId("new-menu").click();
     await page.getByRole("button", { name: /Import session JSONL|导入会话 JSONL/ }).click();
     await page.getByRole("button", { name: /Create copy|创建副本/ }).click();
     await expect(page.getByTestId("message").last()).toContainText("P13 saved sibling reply");
+    await page.getByTestId("session-menu").click();
     await page.getByRole("button", { name: /^(Session tree|会话树)$/ }).click();
     const tree = page.getByTestId("session-tree");
     await tree.getByTestId("tree-node").filter({ hasText: marker.live }).click();
@@ -157,6 +159,7 @@ test("F39 auto resolves Gist before approval and failures never switch recipient
   await desktop(async ({ launch, provider }, receiver) => {
     const { app, page } = await launch();
     await start(page, provider);
+    await page.getByTestId("session-menu").click();
     await page.getByTestId("share-open").click();
     const gist = await confirmPreview(page, receiver);
     expect(gist.path).toBe("/gists");
@@ -182,6 +185,7 @@ test("F39 auto resolves Gist before approval and failures never switch recipient
 test("F40 P-A09 Hadis diagnostics exclude secrets and export the reviewed ZIP", async () => {
   await desktop(async ({ launch, provider, fixture }, receiver) => {
     const { app, page } = await launch();
+    await page.getByTestId("tools-menu").click();
     await page.getByTestId("report-open").click();
     await expect(page.getByTestId("report-transcript")).toBeDisabled();
     await page.getByTestId("share-preview").click();
@@ -189,6 +193,7 @@ test("F40 P-A09 Hadis diagnostics exclude secrets and export the reviewed ZIP", 
     await page.getByTestId("share-close").click();
     const secret = "ghp_syntheticPRIVATEabcdef";
     await start(page, provider, "Authorization: Bearer " + secret);
+    await page.getByTestId("session-menu").click();
     await page.getByTestId("share-open").click();
     await page.getByTestId("share-preview").click();
     await expect(page.getByTestId("share-confirm")).toBeDisabled();
@@ -237,6 +242,7 @@ test("P-A09 cancel and interrupted uploads remain unconfirmed without replay", a
     const { app, page } = await launch();
     await start(page, provider);
     receiver.control.response = "hang";
+    await page.getByTestId("session-menu").click();
     await page.getByTestId("share-open").click();
     await page.getByTestId("share-preview").click();
     await page.getByTestId("share-confirm").click();
@@ -253,6 +259,7 @@ test("P-A09 cancel and interrupted uploads remain unconfirmed without replay", a
     const restored = await launch();
     await expect(restored.page.getByTestId("pending-shares")).toBeVisible();
     await restored.page.getByTestId("new").click();
+    await restored.page.getByTestId("session-menu").click();
     await restored.page.getByTestId("share-open").click();
     await expect(restored.page.getByTestId("share-uncertain")).toContainText("2");
     await restored.page.getByTestId("share-uncertain").getByRole("button").click();
@@ -296,7 +303,9 @@ test("F39 P-A09 native /share needs separate compatibility approval and delivers
     });
     await send(page, "/share");
     await page.getByTestId("native-output").click();
+    await page.getByTestId("session-menu").click();
     await expect(page.getByTestId("share-open")).toBeVisible();
+    await page.keyboard.press("Escape");
     expect(receiver.received).toHaveLength(0);
     const screen = await openNative(page, "/share");
     await expect(screen).toContainText("abcde12345");

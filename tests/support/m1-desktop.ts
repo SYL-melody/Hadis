@@ -15,7 +15,7 @@ export function desktopExecutable(nativeKeychain = false) {
 export async function m1Desktop(run: (context: {
   fixture: Fixture;
   provider: FakeProvider;
-  launch: (withEndpoint?: boolean) => Promise<{ app: ElectronApplication; page: Page }>;
+  launch: (withEndpoint?: boolean, openWorkspace?:boolean) => Promise<{ app: ElectronApplication; page: Page }>;
   close: () => Promise<void>;
 }) => Promise<void>, options: { nativeKeychain?: boolean; environment?: NodeJS.ProcessEnv } = {}) {
   const fixture = await createFixture();
@@ -27,7 +27,7 @@ export async function m1Desktop(run: (context: {
     await previous?.close();
   }
   try {
-    await run({ fixture, provider, close, async launch(withEndpoint = true) {
+    await run({ fixture, provider, close, async launch(withEndpoint = true, openWorkspace = true) {
       app = await electron.launch({ ...desktopExecutable(options.nativeKeychain), env: { ...process.env, ...options.environment,
         ...(options.nativeKeychain && process.env.HADIS_TEST_KEYCHAIN_HOME ? { HOME: process.env.HADIS_TEST_KEYCHAIN_HOME } : {}),
         HADIS_DATA_DIR: fixture.appData, HADIS_MODEL_URL: withEndpoint ? provider.endpoint : "", HADIS_MCP_URL: "",
@@ -42,8 +42,10 @@ export async function m1Desktop(run: (context: {
           packaged: true, executable: process.env.HADIS_TEST_INSTALLED_APP,
         });
       }
-      await page.getByTestId("pick").click();
-      await expect(page.getByTestId("workspace")).toHaveText(fixture.workspace);
+      if(openWorkspace){
+        await page.getByTestId("pick").click();
+        await expect(page.getByTestId("workspace")).toHaveText(fixture.workspace);
+      }
       return { app, page };
     } });
     provider.assertDrained();

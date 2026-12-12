@@ -11,7 +11,9 @@ test("P-A01 source workbench restores an owned session after restart and does no
     const data = join(fixture.appData, "m0-2");
     await page.getByTestId("new").click();
     await expect(page.getByTestId("not-saved")).toBeVisible();
+    await page.getByTestId("search-menu").click();
     await expect(page.getByTestId("saved")).toBeDisabled();
+    await page.keyboard.press("Escape");
     const gate = Promise.withResolvers<void>();
     const final = "The entire response is visible after the final event.";
     provider.planText(final, gate.promise);
@@ -22,10 +24,14 @@ test("P-A01 source workbench restores an owned session after restart and does no
     const id = await status.getAttribute("data-session-id");
     expect(id).toBeTruthy();
     const persisted = await assertPersisted(data, id ?? "");
+    await page.getByTestId("session-menu").click();
     await page.getByTestId("session-name").fill("M1 named history");
     await page.getByTestId("name-session").click();
+    await page.getByTestId("search-menu").click();
     await expect(page.getByTestId("saved")).toContainText("M1 named history");
+    await page.keyboard.press("Escape");
 
+    await page.getByTestId("new-menu").click();
     await page.getByTestId("new-temporary").click();
     await expect(page.getByTestId("temporary-note")).toBeVisible();
     const privateId = await status.getAttribute("data-session-id");
@@ -37,6 +43,7 @@ test("P-A01 source workbench restores an owned session after restart and does no
     await close();
 
     const reopened = await launch();
+    await reopened.page.getByTestId("search-menu").click();
     const library = reopened.page.getByTestId("session-library");
     const query = library.getByTestId("session-query");
     await query.fill("M1_TEMPORARY");
@@ -73,13 +80,17 @@ test("P03 resolves unique session prefixes and paths and reauthorizes a differen
     await app.evaluate(({ dialog }, selected) => {
       dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [selected] });
     }, other);
+    await page.getByTestId("workspace-menu").click();
     await page.getByTestId("pick").click();
     await expect(page.getByTestId("workspace")).toHaveText(other);
+    await page.getByTestId("search-menu").click();
     await expect(page.getByTestId("saved")).toBeDisabled();
+    await page.keyboard.press("Escape");
     await page.getByTestId("new").click();
     provider.planText("Second workspace reply");
     await send(page, "Second workspace history");
     await completed(page, "Second workspace reply");
+    await page.getByTestId("search-menu").click();
     await page.getByRole("button", { name: /All folders|全部/, exact: true }).click();
     await expect(page.getByTestId("saved")).toContainText("First workspace history");
     await page.getByTestId("session-query").fill("First workspace history");
@@ -105,6 +116,7 @@ test("P03 resolves unique session prefixes and paths and reauthorizes a differen
     const collision = join(path, "..", "fixture-collision.jsonl");
     const otherId = `${prefix}-feed-4cab-8c00-000000000001`;
     await writeFile(collision, contents.replace(id ?? "", otherId));
+    await page.getByTestId("search-menu").click();
     const library = page.getByTestId("session-library");
     await library.locator("summary").click();
     const locator = library.getByTestId("session-locator");
@@ -116,6 +128,8 @@ test("P03 resolves unique session prefixes and paths and reauthorizes a differen
     await expect(status).toHaveAttribute("data-session-id", otherId);
     const foreign = join(fixture.directory, "external-copy.jsonl");
     await writeFile(foreign, contents);
+    await page.getByTestId("search-menu").click();
+    await library.locator("summary").click();
     await locator.fill(foreign);
     await library.getByTestId("restore-locator").click();
     await expect(page.getByRole("alert")).toContainText("No saved session matches");
@@ -126,6 +140,7 @@ test("P03 resolves unique session prefixes and paths and reauthorizes a differen
 
     const moved = join(fixture.directory, "moved-second-workspace");
     await rename(other, moved);
+    await page.getByTestId("search-menu").click();
     await library.getByRole("button", { name: /All folders|全部/, exact: true }).click();
     await library.getByTestId("session-query").fill("Second workspace history");
     await expect(library.getByRole("button", { name: /Locate workspace|重新定位工作区/ })).toBeVisible();

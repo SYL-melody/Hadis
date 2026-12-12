@@ -40,6 +40,7 @@ export async function verifyInstalledWorkbench(executablePath: string, env: Node
     await completed(first.page, final);
     sessionId = await first.page.getByTestId("status").getAttribute("data-session-id");
     assert.ok(sessionId);
+    await first.page.getByTestId("new-menu").click();
     await first.page.getByTestId("new-temporary").click();
     await expect(first.page.getByTestId("temporary-note")).toBeVisible();
     tempId = await first.page.getByTestId("status").getAttribute("data-session-id");
@@ -55,13 +56,15 @@ export async function verifyInstalledWorkbench(executablePath: string, env: Node
   const reopened = await open();
   try {
     const recent = reopened.page.getByTestId("recent-workspaces");
-    await recent.locator("summary").click();
     await recent.getByRole("button", { name: fixture.workspace, exact: true }).click();
     await expect(reopened.page.getByTestId("workspace")).toHaveText(fixture.workspace);
+    await reopened.page.getByTestId("search-menu").click();
     await reopened.page.getByTestId("saved").selectOption(sessionId);
     await reopened.page.getByTestId("restore").click();
     await expect(reopened.page.getByTestId("message").last()).toContainText(final);
+    await reopened.page.getByTestId("search-menu").click();
     await expect(reopened.page.getByTestId("saved").locator(`option[value="${tempId}"]`)).toHaveCount(0);
+    await reopened.page.keyboard.press("Escape");
     await expect(reopened.page.getByTestId("prompt")).toHaveValue("");
     const files = await readdir(join(data, "sessions"), { recursive: true });
     assert.ok(!files.some((file) => file.endsWith(`${tempId}.jsonl`)));

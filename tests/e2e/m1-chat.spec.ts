@@ -72,6 +72,7 @@ test("P-A03 rejects stale and denied writes, applies reviewed bytes and checks u
     const reviewed = "M1 approved UTF-8 text\n";
     const external = "M1 externally edited text\n";
     await writeFile(file, before);
+    await page.getByTestId("new-menu").click();
     await page.getByTestId("new-edit").click();
     const previews: string[] = [];
     async function request(content: string, response: number, change?: string, path = "sample.txt") {

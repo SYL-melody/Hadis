@@ -34,6 +34,7 @@ async function choose(app: ElectronApplication, path: string, allow = true) {
 
 async function previewImport(app: ElectronApplication, page: Page, path: string) {
   await choose(app, path);
+  await page.getByTestId("new-menu").click();
   await page.getByRole("button", { name: /Import session JSONL|导入会话 JSONL/ }).click();
   const preview = page.getByTestId("session-import-preview");
   await expect(preview).toContainText(path);
@@ -49,6 +50,7 @@ async function ownedFile(appData: string, id: string | null) {
 }
 
 async function openTree(page: Page) {
+  await page.getByTestId("session-menu").click();
   await page.getByRole("button", { name: /^(Session tree|会话树)$/ }).click();
   const tree = page.getByTestId("session-tree");
   await expect(tree).toBeVisible();
@@ -94,6 +96,7 @@ test("P-A05 imports a branched Pi copy, separates active and saved leaves, and s
     await close();
 
     const reopened = (await launch()).page;
+    await reopened.getByTestId("search-menu").click();
     await reopened.getByTestId("restore").click();
     await expect(reopened.getByTestId("message").last()).toContainText("M2 right reply");
     const branches = await openTree(reopened);
@@ -122,6 +125,7 @@ test("P-A05 imports a branched Pi copy, separates active and saved leaves, and s
     await expect(labeled.getByTestId("tree-node")).toHaveText(/M2 bookmark/);
     await close();
     const final = (await launch()).page;
+    await final.getByTestId("search-menu").click();
     await final.getByTestId("restore").click();
     await expect(final.getByTestId("message").last()).toContainText(round.response);
     await expect(final.getByTestId("message").filter({ hasText: "M2 right reply" })).toHaveCount(0);
@@ -158,6 +162,7 @@ test("P-A05 forks before a user message, clones one branch, and copies the full 
     const forked = await status.getAttribute("data-session-id");
     expect(forked).not.toBe(imported);
 
+    await page.getByTestId("search-menu").click();
     await page.getByTestId("saved").selectOption(imported ?? "");
     await page.getByTestId("restore").click();
     await expect(status).toHaveAttribute("data-session-id", imported ?? "");
@@ -169,6 +174,7 @@ test("P-A05 forks before a user message, clones one branch, and copies the full 
     expect(clone).toContain("M2 active reply");
     expect(clone).not.toContain("M2 sibling reply");
 
+    await page.getByTestId("search-menu").click();
     await page.getByTestId("saved").selectOption(imported ?? "");
     await page.getByTestId("restore").click();
     await expect(status).toHaveAttribute("data-session-id", imported ?? "");

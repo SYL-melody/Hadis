@@ -33,10 +33,11 @@ test("P01 reopens recent workspaces, retains drafts and relocates a missing dire
     const secondDir = join(fixture.directory, "second");
     await mkdir(secondDir);
     await selectPath(app, secondDir);
+    await window.getByTestId("workspace-menu").click();
     await window.getByTestId("pick").click();
     await expect(window.getByTestId("workspace")).toHaveText(secondDir);
     const recent = window.getByTestId("recent-workspaces");
-    await recent.locator("summary").click();
+    await window.getByTestId("workspace-menu").click();
     await recent.getByRole("button", { name: fixture.workspace, exact: true }).click();
     await expect(window.getByTestId("prompt")).toHaveValue("A draft before connecting any model");
     await app.close();
@@ -47,13 +48,13 @@ test("P01 reopens recent workspaces, retains drafts and relocates a missing dire
     const reopened = await open(fixture);
     app = reopened.app;
     const history = reopened.window.getByTestId("recent-workspaces");
-    await history.locator("summary").click();
     const row = history.locator("li").filter({ has: reopened.window.getByRole("button", { name: fixture.workspace, exact: true }) });
     await row.getByRole("button", { name: fixture.workspace, exact: true }).click();
     await expect(reopened.window.getByRole("alert")).toContainText(/moved|移动/);
     await selectPath(app, moved);
     await row.getByRole("button", { name: /Locate|重新定位/ }).click();
     await expect(reopened.window.getByTestId("workspace")).toHaveText(moved);
+    await reopened.window.getByTestId("workspace-menu").click();
     const relocated = history.locator("li").filter({ has: reopened.window.getByRole("button", { name: moved, exact: true }) });
     await relocated.getByRole("button", { name: /Remove|移除记录/ }).click();
     await expect(reopened.window.getByTestId("workspace")).toHaveCount(0);
@@ -79,7 +80,7 @@ test("P01 previews selected safe Pi settings, rejects changes to the source and 
     await writeFile(settings, source);
     await writeFile(join(directory, "auth.json"), '{"token":"M1_SYNTHETIC_SECRET"}');
     await selectPath(app, directory);
-    await window.locator(".import-entry summary").click();
+    await window.getByTestId("import-open").click();
     await window.getByTestId("import-directory").click();
     const preview = window.getByTestId("import-preview");
     await expect(preview).toContainText("auth.json");

@@ -20,7 +20,8 @@ test("P-A04 previews a mixed Pi configuration import without reading credentials
     ]);
     const { app, page } = await launch();
     await app.evaluate(({ dialog }, root) => { dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [root] }); }, source);
-    await page.locator(".import-entry summary").click();
+    await page.getByTestId("workspace-menu").click();
+    await page.getByTestId("import-open").click();
     await page.getByTestId("import-directory").click();
     const review = page.getByTestId("import-preview");
     await expect(review).toContainText("steeringMode");
@@ -44,10 +45,12 @@ test("P-A04 keeps project and user tool settings separate, merges a disk conflic
     const path = join(fixture.workspace, ".pi", "settings.json");
     await writeFile(path, '{"defaultTools":[],"futureProjectSetting":1}');
     const { page } = await launch();
+    await page.getByTestId("new-menu").click();
     await page.getByTestId("new-edit").click();
     await expect(page.getByTestId("status")).toHaveAttribute("data-session-id", /[0-9a-f-]{36}/);
     const sessionId = await page.getByTestId("status").getAttribute("data-session-id");
-    await page.getByRole("button", { name: /^(Pi settings|Pi 设置)$/ }).click();
+    await page.getByTestId("settings-menu").click();
+    await page.getByRole("button", { name: /^(Hadis settings|Hadis 设置)$/ }).click();
     const pane = page.getByTestId("pi-settings");
     const toolSummary = pane.getByTestId("settings-tool-summary");
     await expect(toolSummary).toContainText('["read"]');
@@ -81,7 +84,8 @@ test("P-A04 keeps project and user tool settings separate, merges a disk conflic
     expect(String(response?.content)).toMatch(/not found|unknown|not available|disabled/i);
 
     await writeFile(path, '{"defaultTools":[],"futureProjectSetting":2}');
-    await page.getByRole("button", { name: /^(Pi settings|Pi 设置)$/ }).click();
+    await page.getByTestId("settings-menu").click();
+    await page.getByRole("button", { name: /^(Hadis settings|Hadis 设置)$/ }).click();
     await pane.getByRole("button", { name: /Reload settings|重新加载/ }).click();
     await expect(toolSummary).not.toContainText(/All controlled tools disabled|受控工具已全部禁用/);
     await pane.getByRole("button", { name: /^(Close|关闭)$/ }).click();
@@ -108,7 +112,8 @@ test("P-A04 saves a legacy Pi settings layer, unseals the real macOS backup and 
       mock: app.commandLine.hasSwitch("use-mock-keychain") || app.commandLine.hasSwitch("password-store"),
       available: await safeStorage.isAsyncEncryptionAvailable(),
     }))).toEqual({ mock: false, available: true });
-    await page.getByRole("button", { name: /^(Pi settings|Pi 设置)$/ }).click();
+    await page.getByTestId("settings-menu").click();
+    await page.getByRole("button", { name: /^(Hadis settings|Hadis 设置)$/ }).click();
     const pane = page.getByTestId("pi-settings");
     await pane.getByLabel(/Settings layer|设置层/).selectOption("project");
     await expect(pane).toContainText(/Saving writes the migrated values|保存时会写入迁移后的值/);
@@ -148,7 +153,8 @@ test("P-A04 saves a legacy Pi settings layer, unseals the real macOS backup and 
     await expect(pane).not.toContainText(marker);
     await close();
     const { page: reopened } = await launch();
-    await reopened.getByRole("button", { name: /^(Pi settings|Pi 设置)$/ }).click();
+    await reopened.getByTestId("settings-menu").click();
+    await reopened.getByRole("button", { name: /^(Hadis settings|Hadis 设置)$/ }).click();
     const reopenedPane = reopened.getByTestId("pi-settings");
     await reopenedPane.getByLabel(/Settings layer|设置层/).selectOption("project");
     await expect(reopenedPane).toContainText(/Saving writes the migrated values|保存时会写入迁移后的值/);
@@ -174,6 +180,7 @@ test("P-A05 Pi uses the per-model compaction budget and applies the automatic th
       await completed(page, reply);
     }
     expect(provider.requests).toHaveLength(5);
+    await page.getByTestId("session-menu").click();
     await page.getByRole("button", { name: /^(Session tree|会话树)$/ }).click();
     const tree = page.getByTestId("session-tree");
     await tree.getByLabel(/Summary instructions|摘要指令/).fill("P08_COMPACTION_OVERRIDE");
@@ -184,7 +191,8 @@ test("P-A05 Pi uses the per-model compaction budget and applies the automatic th
     expect(JSON.stringify(provider.requests[5].messages)).toContain("P08_COMPACTION_OVERRIDE");
     await tree.getByRole("button", { name: /^(Close|关闭)$/ }).click();
     await writeFile(path, JSON.stringify({ compaction: { enabled: true, reserveTokens: 32_700, keepRecentTokens: 64 } }));
-    await page.getByRole("button", { name: /^(Pi settings|Pi 设置)$/ }).click();
+    await page.getByTestId("settings-menu").click();
+    await page.getByRole("button", { name: /^(Hadis settings|Hadis 设置)$/ }).click();
     const settings = page.getByTestId("pi-settings");
     await settings.getByRole("button", { name: /Reload settings|重新加载/ }).click();
     await settings.getByRole("button", { name: /^(Close|关闭)$/ }).click();
@@ -193,6 +201,7 @@ test("P-A05 Pi uses the per-model compaction budget and applies the automatic th
     await send(page, `P08 threshold input ${"local context fixture ".repeat(100)}`);
     await completed(page, "P08 response before automatic compaction");
     expect(provider.requests).toHaveLength(8);
+    await page.getByTestId("session-menu").click();
     await page.getByRole("button", { name: /^(Session tree|会话树)$/ }).click();
     await expect(tree.getByTestId("tree-node").filter({ hasText: "P08 automatic threshold summary" })).toBeVisible();
     await evidence(test.info(), { globalKeepRecent: 20_000, modelKeepRecent: 64, messagesBeforeCompaction: 10,

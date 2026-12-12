@@ -29,6 +29,7 @@ test("P-A06 P-A09 F19 F51 F53 MCP GUI separates approval from drafts, connects s
       const trace = join(fixture.workspace, "p10.jsonl");
       const get = (id: string) => page.getByTestId("mcp-" + id);
       await page.getByTestId("new").click();
+      await page.getByTestId("tools-menu").click();
       await get("servers").click();
       await get("add").click();
       await get("name").fill("workshop");
@@ -65,6 +66,7 @@ test("P-A06 P-A09 F19 F51 F53 MCP GUI separates approval from drafts, connects s
       await completed(page, "P10_TOOL_RETURNED");
       const result = provider.requests.at(-1)?.messages.at(-1);
       expect(result).toMatchObject({ role: "tool", tool_call_id: call.id, content: "RECEIVED_echo" });
+      await page.getByTestId("tools-menu").click();
       await get("servers").click();
       await expect(modal).toContainText("fresh");
       await get("edit").click();
@@ -125,6 +127,7 @@ test("P-A06 P-A09 F52 MCP GUI imports HTTP, signs in via PKCE, seals credentials
             if (!response.ok) throw new Error("OAuth callback rejected.");
           };
         }, file);
+        await page.getByTestId("tools-menu").click();
         await page.getByTestId("mcp-servers").click();
         await page.getByTestId("mcp-import-global").click();
         await expect(page.getByTestId("mcp-state")).toHaveAttribute("data-status", "pending");
@@ -140,6 +143,7 @@ test("P-A06 P-A09 F52 MCP GUI imports HTTP, signs in via PKCE, seals credentials
         for (const value of [secret, ...mcp.secrets]) expect(JSON.stringify(view).includes(value)).toBe(false);
         await close();
         const reopened = await launch();
+        await reopened.page.getByTestId("tools-menu").click();
         await reopened.page.getByTestId("mcp-servers").click();
         await reopened.page.getByTestId("mcp-connect").click();
         await expect(reopened.page.getByTestId("mcp-state")).toHaveAttribute("data-status", "online");
@@ -272,6 +276,7 @@ test("P-A09 interrupted MCP tools report uncertain effects and never replay on r
         expect(app.process().kill("SIGKILL")).toBe(true);
         await exited;
         const restored = await launch();
+        await restored.page.getByTestId("tools-menu").click();
         await restored.page.getByTestId("mcp-servers").click();
         await expect(restored.page.getByTestId("mcp-interrupted")).toBeVisible();
         const recovery = await panel(restored.page);

@@ -98,7 +98,7 @@ test("P-A11 desktop context sources follow active disclosure and the model recei
     await writeFile(join(user, "APPEND_SYSTEM.md"), "P05_SHADOWED_USER_ADDENDUM");
     await writeFile(join(fixture.directory, "AGENTS.override.md"), "P05_APPROVED_ANCESTOR_SOURCE");
     await page.getByTestId("new").click();
-    const open = () => page.getByRole("button", { name: /View context|查看上下文/ }).click();
+    const open = async () => { await page.getByTestId("session-menu").click(); await page.getByRole("button", { name: /View context|查看上下文/ }).click(); };
     await open();
     const pane = page.getByTestId("workspace-context");
     const sources = (kind: string) => pane.getByTestId("context-source").and(pane.locator(`[data-kind="${kind}"]`));

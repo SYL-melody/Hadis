@@ -13,7 +13,8 @@ test("P07 tests explicit profiles, keeps a working revision on failure and resto
       const settings = page.getByTestId("model-settings");
       const profile = settings.getByTestId("model-profile");
       await expect(page.getByTestId("new")).toBeDisabled();
-      await settings.locator("summary").click();
+      await page.getByTestId("settings-menu").click();
+      await page.getByTestId("models-menu").click();
       async function fill(name: string, endpoint: string) {
         await settings.getByTestId("profile-name").fill(name);
         await settings.getByTestId("profile-endpoint").fill(endpoint);
@@ -54,7 +55,7 @@ test("P07 tests explicit profiles, keeps a working revision on failure and resto
       await expect.poll(async () => page.evaluate(() => window.hadis.invoke({ action: "snapshot" }))).toMatchObject({
         ok: true, library: { preferences: { enabledModels: [`${firstId}/shared-local-id:low`, `${secondId}/shared-local-id`] } },
       });
-      await settings.locator("summary").click();
+      await page.keyboard.press("Escape");
       await page.getByTestId("new").click();
       const selection = page.getByTestId("active-model");
       const thinking = page.getByTestId("thinking");
@@ -93,6 +94,7 @@ test("P07 tests explicit profiles, keeps a working revision on failure and resto
       await close();
 
       const reopened = await launch(false);
+      await reopened.page.getByTestId("search-menu").click();
       await reopened.page.getByTestId("saved").selectOption(id ?? "");
       await reopened.page.getByTestId("restore").click();
       await expect(reopened.page.getByTestId("active-model")).toHaveValue(secondId);
@@ -100,11 +102,13 @@ test("P07 tests explicit profiles, keeps a working revision on failure and resto
 
       const withoutSecond = await launch(false);
       const savedSettings = withoutSecond.page.getByTestId("model-settings");
-      await savedSettings.locator("summary").click();
+      await withoutSecond.page.getByTestId("settings-menu").click();
+      await withoutSecond.page.getByTestId("models-menu").click();
       await savedSettings.getByTestId("model-profile").selectOption(secondId);
       await savedSettings.getByTestId("remove-model").click();
       await expect(savedSettings.locator("option", { hasText: "Second local model" })).toHaveCount(0);
-      await savedSettings.locator("summary").click();
+      await withoutSecond.page.keyboard.press("Escape");
+      await withoutSecond.page.getByTestId("search-menu").click();
       await withoutSecond.page.getByTestId("restore").click();
       await expect(withoutSecond.page.getByTestId("active-model")).toHaveValue(firstId);
       await expect(withoutSecond.page.getByTestId("model-notice")).toContainText("Could not restore model");
