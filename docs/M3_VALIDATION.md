@@ -4,18 +4,18 @@ M3 从 `origin/main` 的 M2 合并提交 `f801ce884292fbd042fc638aa7d90ce5b56f58
 
 | 记录 | 当前值 |
 |---|---|
-| 里程碑状态 | 进行中。P06 已合入 `main`，P09、P10 已通过本机 macOS arm64 验收 |
-| 工作项 | [M3-4 P13 分享与问题报告](#m3-p13)，F38–F40、H08。进行中 |
-| 分支与候选 | `codex/m3-p13-sharing` 从已核对的本地和远端 `codex/m3-p10-mcp` 的 `3f1a945` 创建，继承 P09 的 `b59414e`、P10 的 `d287e7c` 和验收记录。开工时工作树干净，`origin/main` 位于 `81e75d4` |
+| 里程碑状态 | 进行中。P06 已合入 `main`，P09、P10、P13 已通过本机 macOS arm64 验收 |
+| 工作项 | [M3-4 P13 分享与问题报告](#m3-p13)，F38–F40、H08。本轮停在分支交接点 |
+| 分支与候选 | [codex/m3-p13-sharing](https://github.com/SYL-melody/Hadis/tree/codex/m3-p13-sharing)，源码与 DMG 被测提交 `1ef86de`。从已核对的本地和远端 `codex/m3-p10-mcp` 的 `3f1a945` 创建，继承 P09 的 `b59414e`、P10 的 `d287e7c` 和验收记录。开工时工作树干净，`origin/main` 位于 `81e75d4` |
 | 待补测 | 本轮只验本机 macOS arm64。Intel macOS、Windows x64 和远程 CI「未验证」。Windows 安装、桌面核心路径、P-A11 与 DPAPI，以及上阶段 P08 扩展网络和 P12 读屏补测继续保留 |
-| 下一步 | M3-4 [P13 分享与问题报告](PRD.md#p13-导出分享与问题报告)。沿用 M2 本地导出，先核对冻结预览与授权失效，按 P-A09、P-A10 验收。PR 和合并另行安排 |
+| 下一步 | M3-5 [P14 高级运行与自动化](PRD.md#p14-高级运行与自动化)，从原生 Print、JSON 和 RPC 的新建运行、参数预览及权限开始。PR 和合并另行安排 |
 
 | 工作项 | 主要验收 | 状态 |
 |---|---|---|
 | M3-1 P06 终端 | F01、F11、F12、F22、F23、F55、H02。P-A08、P-A09 的原生 TUI、终端、Shell 与权限路径 | [PR #7 的双架构 macOS 源码及安装态通过](https://github.com/SYL-melody/Hadis/actions/runs/48062343659#summary-147470658752)。Windows x64「未验证」 |
 | M3-2 P09 资源与包 | F44–F46、F48–F50、F57、H02、H08。P-A06、P-A09，发现、信任、安装、激活、重载、GUI 弹窗与自绘 TUI | [macOS arm64 源码和安装态 P09 验收通过](#m3-p09)。Intel macOS 和 Windows x64「未验证」 |
 | M3-3 P10 MCP | F19、F51–F53、H08。P-A06、P-A09 的 MCP 场景和 P-A11 | [macOS arm64 源码及安装态通过，P09 安装版 Keychain 补测通过](#m3-p10)。Intel macOS、Windows x64、远程 CI「未验证」 |
-| M3-4 P13 分享 | P-A09、P-A10，冻结的分享预览、目标及问题报告 | 进行中 |
+| M3-4 P13 分享 | F38–F40、H08。P-A09、P-A10 的分享及问题报告和 P-A11 | [macOS arm64 源码与安装态通过](#m3-p13)。Intel macOS、Windows x64、远程 CI「未验证」 |
 | M3-5 P14 高级运行 | P-A08、P-A09，Print、JSON、RPC、原生调用与权限 | 待开始 |
 
 <a id="m3-p06"></a>
@@ -258,7 +258,7 @@ P09 的本轮验收范围为本机 Apple Silicon。Intel macOS 和 Windows x64 �
 
 ## M3-4 P13 分享与问题报告
 
-开工基线 `3f1a945`。按 [PRD P13](PRD.md#p13-导出分享与问题报告)、[分享事务](ARCHITECTURE.md#导出和分享事务)、[F38–F40](FEATURE_MATRIX.md) 和 [sessionShareDestination](CONFIG_MAPPING.md#会话压缩网络--p08p13) 复用 M2 导出。本轮只用本机 macOS arm64、合成会话和回环分享接收端，独立证据根为 `test-results/m3/p13/`。待复验 P-A09、P-A10、H08／P-A11 与 DMG。
+开工基线 `3f1a945`。按 [PRD P13](PRD.md#p13-导出分享与问题报告)、[分享事务](ARCHITECTURE.md#导出和分享事务)、[F38–F40](FEATURE_MATRIX.md) 和 [sessionShareDestination](CONFIG_MAPPING.md#会话压缩网络--p08p13) 复用 M2 导出。本轮只用本机 macOS arm64、合成会话和回环分享接收端，独立证据根为 `test-results/m3/p13/`。P-A09、P-A10、H08／P-A11 与 DMG 的结果见下方。
 
 | 追踪项 | 实现和实测入口 |
 |---|---|
@@ -276,4 +276,50 @@ P09 的本轮验收范围为本机 Apple Silicon。Intel macOS 和 Windows x64 �
 
 ### 聚焦检查
 
-`core-1/tests.log` 记录 `node --test dist/tests/unit/sharing.test.js dist/tests/contracts/sharing.test.js` 6/6 通过。`npm run test:e2e -- m3-sharing --output "$out/electron"` 在 `focused-1/` 通过最初五个场景。`native-1/` 中原生分享收到 HTML，测试替身未处理退出时的独立关闭确认，导致超时。修正测试应答后 `focused-2/` 七项通过。补入过期授权、ZIP 同名文件、工作区恢复提醒和无会话诊断后，`focused-3/` 再次 7/7 通过。各目录保留 `e2e.log`、`e2e-report.json` 和 `electron/`。下一步固定本地候选，在同一提交上复跑全部检查和独立 DMG。
+`core-1/tests.log` 记录 `node --test dist/tests/unit/sharing.test.js dist/tests/contracts/sharing.test.js` 6/6 通过。`npm run test:e2e -- m3-sharing --output "$out/electron"` 在 `focused-1/` 通过最初五个场景。`native-1/` 中原生分享收到 HTML，测试替身未处理退出时的独立关闭确认，导致超时。修正测试应答后 `focused-2/` 七项通过。补入过期授权、ZIP 同名文件、工作区恢复提醒和无会话诊断后，`focused-3/` 再次 7/7 通过。各目录保留 `e2e.log`、`e2e-report.json` 和 `electron/`。随后在同一提交上复跑全部检查和独立 DMG。
+
+### P13 本机候选验收
+
+2026-12-12，macOS 15.6 (24G84) Apple Silicon。干净源码候选 `1ef86dec63863bc12c3468cb1a759816239d64469c1f4ef18e1fe83d363626b3`，分支 `codex/m3-p13-sharing`。使用锁定的 Node 24.23.0、npm 11.21.3、Electron 45.6.1、Pi 1.8.0。沿用 P10 已校验的本机工具链和 Node 归档。证据与安装包存放在本机 `test-results/m3/p13/`（下文 `$P13`），本次未上传原始记录或安装包。
+
+源码目录 `$out` 为 `$P13/arm64-1ef86de`。`HADIS_EVIDENCE_DIR`、`HADIS_M03_EVIDENCE_DIR`、`HADIS_M04_EVIDENCE_DIR` 和 `PLAYWRIGHT_JSON_OUTPUT_FILE` 分别指向 `$out` 下的 `pa11/`、`m0-3/`、`m0-4/` 和 `e2e-report.json`。`environment.log` 记录版本与 Git 状态，`status.tsv` 中 9 条命令退出码均为 0。
+
+| 实际命令 | 结果 | 源码证据（相对 `$out`） |
+|---|---|---|
+| `npm run lint`、`npm run typecheck` | 通过，Biome 仅信息级提示 | `lint.log`、`typecheck.log` |
+| `npm run check:upstream`、`npm run check:config`、`npm run check:traceability` | 固定版本、补丁、五份 schema 及 P13 追踪通过 | `upstream.log`、`config.log`、`traceability.log` |
+| `npm run test:unit` | 29/29，含 P13 3 项 | `unit.log` |
+| `npm run test:contracts` | 42/42，含 P13 3 项和 P-A11.1 至 P-A11.7 | `contracts.log`、`pa11/contracts/darwin-arm64/` |
+| `npm run test:mcp-platform` | 1/1，原生安全存储通过 | `mcp-platform.log`、`m0-4/platform/darwin-arm64/` |
+| `npm run test:e2e -- --output "$out/electron"` | 56/56，含 P13 7 项、M2 本地导出 3 项和 P-A11.1 至 P-A11.3。无失败、跳过或重试 | `e2e.log`、`e2e-report.json`、`electron/m3-sharing-*/observations.json` |
+| `python3 "$P13/audit-receivers.py" "$out"` | 12 份合约和源码桌面接收记录一致 | `audit.log`、`receiver-audit.json` |
+
+### P13 独立安装包
+
+在 `$P13/install-1ef86de/checkout/` 由本机候选的独立 Git 副本及锁定依赖构建，`HADIS_PACKAGE_STAGE=m2` 沿用现有打包脚本的阶段名。执行 `HADIS_NODE_ARCHIVE="$P10/runtime/node-v24.23.0-darwin-arm64.tar.gz" HADIS_PACKAGE_STAGE=m2 npm run package:mac`，其中 `$P10` 为本机 `test-results/m3/p10/` 的绝对路径。源码与安装副本的 `sources.sha256` 完全一致，两份 `unchanged.log` 均核对 265 个文件未发生变化。产物目录执行 `shasum -a 256 -c SHA256SUMS` 通过，见 `install-1ef86de/{environment.log,package.log,sha-verified.log}`。
+
+| 本机产物，位于 `$P13/install-1ef86de/checkout/release/m2/darwin-arm64/` | SHA-256 |
+|---|---|
+| `Hadis-0.0.0-macos-arm64.dmg` | `9b197f575dee91088fd6642345be9263757c91f1444f88e1da5228dd61b4d3c4` |
+| `Hadis-0.0.0-macos-arm64.zip` | `4c6932db47a00a3f4c7ad990a817186233e65e2badd9664a27459b5e78df793c` |
+
+在上述副本执行 `HADIS_PACKAGE_STAGE=m2 HADIS_REQUIRE_P09=true HADIS_REQUIRE_P10=true HADIS_REQUIRE_P13=true HADIS_M05_EVIDENCE_DIR="$P13/install-1ef86de/smoke" npm run package:smoke`。实际只读挂载 DMG，复制后卸载镜像，再以空白应用目录和仅含系统目录的 PATH 启动。安装冒烟 1/1 通过，含内置 Node 与 Pi、对话、重启恢复、PTY 和真实 Keychain 加解密。`install-1ef86de/smoke/run.log`、`install-1ef86de/smoke/darwin-arm64/installed-smoke.json` 记录 `dirty=false`、`nodeOrNpmOnPath=false`、`mock=false`、`roundTrip=true`。同目录 `desktop/e2e-report.json` 记录安装态桌面 34/34 通过，无失败、跳过或重试。外部 gh 由测试进程提供临时替身，使用测试机绝对路径启动。
+
+### 本轮验收与交接
+
+源码证据索引为 `arm64-1ef86de/`，安装态为 `install-1ef86de/smoke/darwin-arm64/desktop/`。两者分别保存 `electron/m3-sharing-*/observations.json` 七份。应用内批准和拒绝由测试驱动操作，系统钥匙串未使用替身。
+
+| 场景 | macOS arm64 实测 |
+|---|---|
+| F38、P-A10 | M2 导出三项在源码和安装态均通过。活动 JSONL 可用同版 Pi 重开，整树保留私有旁支与工具结果，原生 HTML 与脱敏 HTML 分别按实际范围预览。取消、同名冲突及临时会话也已复跑 |
+| F39、P-A10 | 每轮各 5 个获准文件。自动选择 Radius 时活动分支 JSONL 末项为 `pi.share`，含系统提示与 read schema。显式 Gist 分别验证活动分支、全部分支、脱敏 HTML，只有全量含旁支和私有工具结果。无 Radius 凭据时自动选择 Gist。逐个比对预览 SHA-256、接收字节 SHA-256 与解码数据，全部匹配。实际链接和查看器片段符合本地替身协议 |
+| F39、P-A09 | 目的地、账户、拒绝、重用、批准后撤销、摘要不符、到期、配置修订和会话文件变化 9 类场景每轮上传 0 次。显式 Radius 缺凭据时未投给 Gist，403 拒绝与 307 重定向均不改投。发送后取消与进程强制中断留下 2 个未确认操作，重启提示并核对后清除，重发 0 次 |
+| F40、P-A09 | 无会话也可生成本地诊断。合成凭据命中时分享关闭。报告可切换是否附带对话，导出 ZIP 摘要与预览一致，解压核对未含测试凭据、工作区路径或指令。已有文件未覆盖，选择新路径可保存，接收端请求为 0 |
+| F39、F40 兼容终端 | 使用真实 Pi 1.8.0 TUI 和独立分支副本。拒绝进入后无上传，批准后手动提交 `/share`，本机替身收到原生 HTML。`/bug` 先取消，再向本机 `/v1/bug-reports` 私有报告协议提交不带对话的报告。再选附带对话，服务模拟失败后将含 `session.jsonl` 的 ZIP 保存到测试工作区并解压核对 |
+| H08、P-A11 | 合约 7 例，源码、安装态各复跑新建、恢复、资源重载，加各层重载前对照，共 16 份接收端记录。两次请求中 Hadis 身份各 1 次，正常场景获准的 `AGENTS.md` 和 `.pi/APPEND_SYSTEM.md` 标记各 1 次，重载只见新标记。真实 Pi `read` 的参数、调用 ID 和下一请求回传匹配，.6 未附工作区标记，.7 返回同 ID 的越界拒绝 |
+
+`python3 "$P13/audit-candidate.py"` 独立核对两份报告、14 份 P13 观察记录、16 份 H08 接收记录与安装包提交。详见 `install-1ef86de/audit.log` 和 `install-1ef86de/candidate-audit.json`（SHA-256 `9dcdc7ecdd3b450fc1da3470ab01def04760085891bf8981e5f6340b7f2b0fa7`）。在证据根目录执行 `shasum -a 256 -c install-1ef86de/evidence.sha256`，4 份文件全部匹配。验收记录更新后再跑 `npm run check:traceability` 和 `git diff --check`，见 `install-1ef86de/handoff.log`。
+
+**待补测**　Intel macOS、Windows x64（含 DPAPI、桌面、安装及 P-A11）和远程 CI 本轮均为「未验证」。后续需在相应目标机适配并复跑本机回环替身、原生终端与安装态用例。真实 Radius 组织账号、公网 Gist 及 Pi 线上报告网关「未验证」，本轮只使用合成数据和本机接收端。正式签名和公证按 M4 验收。
+
+**交接**　[工作分支 codex/m3-p13-sharing](https://github.com/SYL-melody/Hadis/tree/codex/m3-p13-sharing) 保留 P09、P10 与本轮 P13 历史。验收提交仅更新本文。PR 与 main 合并另行安排。M3 进行中，下一项为 M3-5 P14「高级运行与自动化」。
