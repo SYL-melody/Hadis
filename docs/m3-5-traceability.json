@@ -18,9 +18,9 @@
     {
       "id": "UI-03",
       "scope": "P01、P03、P07、H01、H02、P-A01、P-A04、P-A05、P-A09、P-A10",
-      "evidence": "docs/evidence/m3-5/README.md#run",
-      "method": "docs/M3_5_VALIDATION.md#work-items",
-      "status": "未验证"
+      "evidence": "docs/evidence/m3-5/workbench/acceptance.json",
+      "method": "tests/e2e/m35-workbench.spec.ts",
+      "status": "本机实测"
     },
     {
       "id": "UI-04",

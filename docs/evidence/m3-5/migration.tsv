@@ -6,14 +6,14 @@ UI1-0004	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	�
 UI1-0005	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
 UI1-0006	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
 UI1-0007	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	现状触发	未验证	-
-UI1-0008	P01	工作区菜单 · 最近与导入 / Workspace · Recents & import	现状触发	未验证	-
-UI1-0009	P01	工作区菜单 · 最近与导入 / Workspace · Recents & import	静态	未验证	-
+UI1-0008	P01	欢迎 → 打开工作区 / Welcome → Open workspace	现状触发	已验收	docs/evidence/m3-5/product/UI1-0008.json
+UI1-0009	P01	工作区首页 → 工作区权限 → 检测到的项目资源 / Workspace home → Workspace permissions → Detected project resources	静态	已验收	docs/evidence/m3-5/product/UI1-0009.json
 UI1-0010	P11	设置 · 权限与记录 / Settings · Permissions & audit	静态	未验证	-
 UI1-0011	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	现状触发	未验证	-
-UI1-0012	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
-UI1-0013	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
-UI1-0014	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	现状触发	未验证	-
-UI1-0015	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
+UI1-0012	P03	侧栏 → 新对话 / Sidebar → New chat	静态	已验收	docs/evidence/m3-5/product/UI1-0012.json
+UI1-0013	P03	其他会话类型 → 临时会话 / More session types → Temporary session	静态	已验收	docs/evidence/m3-5/product/UI1-0013.json
+UI1-0014	P03	其他会话类型 → 新建受控编辑会话 / More session types → New controlled-edit session	现状触发	已验收	docs/evidence/m3-5/product/UI1-0014.json
+UI1-0015	P03	其他会话类型 → 导入会话 JSONL → 预览与确认 / More session types → Import session JSONL → Review and confirm	静态	已验收	docs/evidence/m3-5/product/UI1-0015.json
 UI1-0016	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
 UI1-0017	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
 UI1-0018	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
@@ -28,9 +28,9 @@ UI1-0026	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未�
 UI1-0027	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
 UI1-0028	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
 UI1-0029	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
-UI1-0030	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
-UI1-0031	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
-UI1-0032	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
+UI1-0030	P03	当前对话 → 对话操作 → 重命名表单 / Active chat → Chat actions → Rename form	静态	已验收	docs/evidence/m3-5/product/UI1-0030.json
+UI1-0031	P03	对话操作 → 会话名称 / Chat actions → Session name	静态	已验收	docs/evidence/m3-5/product/UI1-0031.json
+UI1-0032	P03	对话操作 → 保存名称 / Chat actions → Save name	静态	已验收	docs/evidence/m3-5/product/UI1-0032.json
 UI1-0033	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
 UI1-0034	P04	会话标题 · 会话树 / Session · Tree	静态	未验证	-
 UI1-0035	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
@@ -236,21 +236,21 @@ UI1-0234	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	�
 UI1-0235	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
 UI1-0236	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
 UI1-0237	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
-UI1-0238	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
-UI1-0239	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
-UI1-0240	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
-UI1-0241	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
-UI1-0242	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
-UI1-0243	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
-UI1-0244	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
-UI1-0245	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
-UI1-0246	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
-UI1-0247	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
-UI1-0248	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
-UI1-0249	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
-UI1-0250	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
-UI1-0251	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
-UI1-0252	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
+UI1-0238	P07	工作区首页 → 连接模型 / Workspace home → Connect model	静态	已验收	docs/evidence/m3-5/product/UI1-0238.json
+UI1-0239	P07	模型连接 → 本地配置 / Model connections → Local profile	静态	已验收	docs/evidence/m3-5/product/UI1-0239.json
+UI1-0240	P07	本地配置 → 添加本地模型 / Local profile → Add a local model	静态	已验收	docs/evidence/m3-5/product/UI1-0240.json
+UI1-0241	P07	本地配置 → 已验证的条目 / Local profile → Verified entry	静态	已验收	docs/evidence/m3-5/product/UI1-0241.json
+UI1-0242	P07	模型连接 → 本地端点表单 → 确认或拒绝 / Model connections → Endpoint form → Confirm or deny	静态	已验收	docs/evidence/m3-5/product/UI1-0242.json
+UI1-0243	P07	模型连接 → 名称 / Model connections → Name	静态	已验收	docs/evidence/m3-5/product/UI1-0243.json
+UI1-0244	P07	模型连接 → 本地 API 地址 / Model connections → Local API URL	静态	已验收	docs/evidence/m3-5/product/UI1-0244.json
+UI1-0245	P07	模型连接 → 模型 ID / Model connections → Model ID	静态	已验收	docs/evidence/m3-5/product/UI1-0245.json
+UI1-0246	P07	模型连接 → 接受图片 / Model connections → Accepts images	静态	已验收	docs/evidence/m3-5/product/UI1-0246.json
+UI1-0247	P07	模型连接 → 支持思考级别 / Model connections → Supports thinking levels	静态	已验收	docs/evidence/m3-5/product/UI1-0247.json
+UI1-0248	P07	模型连接 → 测试并保存 → 失败重试 / Model connections → Test and save → Retry	静态	已验收	docs/evidence/m3-5/product/UI1-0248.json
+UI1-0249	P07	模型连接 → 本地配置 → 移除配置 / Model connections → Local profile → Remove profile	静态	已验收	docs/evidence/m3-5/product/UI1-0249.json
+UI1-0250	P07	模型连接 → 模型范围表单 / Model connections → Model scope form	静态	已验收	docs/evidence/m3-5/product/UI1-0250.json
+UI1-0251	P07	模型连接 → 循环范围，每行一项 / Model connections → Cycling scope, one per line	静态	已验收	docs/evidence/m3-5/product/UI1-0251.json
+UI1-0252	P07	模型连接 → 保存范围 / Model connections → Save scope	静态	已验收	docs/evidence/m3-5/product/UI1-0252.json
 UI1-0253	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
 UI1-0254	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
 UI1-0255	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
@@ -351,20 +351,20 @@ UI1-0349	P13	会话菜单 · 导出、分享与报告 / Session · Export, share
 UI1-0350	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
 UI1-0351	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
 UI1-0352	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
-UI1-0353	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
-UI1-0354	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
-UI1-0355	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
-UI1-0356	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
-UI1-0357	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
-UI1-0358	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
-UI1-0359	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
-UI1-0360	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
-UI1-0361	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
-UI1-0362	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
-UI1-0363	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
-UI1-0364	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
-UI1-0365	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
-UI1-0366	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
+UI1-0353	P03	搜索会话 → 当前目录 / Search sessions → Current folder	静态	已验收	docs/evidence/m3-5/product/UI1-0353.json
+UI1-0354	P03	搜索会话 → 全部 → 目录授权 / Search sessions → All folders → Folder approval	静态	已验收	docs/evidence/m3-5/product/UI1-0354.json
+UI1-0355	P03	侧栏 → 搜索会话 → 查询 / Sidebar → Search sessions → Query	静态	已验收	docs/evidence/m3-5/product/UI1-0355.json
+UI1-0356	P03	搜索会话 → 只看已命名 / Search sessions → Named only	静态	已验收	docs/evidence/m3-5/product/UI1-0356.json
+UI1-0357	P03	搜索会话 → 按更新时间排序 → 已保存会话 / Search sessions → Sort by update time → Saved sessions	静态	已验收	docs/evidence/m3-5/product/UI1-0357.json
+UI1-0358	P03	搜索会话 → 无匹配会话 / Search sessions → No matching sessions	静态	已验收	docs/evidence/m3-5/product/UI1-0358.json
+UI1-0359	P03	搜索会话 → 已保存会话 → 选择结果 / Search sessions → Saved sessions → Select result	静态	已验收	docs/evidence/m3-5/product/UI1-0359.json
+UI1-0360	P03	搜索会话 → 失效目录 → 重新定位工作区 / Search sessions → Missing folder → Locate workspace	静态	已验收	docs/evidence/m3-5/product/UI1-0360.json
+UI1-0361	P03	搜索会话 → 恢复 / Search sessions → Restore	静态	已验收	docs/evidence/m3-5/product/UI1-0361.json
+UI1-0362	P03	搜索会话 → 会话打开方式 / Search sessions → More ways to open a session	静态	已验收	docs/evidence/m3-5/product/UI1-0362.json
+UI1-0363	P03	会话打开方式 → 继续当前目录最近一次 / More ways to open a session → Continue latest in this folder	静态	已验收	docs/evidence/m3-5/product/UI1-0363.json
+UI1-0364	P03	会话打开方式 → 打开表单 / More ways to open a session → Open form	静态	已验收	docs/evidence/m3-5/product/UI1-0364.json
+UI1-0365	P03	会话打开方式 → 会话路径或 ID / More ways to open a session → Session path or ID	静态	已验收	docs/evidence/m3-5/product/UI1-0365.json
+UI1-0366	P03	会话打开方式 → 按路径或 ID 打开 / More ways to open a session → Open by path or ID	静态	已验收	docs/evidence/m3-5/product/UI1-0366.json
 UI1-0367	P04	会话标题 · 会话树 / Session · Tree	静态	未验证	-
 UI1-0368	P04	会话标题 · 会话树 / Session · Tree	静态	未验证	-
 UI1-0369	P04	会话标题 · 会话树 / Session · Tree	静态	未验证	-
@@ -441,16 +441,16 @@ UI1-0439	P05	工作区工具 · 文件与差异 / Workspace tools · Files & dif
 UI1-0440	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
 UI1-0441	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
 UI1-0442	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
-UI1-0443	P01	工作区菜单 · 最近与导入 / Workspace · Recents & import	静态	未验证	-
-UI1-0444	P01	工作区菜单 · 最近与导入 / Workspace · Recents & import	静态	未验证	-
-UI1-0445	P01	工作区菜单 · 最近与导入 / Workspace · Recents & import	静态	未验证	-
-UI1-0446	P01	工作区菜单 · 最近与导入 / Workspace · Recents & import	静态	未验证	-
-UI1-0447	P01	工作区菜单 · 最近与导入 / Workspace · Recents & import	静态	未验证	-
-UI1-0448	P01	工作区菜单 · 最近与导入 / Workspace · Recents & import	静态	未验证	-
-UI1-0449	P01	工作区菜单 · 最近与导入 / Workspace · Recents & import	静态	未验证	-
-UI1-0450	P01	工作区菜单 · 最近与导入 / Workspace · Recents & import	静态	未验证	-
-UI1-0451	P01	工作区菜单 · 最近与导入 / Workspace · Recents & import	静态	未验证	-
-UI1-0452	P01	工作区菜单 · 最近与导入 / Workspace · Recents & import	静态	未验证	-
+UI1-0443	P01	切换工作区 → 最近的工作区 / Switch workspace → Recent workspaces	静态	已验收	docs/evidence/m3-5/product/UI1-0443.json
+UI1-0444	P01	最近的工作区 → 选择目录 / Recent workspaces → Select folder	静态	已验收	docs/evidence/m3-5/product/UI1-0444.json
+UI1-0445	P01	最近的工作区 → 重新定位 / Recent workspaces → Locate	静态	已验收	docs/evidence/m3-5/product/UI1-0445.json
+UI1-0446	P01	最近的工作区 → 移除记录 / Recent workspaces → Remove	静态	已验收	docs/evidence/m3-5/product/UI1-0446.json
+UI1-0447	P01	欢迎 → 导入配置 / Welcome → Import configuration	静态	已验收	docs/evidence/m3-5/product/UI1-0447.json
+UI1-0448	P01	导入配置 → 选择配置目录 / Import configuration → Choose configuration folder	静态	已验收	docs/evidence/m3-5/product/UI1-0448.json
+UI1-0449	P01	导入配置 → 选择配置文件 / Import configuration → Choose configuration file	静态	已验收	docs/evidence/m3-5/product/UI1-0449.json
+UI1-0450	P01	导入配置 → 配置导入预览 → 勾选字段 / Import configuration → Configuration import preview → Select fields	静态	已验收	docs/evidence/m3-5/product/UI1-0450.json
+UI1-0451	P01	配置导入预览 → 取消 / Configuration import preview → Cancel	静态	已验收	docs/evidence/m3-5/product/UI1-0451.json
+UI1-0452	P01	配置导入预览 → 导入所选安全项 / Configuration import preview → Import selected safe settings	静态	已验收	docs/evidence/m3-5/product/UI1-0452.json
 UI1-0453	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
 UI1-0454	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
 UI1-0455	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-

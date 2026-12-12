@@ -1,0 +1,23 @@
+{
+  "id": "UI1-0013",
+  "route": "其他会话类型 → 临时会话 / More session types → Temporary session",
+  "candidate": "c71392f2310578a0a77cf8311702da445d50201b1e03cb9560107c67a5a0acf6",
+  "implementation": "apps/desktop/src/renderer/workbench.tsx",
+  "test": "tests/e2e/m35-workbench.spec.ts",
+  "platform": "darwin-arm64",
+  "languages": [
+    "zh-CN",
+    "en"
+  ],
+  "scenario": "history",
+  "outcome": "transient chat absent on restart; controlled edit scope and running lock verified",
+  "result": "passed",
+  "layer": "source",
+  "artifact": "test-results/m3-5/M3.5-3/c71392f2310578a0a77cf8311702da445d50201b1e03cb9560107c67a5a0acf6/source-01/source/workbench.json",
+  "sha256": "75fab319b2b4eea7aeed9c3e7fb35ce5a9e900ff8f216db2f27b5661cb5af238",
+  "installed": {
+    "layer": "installed",
+    "artifact": "test-results/m3-5/M3.5-3/c71392f2310578a0a77cf8311702da445d50201b1e03cb9560107c67a5a0acf6/dmg-01/installed/darwin-arm64/desktop/workbench.json",
+    "sha256": "01c656970bfb761e439bc40800b35dd30055dfeebdba930b33974ed71bc3ddbe"
+  }
+}

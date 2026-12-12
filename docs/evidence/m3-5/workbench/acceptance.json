@@ -1,0 +1,1799 @@
+{
+  "candidate": "c71392f2310578a0a77cf8311702da445d50201b1e03cb9560107c67a5a0acf6",
+  "platform": "darwin-arm64",
+  "design": "A 1.0",
+  "files": {
+    "tests/e2e/m35-workbench.spec.ts": "d074a1a7b6dadee1fb568adc05b5b922f1ef0af89e734a5ef1264184fad33ab6",
+    "tests/e2e/pa11.spec.ts": "a5cfb9c04dde6af6d71bf7bb438bba73358d2d2b2444afe8124afc2ac7361146",
+    "tests/package/macos-smoke.test.ts": "44ea518f3ff2a3833253d8c7064c12b41e4bcfa57c3f4e64da50a5789dd43320",
+    "tests/package/installed-workbench.ts": "a0f1daf14c198b58bf3be0afd123c80a350d84a4fe4ef542ceec8b8943f5c13d",
+    "tests/support/m1-desktop.ts": "c06dfce314cc50268e22221783c2012b1111c25f59e5bfbfca51833631918bcf",
+    "apps/desktop/src/main/main.ts": "8ded28c56c126aa8ad22f6433be8d50f9e71798c8a29fd872199134b4af5c935",
+    "apps/desktop/src/renderer/app.tsx": "24f7d61ce58340c6f93e7e99466cc997bcbd056da63c5b80d55b74fb860fe371",
+    "apps/desktop/src/renderer/pi-settings.tsx": "f555da22ba1fb4353d00f86ff56343edd5b9b19ee83c0ae1a7d2c18f4f02d10a",
+    "apps/desktop/src/renderer/style.css": "607d28e7c47d92ae077798f20354b3a4eb4d6d73bf9f4b60207fc18d1078cd29",
+    "apps/desktop/src/renderer/workbench.css": "f7781037800e22136ddaac3607d1201187402332142d05221897840ad4479a06",
+    "apps/desktop/src/renderer/workbench.tsx": "8c21d250c2448ad27e20dc8dd5683457d02bb27c88e26ce92b40def950b8b64d",
+    "apps/desktop/src/renderer/session-library.tsx": "dd90efa9a4b1548a9479ec9d662bd6f07e992d13b3fdd5a31b2e08e7170e5727",
+    "apps/desktop/src/renderer/model-settings.tsx": "246990ffdf8a521761541c3ea8c1d0d98151b41fcbff116429371838362f3dae",
+    "apps/desktop/src/renderer/workspace-library.tsx": "4c5e38c1e77c10ce0fddca305a5196bdc29654abbc2090149f6f990558fcec10"
+  },
+  "source": {
+    "candidate": "c71392f2310578a0a77cf8311702da445d50201b1e03cb9560107c67a5a0acf6",
+    "platform": "darwin-arm64",
+    "design": "A 1.0",
+    "layer": "source",
+    "result": "passed",
+    "report": "6af98c898c24342a43c64685abed89ee2d32219e01e31cfa836927a18d2a9c6e",
+    "passed": 73,
+    "skipped": 0,
+    "retries": 0,
+    "transitions": [
+      "minimize",
+      "restore",
+      "maximize",
+      "unmaximize",
+      "enter-full-screen",
+      "leave-full-screen"
+    ],
+    "draftPreserved": true,
+    "scenarios": {
+      "zh-CN": {
+        "workspace": {
+          "environment": {
+            "platform": "darwin",
+            "arch": "arm64",
+            "node": "v24.23.0"
+          },
+          "design": "A 1.0",
+          "locale": "zh-CN",
+          "layer": "source",
+          "checks": [
+            {
+              "id": "UI1-0447",
+              "outcome": "directory preview, safe selection and cancellation left preferences unchanged"
+            },
+            {
+              "id": "UI1-0448",
+              "outcome": "directory preview, safe selection and cancellation left preferences unchanged"
+            },
+            {
+              "id": "UI1-0450",
+              "outcome": "directory preview, safe selection and cancellation left preferences unchanged"
+            },
+            {
+              "id": "UI1-0451",
+              "outcome": "directory preview, safe selection and cancellation left preferences unchanged"
+            },
+            {
+              "id": "UI1-0449",
+              "outcome": "file import changed only the reviewed preference"
+            },
+            {
+              "id": "UI1-0452",
+              "outcome": "file import changed only the reviewed preference"
+            },
+            {
+              "id": "UI1-0008",
+              "outcome": "selected canonical folder, saw both denied grants and discovered resources"
+            },
+            {
+              "id": "UI1-0009",
+              "outcome": "selected canonical folder, saw both denied grants and discovered resources"
+            },
+            {
+              "id": "UI1-0443",
+              "outcome": "recent A restored its own draft and required fresh trust after B"
+            },
+            {
+              "id": "UI1-0444",
+              "outcome": "recent A restored its own draft and required fresh trust after B"
+            },
+            {
+              "id": "UI1-0445",
+              "outcome": "unavailable folder rejected, relocated path opened without the old draft"
+            },
+            {
+              "id": "UI1-0446",
+              "outcome": "record removed with confirmation and underlying file retained"
+            }
+          ],
+          "images": [],
+          "draftIsolation": true,
+          "denied": true,
+          "externalRequests": 0
+        },
+        "connection": {
+          "environment": {
+            "platform": "darwin",
+            "arch": "arm64",
+            "node": "v24.23.0"
+          },
+          "design": "A 1.0",
+          "locale": "zh-CN",
+          "layer": "source",
+          "checks": [
+            {
+              "id": "UI1-0238",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0240",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0242",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0243",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0244",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0245",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0246",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0247",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0248",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0239",
+              "outcome": "selected verified profile, no active session model implied"
+            },
+            {
+              "id": "UI1-0241",
+              "outcome": "selected verified profile, no active session model implied"
+            },
+            {
+              "id": "UI1-0250",
+              "outcome": "model scope stored through confirmed preferences"
+            },
+            {
+              "id": "UI1-0251",
+              "outcome": "model scope stored through confirmed preferences"
+            },
+            {
+              "id": "UI1-0252",
+              "outcome": "model scope stored through confirmed preferences"
+            },
+            {
+              "id": "UI1-0249",
+              "outcome": "approved removal cleared the saved profile"
+            }
+          ],
+          "images": [],
+          "cancelRequests": 0,
+          "probes": 2,
+          "messages": 1,
+          "sessionPreserved": true,
+          "attachmentIsolated": true
+        },
+        "history": {
+          "environment": {
+            "platform": "darwin",
+            "arch": "arm64",
+            "node": "v24.23.0"
+          },
+          "design": "A 1.0",
+          "locale": "zh-CN",
+          "layer": "source",
+          "checks": [
+            {
+              "id": "UI1-0012",
+              "outcome": "ordinary chat persisted; renamed via submitted form; context action returned focus"
+            },
+            {
+              "id": "UI1-0030",
+              "outcome": "ordinary chat persisted; renamed via submitted form; context action returned focus"
+            },
+            {
+              "id": "UI1-0031",
+              "outcome": "ordinary chat persisted; renamed via submitted form; context action returned focus"
+            },
+            {
+              "id": "UI1-0032",
+              "outcome": "ordinary chat persisted; renamed via submitted form; context action returned focus"
+            },
+            {
+              "id": "UI1-0355",
+              "outcome": "empty query outcome, both sort orders, selection, named filter and metadata; restored session and draft"
+            },
+            {
+              "id": "UI1-0356",
+              "outcome": "empty query outcome, both sort orders, selection, named filter and metadata; restored session and draft"
+            },
+            {
+              "id": "UI1-0357",
+              "outcome": "empty query outcome, both sort orders, selection, named filter and metadata; restored session and draft"
+            },
+            {
+              "id": "UI1-0358",
+              "outcome": "empty query outcome, both sort orders, selection, named filter and metadata; restored session and draft"
+            },
+            {
+              "id": "UI1-0359",
+              "outcome": "empty query outcome, both sort orders, selection, named filter and metadata; restored session and draft"
+            },
+            {
+              "id": "UI1-0361",
+              "outcome": "empty query outcome, both sort orders, selection, named filter and metadata; restored session and draft"
+            },
+            {
+              "id": "UI1-0362",
+              "outcome": "advanced open resumed newest then opened exact owned path"
+            },
+            {
+              "id": "UI1-0363",
+              "outcome": "advanced open resumed newest then opened exact owned path"
+            },
+            {
+              "id": "UI1-0364",
+              "outcome": "advanced open resumed newest then opened exact owned path"
+            },
+            {
+              "id": "UI1-0365",
+              "outcome": "advanced open resumed newest then opened exact owned path"
+            },
+            {
+              "id": "UI1-0366",
+              "outcome": "advanced open resumed newest then opened exact owned path"
+            },
+            {
+              "id": "UI1-0015",
+              "outcome": "imported an independent v3 copy after preview; external bytes unchanged"
+            },
+            {
+              "id": "UI1-0353",
+              "outcome": "all folders returned owned chats, current empty folder excluded them"
+            },
+            {
+              "id": "UI1-0354",
+              "outcome": "all folders returned owned chats, current empty folder excluded them"
+            },
+            {
+              "id": "UI1-0360",
+              "outcome": "missing search result workspace relocated through the system picker"
+            },
+            {
+              "id": "UI1-0013",
+              "outcome": "transient chat absent on restart; controlled edit scope and running lock verified"
+            },
+            {
+              "id": "UI1-0014",
+              "outcome": "transient chat absent on restart; controlled edit scope and running lock verified"
+            }
+          ],
+          "images": [],
+          "version": 3,
+          "draftsIsolated": true,
+          "temporaryPersisted": false,
+          "restartById": true
+        },
+        "frames": {
+          "environment": {
+            "platform": "darwin",
+            "arch": "arm64",
+            "node": "v24.23.0"
+          },
+          "design": "A 1.0",
+          "locale": "zh-CN",
+          "layer": "source",
+          "checks": [],
+          "images": [
+            {
+              "name": "start-zh-CN-light-1040",
+              "sha256": "4155048f48f384cc1662ad04b9c0539170cded0958927cd09a402ea73d39c77b",
+              "width": 1040,
+              "height": 760,
+              "scale": 1
+            },
+            {
+              "name": "start-zh-CN-dark-1040",
+              "sha256": "03d3b4ee0e66c25414fa87d88963a468f5370e96561cd9372ed89792ca434a25",
+              "width": 1040,
+              "height": 760,
+              "scale": 1
+            },
+            {
+              "name": "start-zh-CN-light-680",
+              "sha256": "e41f099eadf2c28d223bba35f63db51f300c4fba8b673ebf83b4d7469987025e",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            },
+            {
+              "name": "start-zh-CN-dark-680",
+              "sha256": "5993a8a3c7017caeaff1d02ded25362c8b700955d956b9bbddc87b9bf3b08c4f",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            },
+            {
+              "name": "offline-zh-CN-light-1040",
+              "sha256": "6a6376f0b36cec9f80d7117f5790d10991ca3320892da38f658bafd181a28798",
+              "width": 1040,
+              "height": 760,
+              "scale": 1
+            },
+            {
+              "name": "offline-zh-CN-dark-1040",
+              "sha256": "ce443208af75c2c4679ea1361962c587d48a59274803269402204c90dd1bd671",
+              "width": 1040,
+              "height": 760,
+              "scale": 1
+            },
+            {
+              "name": "offline-zh-CN-light-680",
+              "sha256": "ce633e4ed1bac3950c24a6047486e5e65829d01911dad33ad2a529cdd240898c",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            },
+            {
+              "name": "offline-zh-CN-dark-680",
+              "sha256": "6cd73afd82adc7b7d83aa3e1c0a41dfd1303895c775007536d4b6064e8853cd7",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            },
+            {
+              "name": "drawer-150-zh-CN",
+              "sha256": "ca2ac92760e4148c14483934fc89b19924709f9bf9cb09ced3ca885544c2f486",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            },
+            {
+              "name": "offline-150-zh-CN",
+              "sha256": "7aa49fb0e38e980534331f120c46e18b52c42756cb504b382abde16c38a8c08d",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            }
+          ],
+          "native": {
+            "minimum": [
+              680,
+              560
+            ],
+            "size": [
+              1040,
+              760
+            ],
+            "packaged": false,
+            "fullscreen": true,
+            "maximizable": true,
+            "minimizable": true,
+            "resizable": true
+          },
+          "history": 73,
+          "fixedFooter": true,
+          "drawer": true,
+          "largeType": 1.5
+        },
+        "continuity": {
+          "environment": {
+            "platform": "darwin",
+            "arch": "arm64",
+            "node": "v24.23.0"
+          },
+          "design": "A 1.0",
+          "locale": "zh-CN",
+          "layer": "source",
+          "checks": [],
+          "images": [
+            {
+              "name": "chat-zh-CN-light-1040",
+              "sha256": "25d387536f665e4327ef483e9bacac115aa4f8740d222e16629cf790797ad711",
+              "width": 1040,
+              "height": 760,
+              "scale": 1
+            },
+            {
+              "name": "settings-zh-CN-light-1040",
+              "sha256": "eb5ea2737a3f885640df853a713cbb8182b48b7bb12649645d673433f8bce6b2",
+              "width": 1040,
+              "height": 760,
+              "scale": 1
+            },
+            {
+              "name": "chat-zh-CN-dark-1040",
+              "sha256": "d5edfc00e0cbb5671c487de8a47ca92dc9bf5f3fd9c7d95c18e81e8221027520",
+              "width": 1040,
+              "height": 760,
+              "scale": 1
+            },
+            {
+              "name": "settings-zh-CN-dark-1040",
+              "sha256": "8f34db4dd8c41714cfca70f334c2d0e8d43da639c01c4d14e9e3f02d7d31b006",
+              "width": 1040,
+              "height": 760,
+              "scale": 1
+            },
+            {
+              "name": "chat-zh-CN-light-680",
+              "sha256": "c84aa03e63647efd622ff991bd8d6cf3ec1120a12f60132ed5b7beb5a13f85b4",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            },
+            {
+              "name": "settings-zh-CN-light-680",
+              "sha256": "fd682f99038dd700d3fc2bd5e28ccd3b0752ab727d765789fe717f136a0c8ee0",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            },
+            {
+              "name": "chat-zh-CN-dark-680",
+              "sha256": "96bf777229df5b2b90aa7302c39b1a66ce0993a69711860057c4f5e303e6373d",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            },
+            {
+              "name": "settings-zh-CN-dark-680",
+              "sha256": "4d06f8cf91ecc11d16a27c9cb1a23b97b52b208f05ab01d85dad344c95e2dd1c",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            }
+          ],
+          "unchangedSession": true,
+          "readCalls": 1,
+          "requests": 2,
+          "legacyScreens": [
+            "chat",
+            "settings"
+          ]
+        }
+      },
+      "en": {
+        "workspace": {
+          "environment": {
+            "platform": "darwin",
+            "arch": "arm64",
+            "node": "v24.23.0"
+          },
+          "design": "A 1.0",
+          "locale": "en",
+          "layer": "source",
+          "checks": [
+            {
+              "id": "UI1-0447",
+              "outcome": "directory preview, safe selection and cancellation left preferences unchanged"
+            },
+            {
+              "id": "UI1-0448",
+              "outcome": "directory preview, safe selection and cancellation left preferences unchanged"
+            },
+            {
+              "id": "UI1-0450",
+              "outcome": "directory preview, safe selection and cancellation left preferences unchanged"
+            },
+            {
+              "id": "UI1-0451",
+              "outcome": "directory preview, safe selection and cancellation left preferences unchanged"
+            },
+            {
+              "id": "UI1-0449",
+              "outcome": "file import changed only the reviewed preference"
+            },
+            {
+              "id": "UI1-0452",
+              "outcome": "file import changed only the reviewed preference"
+            },
+            {
+              "id": "UI1-0008",
+              "outcome": "selected canonical folder, saw both denied grants and discovered resources"
+            },
+            {
+              "id": "UI1-0009",
+              "outcome": "selected canonical folder, saw both denied grants and discovered resources"
+            },
+            {
+              "id": "UI1-0443",
+              "outcome": "recent A restored its own draft and required fresh trust after B"
+            },
+            {
+              "id": "UI1-0444",
+              "outcome": "recent A restored its own draft and required fresh trust after B"
+            },
+            {
+              "id": "UI1-0445",
+              "outcome": "unavailable folder rejected, relocated path opened without the old draft"
+            },
+            {
+              "id": "UI1-0446",
+              "outcome": "record removed with confirmation and underlying file retained"
+            }
+          ],
+          "images": [],
+          "draftIsolation": true,
+          "denied": true,
+          "externalRequests": 0
+        },
+        "connection": {
+          "environment": {
+            "platform": "darwin",
+            "arch": "arm64",
+            "node": "v24.23.0"
+          },
+          "design": "A 1.0",
+          "locale": "en",
+          "layer": "source",
+          "checks": [
+            {
+              "id": "UI1-0238",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0240",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0242",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0243",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0244",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0245",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0246",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0247",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0248",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0239",
+              "outcome": "selected verified profile, no active session model implied"
+            },
+            {
+              "id": "UI1-0241",
+              "outcome": "selected verified profile, no active session model implied"
+            },
+            {
+              "id": "UI1-0250",
+              "outcome": "model scope stored through confirmed preferences"
+            },
+            {
+              "id": "UI1-0251",
+              "outcome": "model scope stored through confirmed preferences"
+            },
+            {
+              "id": "UI1-0252",
+              "outcome": "model scope stored through confirmed preferences"
+            },
+            {
+              "id": "UI1-0249",
+              "outcome": "approved removal cleared the saved profile"
+            }
+          ],
+          "images": [],
+          "cancelRequests": 0,
+          "probes": 2,
+          "messages": 1,
+          "sessionPreserved": true,
+          "attachmentIsolated": true
+        },
+        "history": {
+          "environment": {
+            "platform": "darwin",
+            "arch": "arm64",
+            "node": "v24.23.0"
+          },
+          "design": "A 1.0",
+          "locale": "en",
+          "layer": "source",
+          "checks": [
+            {
+              "id": "UI1-0012",
+              "outcome": "ordinary chat persisted; renamed via submitted form; context action returned focus"
+            },
+            {
+              "id": "UI1-0030",
+              "outcome": "ordinary chat persisted; renamed via submitted form; context action returned focus"
+            },
+            {
+              "id": "UI1-0031",
+              "outcome": "ordinary chat persisted; renamed via submitted form; context action returned focus"
+            },
+            {
+              "id": "UI1-0032",
+              "outcome": "ordinary chat persisted; renamed via submitted form; context action returned focus"
+            },
+            {
+              "id": "UI1-0355",
+              "outcome": "empty query outcome, both sort orders, selection, named filter and metadata; restored session and draft"
+            },
+            {
+              "id": "UI1-0356",
+              "outcome": "empty query outcome, both sort orders, selection, named filter and metadata; restored session and draft"
+            },
+            {
+              "id": "UI1-0357",
+              "outcome": "empty query outcome, both sort orders, selection, named filter and metadata; restored session and draft"
+            },
+            {
+              "id": "UI1-0358",
+              "outcome": "empty query outcome, both sort orders, selection, named filter and metadata; restored session and draft"
+            },
+            {
+              "id": "UI1-0359",
+              "outcome": "empty query outcome, both sort orders, selection, named filter and metadata; restored session and draft"
+            },
+            {
+              "id": "UI1-0361",
+              "outcome": "empty query outcome, both sort orders, selection, named filter and metadata; restored session and draft"
+            },
+            {
+              "id": "UI1-0362",
+              "outcome": "advanced open resumed newest then opened exact owned path"
+            },
+            {
+              "id": "UI1-0363",
+              "outcome": "advanced open resumed newest then opened exact owned path"
+            },
+            {
+              "id": "UI1-0364",
+              "outcome": "advanced open resumed newest then opened exact owned path"
+            },
+            {
+              "id": "UI1-0365",
+              "outcome": "advanced open resumed newest then opened exact owned path"
+            },
+            {
+              "id": "UI1-0366",
+              "outcome": "advanced open resumed newest then opened exact owned path"
+            },
+            {
+              "id": "UI1-0015",
+              "outcome": "imported an independent v3 copy after preview; external bytes unchanged"
+            },
+            {
+              "id": "UI1-0353",
+              "outcome": "all folders returned owned chats, current empty folder excluded them"
+            },
+            {
+              "id": "UI1-0354",
+              "outcome": "all folders returned owned chats, current empty folder excluded them"
+            },
+            {
+              "id": "UI1-0360",
+              "outcome": "missing search result workspace relocated through the system picker"
+            },
+            {
+              "id": "UI1-0013",
+              "outcome": "transient chat absent on restart; controlled edit scope and running lock verified"
+            },
+            {
+              "id": "UI1-0014",
+              "outcome": "transient chat absent on restart; controlled edit scope and running lock verified"
+            }
+          ],
+          "images": [],
+          "version": 3,
+          "draftsIsolated": true,
+          "temporaryPersisted": false,
+          "restartById": true
+        },
+        "frames": {
+          "environment": {
+            "platform": "darwin",
+            "arch": "arm64",
+            "node": "v24.23.0"
+          },
+          "design": "A 1.0",
+          "locale": "en",
+          "layer": "source",
+          "checks": [],
+          "images": [
+            {
+              "name": "start-en-light-1040",
+              "sha256": "b935de70d16d8a647f29f1a296033d34a9e30f80f9d59e30fb3146f3a6081fa5",
+              "width": 1040,
+              "height": 760,
+              "scale": 1
+            },
+            {
+              "name": "start-en-dark-1040",
+              "sha256": "0316613dfbc08350a65e5589ec7e94e45841884aa645a798a6f6436cbf3bccab",
+              "width": 1040,
+              "height": 760,
+              "scale": 1
+            },
+            {
+              "name": "start-en-light-680",
+              "sha256": "3761841ce8edc461ec18f4a3f2191f8e7db71113ea049abbd9fbec262cc8d5ff",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            },
+            {
+              "name": "start-en-dark-680",
+              "sha256": "f44dc2c758ffe1fc9731b64a09d0f01cd312ba8e7505d5fc608fff3749b654dd",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            },
+            {
+              "name": "offline-en-light-1040",
+              "sha256": "f7fb3d9a7bbb591dca2385a54b6042e21ef0b92abb76fe90ac07453ea940e001",
+              "width": 1040,
+              "height": 760,
+              "scale": 1
+            },
+            {
+              "name": "offline-en-dark-1040",
+              "sha256": "7ca39056c4a6d5f828588ee42662fafef0f98346c13fed678d92d326c496cbbe",
+              "width": 1040,
+              "height": 760,
+              "scale": 1
+            },
+            {
+              "name": "offline-en-light-680",
+              "sha256": "a8595500b8cb625d1f71c0bbd2ad851b1460c3f37701b2ebd7973d06c87bf5cb",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            },
+            {
+              "name": "offline-en-dark-680",
+              "sha256": "044411539ee54932e08d01b8155d3854db136b4a4b2f9b0ae3ee8500d88e9c25",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            },
+            {
+              "name": "drawer-150-en",
+              "sha256": "78596f7488d92d1ebf956aa53e72825b81565400015fdc1db9c1113de7b665c4",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            },
+            {
+              "name": "offline-150-en",
+              "sha256": "b100eec338c4551c2e0dc940b6e7980e9605ebe9075014d97f53768d4aa3ca92",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            }
+          ],
+          "native": {
+            "minimum": [
+              680,
+              560
+            ],
+            "size": [
+              1040,
+              760
+            ],
+            "packaged": false,
+            "fullscreen": true,
+            "maximizable": true,
+            "minimizable": true,
+            "resizable": true
+          },
+          "history": 73,
+          "fixedFooter": true,
+          "drawer": true,
+          "largeType": 1.5
+        },
+        "continuity": {
+          "environment": {
+            "platform": "darwin",
+            "arch": "arm64",
+            "node": "v24.23.0"
+          },
+          "design": "A 1.0",
+          "locale": "en",
+          "layer": "source",
+          "checks": [],
+          "images": [
+            {
+              "name": "chat-en-light-1040",
+              "sha256": "02b6cf1fd78997a9d496abba70aa087ccb0a32819cf6da1647dc0d7cd8cb5441",
+              "width": 1040,
+              "height": 760,
+              "scale": 1
+            },
+            {
+              "name": "settings-en-light-1040",
+              "sha256": "df6be5d0c4473eff0305d6f8dd2475210a2ff2651407d81de902976b4c0046a3",
+              "width": 1040,
+              "height": 760,
+              "scale": 1
+            },
+            {
+              "name": "chat-en-dark-1040",
+              "sha256": "3005f3819337d0376320e1c1c3d3125c3330b8a08e5668dd0c6efa8043395039",
+              "width": 1040,
+              "height": 760,
+              "scale": 1
+            },
+            {
+              "name": "settings-en-dark-1040",
+              "sha256": "8651a6b2c5d0ebd066857b935682bc0f0068877f2fd73515e6bf824223727523",
+              "width": 1040,
+              "height": 760,
+              "scale": 1
+            },
+            {
+              "name": "chat-en-light-680",
+              "sha256": "b6cde16b8d7df01782c626e9f96f846c986afeb0c2204a7c6ebcd6b2adf7a2fc",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            },
+            {
+              "name": "settings-en-light-680",
+              "sha256": "2bb9aaea330e08aa10596fe3bb7624897b568596f12dbbf582bd84666bdd5cfb",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            },
+            {
+              "name": "chat-en-dark-680",
+              "sha256": "01d129275027c8971266b1868cb74acbeb01842554b2c15ac71b21f76e6b29d3",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            },
+            {
+              "name": "settings-en-dark-680",
+              "sha256": "71119cff1ded3a00c2cf04544e324dcd0893924d6108534e38e952edd6dcdd58",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            }
+          ],
+          "unchangedSession": true,
+          "readCalls": 1,
+          "requests": 2,
+          "legacyScreens": [
+            "chat",
+            "settings"
+          ]
+        }
+      }
+    }
+  },
+  "installed": {
+    "candidate": "c71392f2310578a0a77cf8311702da445d50201b1e03cb9560107c67a5a0acf6",
+    "platform": "darwin-arm64",
+    "design": "A 1.0",
+    "layer": "installed",
+    "result": "passed",
+    "report": "4f7f9c09a7d77d66081d64bab9663014834a02e4cf91881447d4070a1b836ae3",
+    "passed": 57,
+    "skipped": 0,
+    "retries": 0,
+    "transitions": [
+      "minimize",
+      "restore",
+      "maximize",
+      "unmaximize",
+      "enter-full-screen",
+      "leave-full-screen"
+    ],
+    "draftPreserved": true,
+    "scenarios": {
+      "zh-CN": {
+        "workspace": {
+          "environment": {
+            "platform": "darwin",
+            "arch": "arm64",
+            "node": "v24.23.0"
+          },
+          "design": "A 1.0",
+          "locale": "zh-CN",
+          "layer": "installed",
+          "checks": [
+            {
+              "id": "UI1-0447",
+              "outcome": "directory preview, safe selection and cancellation left preferences unchanged"
+            },
+            {
+              "id": "UI1-0448",
+              "outcome": "directory preview, safe selection and cancellation left preferences unchanged"
+            },
+            {
+              "id": "UI1-0450",
+              "outcome": "directory preview, safe selection and cancellation left preferences unchanged"
+            },
+            {
+              "id": "UI1-0451",
+              "outcome": "directory preview, safe selection and cancellation left preferences unchanged"
+            },
+            {
+              "id": "UI1-0449",
+              "outcome": "file import changed only the reviewed preference"
+            },
+            {
+              "id": "UI1-0452",
+              "outcome": "file import changed only the reviewed preference"
+            },
+            {
+              "id": "UI1-0008",
+              "outcome": "selected canonical folder, saw both denied grants and discovered resources"
+            },
+            {
+              "id": "UI1-0009",
+              "outcome": "selected canonical folder, saw both denied grants and discovered resources"
+            },
+            {
+              "id": "UI1-0443",
+              "outcome": "recent A restored its own draft and required fresh trust after B"
+            },
+            {
+              "id": "UI1-0444",
+              "outcome": "recent A restored its own draft and required fresh trust after B"
+            },
+            {
+              "id": "UI1-0445",
+              "outcome": "unavailable folder rejected, relocated path opened without the old draft"
+            },
+            {
+              "id": "UI1-0446",
+              "outcome": "record removed with confirmation and underlying file retained"
+            }
+          ],
+          "images": [],
+          "draftIsolation": true,
+          "denied": true,
+          "externalRequests": 0
+        },
+        "connection": {
+          "environment": {
+            "platform": "darwin",
+            "arch": "arm64",
+            "node": "v24.23.0"
+          },
+          "design": "A 1.0",
+          "locale": "zh-CN",
+          "layer": "installed",
+          "checks": [
+            {
+              "id": "UI1-0238",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0240",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0242",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0243",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0244",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0245",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0246",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0247",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0248",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0239",
+              "outcome": "selected verified profile, no active session model implied"
+            },
+            {
+              "id": "UI1-0241",
+              "outcome": "selected verified profile, no active session model implied"
+            },
+            {
+              "id": "UI1-0250",
+              "outcome": "model scope stored through confirmed preferences"
+            },
+            {
+              "id": "UI1-0251",
+              "outcome": "model scope stored through confirmed preferences"
+            },
+            {
+              "id": "UI1-0252",
+              "outcome": "model scope stored through confirmed preferences"
+            },
+            {
+              "id": "UI1-0249",
+              "outcome": "approved removal cleared the saved profile"
+            }
+          ],
+          "images": [],
+          "cancelRequests": 0,
+          "probes": 2,
+          "messages": 1,
+          "sessionPreserved": true,
+          "attachmentIsolated": true
+        },
+        "history": {
+          "environment": {
+            "platform": "darwin",
+            "arch": "arm64",
+            "node": "v24.23.0"
+          },
+          "design": "A 1.0",
+          "locale": "zh-CN",
+          "layer": "installed",
+          "checks": [
+            {
+              "id": "UI1-0012",
+              "outcome": "ordinary chat persisted; renamed via submitted form; context action returned focus"
+            },
+            {
+              "id": "UI1-0030",
+              "outcome": "ordinary chat persisted; renamed via submitted form; context action returned focus"
+            },
+            {
+              "id": "UI1-0031",
+              "outcome": "ordinary chat persisted; renamed via submitted form; context action returned focus"
+            },
+            {
+              "id": "UI1-0032",
+              "outcome": "ordinary chat persisted; renamed via submitted form; context action returned focus"
+            },
+            {
+              "id": "UI1-0355",
+              "outcome": "empty query outcome, both sort orders, selection, named filter and metadata; restored session and draft"
+            },
+            {
+              "id": "UI1-0356",
+              "outcome": "empty query outcome, both sort orders, selection, named filter and metadata; restored session and draft"
+            },
+            {
+              "id": "UI1-0357",
+              "outcome": "empty query outcome, both sort orders, selection, named filter and metadata; restored session and draft"
+            },
+            {
+              "id": "UI1-0358",
+              "outcome": "empty query outcome, both sort orders, selection, named filter and metadata; restored session and draft"
+            },
+            {
+              "id": "UI1-0359",
+              "outcome": "empty query outcome, both sort orders, selection, named filter and metadata; restored session and draft"
+            },
+            {
+              "id": "UI1-0361",
+              "outcome": "empty query outcome, both sort orders, selection, named filter and metadata; restored session and draft"
+            },
+            {
+              "id": "UI1-0362",
+              "outcome": "advanced open resumed newest then opened exact owned path"
+            },
+            {
+              "id": "UI1-0363",
+              "outcome": "advanced open resumed newest then opened exact owned path"
+            },
+            {
+              "id": "UI1-0364",
+              "outcome": "advanced open resumed newest then opened exact owned path"
+            },
+            {
+              "id": "UI1-0365",
+              "outcome": "advanced open resumed newest then opened exact owned path"
+            },
+            {
+              "id": "UI1-0366",
+              "outcome": "advanced open resumed newest then opened exact owned path"
+            },
+            {
+              "id": "UI1-0015",
+              "outcome": "imported an independent v3 copy after preview; external bytes unchanged"
+            },
+            {
+              "id": "UI1-0353",
+              "outcome": "all folders returned owned chats, current empty folder excluded them"
+            },
+            {
+              "id": "UI1-0354",
+              "outcome": "all folders returned owned chats, current empty folder excluded them"
+            },
+            {
+              "id": "UI1-0360",
+              "outcome": "missing search result workspace relocated through the system picker"
+            },
+            {
+              "id": "UI1-0013",
+              "outcome": "transient chat absent on restart; controlled edit scope and running lock verified"
+            },
+            {
+              "id": "UI1-0014",
+              "outcome": "transient chat absent on restart; controlled edit scope and running lock verified"
+            }
+          ],
+          "images": [],
+          "version": 3,
+          "draftsIsolated": true,
+          "temporaryPersisted": false,
+          "restartById": true
+        },
+        "frames": {
+          "environment": {
+            "platform": "darwin",
+            "arch": "arm64",
+            "node": "v24.23.0"
+          },
+          "design": "A 1.0",
+          "locale": "zh-CN",
+          "layer": "installed",
+          "checks": [],
+          "images": [
+            {
+              "name": "start-zh-CN-light-1040",
+              "sha256": "4155048f48f384cc1662ad04b9c0539170cded0958927cd09a402ea73d39c77b",
+              "width": 1040,
+              "height": 760,
+              "scale": 1
+            },
+            {
+              "name": "start-zh-CN-dark-1040",
+              "sha256": "03d3b4ee0e66c25414fa87d88963a468f5370e96561cd9372ed89792ca434a25",
+              "width": 1040,
+              "height": 760,
+              "scale": 1
+            },
+            {
+              "name": "start-zh-CN-light-680",
+              "sha256": "e41f099eadf2c28d223bba35f63db51f300c4fba8b673ebf83b4d7469987025e",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            },
+            {
+              "name": "start-zh-CN-dark-680",
+              "sha256": "5993a8a3c7017caeaff1d02ded25362c8b700955d956b9bbddc87b9bf3b08c4f",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            },
+            {
+              "name": "offline-zh-CN-light-1040",
+              "sha256": "6a6376f0b36cec9f80d7117f5790d10991ca3320892da38f658bafd181a28798",
+              "width": 1040,
+              "height": 760,
+              "scale": 1
+            },
+            {
+              "name": "offline-zh-CN-dark-1040",
+              "sha256": "ce443208af75c2c4679ea1361962c587d48a59274803269402204c90dd1bd671",
+              "width": 1040,
+              "height": 760,
+              "scale": 1
+            },
+            {
+              "name": "offline-zh-CN-light-680",
+              "sha256": "ce633e4ed1bac3950c24a6047486e5e65829d01911dad33ad2a529cdd240898c",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            },
+            {
+              "name": "offline-zh-CN-dark-680",
+              "sha256": "6cd73afd82adc7b7d83aa3e1c0a41dfd1303895c775007536d4b6064e8853cd7",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            },
+            {
+              "name": "drawer-150-zh-CN",
+              "sha256": "ca2ac92760e4148c14483934fc89b19924709f9bf9cb09ced3ca885544c2f486",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            },
+            {
+              "name": "offline-150-zh-CN",
+              "sha256": "7aa49fb0e38e980534331f120c46e18b52c42756cb504b382abde16c38a8c08d",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            }
+          ],
+          "native": {
+            "minimum": [
+              680,
+              560
+            ],
+            "size": [
+              1040,
+              760
+            ],
+            "packaged": true,
+            "fullscreen": true,
+            "maximizable": true,
+            "minimizable": true,
+            "resizable": true
+          },
+          "history": 73,
+          "fixedFooter": true,
+          "drawer": true,
+          "largeType": 1.5
+        },
+        "continuity": {
+          "environment": {
+            "platform": "darwin",
+            "arch": "arm64",
+            "node": "v24.23.0"
+          },
+          "design": "A 1.0",
+          "locale": "zh-CN",
+          "layer": "installed",
+          "checks": [],
+          "images": [
+            {
+              "name": "chat-zh-CN-light-1040",
+              "sha256": "25d387536f665e4327ef483e9bacac115aa4f8740d222e16629cf790797ad711",
+              "width": 1040,
+              "height": 760,
+              "scale": 1
+            },
+            {
+              "name": "settings-zh-CN-light-1040",
+              "sha256": "2b854b49e98fffd97598d6c5f517239c71ae4a4dee0beba9d7a3247a778e510a",
+              "width": 1040,
+              "height": 760,
+              "scale": 1
+            },
+            {
+              "name": "chat-zh-CN-dark-1040",
+              "sha256": "d5edfc00e0cbb5671c487de8a47ca92dc9bf5f3fd9c7d95c18e81e8221027520",
+              "width": 1040,
+              "height": 760,
+              "scale": 1
+            },
+            {
+              "name": "settings-zh-CN-dark-1040",
+              "sha256": "ee2d8b8d20e64fcbb182f4a5820066f99d566f99f632748714e588248ce282f1",
+              "width": 1040,
+              "height": 760,
+              "scale": 1
+            },
+            {
+              "name": "chat-zh-CN-light-680",
+              "sha256": "c84aa03e63647efd622ff991bd8d6cf3ec1120a12f60132ed5b7beb5a13f85b4",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            },
+            {
+              "name": "settings-zh-CN-light-680",
+              "sha256": "080a22bfe8e424b94966f883089db02fb957d9ce174c86fbfc8949e262439d3f",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            },
+            {
+              "name": "chat-zh-CN-dark-680",
+              "sha256": "96bf777229df5b2b90aa7302c39b1a66ce0993a69711860057c4f5e303e6373d",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            },
+            {
+              "name": "settings-zh-CN-dark-680",
+              "sha256": "e0ce174a9a0d8812630b7b3833519eb42ef36dddb8ed8d608e6a37af0d18c725",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            }
+          ],
+          "unchangedSession": true,
+          "readCalls": 1,
+          "requests": 2,
+          "legacyScreens": [
+            "chat",
+            "settings"
+          ]
+        }
+      },
+      "en": {
+        "workspace": {
+          "environment": {
+            "platform": "darwin",
+            "arch": "arm64",
+            "node": "v24.23.0"
+          },
+          "design": "A 1.0",
+          "locale": "en",
+          "layer": "installed",
+          "checks": [
+            {
+              "id": "UI1-0447",
+              "outcome": "directory preview, safe selection and cancellation left preferences unchanged"
+            },
+            {
+              "id": "UI1-0448",
+              "outcome": "directory preview, safe selection and cancellation left preferences unchanged"
+            },
+            {
+              "id": "UI1-0450",
+              "outcome": "directory preview, safe selection and cancellation left preferences unchanged"
+            },
+            {
+              "id": "UI1-0451",
+              "outcome": "directory preview, safe selection and cancellation left preferences unchanged"
+            },
+            {
+              "id": "UI1-0449",
+              "outcome": "file import changed only the reviewed preference"
+            },
+            {
+              "id": "UI1-0452",
+              "outcome": "file import changed only the reviewed preference"
+            },
+            {
+              "id": "UI1-0008",
+              "outcome": "selected canonical folder, saw both denied grants and discovered resources"
+            },
+            {
+              "id": "UI1-0009",
+              "outcome": "selected canonical folder, saw both denied grants and discovered resources"
+            },
+            {
+              "id": "UI1-0443",
+              "outcome": "recent A restored its own draft and required fresh trust after B"
+            },
+            {
+              "id": "UI1-0444",
+              "outcome": "recent A restored its own draft and required fresh trust after B"
+            },
+            {
+              "id": "UI1-0445",
+              "outcome": "unavailable folder rejected, relocated path opened without the old draft"
+            },
+            {
+              "id": "UI1-0446",
+              "outcome": "record removed with confirmation and underlying file retained"
+            }
+          ],
+          "images": [],
+          "draftIsolation": true,
+          "denied": true,
+          "externalRequests": 0
+        },
+        "connection": {
+          "environment": {
+            "platform": "darwin",
+            "arch": "arm64",
+            "node": "v24.23.0"
+          },
+          "design": "A 1.0",
+          "locale": "en",
+          "layer": "installed",
+          "checks": [
+            {
+              "id": "UI1-0238",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0240",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0242",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0243",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0244",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0245",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0246",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0247",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0248",
+              "outcome": "native denial, rejected probe and successful retry preserved the draft; receiver and profile fields checked"
+            },
+            {
+              "id": "UI1-0239",
+              "outcome": "selected verified profile, no active session model implied"
+            },
+            {
+              "id": "UI1-0241",
+              "outcome": "selected verified profile, no active session model implied"
+            },
+            {
+              "id": "UI1-0250",
+              "outcome": "model scope stored through confirmed preferences"
+            },
+            {
+              "id": "UI1-0251",
+              "outcome": "model scope stored through confirmed preferences"
+            },
+            {
+              "id": "UI1-0252",
+              "outcome": "model scope stored through confirmed preferences"
+            },
+            {
+              "id": "UI1-0249",
+              "outcome": "approved removal cleared the saved profile"
+            }
+          ],
+          "images": [],
+          "cancelRequests": 0,
+          "probes": 2,
+          "messages": 1,
+          "sessionPreserved": true,
+          "attachmentIsolated": true
+        },
+        "history": {
+          "environment": {
+            "platform": "darwin",
+            "arch": "arm64",
+            "node": "v24.23.0"
+          },
+          "design": "A 1.0",
+          "locale": "en",
+          "layer": "installed",
+          "checks": [
+            {
+              "id": "UI1-0012",
+              "outcome": "ordinary chat persisted; renamed via submitted form; context action returned focus"
+            },
+            {
+              "id": "UI1-0030",
+              "outcome": "ordinary chat persisted; renamed via submitted form; context action returned focus"
+            },
+            {
+              "id": "UI1-0031",
+              "outcome": "ordinary chat persisted; renamed via submitted form; context action returned focus"
+            },
+            {
+              "id": "UI1-0032",
+              "outcome": "ordinary chat persisted; renamed via submitted form; context action returned focus"
+            },
+            {
+              "id": "UI1-0355",
+              "outcome": "empty query outcome, both sort orders, selection, named filter and metadata; restored session and draft"
+            },
+            {
+              "id": "UI1-0356",
+              "outcome": "empty query outcome, both sort orders, selection, named filter and metadata; restored session and draft"
+            },
+            {
+              "id": "UI1-0357",
+              "outcome": "empty query outcome, both sort orders, selection, named filter and metadata; restored session and draft"
+            },
+            {
+              "id": "UI1-0358",
+              "outcome": "empty query outcome, both sort orders, selection, named filter and metadata; restored session and draft"
+            },
+            {
+              "id": "UI1-0359",
+              "outcome": "empty query outcome, both sort orders, selection, named filter and metadata; restored session and draft"
+            },
+            {
+              "id": "UI1-0361",
+              "outcome": "empty query outcome, both sort orders, selection, named filter and metadata; restored session and draft"
+            },
+            {
+              "id": "UI1-0362",
+              "outcome": "advanced open resumed newest then opened exact owned path"
+            },
+            {
+              "id": "UI1-0363",
+              "outcome": "advanced open resumed newest then opened exact owned path"
+            },
+            {
+              "id": "UI1-0364",
+              "outcome": "advanced open resumed newest then opened exact owned path"
+            },
+            {
+              "id": "UI1-0365",
+              "outcome": "advanced open resumed newest then opened exact owned path"
+            },
+            {
+              "id": "UI1-0366",
+              "outcome": "advanced open resumed newest then opened exact owned path"
+            },
+            {
+              "id": "UI1-0015",
+              "outcome": "imported an independent v3 copy after preview; external bytes unchanged"
+            },
+            {
+              "id": "UI1-0353",
+              "outcome": "all folders returned owned chats, current empty folder excluded them"
+            },
+            {
+              "id": "UI1-0354",
+              "outcome": "all folders returned owned chats, current empty folder excluded them"
+            },
+            {
+              "id": "UI1-0360",
+              "outcome": "missing search result workspace relocated through the system picker"
+            },
+            {
+              "id": "UI1-0013",
+              "outcome": "transient chat absent on restart; controlled edit scope and running lock verified"
+            },
+            {
+              "id": "UI1-0014",
+              "outcome": "transient chat absent on restart; controlled edit scope and running lock verified"
+            }
+          ],
+          "images": [],
+          "version": 3,
+          "draftsIsolated": true,
+          "temporaryPersisted": false,
+          "restartById": true
+        },
+        "frames": {
+          "environment": {
+            "platform": "darwin",
+            "arch": "arm64",
+            "node": "v24.23.0"
+          },
+          "design": "A 1.0",
+          "locale": "en",
+          "layer": "installed",
+          "checks": [],
+          "images": [
+            {
+              "name": "start-en-light-1040",
+              "sha256": "b935de70d16d8a647f29f1a296033d34a9e30f80f9d59e30fb3146f3a6081fa5",
+              "width": 1040,
+              "height": 760,
+              "scale": 1
+            },
+            {
+              "name": "start-en-dark-1040",
+              "sha256": "0316613dfbc08350a65e5589ec7e94e45841884aa645a798a6f6436cbf3bccab",
+              "width": 1040,
+              "height": 760,
+              "scale": 1
+            },
+            {
+              "name": "start-en-light-680",
+              "sha256": "3761841ce8edc461ec18f4a3f2191f8e7db71113ea049abbd9fbec262cc8d5ff",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            },
+            {
+              "name": "start-en-dark-680",
+              "sha256": "f44dc2c758ffe1fc9731b64a09d0f01cd312ba8e7505d5fc608fff3749b654dd",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            },
+            {
+              "name": "offline-en-light-1040",
+              "sha256": "f7fb3d9a7bbb591dca2385a54b6042e21ef0b92abb76fe90ac07453ea940e001",
+              "width": 1040,
+              "height": 760,
+              "scale": 1
+            },
+            {
+              "name": "offline-en-dark-1040",
+              "sha256": "7ca39056c4a6d5f828588ee42662fafef0f98346c13fed678d92d326c496cbbe",
+              "width": 1040,
+              "height": 760,
+              "scale": 1
+            },
+            {
+              "name": "offline-en-light-680",
+              "sha256": "a8595500b8cb625d1f71c0bbd2ad851b1460c3f37701b2ebd7973d06c87bf5cb",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            },
+            {
+              "name": "offline-en-dark-680",
+              "sha256": "044411539ee54932e08d01b8155d3854db136b4a4b2f9b0ae3ee8500d88e9c25",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            },
+            {
+              "name": "drawer-150-en",
+              "sha256": "78596f7488d92d1ebf956aa53e72825b81565400015fdc1db9c1113de7b665c4",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            },
+            {
+              "name": "offline-150-en",
+              "sha256": "b100eec338c4551c2e0dc940b6e7980e9605ebe9075014d97f53768d4aa3ca92",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            }
+          ],
+          "native": {
+            "minimum": [
+              680,
+              560
+            ],
+            "size": [
+              1040,
+              760
+            ],
+            "packaged": true,
+            "fullscreen": true,
+            "maximizable": true,
+            "minimizable": true,
+            "resizable": true
+          },
+          "history": 73,
+          "fixedFooter": true,
+          "drawer": true,
+          "largeType": 1.5
+        },
+        "continuity": {
+          "environment": {
+            "platform": "darwin",
+            "arch": "arm64",
+            "node": "v24.23.0"
+          },
+          "design": "A 1.0",
+          "locale": "en",
+          "layer": "installed",
+          "checks": [],
+          "images": [
+            {
+              "name": "chat-en-light-1040",
+              "sha256": "02b6cf1fd78997a9d496abba70aa087ccb0a32819cf6da1647dc0d7cd8cb5441",
+              "width": 1040,
+              "height": 760,
+              "scale": 1
+            },
+            {
+              "name": "settings-en-light-1040",
+              "sha256": "c3e91cdd8d342fda6004e731c84c9007facb619248e60ec1c8d8cfd19281a014",
+              "width": 1040,
+              "height": 760,
+              "scale": 1
+            },
+            {
+              "name": "chat-en-dark-1040",
+              "sha256": "3005f3819337d0376320e1c1c3d3125c3330b8a08e5668dd0c6efa8043395039",
+              "width": 1040,
+              "height": 760,
+              "scale": 1
+            },
+            {
+              "name": "settings-en-dark-1040",
+              "sha256": "e2c00246ac3d6fafaa22c4616d3aa11f64b176bb2b979d99ff6c406b18c70612",
+              "width": 1040,
+              "height": 760,
+              "scale": 1
+            },
+            {
+              "name": "chat-en-light-680",
+              "sha256": "b6cde16b8d7df01782c626e9f96f846c986afeb0c2204a7c6ebcd6b2adf7a2fc",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            },
+            {
+              "name": "settings-en-light-680",
+              "sha256": "2e33df35b5fc0263b943dd6c0b6ce21f8c52c82b522134f065be9c6113e2b67e",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            },
+            {
+              "name": "chat-en-dark-680",
+              "sha256": "01d129275027c8971266b1868cb74acbeb01842554b2c15ac71b21f76e6b29d3",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            },
+            {
+              "name": "settings-en-dark-680",
+              "sha256": "995d5e396738fefbb708aa61c7fd835b4e8cd97107354281d39ee910d59ffae8",
+              "width": 680,
+              "height": 560,
+              "scale": 1
+            }
+          ],
+          "unchangedSession": true,
+          "readCalls": 1,
+          "requests": 2,
+          "legacyScreens": [
+            "chat",
+            "settings"
+          ]
+        }
+      }
+    }
+  },
+  "installation": {
+    "sourceCommit": "c71392f2310578a0a77cf8311702da445d50201b1e03cb9560107c67a5a0acf6",
+    "dirty": false,
+    "nodeOrNpmOnPath": false,
+    "keychain": true,
+    "receipt": "531beaa8aa34d7f733c9df9625cba9376bcfaee5cb00a227ca7c092bf054bd10",
+    "switches": [
+      "P06",
+      "P09",
+      "P10",
+      "P13",
+      "P14"
+    ],
+    "dmg": "485f82f861fc3848d2ca331ae17719ead98ebeba7824056fe8010db3cfe23a1e",
+    "zip": "ace1f5522c6a28f922b6fc67422e5a2058562b57a3c02a97b73e0259e0b2f415"
+  },
+  "receiver": {
+    "rounds": 16,
+    "contracts": {
+      "P-A11.1": "76b2781df1f953ceca56e65ca5a569adb3104aa6367bbe42ddd2e63deff68568",
+      "P-A11.2": "55d05bd3a75611687601d7d43d612917a64e4f305a6baea9dad840b4b2c254d4",
+      "P-A11.3": "b321e4ca751c47ab6472117d45276ff832e4f0796f4a472901081245548229a8",
+      "P-A11.4": "e283c127f042c7bd4c1fe8bf118023509c22af128bc81f4b11a7fe1ab6d3dfac",
+      "P-A11.5": "974f773fa30952b78d3159732ebcc81755441baaad89698707b751453e518592",
+      "P-A11.6": "bfad0ee97c675cc892a439068ce7c1b44e74496a9b6aa493161a7ae44f3d94bf",
+      "P-A11.7": "cbf218a04f65af8292acd6fcec60a81da9bb9207cbe7e8d91843862c36aa5556",
+      "P-A11.3-before": "cdf0aec5877ef3ffa26a668cb145cec07f36264b4363e6100ae8b07dd0109372"
+    },
+    "source": {
+      "P-A11.1": "61df3cdc3997b13903cdafa24323ea28d1ea0758265ebb5b8ca1a881b036bf28",
+      "P-A11.2": "2e80c1703fd8963ab7b82e75469c67fd5668fb823ac2efbe6bbd9e1b40a03a40",
+      "P-A11.3": "572c434fe1c933f0194450e8ac98a9ecae52917cfebc0d88034a783c970a0e41",
+      "P-A11.3-before": "808b4cc3e81262547db74295da58d624451d2209fcdf4d46f7e41fe885c4a1d5"
+    },
+    "installed": {
+      "P-A11.1": "8769bcc3b942da60b11a9901b0a3d1964edef025c2eabe13966230dd76f2ede4",
+      "P-A11.2": "e5cdb37edf743a29ea910d5bbf134320acbb8509f5a3a2b645f0e6b944b98f49",
+      "P-A11.3": "94f655f1cd6a8bafb6b04039e43593f18e4596abcf1114436ff6881156f312aa",
+      "P-A11.3-before": "c7d0adf47ae7041a55be916eb61b654754db74f468fcef0fd430aaef7d2f6700"
+    },
+    "sha256": "2afaa6c6b5a56604d5714a7417cb41e14732bd7f775a5873fdb032b0c8b6426f"
+  }
+}

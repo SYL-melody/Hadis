@@ -9,7 +9,113 @@ const root = resolve(import.meta.dirname, "../..");
 const map = "docs/m3-5-traceability.json";
 const ledger = "docs/evidence/m3-5/migration.tsv";
 const sdk = "node_modules/@earendil-works/pi-coding-agent/dist/";
+const workbenchIndex = "docs/evidence/m3-5/workbench/acceptance.json";
+const workbenchReceipt = "docs/evidence/m3-5/product/UI1-0008.json";
+const modify = (change) => (s) => {
+  const data = JSON.parse(s);
+  change(data);
+  return JSON.stringify(data);
+};
 const mutations = [
+  [
+    "missing original screenshot digest",
+    "docs/evidence/m3-5/workbench/screens.sha256",
+    (s) => s.split("\n").slice(1).join("\n"),
+    /UI-03 screenshot manifest/,
+  ],
+  [
+    "window content hidden under title bar",
+    "docs/evidence/m3-5/workbench/window.json",
+    modify((data) => {
+      data.installed.geometry[0].content = [1040, 730];
+    }),
+    /UI-03 frame mismatch/,
+  ],
+  [
+    "UI-03 without local result",
+    map,
+    (s) => s.replace('"status": "本机实测"', '"status": "未验证"'),
+    /UI-03 milestone requires independent acceptance/,
+  ],
+  [
+    "stale product candidate",
+    workbenchReceipt,
+    modify((row) => {
+      row.candidate = "ab".repeat(32);
+      row.artifact = row.artifact.replace(/[0-9a-f]{64}/, row.candidate);
+    }),
+    /UI-03 stale or mismatched entry UI1-0008/,
+  ],
+  [
+    "missing installed evidence",
+    workbenchReceipt,
+    modify((row) => {
+      delete row.installed;
+    }),
+    /UI-03 installed evidence UI1-0008/,
+  ],
+  [
+    "installed digest replaced by source",
+    workbenchReceipt,
+    modify((row) => {
+      row.installed.sha256 = row.sha256;
+    }),
+    /UI-03 installed evidence UI1-0008/,
+  ],
+  [
+    "a skipped source case",
+    workbenchIndex,
+    modify((proof) => {
+      proof.source.skipped = 1;
+    }),
+    /UI-03 source incomplete suite/,
+  ],
+  [
+    "source observation presented as installed",
+    workbenchIndex,
+    modify((proof) => {
+      proof.installed.scenarios.en.frames.native.packaged = false;
+    }),
+    /UI-03 installed windows/,
+  ],
+  [
+    "English approval checks lost",
+    workbenchIndex,
+    modify((proof) => {
+      proof.installed.scenarios.en.workspace.checks.pop();
+    }),
+    /UI-03 installed en workspace actions/,
+  ],
+  [
+    "lost draft in native window",
+    workbenchIndex,
+    modify((proof) => {
+      proof.source.draftPreserved = false;
+    }),
+    /UI-03 source missing native draft/,
+  ],
+  [
+    "missing P14 flag",
+    workbenchIndex,
+    modify((proof) => {
+      proof.installation.switches.pop();
+    }),
+    /UI-03 installation options/,
+  ],
+  [
+    "reused reload receipt",
+    workbenchIndex,
+    modify((proof) => {
+      proof.receiver.installed["P-A11.3"] = proof.receiver.source["P-A11.3"];
+    }),
+    /UI-03 duplicate receiver proof/,
+  ],
+  [
+    "application changed since evidence",
+    "apps/desktop/src/renderer/workbench.tsx",
+    (s) => `${s}\n// after verification`,
+    /UI-03 changed .*workbench\.tsx/,
+  ],
   [
     "stale preview without scope recovery",
     "docs/evidence/m3-5/components/preview-02.json",
@@ -79,7 +185,7 @@ const mutations = [
     /UI-08 milestone requires independent acceptance/,
   ],
 ];
-test("M3.5 UI-02 traceability fails closed in isolated repository copies", async (t) => {
+test("M3.5 UI-02 and UI-03 traceability fails closed in isolated repository copies", async (t) => {
   const dir = mkdtempSync(join(tmpdir(), "hadis-trace-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   for (const path of [

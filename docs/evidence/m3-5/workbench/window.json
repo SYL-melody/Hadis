@@ -1,0 +1,231 @@
+{
+  "test": "tests/ui/verify-workbench-window.mjs",
+  "screens": "daa3ee07c13d2c035710a4709a63b0286d466fb1e51c723dd52779d8faa3f9b0",
+  "testSha256": "806e16883cad348887341c20d7495e100bfd09c07cc035198973877f9c9fc816",
+  "source": {
+    "candidate": "c71392f2310578a0a77cf8311702da445d50201b1e03cb9560107c67a5a0acf6",
+    "layer": "source",
+    "geometry": [
+      {
+        "frame": [
+          1040,
+          760
+        ],
+        "content": [
+          1040,
+          760
+        ],
+        "buttons": {
+          "x": 18,
+          "y": 20
+        },
+        "packaged": false,
+        "deviceScale": 1
+      },
+      {
+        "frame": [
+          900,
+          640
+        ],
+        "content": [
+          900,
+          640
+        ],
+        "buttons": {
+          "x": 18,
+          "y": 20
+        },
+        "packaged": false,
+        "deviceScale": 1
+      },
+      {
+        "frame": [
+          851,
+          600
+        ],
+        "content": [
+          851,
+          600
+        ],
+        "buttons": {
+          "x": 18,
+          "y": 20
+        },
+        "packaged": false,
+        "deviceScale": 1
+      },
+      {
+        "frame": [
+          850,
+          600
+        ],
+        "content": [
+          850,
+          600
+        ],
+        "buttons": {
+          "x": 18,
+          "y": 20
+        },
+        "packaged": false,
+        "deviceScale": 1
+      },
+      {
+        "frame": [
+          680,
+          560
+        ],
+        "content": [
+          680,
+          560
+        ],
+        "buttons": {
+          "x": 18,
+          "y": 20
+        },
+        "packaged": false,
+        "deviceScale": 1
+      },
+      {
+        "frame": [
+          1040,
+          760
+        ],
+        "content": [
+          1040,
+          760
+        ],
+        "buttons": {
+          "x": 18,
+          "y": 20
+        },
+        "packaged": false,
+        "deviceScale": 1
+      }
+    ],
+    "colors": [
+      "dark",
+      "light"
+    ],
+    "languages": [
+      "zh-CN",
+      "en"
+    ],
+    "clipboard": "adapter ID/path and rejection only",
+    "productBrandScan": "sampled workbench",
+    "requests": 1
+  },
+  "installed": {
+    "candidate": "c71392f2310578a0a77cf8311702da445d50201b1e03cb9560107c67a5a0acf6",
+    "layer": "installed",
+    "geometry": [
+      {
+        "frame": [
+          1040,
+          760
+        ],
+        "content": [
+          1040,
+          760
+        ],
+        "buttons": {
+          "x": 18,
+          "y": 20
+        },
+        "packaged": true,
+        "deviceScale": 1
+      },
+      {
+        "frame": [
+          900,
+          640
+        ],
+        "content": [
+          900,
+          640
+        ],
+        "buttons": {
+          "x": 18,
+          "y": 20
+        },
+        "packaged": true,
+        "deviceScale": 1
+      },
+      {
+        "frame": [
+          851,
+          600
+        ],
+        "content": [
+          851,
+          600
+        ],
+        "buttons": {
+          "x": 18,
+          "y": 20
+        },
+        "packaged": true,
+        "deviceScale": 1
+      },
+      {
+        "frame": [
+          850,
+          600
+        ],
+        "content": [
+          850,
+          600
+        ],
+        "buttons": {
+          "x": 18,
+          "y": 20
+        },
+        "packaged": true,
+        "deviceScale": 1
+      },
+      {
+        "frame": [
+          680,
+          560
+        ],
+        "content": [
+          680,
+          560
+        ],
+        "buttons": {
+          "x": 18,
+          "y": 20
+        },
+        "packaged": true,
+        "deviceScale": 1
+      },
+      {
+        "frame": [
+          1040,
+          760
+        ],
+        "content": [
+          1040,
+          760
+        ],
+        "buttons": {
+          "x": 18,
+          "y": 20
+        },
+        "packaged": true,
+        "deviceScale": 1
+      }
+    ],
+    "colors": [
+      "dark",
+      "light"
+    ],
+    "languages": [
+      "zh-CN",
+      "en"
+    ],
+    "clipboard": "adapter ID/path and rejection only",
+    "productBrandScan": "sampled workbench",
+    "requests": 1
+  }
+}

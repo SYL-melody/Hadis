@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { verifyWorkbench } from "./workbench-proof.mjs";
 
 const base = "docs/evidence/m3-5/";
 const digest = (s) => createHash("sha256").update(s.replaceAll("\r\n", "\n")).digest("hex");
@@ -142,6 +143,7 @@ function receipt(read, reference, id, route, proof) {
       validSha(data.sha256),
     `${id}: missing product evidence`,
   );
+  return data;
 }
 
 export function checkUi(read, reference) {
@@ -166,7 +168,7 @@ export function checkUi(read, reference) {
     assert.equal(item.scope, requirements[i][2], `${item.id} requirements`);
     assert.equal(
       item.status,
-      ["已盘点", "组件实测"][i] ?? "未验证",
+      ["已盘点", "组件实测", "本机实测"][i] ?? "未验证",
       `${item.id} milestone requires independent acceptance`,
     );
     reference(item.method);
@@ -202,6 +204,7 @@ export function checkUi(read, reference) {
   const records = baseline(read);
   const [header, ...rows] = read(`${base}migration.tsv`).trimEnd().split(/\r?\n/);
   assert.equal(header, "编号\t页面\tA 1.0 目标入口\t原始依据\t产品迁移\t证据");
+  const receipts = new Map();
   let verified = 0,
     staticEntries = 0;
   for (const line of rows) {
@@ -228,11 +231,12 @@ export function checkUi(read, reference) {
     else {
       assert.equal(status, "已验收", `${id} invalid status`);
       assert(page !== "P15", "M4 update remains deferred");
-      receipt(read, reference, id, dest, proof);
+      receipts.set(id, receipt(read, reference, id, dest, proof));
       verified++;
     }
   }
   assert.equal(records.size, 0, `Missing mapping ${records.keys().next().value}`);
   assert.equal(staticEntries, 807, "UI-01 static entries");
+  verifyWorkbench(read, items[2], receipts);
   return `UI-01–08: 817 entries (807 static, 10 triggered), 1627 configurations, 266 brand records. Product migrations verified: ${verified}/${rows.length}.`;
 }
