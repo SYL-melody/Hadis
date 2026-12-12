@@ -1,0 +1,242 @@
+body {
+  margin: 0;
+}
+.stage {
+  container-type: inline-size;
+  max-width: 100%;
+  margin: auto;
+  background: var(--hd-bg);
+}
+.stage.compact {
+  width: 680px;
+  box-shadow: var(--hd-shadow);
+}
+.frame {
+  display: grid;
+  grid-template-columns: clamp(208px, 22cqw, 246px) 1fr;
+  height: 100dvh;
+  overflow: hidden;
+}
+.compact .frame {
+  height: min(560px, 100dvh);
+}
+.rail,
+.desk {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.rail {
+  gap: 30px;
+  background: var(--hd-side);
+  padding: 0 14px 16px;
+  border-right: 1px solid var(--hd-border);
+  overflow: auto;
+}
+.rail header,
+.signature,
+.bar,
+.breadcrumb,
+.rail footer,
+.try-row,
+.row {
+  display: flex;
+  align-items: center;
+}
+.rail header {
+  font-size: calc(19px * var(--hd-scale));
+  font-weight: 600;
+  gap: 9px;
+  padding: 22px 8px 0;
+  letter-spacing: -0.6px;
+}
+.rail small {
+  display: block;
+  padding: 0 10px 8px;
+  color: var(--hd-muted);
+}
+.rail .hd-list {
+  gap: 4px;
+}
+.rail .hd-button {
+  min-height: 37px;
+  gap: 10px;
+}
+.rail footer {
+  margin-top: auto;
+  justify-content: space-between;
+  border-top: 1px solid var(--hd-border);
+  padding: 16px 8px 2px;
+  color: var(--hd-muted);
+}
+.bar {
+  border-bottom: 1px solid var(--hd-border);
+  gap: 4px;
+  flex-wrap: wrap;
+  padding: 10px 18px 10px 26px;
+  min-height: 56px;
+}
+.breadcrumb,
+.jump {
+  margin-right: auto;
+}
+.breadcrumb,
+.try-row {
+  gap: 10px;
+  color: var(--hd-muted);
+  font-size: var(--hd-small);
+}
+.breadcrumb strong,
+.sample p,
+.specimen p {
+  color: var(--hd-text);
+}
+.jump {
+  display: none;
+}
+.desk main {
+  overflow: auto;
+  flex: 1;
+}
+.content {
+  max-width: 800px;
+  margin: auto;
+  padding: 28px 42px;
+  display: grid;
+  gap: 20px;
+}
+.content :where(header) p {
+  font-size: var(--hd-small);
+  color: var(--hd-muted);
+  margin-top: 8px;
+}
+.content > div:not([hidden]),
+.stack,
+.sample,
+.specimen {
+  display: grid;
+  gap: 17px;
+}
+.sample,
+.stack {
+  gap: 14px;
+}
+.sample {
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--hd-border);
+}
+.sample:last-child {
+  border: 0;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  align-items: start;
+  gap: 16px;
+}
+.row,
+.try-row {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.end {
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+.specimen {
+  gap: 10px;
+  border-top: 1px solid var(--hd-border);
+  padding-top: 17px;
+}
+.signature {
+  font-size: calc(15px * var(--hd-scale));
+  letter-spacing: -0.03em;
+  font-weight: 600;
+  gap: 7px;
+}
+.specimen p {
+  font-size: calc(15px * var(--hd-scale));
+}
+.try-row > small:last-child,
+.try-row > .hd-button:where(:last-child),
+.sample-compose .hd-tip {
+  margin-left: auto;
+}
+.sample-compose {
+  padding: 8px 14px;
+  box-shadow: var(--hd-lift);
+  border-radius: 18px;
+  border: 1px solid var(--hd-edge);
+  background: var(--hd-paper);
+}
+.sample-compose .hd-control {
+  border: none;
+  font-size: var(--hd-body);
+  padding: 3px;
+  min-height: 2.65em;
+}
+.sample-compose .try-row {
+  font-size: var(--hd-caption);
+  gap: 6px;
+}
+.sample-compose .hd-button {
+  border-radius: 50%;
+}
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(85px, 1fr));
+  gap: 12px;
+}
+.swatches span {
+  display: block;
+  height: 48px;
+  border: 1px solid var(--hd-edge);
+  border-radius: 7px;
+}
+.measure {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+.measure i {
+  height: 10px;
+  background: var(--hd-green);
+  border-radius: 2px;
+}
+@container (max-width: 850px) {
+  .frame {
+    grid-template-columns: 1fr;
+  }
+  .rail,
+  .breadcrumb {
+    display: none;
+  }
+  .jump {
+    display: block;
+  }
+  .bar {
+    padding: 8px 13px;
+  }
+  .content {
+    padding: 22px 24px;
+    gap: 16px;
+  }
+  .specimen {
+    padding-top: 14px;
+  }
+}
+@media (max-height: 665px) {
+  .content {
+    padding-block: 18px;
+    gap: 14px;
+  }
+  .content > div:not([hidden]) {
+    gap: 10px;
+  }
+  .specimen {
+    gap: 7px;
+  }
+  .rail {
+    gap: 18px;
+  }
+}

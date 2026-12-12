@@ -6,23 +6,38 @@ import { useLabels } from "./theme.js";
 export function Tooltip({ text, children }: { text: string; children: ReactNode }) {
   const ref = useRef<HTMLSpanElement>(null);
   const id = useId();
-  const show = () => {
+  const pending = useRef<number>(0);
+  const reveal = () => {
     const el = ref.current;
-    if (!el || !text) return;
+    if (
+      !el?.isConnected ||
+      !text ||
+      el.matches(":popover-open") ||
+      !el.parentElement?.getClientRects().length
+    )
+      return;
     el.showPopover();
     const anchor = el.parentElement?.getBoundingClientRect();
     if (!anchor) return;
-    el.style.left =
-      `${Math.max(
-        8,
-        Math.min(innerWidth - el.offsetWidth - 8, anchor.left + (anchor.width - el.offsetWidth) / 2),
-      )}px`;
-    el.style.top =
-      `${anchor.bottom + 8 + el.offsetHeight > innerHeight
+    el.style.left = `${Math.max(
+      8,
+      Math.min(innerWidth - el.offsetWidth - 8, anchor.left + (anchor.width - el.offsetWidth) / 2),
+    )}px`;
+    el.style.top = `${
+      anchor.bottom + 8 + el.offsetHeight > innerHeight
         ? Math.max(4, anchor.top - el.offsetHeight - 6)
-        : anchor.bottom + 6}px`;
+        : anchor.bottom + 6
+    }px`;
   };
-  const hide = () => ref.current?.hidePopover();
+  // Never open a hint while the browser is moving focus into a dialog or a menu.
+  const hide = () => {
+    window.clearTimeout(pending.current);
+    ref.current?.hidePopover();
+  };
+  const show = () => {
+    window.clearTimeout(pending.current);
+    pending.current = window.setTimeout(reveal, 250);
+  };
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: delegate hints to focusable children without another tab stop.
     <span

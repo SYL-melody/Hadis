@@ -142,11 +142,10 @@ function Floating({
     const x = point?.x ?? box.left,
       y = point?.y ?? box.bottom + 6;
     node.style.left = `${Math.max(8, Math.min(x, innerWidth - node.offsetWidth - 8))}px`;
-    node.style.top =
-      `${Math.max(
-        8,
-        y + node.offsetHeight + 8 <= innerHeight ? y : (point?.y ?? box.top) - node.offsetHeight - 6,
-      )}px`;
+    node.style.top = `${Math.max(
+      8,
+      y + node.offsetHeight + 8 <= innerHeight ? y : (point?.y ?? box.top) - node.offsetHeight - 6,
+    )}px`;
     if (items)
       buttons()
         .at(last ? -1 : 0)

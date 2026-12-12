@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Button, IconButton, Spinner } from "./controls.js";
 import { Icon, type Glyph } from "./icons.js";
 import { useLabels } from "./theme.js";
@@ -226,9 +226,19 @@ function Review(props: ReviewProps) {
   const t = useLabels(),
     locked = useRef(false),
     [sent, setSent] = useState(false);
-  const phase = sent && state === "pending" ? "busy" : state;
+  const [retired, retire] = useState(state !== "pending");
+  useLayoutEffect(() => {
+    if (state !== "pending") retire(true);
+  }, [state]);
+  const phase = state !== "pending" ? state : retired ? "expired" : sent ? "busy" : "pending";
   function decide(choice: Decision) {
-    if (locked.current || props.state !== "pending") return;
+    if (
+      locked.current ||
+      phase !== "pending" ||
+      props.state !== "pending" ||
+      (choice === "approve" && !available)
+    )
+      return;
     locked.current = true;
     setSent(true);
     props.onDecide(requestId, choice);

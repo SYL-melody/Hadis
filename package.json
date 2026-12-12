@@ -15,6 +15,8 @@
     "prebuild": "node scripts/prepare-native-pty.mjs",
     "build": "npm run compile && vite build",
     "start": "electron .",
+    "preview:ui": "node tests/ui/build.mjs",
+    "test:ui": "node tests/ui/verify.mjs",
     "lint": "biome lint apps packages/contracts packages/pi-adapter packages/policy packages/runner scripts/check-ci.mjs scripts/check-traceability.mjs scripts/m0-checks.mjs scripts/m3-checks.mjs scripts/prepare-native-pty.mjs tests vite.config.ts playwright.config.mjs",
     "typecheck": "npm run patch:pi-mcp && tsc --noEmit",
     "test:unit": "npm run compile && node --test dist/tests/unit/*.test.js tests/ci/*.test.mjs",
