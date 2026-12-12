@@ -263,6 +263,7 @@ test("Install and exercise the macOS DMG with no Node on PATH", {
       if (process.env.HADIS_REQUIRE_P06 === "true") regression.push("m3-terminal\\.spec\\.js");
       if (process.env.HADIS_REQUIRE_P09 === "true") regression.push("m3-resources\\.spec\\.js");
       if (process.env.HADIS_REQUIRE_P10 === "true") regression.push("m3-mcp\\.spec\\.js");
+      if (process.env.HADIS_REQUIRE_P13 === "true") regression.push("m3-sharing\\.spec\\.js");
       const { stdout, stderr } = await run(process.execPath, [
         "node_modules/@playwright/test/cli.js", "test", "--grep", regression.join("|"),
         "--output", join(desktop, "electron"),

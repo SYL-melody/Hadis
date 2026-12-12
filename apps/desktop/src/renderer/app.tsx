@@ -19,6 +19,7 @@ import { PiSettingsPane } from "./pi-settings.js";
 import { PermissionsPane } from "./permissions.js";
 import { McpServers } from "./mcp-servers.js";
 import { ResourcesPane } from "./resources.js";
+import { SharingDialog } from "./sharing.js";
 import { SessionExportDialog } from "./session-export.js";
 import { SessionLibrary } from "./session-library.js";
 import { SessionImportDialog, SessionTreePane } from "./session-tree.js";
@@ -120,6 +121,8 @@ function App() {
   const [mcpWorkspace,setMcpWorkspace] = useState<string>();
   const [resourceWorkspace, setResourceWorkspace] = useState<string>();
   const [resourceCommand, setResourceCommand] = useState<{ workspaceId: string; text: string }>();
+  const [pendingShares, setPendingShares] = useState(0);
+  const [sharing, setSharing] = useState<{ key: string; report: boolean }>();
   const [exportScope, setExportScope] = useState<string>();
   const [filesPane, setFilesPane] = useState<{ workspaceId: string; path?: string }>();
   const [drafts, setDrafts] = useState<Record<string, string>>({});
@@ -163,6 +166,7 @@ function App() {
   const receiveSettings = useCallback((reply: Extract<DesktopReply, { ok: true }>) => {
     apply(reply.state);
     if (reply.library) setLibrary(reply.library);
+    if (reply.sharing?.uncertain !== undefined) setPendingShares(reply.sharing.uncertain);
     const next = reply.appearance;
     if (next) setAppearance((current) => !current || next.revision >= current.revision ? next : current);
   }, [apply]);
@@ -294,6 +298,11 @@ function App() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!scope || !canSubmit) return;
+    if (/^\/(share|bug)(?:\s|$)/.test(text.trim()) && exportKey) {
+      setSharing({ key: exportKey, report: text.trim().startsWith("/bug") });
+      if (text.trim() === "/share" || text.trim() === "/bug") setText("");
+      return;
+    }
     if (/^\/mcp(?:\s|$)/.test(text.trim()) && workspace) {
       setMcpWorkspace(workspace.id);
       setText("");
@@ -348,6 +357,11 @@ function App() {
           onClick={() => setResourceWorkspace(workspace.id)}>{zh ? "资源与包" : "Resources and packages"}</button>}
         {workspace && <button type="button" data-testid="mcp-servers" disabled={Boolean(terminal) || terminalRunning || waiting}
           onClick={() => setMcpWorkspace(workspace.id)}>{zh ? "MCP 服务器" : "MCP servers"}</button>}
+        {workspace && !scope && <button type="button" data-testid="report-open" disabled={!idle}
+          onClick={() => setSharing({ key: workspace.id, report: true })}>{zh ? "准备问题报告" : "Prepare issue report"}</button>}
+        {workspace && pendingShares > 0 && <p className="share-warning" data-testid="pending-shares" role="alert">
+          {zh ? "上传结果未确认，未自动重发。请在分享与报告中核对。" : "Upload unconfirmed. No automatic retry. Review in Share & report."}
+        </p>}
         <button type="button" disabled={!idle || !appearance} onClick={() => setShowAppearance(true)}>
           {zh ? "外观与快捷键" : "Appearance and shortcuts"}
         </button>
@@ -532,6 +546,10 @@ function App() {
           {scope && <button type="button" disabled={!idle} onClick={() => setShowContext(true)}>
             {zh ? "查看上下文" : "View context"}
           </button>}
+          {exportKey && <button type="button" data-testid="share-open" disabled={!idle}
+            onClick={() => setSharing({ key: exportKey, report: false })}>
+            {zh ? "分享与报告" : "Share & report"}
+          </button>}
           {exportKey && <button type="button" disabled={!idle || !session?.messages.length} onClick={() => setExportScope(exportKey)}>
             {zh ? "会话导出" : "Export session"}
           </button>}
@@ -573,6 +591,10 @@ function App() {
         {showAppearance && appearance && <AppearancePane profile={appearance} zh={zh} close={() => setShowAppearance(false)} receive={receiveSettings} />}
         {workspace && showPermissions && <PermissionsPane key={workspace.id} workspaceId={workspace.id} sessionId={session?.id} zh={zh}
           close={() => setShowPermissions(false)} receive={receiveSettings} />}
+        {workspace && sharing && (exportKey ?? workspace.id) === sharing.key && <SharingDialog key={sharing.key}
+          scope={scope ?? { workspaceId: workspace.id }} zh={zh} recovery={setPendingShares}
+          report={sharing.report} openNative={invoke} persisted={Boolean(activeSaved && !session?.temporary && macTerminal)}
+          close={() => setSharing(undefined)} />}
         {scope && exportKey === exportScope && <SessionExportDialog key={exportKey} scope={scope} zh={zh}
           persisted={Boolean(activeSaved && !session?.temporary)}
           canCopy={session?.messages.some(({ role, text }) => role === "assistant" && Boolean(text)) ?? false}

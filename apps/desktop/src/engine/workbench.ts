@@ -326,7 +326,7 @@ export class WorkbenchEngine {
     let artifact: SessionExportArtifact | undefined;
     await this.exclusive(async () => {
       const session = this.requireSession(request);
-      artifact = await session.tree.stageExport(request.format, this.dataDir);
+      artifact = await session.tree.stageExport(request.format, this.dataDir, request.share);
     });
     if (!artifact) throw new Error("The export snapshot is unavailable.");
     return artifact;
@@ -626,6 +626,7 @@ export class WorkbenchEngine {
       case "commitPiImport":
       case "previewSessionImport":
       case "commitSessionImport":
+      case "sharing":
       case "previewSessionExport":
       case "saveSessionExport":
       case "discardSessionExport":

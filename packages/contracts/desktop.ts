@@ -1,3 +1,4 @@
+import { sharingAction, type SharingResult } from "./sharing.js";
 import { z } from "zod";
 import { type EditApproval, editDecision } from "./approval.js";
 import { appearanceSettings, type AppearanceProfile, piAppearance, type PiAppearanceReview } from "./appearance.js";
@@ -42,7 +43,7 @@ export const desktopRequest = z.discriminatedUnion("action", [
   }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("compatibilityProbe") }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("openCompatibilityTerminal"), mode: piTuiMode.optional() }),
-  z.strictObject({ ...meta, ...session, action: z.literal("openTerminalSnapshot"), mode: piTuiMode, source: z.enum(["copy", "original"]) }),
+  z.strictObject({ ...meta, ...session, action: z.literal("openTerminalSnapshot"), mode: piTuiMode, source: z.enum(["copy", "original"]), native: z.enum(["/share", "/bug"]).optional() }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("openShellTerminal"), shell: terminalShell }),
   z.strictObject({ ...meta, ...session, action: z.literal("reviewShellDraft"), mode: piTuiMode, text: shellDraft }),
   z.strictObject({ ...meta, ...workspace, action: z.literal("configureMcp") }),
@@ -51,6 +52,8 @@ export const desktopRequest = z.discriminatedUnion("action", [
   z.strictObject({ ...meta, ...session, action: z.literal("nameSession"), name: z.string().trim().max(120) }),
   z.strictObject({ ...meta, action: z.literal("listWorkspaceSessions") }),
   z.strictObject({ ...meta, ...session, action: z.literal("inspectSessionTree"), entryId: treeEntryId.optional() }),
+  z.strictObject({ ...meta, ...workspace, action: z.literal("sharing"), sessionId: z.uuid().optional(),
+    generation: z.int().positive().optional(), operation: sharingAction }),
   z.strictObject({ ...meta, ...session, action: z.literal("previewSessionExport"), format: sessionExportKind }),
   z.strictObject({ ...meta, ...session, action: z.literal("saveSessionExport"), previewId: z.uuid() }),
   z.strictObject({ ...meta, ...session, action: z.literal("discardSessionExport"), previewId: z.uuid() }),
@@ -137,7 +140,7 @@ export const engineRequest = z.discriminatedUnion("kind", [
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("importSession"), ...workspace,
     path: z.string().min(1).max(4096), sourceSha256: treeRevision }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("forkSessionAcrossFolders"), ...tree, target: workspaceGrant, settings: workbenchPreferences.optional() }),
-  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("stageSessionExport"), ...session, format: sessionExportKind }),
+  z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("stageSessionExport"), ...session, share: z.enum(["radius", "branch-html"]).optional(), format: sessionExportKind }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("checkSessionExport"), ...session, revision: treeRevision }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("suspendTerminalSession"), ...session }),
   z.strictObject({ v: z.literal(1), id: z.uuid(), kind: z.literal("refreshSavedSessions"), ...workspace }),
@@ -234,7 +237,7 @@ export type DesktopReply =
       sessionTree?: SessionTree; sessionImport?: SessionImportPreview; files?: WorkspaceFileList; file?: WorkspaceFile;
       fileChange?: FileChange; workspaceContext?: WorkspaceContext; piSettings?: PiSettingsView; workspacePermissions?: WorkspacePermissionsView;
       auditExported?: boolean; appearance?: AppearanceProfile; piAppearance?: PiAppearanceReview; importedPiTheme?: string;
-      themeExported?: boolean; sessionExport?: SessionExportPreview; sessionExported?: true;
+      sharing?: SharingResult; themeExported?: boolean; sessionExport?: SessionExportPreview; sessionExported?: true;
       sessionArtifact?: SessionExportArtifact; lastAssistantText?: string; shellDraftOpened?: true; resourcePanel?: ResourcePanel; mcpPanel?: McpPanel; mcpLive?: McpLive[] }
   | { ok: false; error: string };
 export type EngineMessage =

@@ -48,6 +48,10 @@ import { systemMcpKeySealer } from "./mcp-platform-storage.js";
 import { previewPiImport } from "./pi-import.js";
 import { readPiSettingsLayer, reviewPiSettings } from "./pi-settings.js";
 import { resourceCommands } from "./resource-commands.js";
+import { sharingCommands, pendingShares } from "./sharing.js";
+import { reportGateway, viewerBase } from "../../../../packages/pi-adapter/share-payload.js";
+import { githubBinary } from "../../../../packages/runner/share-delivery.js";
+import { shareDestination } from "../../../../packages/contracts/sharing.js";
 import { sessionExportCommands } from "./session-export.js";
 import { terminalTabs } from "./terminal-tabs.js";
 import { inspectWorkspace, workspaceDirectory, WorkspaceStore } from "./workspace-store.js";
@@ -228,7 +232,7 @@ async function runApp() {
     }
   }
 
-  function libraryReply(state = engine.state): DesktopReply {
+  function libraryReply(state = engine.state): Extract<DesktopReply, { ok: true }> {
     return { ok: true, state, appearance: store.appearance(),
       library: { recents: store.list(), resources, preferences: store.preferences().settings } };
   }
@@ -344,7 +348,7 @@ async function runApp() {
     fileUndo.clear();
     store.remember({ id, ...folder });
     resources = found;
-    return libraryReply(bound.state);
+    return { ...libraryReply(bound.state), sharing: { uncertain: pendingShares(dataDir, id).receipts().length } };
   }
 
   async function requireCurrentFolder(workspaceId: string) {
@@ -903,11 +907,15 @@ async function runApp() {
     return { workspace, assertCurrent };
   }
 
+  const nativeNotice = () => zh
+    ? "Pi 原生 /share 独立于 Hadis 授权。Radius 向组织分享活动分支、系统提示与工具定义。Gist 可包含所有已加载分支的 HTML，持链接者可读。/bug 面向 Pi 开发者。"
+    : "Native /share uses Pi's own consent flow. Radius shares the branch, system prompt and tool schemas with the organization. Gist HTML may include all loaded branches and is readable by link. /bug reports go to Pi developers.";
+
   function piTerminal(
     workspace: WorkspaceGrant,
     mode: PiTuiMode,
     assertCurrent: () => void,
-    parameters: Pick<Parameters<typeof startCompatibilityPty>[0], "sessionFile" | "beforeSpawn" | "finish" | "reviewedShell" | "extensionPath"> & {
+    parameters: Pick<Parameters<typeof startCompatibilityPty>[0], "sessionFile" | "beforeSpawn" | "finish" | "reviewedShell" | "extensionPath" | "nativeOutput"> & {
       draft?: string;
     } = {},
   ) {
@@ -918,6 +926,7 @@ async function runApp() {
       workspaceId: workspace.id, directory: workspace.root, command: `${title} · ${mode}`,
       assertCurrent,
       draft: parameters.draft,
+      nativeDraft: parameters.nativeOutput?.command,
       shellDraft: shellDraft ? { excludeFromContext: shellDraft.excludeFromContext } : undefined,
       launch: (publish) => startCompatibilityPty({
         ...piHost, workspace: workspace.root, dataDir, modelEndpoint, mode, ...parameters,
@@ -939,7 +948,7 @@ async function runApp() {
         zh ? "以 Pi 兼容模式打开终端？" : "Open a terminal in Pi compatibility mode?",
         `${workspace.root}\n${layout}\n\n${zh
           ? "Pi 以本机账户权限运行，可访问此目录及账户可访问的文件并执行本机命令。此次使用独立的临时 Pi 配置。"
-          : "Pi runs with your local account permissions. It can access files available to that account and run local commands. This session uses a separate, temporary Pi profile."}`,
+          : "Pi runs with your local account permissions. It can access files available to that account and run local commands. This session uses a separate, temporary Pi profile."}\n\n${nativeNotice()}`,
       );
       const sessionId = engine.state.session?.id;
       audit(workspaceId, "compatibility", allowed ? "allowed" : "denied", sessionId);
@@ -1075,7 +1084,8 @@ async function runApp() {
 
   function openTerminalSnapshot(request: Extract<DesktopRequest, { action: "openTerminalSnapshot" }>) {
     return localChange(async () => {
-      const { workspaceId, sessionId, generation, mode, source, v } = request;
+      const { workspaceId, sessionId, generation, mode, source, native, v } = request;
+      if (native && source !== "copy") throw new Error("Pi output commands require a separate snapshot.");
       const scope = { workspaceId, sessionId, generation };
       const { workspace, assertCurrent } = terminalWorkspace(workspaceId);
       function assertSession() {
@@ -1095,7 +1105,13 @@ async function runApp() {
       assertSessionUnleased(path);
       const reviewed = await readOwnedSession(directory, workspace.root, path);
       if (reviewed.header.id !== sessionId) throw new Error("The saved session identity changed.");
+      const nativeOutput = native === "/bug" ? { command: native, gateway: reportGateway() } :
+        native === "/share" ? { command: native, viewer: viewerBase(), gh: githubBinary(workspace.root) } : undefined;
       const detail = [
+        nativeNotice(),
+        ...(nativeOutput ? [nativeOutput.command, nativeOutput.gateway
+          ? (zh ? "可选择向 Pi 私下上传报告，或将 ZIP 写入工作区。接收方 " : "Optional private report upload to Pi or ZIP in workspace. Recipient ") + nativeOutput.gateway
+          : [nativeOutput.gh ?? "gh unavailable", nativeOutput.viewer].join("\n")] : []),
         workspace.root, path, `Pi TUI · ${mode}`,
         source === "copy"
           ? (zh ? "在新标签继续当前分支的独立副本。" : "Continue a separate copy of the active branch in a new tab.")
@@ -1119,7 +1135,7 @@ async function runApp() {
         assertSessionUnleased(path);
         const sessionFile = writeTerminalSnapshot(path, Buffer.from(artifact.snapshot), workspace.root);
         try {
-          await piTerminal(workspace, mode, assertCurrent, { sessionFile, finish: async () => {
+          await piTerminal(workspace, mode, assertCurrent, { sessionFile, draft: native, nativeOutput, finish: async () => {
             if (!closing) await engine.send({ kind: "refreshSavedSessions", workspaceId });
           } });
         } catch (error) {
@@ -1184,6 +1200,16 @@ async function runApp() {
     });
   }
 
+  const sharing = sharingCommands({
+    window, engine, dataDir, signal: windowLifetime.signal, zh: () => zh, ask, audit, currentFolder: requireCurrentFolder,
+    async settings(workspace) {
+      const { user, project, resolved } = await loadSettings(workspace);
+      const preferred = shareDestination.parse(resolved.effective.sessionShareDestination ?? "auto");
+      const revision = createHash("sha256").update(JSON.stringify([user.layer.revision, project?.layer.revision,
+        user.layer.status, project?.layer.status, workspace.readFiles, workspace.discloseInstructions, preferred])).digest("hex");
+      return { preferred, revision };
+    },
+  });
   const exportSession = sessionExportCommands({ window, engine, dataDir, signal: windowLifetime.signal, checkWorkspace: requireCurrentFolder });
   const managedResources = resourceCommands({
     window, dataDir, engine, piHost, modelEndpoint, chinese: () => zh, signal: windowLifetime.signal, currentFolder: requireCurrentFolder, ask, audit,
@@ -1204,6 +1230,7 @@ async function runApp() {
     const request = desktopRequest.safeParse(input);
     if (!request.success) return { ok: false, error: "Invalid Hadis request." };
     if (request.data.action === "snapshot") return libraryReply();
+    if (request.data.action === "sharing" && request.data.operation.kind === "cancel") return sharing(request.data);
     if (request.data.action === "mcpServers" && request.data.operation.kind === "cancel")
       return managedMcp.handle(request.data.workspaceId,request.data.operation).catch(() => ({ ok:false,error:"MCP cancellation failed." }));
     if (choosing) return { ok: false, error: "A workspace selection is already in progress." };
@@ -1214,6 +1241,10 @@ async function runApp() {
       return { ok: false, error: "Close the running terminal before continuing in Hadis." };
     }
     try {
+      if (request.data.action === "sharing") {
+        const command = request.data;
+        return await localChange(() => sharing(command));
+      }
       if (request.data.action === "mcpServers") {
         const { workspaceId,operation } = request.data;
         choosing = true;

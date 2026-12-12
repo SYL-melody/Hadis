@@ -1,3 +1,4 @@
+import { delimiter, dirname } from "node:path";
 import { realpath } from "node:fs/promises";
 import type { PiAppearance } from "../contracts/appearance.js";
 import type { PiTuiMode, TerminalEvent, TerminalShell } from "../contracts/terminal.js";
@@ -76,6 +77,7 @@ export async function startCompatibilityPty(options: PiCliHost & PtyScope & {
   sessionFile?: string;
   reviewedShell?: ReviewedPiShell;
   extensionPath?: string;
+  nativeOutput?: { command: "/share" | "/bug"; viewer?: string; gateway?: string; gh?: string };
   finish?: () => Promise<void>;
   beforeSpawn?: () => void | Promise<void>;
 }) {
@@ -85,6 +87,17 @@ export async function startCompatibilityPty(options: PiCliHost & PtyScope & {
   );
   try {
     const { node, cli, env } = piCliRuntime(options);
+    const native = options.nativeOutput;
+    if (native?.command === "/bug") {
+      // Pi 1.8.0 checks truthiness for /bug uploads, but the model runtime checks presence
+      // for automatic catalog access. Keep the latter offline in this dedicated terminal.
+      env.PI_OFFLINE = "";
+      env.PI_SKIP_VERSION_CHECK = "1";
+      env.PI_RADIUS_GATEWAY = native.gateway;
+    } else if (native?.command === "/share") {
+      env.PI_SHARE_VIEWER_URL = native.viewer;
+      if (native.gh) env.PATH = [dirname(native.gh), env.PATH ?? "/usr/bin:/bin"].join(delimiter);
+    }
     return await startPty({ ...options, async assertCurrent() {
       await options.assertCurrent();
       await options.beforeSpawn?.();

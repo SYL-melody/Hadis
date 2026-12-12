@@ -45,6 +45,7 @@ export interface TerminalTab {
   workspaceId: string;
   directory: string;
   command: string;
+  nativeDraft?: "/share" | "/bug";
   shellDraft?: { excludeFromContext: boolean };
 }
 

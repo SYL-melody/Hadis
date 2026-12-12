@@ -5,8 +5,8 @@ M3 从 `origin/main` 的 M2 合并提交 `f801ce884292fbd042fc638aa7d90ce5b56f58
 | 记录 | 当前值 |
 |---|---|
 | 里程碑状态 | 进行中。P06 已合入 `main`，P09、P10 已通过本机 macOS arm64 验收 |
-| 工作项 | [M3-3 P10 MCP 服务器](#m3-p10)，F19、F51–F53、H08。本轮停在分支交接点 |
-| 分支与候选 | [codex/m3-p10-mcp](https://github.com/SYL-melody/Hadis/tree/codex/m3-p10-mcp)，源码和 DMG 候选 `d287e7c`。开工时 `origin/main` 在 [PR #7](https://github.com/SYL-melody/Hadis/pull/7) 的 `81e75d4`，尚未包含 P09。从干净的 `codex/m3-p09-resources`（本地与远端均为 `b59414e`）创建本分支 |
+| 工作项 | [M3-4 P13 分享与问题报告](#m3-p13)，F38–F40、H08。进行中 |
+| 分支与候选 | `codex/m3-p13-sharing` 从已核对的本地和远端 `codex/m3-p10-mcp` 的 `3f1a945` 创建，继承 P09 的 `b59414e`、P10 的 `d287e7c` 和验收记录。开工时工作树干净，`origin/main` 位于 `81e75d4` |
 | 待补测 | 本轮只验本机 macOS arm64。Intel macOS、Windows x64 和远程 CI「未验证」。Windows 安装、桌面核心路径、P-A11 与 DPAPI，以及上阶段 P08 扩展网络和 P12 读屏补测继续保留 |
 | 下一步 | M3-4 [P13 分享与问题报告](PRD.md#p13-导出分享与问题报告)。沿用 M2 本地导出，先核对冻结预览与授权失效，按 P-A09、P-A10 验收。PR 和合并另行安排 |
 
@@ -15,7 +15,7 @@ M3 从 `origin/main` 的 M2 合并提交 `f801ce884292fbd042fc638aa7d90ce5b56f58
 | M3-1 P06 终端 | F01、F11、F12、F22、F23、F55、H02。P-A08、P-A09 的原生 TUI、终端、Shell 与权限路径 | [PR #7 的双架构 macOS 源码及安装态通过](https://github.com/SYL-melody/Hadis/actions/runs/48062343659#summary-147470658752)。Windows x64「未验证」 |
 | M3-2 P09 资源与包 | F44–F46、F48–F50、F57、H02、H08。P-A06、P-A09，发现、信任、安装、激活、重载、GUI 弹窗与自绘 TUI | [macOS arm64 源码和安装态 P09 验收通过](#m3-p09)。Intel macOS 和 Windows x64「未验证」 |
 | M3-3 P10 MCP | F19、F51–F53、H08。P-A06、P-A09 的 MCP 场景和 P-A11 | [macOS arm64 源码及安装态通过，P09 安装版 Keychain 补测通过](#m3-p10)。Intel macOS、Windows x64、远程 CI「未验证」 |
-| M3-4 P13 分享 | P-A09、P-A10，冻结的分享预览、目标及问题报告 | 待开始 |
+| M3-4 P13 分享 | P-A09、P-A10，冻结的分享预览、目标及问题报告 | 进行中 |
 | M3-5 P14 高级运行 | P-A08、P-A09，Print、JSON、RPC、原生调用与权限 | 待开始 |
 
 <a id="m3-p06"></a>
@@ -253,3 +253,27 @@ P09 的本轮验收范围为本机 Apple Silicon。Intel macOS 和 Windows x64 �
 - 本轮 P-A06、P-A09 的 P10 范围及 H08／P-A11 在本机 macOS arm64 通过。Intel macOS、Windows x64（含安装、桌面、P-A11、DPAPI）与远程 CI 均为「未验证」。补测时在对应目标机重跑源码、原生存储、平台安装及 P10 桌面场景，单独核对接收端和安装包候选。保留过往平台记录。
 - 本轮验证使用本地 stdio、回环 Streamable HTTP、合成 OAuth 与已注册的本地模型提供方。公网 HTTPS 与第三方账号「未验证」。真实 Shell 隔离执行器仍待补测，命令型凭据求值关闭。原生 CLI `pi mcp`、`--no-mcp` 与兼容模式同名扩展替换随 P14 复验。
 - [工作分支](https://github.com/SYL-melody/Hadis/tree/codex/m3-p10-mcp) 保留 P09 与 P10 提交。本次交接仅提交、推送并核对远端分支，PR 与合并另行安排。M3 进行中，下一项为 M3-4 P13「分享与问题报告」。
+
+<a id="m3-p13"></a>
+
+## M3-4 P13 分享与问题报告
+
+开工基线 `3f1a945`。按 [PRD P13](PRD.md#p13-导出分享与问题报告)、[分享事务](ARCHITECTURE.md#导出和分享事务)、[F38–F40](FEATURE_MATRIX.md) 和 [sessionShareDestination](CONFIG_MAPPING.md#会话压缩网络--p08p13) 复用 M2 导出。本轮只用本机 macOS arm64、合成会话和回环分享接收端，独立证据根为 `test-results/m3/p13/`。待复验 P-A09、P-A10、H08／P-A11 与 DMG。
+
+| 追踪项 | 实现和实测入口 |
+|---|---|
+| F38、P-A10 | [M2 会话导出](../packages/pi-adapter/session-export.ts) 与 [exports the active branch](../tests/e2e/m2-session-export.spec.ts) 共用包含旁支、工具结果和敏感配置的夹具 |
+| F39、P-A10 | [Pi 载荷](../packages/pi-adapter/share-payload.ts)、[Radius 和 GitHub CLI](../packages/runner/share-delivery.ts)、[本机接收端](../tests/support/share-receiver.ts)。[合约](../tests/contracts/sharing.test.ts) 核对 pi.share metadata、transport refuses revoked grants、locked Pi ZIP helper |
+| F39、P-A09 | [IPC](../packages/contracts/sharing.ts)、[主进程审批和回执](../apps/desktop/src/main/sharing.ts)、[双语面板](../apps/desktop/src/renderer/sharing.tsx)。[单元测试](../tests/unit/sharing.test.ts) 含 sharing IPC rejects、diagnostics allowlist |
+| F39、F40、P-A09、P-A10 | [桌面用例](../tests/e2e/m3-sharing.spec.ts) 覆盖 Radius and Gist match、stale content、auto resolves Gist、Hadis diagnostics、cancel and interrupted uploads、native /share、native /bug |
+| H08、P-A11 | [模型接收端断言](../tests/support/pa11.ts)，[安装冒烟](../tests/package/macos-smoke.test.ts) 用 `HADIS_REQUIRE_P13` 加入同一组 P13 用例 |
+
+### 复验前提
+
+- 工作台「分享与报告」或输入 `/share`、`/bug` 打开 Hadis 面板。读取已获准的 Pi 设置层 `sessionShareDestination`，用户可为本次预览改选。Radius 使用启动环境中的 `RADIUS_API_KEY`，主进程只为该预览持有最长 5 分钟的授权，账户以凭据指纹区分。正式目标固定为 `https://radius.pi.dev/v1/artifacts`。Gist 使用已登录且有 gist 权限的 GitHub CLI，单独确认账户检查，通过标准输入发送预览文件。复核账户、配置修订、会话、文件长度和摘要，在实际发送前检查同一授权。拒绝、过期和已用预览都须重新预览。
+- 对话默认只取活动分支。Gist 可另选全部已加载分支或脱敏轮次。预览解析实际 JSONL 和 HTML 中的会话数据，不执行 HTML。发现疑似凭据会遮蔽并阻止发送，自动扫描不能识别所有私密内容，仍需审阅附件和消息。Hadis 项目报告只在本地保存 ZIP，默认排除会话，按选择收录版本、诊断计数和脱敏后的对话文本。原生 Pi 私有报告独立发给 Pi 报告网关。
+- Pi 兼容入口需要已保存会话。确认后在新终端打开活动分支副本，手动插入指令并回车，由上游流程处理。`PI_SHARE_VIEWER_URL` 影响 Gist 查看器，`PI_RADIUS_GATEWAY` 仅指定 Pi 报告网关。测试用临时 gh 替身、回环 HTTP、合成身份及会话，禁止向真实收件端发送测试内容。
+
+### 聚焦检查
+
+`core-1/tests.log` 记录 `node --test dist/tests/unit/sharing.test.js dist/tests/contracts/sharing.test.js` 6/6 通过。`npm run test:e2e -- m3-sharing --output "$out/electron"` 在 `focused-1/` 通过最初五个场景。`native-1/` 中原生分享收到 HTML，测试替身未处理退出时的独立关闭确认，导致超时。修正测试应答后 `focused-2/` 七项通过。补入过期授权、ZIP 同名文件、工作区恢复提醒和无会话诊断后，`focused-3/` 再次 7/7 通过。各目录保留 `e2e.log`、`e2e-report.json` 和 `electron/`。下一步固定本地候选，在同一提交上复跑全部检查和独立 DMG。

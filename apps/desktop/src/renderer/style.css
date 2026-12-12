@@ -482,3 +482,17 @@ button:not(:disabled) {
   .mcp-grid nav button { flex-shrink: 0; }
   .mcp-detail { max-height: 53vh; }
 }
+
+.sharing-dialog { width: min(710px, 92vw); padding: 22px; overflow-wrap: anywhere; }
+.sharing-dialog fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.sharing-dialog .action-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-block: 12px; }
+.sharing-dialog [aria-pressed=true] { font-weight: 650; border-color: currentColor; }
+.sharing-dialog :is(textarea, select) { display: block; width: 100%; box-sizing: border-box; padding: 8px; margin-top: 6px; border: 1px solid #87968c90; border-radius: 7px; }
+.sharing-dialog textarea { resize: vertical; }
+.share-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-block: 14px; }
+.share-review { border-top: 1px solid #87968c70; }
+.share-review h3 { font-size: 1rem; margin-block: 14px 8px; }
+.share-review .session-metadata { font-size: 0.86rem; gap: 5px 16px; margin-bottom: 10px; }
+.share-review textarea { font-family: ui-monospace, monospace; color: inherit; background: #87968c14; border-radius: 8px; padding: 12px; white-space: pre-wrap; max-height: 25vh; overflow: auto; font-size: 0.8rem; }
+.share-warning { border-inline-start: 3px solid #b6872c; padding: 8px 12px; background: #c996271a; }
+.sharing-dialog output, .sharing-dialog output code { display: block; user-select: text; margin-top: 6px; }

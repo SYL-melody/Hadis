@@ -45,7 +45,7 @@ export function CompatibilityTerminalPane({ connection, visible, zh, onExit, onC
     const selected = terminal.onSelectionChange(() => setSelection(terminal.hasSelection()));
     const output = terminal.onWriteParsed(() => {
       if (terminal.buffer.active.baseY >= scrollback) setTruncated(true);
-      if (connection.shellDraft && terminal.modes.bracketedPasteMode) setDraftReady(true);
+      if ((connection.shellDraft || connection.nativeDraft) && terminal.modes.bracketedPasteMode) setDraftReady(true);
     });
     const osc = [8, 52].map((id) => terminal.parser.registerOscHandler(id, () => true));
     const onCopy = (event: ClipboardEvent) => {
@@ -114,11 +114,11 @@ export function CompatibilityTerminalPane({ connection, visible, zh, onExit, onC
           <small>{zh ? "滚轮、滚动条、复制和 ANSI 真彩色可用。图片协议不可用。"
             : "Wheel, scrollbar, copy and ANSI true color are available. Image protocols are unavailable."}</small>
         </details>
-        {connection.shellDraft && <div className="action-row">
-          <span>{connection.shellDraft.excludeFromContext
+        {(connection.shellDraft || connection.nativeDraft) && <div className="action-row">
+          <span>{connection.nativeDraft ? `Pi · ${connection.nativeDraft}` : connection.shellDraft?.excludeFromContext
             ? (zh ? "命令输出不发给模型" : "Command output stays out of model context")
             : (zh ? "命令输出会发给模型" : "Command output enters model context")}</span>
-          <button data-testid="insert-shell-draft" type="button" disabled={!draftReady || draftInserted || exit !== undefined} onClick={() => {
+          <button data-testid={connection.nativeDraft ? "insert-pi-draft" : "insert-shell-draft"} type="button" disabled={!draftReady || draftInserted || exit !== undefined} onClick={() => {
             view.current?.terminal.focus();
             connection.send({ action: "insertShellDraft" });
             setDraftInserted(true);
