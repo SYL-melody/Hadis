@@ -6,7 +6,9 @@ Hadis 将 [Pi Coding Agent SDK](https://github.com/earendil-works/pi/releases/ta
 
 ## 当前进度
 
-`main` 已合入 M0-1 至 M0-6。本分支的 M1 工作台可选择工作区、连接本地模型、查看流式回复、恢复 Pi 会话，并逐次批准文件改动。安装态与跨平台验证以候选记录为准。[M1 进度与验收](docs/M1_VALIDATION.md)
+本分支在 [M1 工作台](docs/M1_VALIDATION.md) 和 [M2 会话与配置](docs/M2_VALIDATION.md) 基础上继续 M3，包含终端、资源与包、MCP、分享与高级运行。工作项和平台状态以 [M3 验收记录](docs/M3_VALIDATION.md) 和 [覆盖审计](docs/M3_AUDIT.md) 为准。下表保留 M0 的历史结果。
+
+在 macOS 上选择工作区后，从「高级运行」新建 Print、JSON、RPC 或 Pi TUI 运行。可配置模型、工作目录、会话、资源、工具及输入，查看命令预览，再确认启动。兼容模式使用当前系统账户，能够执行扩展和 Shell 或访问网络。请核对每次审批显示的目录和参数。RPC 可刷新命令、响应弹窗和恢复持久会话。独立用户 CLI 安装到所选目录的 `hadis-pi/pi`，内置 Pi 仍随应用更新。
 
 | 验证范围 | 结果 |
 |---|---|

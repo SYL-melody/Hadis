@@ -245,7 +245,7 @@ function checkM3() {
     assert.ok(p10.includes(id), `P10: missing requirement ${id}`);
   }
   checkReference('docs/M3_VALIDATION.md#m3-p13');
-  const p13 = progress.split('<a id="m3-p13"></a>')[1];
+  const p13 = progress.split('<a id="m3-p13"></a>')[1].split('<a id="m3-p14"></a>')[0];
   const sharing = {
     'tests/unit/sharing.test.ts': ['sharing IPC rejects', 'diagnostics allowlist'],
     'tests/contracts/sharing.test.ts': ['pi.share metadata', 'transport refuses revoked grants', 'locked Pi ZIP helper'],
@@ -266,6 +266,69 @@ function checkM3() {
   for (const id of ['F38', 'F39', 'F40', 'H08', 'P-A09', 'P-A10', 'P-A11']) {
     assert.ok(p13.includes(id), `P13: missing requirement ${id}`);
   }
+  checkReference('docs/M3_VALIDATION.md#m3-p14');
+  const p14 = progress.split('<a id="m3-p14"></a>')[1];
+  const automation = {
+    'tests/unit/automation.test.ts': ['narrow RPC validation', 'strict UTF-8 framing', 'changed stdin'],
+    'tests/contracts/automation.test.ts': ['all 33 native commands', 'Print and JSON', 'locked RpcClient',
+      'pi mcp, --no-mcp', 'real pipe backpressure', 'virtual state and lifecycle', 'both OpenRouter image protocols', 'auth status and expiry', 'native CLI package scope'],
+    'tests/contracts/controlled-edit.test.ts': ['Codemode only honors zero budget'],
+    'tests/e2e/m3-resources.spec.ts': ['resource edits revoke activation'],
+    'tests/e2e/m3-automation.spec.ts': ['encrypted config and denial', 'live reconnect and persisted recovery',
+      'crash do not replay', 'separate user install', 'real local router menu'],
+    'tests/package/macos-smoke.test.ts': ['HADIS_REQUIRE_P14'],
+  };
+  for (const path of [...Object.keys(automation), 'packages/contracts/automation.ts', 'packages/contracts/native-arguments.ts',
+    'packages/pi-adapter/native-launch.ts', 'packages/pi-adapter/rpc-protocol.ts', 'packages/runner/native-bootstrap.ts',
+    'packages/runner/native-pipe.ts', 'packages/runner/user-cli.ts', 'apps/desktop/src/main/automation.ts',
+    'apps/desktop/src/renderer/automation.tsx', 'tests/support/pa11.ts', 'tests/e2e/pa11.spec.ts']) {
+    checkReference(path);
+    assert.ok(p14.includes(`(../${path})`), `P14: missing reference for ${path}`);
+    for (const scenario of automation[path] ?? []) {
+      assert.ok(read(path).includes(scenario) && p14.includes(scenario), `P14: missing trace for ${scenario}`);
+    }
+  }
+  const matrix = read('docs/FEATURE_MATRIX.md');
+  const audit = read('docs/M3_AUDIT.md');
+  for (const id of ['P06','P09','P10','P13','P14','P-A06','P-A08','P-A09','P-A10','H08','P-A11',
+    ...Array.from(matrix.matchAll(/^\| (F\d{2}) \| [^\n]* · M(?:2–M)?3 \|/gm), (match) => match[1])]) {
+    assert.ok(audit.includes(id), `M3 audit: missing ${id}`);
+  }
+  for (const id of ['F02','F03','F04','F51','F56','F58','F59','H08','P-A08','P-A09','P-A11']) {
+    assert.ok(p14.includes(id), `P14: missing requirement ${id}`);
+  }
+  const sdkEvents = Array.from(read('node_modules/@earendil-works/pi-coding-agent/dist/core/extensions/types.d.ts')
+    .matchAll(/on\(event: "(\w+)"/g), m => m[1]);
+  const eventRows = matrix.split('按固定版 `ExtensionAPI.on` 逐项验收')[1].split('结构化 UI 校验')[0];
+  const requiredEvents = Array.from(eventRows.matchAll(/\x60(\w+)\x60/g), m => m[1]);
+  assert.equal(requiredEvents.length, 41);
+  assert.deepEqual(requiredEvents.sort(), sdkEvents.sort(), 'Review extension lifecycle hook coverage');
+  const dto = read('packages/contracts/automation.ts');
+  const pinned = read('node_modules/@earendil-works/pi-coding-agent/dist/modes/rpc/rpc-types.d.ts');
+  const sdk = Array.from(pinned.split('export type RpcCommand =')[1].split('};')[0].matchAll(/type: "([^"]+)"/g), m => m[1]);
+  const groups = Array.from(dto.matchAll(/"(RPC-\d+)": \[([^\]]+)\]/g));
+  assert.equal(groups.length, 9, 'P14 requires nine RPC groups');
+  assert.equal(sdk.length, 33, 'Review RPC coverage before changing the pinned SDK');
+  const covered = [];
+  for (const [, group, members] of groups) {
+    assert.ok(p14.includes(group), `P14: missing ${group}`);
+    const row = matrix.split('\n').find(line => line.startsWith('| ' + group + ' '));
+    const planned = Array.from(row.split('|')[2].matchAll(/\x60(\w+)\x60/g), m => m[1]).filter(v => !v.startsWith('extension_ui_'));
+    const names = Array.from(members.matchAll(/"(\w+)"/g), m => m[1]);
+    assert.deepEqual(names, planned, group);
+    for (const name of names) {
+      assert.ok(read('tests/contracts/automation.test.ts').includes('type: "' + name + '"'), group + '.' + name);
+    }
+    covered.push(...names);
+  }
+  assert.deepEqual(covered.sort(), sdk.sort(), 'RPC coverage must match Pi 1.8.0');
+  const bridge = read('packages/pi-adapter/rpc-protocol.ts');
+  const methods = Array.from(pinned.split('export type RpcExtensionUIRequest =')[1].split('export type RpcExtensionUIResponse')[0]
+    .matchAll(/method: "(\w+)"/g), m => m[1]);
+  assert.equal(methods.length, 9);
+  for (const name of [...methods,'extension_ui_request','extension_ui_response']) {
+    assert.ok(bridge.includes('"' + name + '"') && p14.includes(name), 'RPC-09 missing ' + name);
+  }
 }
 
 try {
@@ -280,7 +343,7 @@ try {
   console.log('Traceability verified for M0-1 through M0-6, all P-A11 cases/targets and all installation targets');
   console.log('Traceability verified for M1 P01, P02, P03, P07 and P-A01 through P-A03');
   console.log('Traceability verified for the M2 work order and local P04, P05, P08, P11, P12 and P13 scenarios');
-  console.log('Traceability verified for the M3 work order, P06 terminal, P09 resources, P10 MCP servers and P13 sharing');
+  console.log('Traceability verified for the M3 work order, P06 terminal, P09 resources, P10 MCP servers, P13 sharing and P14 (33 commands, 9 UI methods)');
 } catch (error) {
   console.error(`Hadis traceability: ${error.message}`);
   process.exitCode = 1;

@@ -5,10 +5,10 @@ M3 从 `origin/main` 的 M2 合并提交 `f801ce884292fbd042fc638aa7d90ce5b56f58
 | 记录 | 当前值 |
 |---|---|
 | 里程碑状态 | 进行中。P06 已合入 `main`，P09、P10、P13 已通过本机 macOS arm64 验收 |
-| 工作项 | [M3-4 P13 分享与问题报告](#m3-p13)，F38–F40、H08。本轮停在分支交接点 |
-| 分支与候选 | [codex/m3-p13-sharing](https://github.com/SYL-melody/Hadis/tree/codex/m3-p13-sharing)，源码与 DMG 被测提交 `1ef86de`。从已核对的本地和远端 `codex/m3-p10-mcp` 的 `3f1a945` 创建，继承 P09 的 `b59414e`、P10 的 `d287e7c` 和验收记录。开工时工作树干净，`origin/main` 位于 `81e75d4` |
+| 工作项 | [M3-5 P14 高级运行与自动化](#m3-p14)，原生 CLI、RPC-01 至 RPC-09、F51 补测与 M3 覆盖审计 |
+| 分支与候选 | `codex/m3-p14-automation`，起点为已核对的本地和远端 P13 验收提交 `a1adb20`，包含 P09 `b59414e` 与 P10 `3f1a945`。开工时工作树干净 |
 | 待补测 | 本轮只验本机 macOS arm64。Intel macOS、Windows x64 和远程 CI「未验证」。Windows 安装、桌面核心路径、P-A11 与 DPAPI，以及上阶段 P08 扩展网络和 P12 读屏补测继续保留 |
-| 下一步 | M3-5 [P14 高级运行与自动化](PRD.md#p14-高级运行与自动化)，从原生 Print、JSON 和 RPC 的新建运行、参数预览及权限开始。PR 和合并另行安排 |
+| 下一步 | 在审计修正后的同一候选上复跑源码和独立安装态，复核模型接收端与上传内容。PR、合并与 M4 等待确认 |
 
 | 工作项 | 主要验收 | 状态 |
 |---|---|---|
@@ -16,7 +16,7 @@ M3 从 `origin/main` 的 M2 合并提交 `f801ce884292fbd042fc638aa7d90ce5b56f58
 | M3-2 P09 资源与包 | F44–F46、F48–F50、F57、H02、H08。P-A06、P-A09，发现、信任、安装、激活、重载、GUI 弹窗与自绘 TUI | [macOS arm64 源码和安装态 P09 验收通过](#m3-p09)。Intel macOS 和 Windows x64「未验证」 |
 | M3-3 P10 MCP | F19、F51–F53、H08。P-A06、P-A09 的 MCP 场景和 P-A11 | [macOS arm64 源码及安装态通过，P09 安装版 Keychain 补测通过](#m3-p10)。Intel macOS、Windows x64、远程 CI「未验证」 |
 | M3-4 P13 分享 | F38–F40、H08。P-A09、P-A10 的分享及问题报告和 P-A11 | [macOS arm64 源码与安装态通过](#m3-p13)。Intel macOS、Windows x64、远程 CI「未验证」 |
-| M3-5 P14 高级运行 | P-A08、P-A09，Print、JSON、RPC、原生调用与权限 | 待开始 |
+| M3-5 P14 高级运行 | P-A08、P-A09，Print、JSON、RPC、原生调用与权限 | 进行中 |
 
 <a id="m3-p06"></a>
 
@@ -323,3 +323,20 @@ P09 的本轮验收范围为本机 Apple Silicon。Intel macOS 和 Windows x64 �
 **待补测**　Intel macOS、Windows x64（含 DPAPI、桌面、安装及 P-A11）和远程 CI 本轮均为「未验证」。后续需在相应目标机适配并复跑本机回环替身、原生终端与安装态用例。真实 Radius 组织账号、公网 Gist 及 Pi 线上报告网关「未验证」，本轮只使用合成数据和本机接收端。正式签名和公证按 M4 验收。
 
 **交接**　[工作分支 codex/m3-p13-sharing](https://github.com/SYL-melody/Hadis/tree/codex/m3-p13-sharing) 保留 P09、P10 与本轮 P13 历史。验收提交仅更新本文。PR 与 main 合并另行安排。M3 进行中，下一项为 M3-5 P14「高级运行与自动化」。
+
+<a id="m3-p14"></a>
+
+## M3-5 P14 高级运行与自动化
+
+本轮仅在本机 macOS arm64 验收。原始证据使用独立目录 `test-results/m3/p14/`。
+
+### P14 实现和用例索引
+
+工作分支 [codex/m3-p14-automation](https://github.com/SYL-melody/Hadis/tree/codex/m3-p14-automation) 从 P13 验收点创建。原生运行实现 `edd5e7a`，第一批回归和进程修正 `245a685`，审计修正 `1ed0a52`，专项回归 `d56982b`。沿用 Pi 1.8.0、原生 CLI 和已锁定的 Node/npm。P14 关联 F02、F03、F04、F18、F20、F24、F26、F29、F30、F31、F34、F38、F42、F43、F48、F49、F50、F51、F52、F53、F56、F57、F58、F59，覆盖 P-A08、P-A09 和 H08／P-A11。[M3 审计](M3_AUDIT.md)
+
+- [IPC 合约](../packages/contracts/automation.ts)和[参数解析](../packages/contracts/native-arguments.ts)对应[高级运行](../apps/desktop/src/renderer/automation.tsx)。[主进程](../apps/desktop/src/main/automation.ts)校验作用域、一次性批准和崩溃标记。[启动计划](../packages/pi-adapter/native-launch.ts)复核工作区、独立 profile 和所选资源。[私有凭据管道](../packages/runner/native-bootstrap.ts)传递一次性密钥。保存配置使用系统加密，机密输出经二次确认只进 PTY。
+- [原生管道](../packages/runner/native-pipe.ts)分开处理 stdout 和 stderr。[RPC 协议](../packages/pi-adapter/rpc-protocol.ts)区分接受响应与回合结束。[用户 CLI](../packages/runner/user-cli.ts)只在选定目录下安装或切换独立入口，保留原运行时。内置 Pi 随 Hadis 更新。
+- `npm run test:unit` 关联[参数、协议和审批](../tests/unit/automation.test.ts)的 `narrow RPC validation`、`strict UTF-8 framing`、`changed stdin`。
+- `npm run test:contracts` 关联[原生合约](../tests/contracts/automation.test.ts)的 `all 33 native commands`、`Print and JSON`、`locked RpcClient`、`pi mcp, --no-mcp`、`real pipe backpressure`、`virtual state and lifecycle`、`both OpenRouter image protocols`、`auth status and expiry`、`native CLI package scope`，以及[间接审批](../tests/contracts/controlled-edit.test.ts)的 `Codemode only honors zero budget`。
+- `npm run test:e2e` 和 `npm run package:smoke` 关联[桌面测试](../tests/e2e/m3-automation.spec.ts)的 `encrypted config and denial`、`live reconnect and persisted recovery`、`crash do not replay`、`separate user install`、`real local router menu`，[资源测试](../tests/e2e/m3-resources.spec.ts)的 `resource edits revoke activation` 和[安装态开关](../tests/package/macos-smoke.test.ts)的 `HADIS_REQUIRE_P14`。H08 复用[模型接收端断言](../tests/support/pa11.ts)和[桌面三场景](../tests/e2e/pa11.spec.ts)。
+- `npm run check:traceability` 比较锁定 SDK 的 RpcCommand、矩阵和 DTO，每条命令在 `rpc/rpc.json` 中按调用 ID 记录。RPC-01 输入、排队、取消和新会话，RPC-02 消息与状态，RPC-03 模型，RPC-04 思考等级与队列，RPC-05 压缩与重试，RPC-06 Shell，RPC-07 分叉、复制和切换，RPC-08 统计、读取、命名和导出，RPC-09 命令与扩展交互。独立的 `extension_ui_request`／`extension_ui_response` 子协议包括 select、confirm、input、editor 及通知 notify、setStatus、setWidget、setTitle、set_editor_text。
