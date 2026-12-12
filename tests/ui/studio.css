@@ -110,6 +110,10 @@ body {
   color: var(--hd-muted);
   margin-top: 8px;
 }
+.content .hd-segment {
+  justify-self: start;
+  max-width: 100%;
+}
 .content > div:not([hidden]),
 .stack,
 .sample,

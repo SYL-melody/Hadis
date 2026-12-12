@@ -269,6 +269,23 @@ try {
   }
   ok("dropdown, context menu, popover, modal containment, safe default, Escape and focus restoration");
   await click("导航与设置");
+  const motion = role("switch", "减少动画效果");
+  await expect(btn("保存")).toBeDisabled();
+  await motion.check();
+  await expect(btn("保存")).toBeEnabled();
+  await radio("作用域", "项目");
+  await expect(motion).not.toBeChecked();
+  await radio("作用域", "用户");
+  await expect(motion).toBeChecked();
+  await click("保存");
+  await expect(btn("保存")).toBeDisabled();
+  await radio("作用域", "项目");
+  await expect(motion).toBeChecked();
+  await motion.uncheck();
+  await click("放弃");
+  await expect(motion).toBeChecked();
+  await expect(role("radiogroup", "作用域")).toHaveCSS("justify-self", "start");
+  ok("separate scope drafts, inheritance and discarding preview values");
   await role("tab", "通用").focus();
   await key("ArrowRight");
   await expect(role("tab", "会话")).toHaveAttribute("aria-selected", "true");

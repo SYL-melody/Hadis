@@ -475,12 +475,37 @@ function Overlays({ t, notify }: Demo) {
     </>
   );
 }
-function Settings({ t }: Demo) {
+function Settings({ t, notify }: Demo) {
   const [id, select] = useState("0"),
     [scope, change] = useState("user"),
     [tab, show] = useState("general");
-  const [value, set] = useState("system"),
-    [saved, save] = useState("system");
+  type Values = { theme: string; motion: boolean };
+  const [drafts, edit] = useState<Record<string, Partial<Values>>>({});
+  const [saved, save] = useState<Record<string, Partial<Values>>>({});
+  const inherited = { theme: "system", motion: false, ...(scope === "project" ? saved.user : {}) };
+  const current = { ...inherited, ...saved[scope], ...drafts[scope] };
+  function set(patch: Partial<Values>) {
+    edit((previous) => ({ ...previous, [scope]: { ...previous[scope], ...patch } }));
+  }
+  const clear = () => edit((previous) => ({ ...previous, [scope]: {} }));
+  const changed = (key: keyof Values) => current[key] !== (saved[scope]?.[key] ?? inherited[key]);
+  const dirty = changed("theme") || changed("motion");
+  const source = (key: keyof Values) =>
+    changed(key)
+      ? t("未保存", "Unsaved")
+      : saved[scope]?.[key] !== undefined
+        ? t("本层设置", "Local override")
+        : scope === "project"
+          ? t("继承自用户", "Inherited from user")
+          : t("默认值", "Default");
+  function commit() {
+    const update = { ...saved[scope] };
+    if (changed("theme")) update.theme = current.theme;
+    if (changed("motion")) update.motion = current.motion;
+    save({ ...saved, [scope]: update });
+    clear();
+    notify(t("仅保存到此预览", "Saved in this preview only"));
+  }
   return (
     <>
       <Segmented
@@ -506,20 +531,17 @@ function Settings({ t }: Demo) {
             <Panel title={t("显示偏好", "Display preferences")}>
               <Setting
                 title={t("界面主题", "Interface theme")}
-                description={t("保存后生效，仅演示设置状态", "Takes effect after saving. Demo value only.")}
-                source={
-                  saved !== value
-                    ? t("未保存", "Unsaved")
-                    : scope === "user"
-                      ? t("本层设置", "Local override")
-                      : t("继承自用户", "Inherited from user")
-                }
+                description={t(
+                  "仅保存示例值，预览主题请用顶栏切换",
+                  "Demo value only. Use the top bar for the preview theme.",
+                )}
+                source={source("theme")}
               >
                 <Select
                   label={t("界面主题", "Interface theme")}
                   hiddenLabel
-                  value={value}
-                  onChange={(e) => set(e.target.value)}
+                  value={current.theme}
+                  onChange={(e) => set({ theme: e.target.value })}
                 >
                   <option value="system">{t("跟随系统", "System")}</option>
                   <option value="light">{t("浅色", "Light")}</option>
@@ -529,19 +551,24 @@ function Settings({ t }: Demo) {
               <Setting
                 title={t("减少动画效果", "Reduce motion")}
                 description={t("简化面板的过渡动画", "Simplify transitions")}
-                source={t("默认值", "Default")}
+                source={source("motion")}
               >
-                <Switch hiddenLabel label={t("减少动画效果", "Reduce motion")} />
+                <Switch
+                  hiddenLabel
+                  label={t("减少动画效果", "Reduce motion")}
+                  checked={current.motion}
+                  onChange={(e) => set({ motion: e.target.checked })}
+                />
               </Setting>
             </Panel>
             <div className="row end">
-              <Button kind="text" onClick={() => set(saved)}>
+              <Button kind="text" onClick={clear}>
                 {t("放弃", "Discard")}
               </Button>
               <Button
                 kind="primary"
-                onClick={() => save(value)}
-                disabledReason={saved === value ? t("没有待保存的更改", "No pending changes") : undefined}
+                onClick={commit}
+                disabledReason={!dirty ? t("没有待保存的更改", "No pending changes") : undefined}
               >
                 {t("保存", "Save")}
               </Button>
