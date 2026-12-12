@@ -1,3 +1,4 @@
+/* Existing professional panes and composer keep their styles outside the new theme roots. */
 :root {
   color-scheme: light;
   font:
@@ -16,6 +17,18 @@
 body {
   margin: 0;
 }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  color: #e4ece8;
+  background: #171d1f;
+  --dark-input: #20292b;
+  --dark-panel: #222b2d;
+  --dark-selected: #2f4543;
+  --dark-border: #526864;
+  --dark-muted: #b9cac3;
+}
+
+@scope (:root) to (.hd) {
 button,
 select,
 textarea,
@@ -426,16 +439,7 @@ button:not(:disabled) {
   transition-duration: 0.01ms;
 }
 
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  color: #e4ece8;
-  background: #171d1f;
-  --dark-input: #20292b;
-  --dark-panel: #222b2d;
-  --dark-selected: #2f4543;
-  --dark-border: #526864;
-  --dark-muted: #b9cac3;
-}
+
 [data-theme="dark"] :is(.workspace-pane, .activities details, .attachments li) { background: var(--dark-panel); border-color: var(--dark-border); }
 [data-theme="dark"] :is(.import-review, .composer, .message.assistant, .session-tree-dialog, .command-palette) {
   background: var(--dark-input);
@@ -536,3 +540,5 @@ button:not(:disabled) {
 .auto-actions .auto-primary,.auto-actions [aria-pressed=true] { background: #17665a; color: white; border-color: transparent; }
 .auto-question { padding: 10px; margin-bottom: 10px; border-left: 3px solid #17665a; background: #17665a12; }
 .auto-rpc textarea { margin-top: 6px; }
+
+}

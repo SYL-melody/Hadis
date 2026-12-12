@@ -14,7 +14,7 @@ import type { PiImportPreview, WorkspaceLibrary as Library } from "../../../../p
 import type { WorkspaceSession } from "../../../../packages/contracts/session-history.js";
 import { ActivityPanel, Queues, stageAttachment } from "./chat-controls.js";
 import { AppearancePane } from "./appearance.js";
-import { ModelControls, ModelSettings } from "./model-settings.js";
+import { ModelControls } from "./model-settings.js";
 import { PiSettingsPane } from "./pi-settings.js";
 import { PermissionsPane } from "./permissions.js";
 import { McpServers } from "./mcp-servers.js";
@@ -23,14 +23,16 @@ import { terminalCommands } from "../../../../packages/contracts/automation.js";
 import { Automation } from "./automation.js";
 import { SharingDialog } from "./sharing.js";
 import { SessionExportDialog } from "./session-export.js";
-import { SessionLibrary } from "./session-library.js";
+import { Button, Select } from "./ui/index.js";
+import { Workbench } from "./workbench.js";
 import { SessionImportDialog, SessionTreePane } from "./session-tree.js";
 import { guiChord } from "./shortcuts.js";
 import type { SessionImportPreview } from "../../../../packages/contracts/session-tree.js";
-import { ImportEntry, ImportReview, WorkspaceLibrary } from "./workspace-library.js";
+import "./ui/ui.css";
 import { WorkspaceContextPane } from "./workspace-context.js";
 import { WorkspaceFilesPane } from "./workspace-files.js";
 import "./style.css";
+import "./workbench.css";
 
 const CompatibilityTerminalPane = lazy(async () => ({ default: (await import("./compatibility-terminal.js")).CompatibilityTerminalPane }));
 
@@ -44,14 +46,14 @@ const workbenchCopy = (zh: boolean) => zh
   ? {
       workspace: "工作区",
       choose: "打开工作区",
-      newSession: "新建会话",
+      newSession: "新对话",
       newEdit: "新建受控编辑会话",
       shellDisabled: "受控 Shell 已关闭",
       compat: "兼容模式版本探测",
       compatDenied: "兼容模式探测已拒绝",
       compatVersion: "兼容模式 · Pi",
-      openTerminal: "打开 Pi 兼容终端",
-      terminalMode: "Pi TUI 启动布局",
+      openTerminal: "打开兼容终端",
+      terminalMode: "终端启动布局",
       regularTerminal: "常规",
       fullscreenTerminal: "全屏",
       closeTerminal: "返回工作台",
@@ -70,20 +72,20 @@ const workbenchCopy = (zh: boolean) => zh
       failed: "运行失败",
       waiting: "正在启动 Hadis",
       absentWorkspace: "请选择工作区。",
-      absentSession: "新建会话或恢复已有会话。",
+      absentSession: "新对话或恢复已有会话。",
       absentModel: "尚未连接模型。可以先起草消息。",
     }
   : {
       workspace: "Workspace",
       choose: "Open workspace",
-      newSession: "New session",
+      newSession: "New chat",
       newEdit: "New controlled-edit session",
       shellDisabled: "Controlled Shell is disabled",
       compat: "Compatibility version probe",
       compatDenied: "Compatibility probe denied",
       compatVersion: "Compatibility mode · Pi",
-      openTerminal: "Open Pi compatibility terminal",
-      terminalMode: "Pi TUI startup layout",
+      openTerminal: "Open compatibility terminal",
+      terminalMode: "Terminal startup layout",
       regularTerminal: "Regular",
       fullscreenTerminal: "Fullscreen",
       closeTerminal: "Return to workbench",
@@ -101,9 +103,6 @@ const workbenchCopy = (zh: boolean) => zh
       cancelled: "Stopped",
       failed: "Run failed",
       waiting: "Starting Hadis",
-      absentWorkspace: "Choose a workspace to get started.",
-      absentSession: "Start a new session or restore a saved one.",
-      absentModel: "No model is connected. You can draft a message now.",
     };
 function App() {
   const [automation, setAutomation] = useState<{ workspaceId: string; slash?: typeof terminalCommands[number] }>();
@@ -240,13 +239,43 @@ function App() {
     return () => { active = false; setResourceCommands([]); };
   }, [paletteOpen, paletteWorkspace]);
 
-  const temporaryKey = state?.session?.temporary ? state.session.id : undefined;
-  const draftKey = temporaryKey ?? state?.workspace?.id ?? "";
+  // A relocated/replaced directory can keep the same recent ID. Never carry its draft or attachments over.
+  const folder = state?.workspace;
+  const landingKey = JSON.stringify([folder?.id, folder?.root, folder?.identity]);
+  const draftKey = state?.session ? landingKey + "/" + state.session.id : landingKey;
+  const temporaryKey = state?.session?.temporary ? draftKey : undefined;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a grant identity change invalidates the prior folder’s UI.
+  useEffect(() => {
+    setCompat(undefined);
+    setWorkspaceSessions(undefined);
+    setSessionImport(undefined);
+    setResourceCommands([]);
+    setFollowTail(true);
+    setFilesPane(undefined);
+    setShowPermissions(false);
+    setSharing(undefined);
+    setResourceWorkspace(undefined);
+    setMcpWorkspace(undefined);
+    setAutomation(undefined);
+  }, [landingKey]);
   useEffect(() => () => {
     if (!temporaryKey) return;
     setDrafts(({ [temporaryKey]: _draft, ...remaining }) => remaining);
     setFiles(({ [temporaryKey]: _files, ...remaining }) => remaining);
   }, [temporaryKey]);
+
+  const activeSession = state?.session?.id;
+  const previousSession = useRef<string>(undefined);
+  useEffect(() => {
+    if (waiting) return;
+    const changed = previousSession.current !== activeSession;
+    previousSession.current = activeSession;
+    if (!changed || !activeSession || terminal || document.querySelector("dialog[open]")) return;
+    const focused = document.activeElement;
+    if (focused === document.body || focused?.closest(".wb-new, .wb-guide, .wb-history, .wb-bar")) {
+      promptInput.current?.focus({preventScroll:true});
+    }
+  }, [activeSession,terminal,waiting]);
 
   const returnedDraft = state?.returnedDraft;
   useEffect(() => {
@@ -260,12 +289,30 @@ function App() {
 
   async function invoke(action: DesktopAction) {
     setError("");
-    if (action.action === "pickWorkspace") setCompat(undefined);
+    if (action.action === "previewPiImport") setImportPreview(undefined);
     setWaiting(true);
     try {
       const reply = await window.hadis.invoke(action);
       if (reply.ok) {
         receiveSettings(reply);
+        if (action.action === "newSession" && !action.temporary && !action.fileEdits && reply.state.session &&
+            reply.state.workspace?.id === folder?.id) {
+          const key = landingKey + "/" + reply.state.session.id;
+          setDrafts(previous => {
+            const { [landingKey]: draft, ...rest } = previous;
+            return draft ? { ...rest, [key]: draft } : previous;
+          });
+          setFiles(previous => {
+            const { [landingKey]: staged, ...rest } = previous;
+            return staged ? { ...rest, [key]: staged } : previous;
+          });
+        }
+        if (action.action === "connectModel") {
+          // A dismissed native prompt also returns OK. Only a new verified revision signifies success.
+          return reply.state.modelProfiles.some(next => next.verifiedAt !== null &&
+            (!action.provider || next.provider === action.provider) &&
+            !state?.modelProfiles.some(old => old.provider === next.provider && old.verifiedAt === next.verifiedAt));
+        }
         if (reply.workspaceSessions) setWorkspaceSessions(reply.workspaceSessions);
         if (action.action === "previewPiImport") setImportPreview(reply.importPreview);
         if (action.action === "previewSessionImport") setSessionImport(reply.sessionImport);
@@ -327,13 +374,13 @@ function App() {
       ? await invoke({ ...scope, action: "reviewShellDraft", text, mode: terminalMode })
       : await invoke({ ...scope, action: "send", text, attachments: attachments.map(({ attachment }) => attachment) });
     if (submitted) {
-      setText("");
-      setFiles((previous) => ({ ...previous, [draftKey]: [] }));
+      setDrafts(previous => previous[draftKey] === text ? {...previous,[draftKey]:""} : previous);
+      setFiles((previous) => ({ ...previous, [draftKey]: (previous[draftKey]??[]).filter(item=>!attachments.includes(item)) }));
     }
   }
 
   async function addFiles(incoming: FileList | File[]) {
-    if (!workspace || terminal) return;
+    if (!workspace || terminal || waiting) return;
     const selected = [...incoming];
     if (selected.length + attachments.length > 4) { setError(zh ? "每条消息最多四个附件。" : "Attach up to four files per message."); return; }
     try {
@@ -349,7 +396,9 @@ function App() {
 
   async function queue(intent: "steering" | "followUp") {
     if (!scope || !state?.runId || !text.trim() || attachments.length || shellInput) return;
-    if (await invoke({ action: "enqueue", ...scope, runId: state.runId, intent, text })) setText("");
+    if (await invoke({ action: "enqueue", ...scope, runId: state.runId, intent, text })) {
+      setDrafts(previous => previous[draftKey] === text ? {...previous, [draftKey]:""} : previous);
+    }
   }
 
   const commands: { label: string; action: DesktopAction }[] = [];
@@ -362,176 +411,69 @@ function App() {
   if (scope && canRun && state.activeModel) commands.push({ label: zh ? "下一个模型" : "Next model", action: { action: "cycleModel", ...scope } });
   if (scope && state.runId && state.status === "running") commands.push({ label: copy.stop, action: { action: "stop", ...scope, runId: state.runId } });
 
+  const home = Boolean(workspace && !session && !terminal);
+  const blocked = zh ? "请先结束当前操作" : "Finish the current operation first";
+  const draftField = <>
+          <input ref={fileInput} type="file" data-testid="attachment-input" hidden multiple onChange={({ target }) => {
+            if (target.files) void addFiles(target.files);
+            target.value = "";
+          }} />
+          {attachments.length > 0 && <ul className="attachments" aria-label={zh ? "附件" : "Attachments"}>
+            {attachments.map(({ id, attachment }) => <li key={id}>
+              <details>
+                <summary>{attachment.name}</summary>
+                {attachment.kind === "image" ? (
+                  <span>{attachment.mimeType}</span>
+                ) : (
+                  <pre>{attachment.text}</pre>
+                )}
+              </details><button type="button" aria-label={`${zh ? "移除" : "Remove"} ${attachment.name}`} onClick={() => {
+                setFiles((previous) => ({ ...previous, [draftKey]: (previous[draftKey] ?? []).filter((item) => item.id !== id) }));
+              }}>×</button>
+            </li>)}
+          </ul>}
+          <textarea
+            ref={promptInput}
+            aria-label={copy.message}
+            data-testid="prompt"
+            placeholder={home ? zh?"给 Hadis 发消息，用 @ 引用文件…":"Message Hadis, use @ to add files…" : copy.message}
+            value={text}
+            maxLength={32768}
+            disabled={!workspace || Boolean(terminal) || (home && waiting)}
+            onChange={(event) => setText(event.target.value)}
+            onPaste={(event) => { if (event.clipboardData.files.length) { event.preventDefault(); void addFiles(event.clipboardData.files); } }}
+            onKeyDown={(event) => {
+              if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+              if (event.key === "/" && !text) { event.preventDefault(); setPalette(""); }
+              else if (event.key === "@" && !text) { event.preventDefault(); fileInput.current?.click(); }
+            }}
+          />
+  </>;
   return (
-    <div className="workbench">
-      <aside className="workspace-pane" aria-label={copy.workspace}>
-        <div className="brand"><span aria-hidden="true">H</span><h1>Hadis</h1></div>
-        <ModelSettings profiles={state.modelProfiles} patterns={library?.preferences.enabledModels ?? []} idle={idle} zh={zh} invoke={invoke} />
-        <button type="button" disabled={!idle} onClick={() => setShowPiSettings(true)}>{zh ? "Pi 设置" : "Pi settings"}</button>
-        {workspace && <button type="button" disabled={Boolean(terminal) || terminalRunning || waiting}
-          onClick={() => setResourceWorkspace(workspace.id)}>{zh ? "资源与包" : "Resources and packages"}</button>}
-        {workspace && <button type="button" data-testid="mcp-servers" disabled={Boolean(terminal) || terminalRunning || waiting}
-          onClick={() => setMcpWorkspace(workspace.id)}>{zh ? "MCP 服务器" : "MCP servers"}</button>}
-        {workspace && macTerminal && <button type="button" data-testid="automation" disabled={!idle}
-          onClick={() => setAutomation({ workspaceId: workspace.id })}>{zh?"高级运行":"Advanced runs"}</button>}
-        {workspace && automation?.workspaceId === workspace.id && <Automation initial={automation.slash} key={workspace.id} workspaceId={workspace.id} zh={zh} close={closeAutomation}/>}
-        {workspace && !scope && <button type="button" data-testid="report-open" disabled={!idle}
-          onClick={() => setSharing({ key: workspace.id, report: true })}>{zh ? "准备问题报告" : "Prepare issue report"}</button>}
-        {workspace && pendingShares > 0 && <p className="share-warning" data-testid="pending-shares" role="alert">
-          {zh ? "上传结果未确认，未自动重发。请在分享与报告中核对。" : "Upload unconfirmed. No automatic retry. Review in Share & report."}
-        </p>}
-        <button type="button" disabled={!idle || !appearance} onClick={() => setShowAppearance(true)}>
-          {zh ? "外观与快捷键" : "Appearance and shortcuts"}
-        </button>
-        <button
-          data-testid="pick"
-          type="button"
-          disabled={!idle}
-          onClick={() => {
-            void invoke({ action: "pickWorkspace" });
-          }}
-        >
-          {copy.choose}
-        </button>
-        <WorkspaceLibrary library={library} zh={zh} idle={idle} invoke={invoke} />
-        <ImportEntry zh={zh} idle={idle} invoke={invoke} />
-        {workspace && (
-          <p className="workspace-path" data-testid="workspace" title={workspace.root}>
-            {workspace.root}
-          </p>
-        )}
-        {workspace && (
-          <div className="session-actions">
-            <details className="workspace-access">
-              <summary>{zh ? "工作区权限" : "Workspace permissions"}</summary>
-              <small>{workspace.readFiles ? (zh ? "允许读取" : "Read allowed") : (zh ? "已禁止读取" : "Read denied")}</small>
-              <small>{workspace.discloseInstructions ? (zh ? "允许发送指令" : "Instruction disclosure allowed") : (zh ? "已禁止发送指令" : "Instruction disclosure denied")}</small>
-              <small>{zh ? "写入需逐次审批" : "Each write requires approval"}</small>
-              {(library?.resources.length ?? 0) > 0 && <ul>{library?.resources.map((path) => <li key={path}><code>{path}</code></li>)}</ul>}
-              <button type="button" disabled={!idle} onClick={() => setShowPermissions(true)}>{zh ? "管理权限与审计" : "Manage permissions and audit"}</button>
-            </details>
-            <button type="button" disabled={!idle} onClick={() => setFilesPane({ workspaceId: workspace.id })}>
-              {zh ? "文件" : "Files"}
-            </button>
-            <button
-              data-testid="new"
-              type="button"
-              disabled={!canRun}
-              onClick={() => {
-                void invoke({ action: "newSession", workspaceId: workspace.id });
-              }}
-            >
-              {copy.newSession}
-            </button>
-            <button data-testid="new-temporary" type="button" disabled={!canRun} onClick={() => {
-              void invoke({ action: "newSession", workspaceId: workspace.id, temporary: true });
-            }}>{zh ? "临时会话" : "Temporary session"}</button>
-            <button
-              data-testid="new-edit"
-              type="button"
-              disabled={!canRun || !workspace.readFiles}
-              onClick={() => {
-                void invoke({ action: "newSession", workspaceId: workspace.id, fileEdits: true });
-              }}
-            >
-              {copy.newEdit}
-            </button>
-            <SessionLibrary key={workspace.id} current={workspace} saved={state.savedSessions} other={workspaceSessions}
-              idle={idle} canRun={canRun} zh={zh} invoke={invoke} />
-            <button type="button" disabled={!canRun} onClick={() => void invoke({ action: "previewSessionImport", workspaceId: workspace.id })}>
-              {zh ? "导入会话 JSONL" : "Import session JSONL"}
-            </button>
-            <button
-              data-testid="compatibility"
-              type="button"
-              disabled={!idle}
-              onClick={() => {
-                void invoke({ action: "compatibilityProbe", workspaceId: workspace.id });
-              }}
-            >
-              {copy.compat}
-            </button>
-            {macTerminal && (
-              <>
-                <label>
-                  {copy.terminalMode}
-                  <select value={terminalMode} disabled={!canOpenTerminal}
-                    onChange={({ currentTarget }) => setTerminalMode(currentTarget.value === "regular" ? "regular" : "fullscreen")}>
-                    <option value="fullscreen">{copy.fullscreenTerminal}</option>
-                    <option value="regular">{copy.regularTerminal}</option>
-                  </select>
-                </label>
-                <button
-                  data-testid="open-compatibility-terminal"
-                  type="button"
-                  disabled={!canOpenTerminal}
-                  onClick={() => { void invoke({ action: "openCompatibilityTerminal", workspaceId: workspace.id, mode: terminalMode }); }}
-                >
-                  {copy.openTerminal}
-                </button>
-                <label>
-                  {zh ? "本机 Shell" : "Native Shell"}
-                  <select value={shell} disabled={!canOpenTerminal}
-                    onChange={({ currentTarget }) => setShell(currentTarget.value === "bash" ? "bash" : "zsh")}>
-                    <option value="zsh">zsh</option>
-                    <option value="bash">bash</option>
-                  </select>
-                </label>
-                <button data-testid="open-shell-terminal" type="button" disabled={!canOpenTerminal}
-                  onClick={() => { void invoke({ action: "openShellTerminal", workspaceId: workspace.id, shell }); }}>
-                  {zh ? "新建终端" : "New terminal"}
-                </button>
-                {scope && activeSaved && !session?.temporary && <>
-                  <button data-testid="open-terminal-snapshot" type="button" disabled={!idle}
-                    onClick={() => { void invoke({ ...scope, action: "openTerminalSnapshot", source: "copy", mode: terminalMode }); }}>
-                    {zh ? "在终端打开会话快照" : "Open session snapshot in terminal"}
-                  </button>
-                  <button data-testid="handoff-terminal-session" type="button" disabled={!idle}
-                    onClick={() => { void invoke({ ...scope, action: "openTerminalSnapshot", source: "original", mode: terminalMode }); }}>
-                    {zh ? "在终端接管原会话" : "Hand original session to terminal"}
-                  </button>
-                </>}
-              </>
-            )}
-            {compat && (
-              <output data-testid="compatibility-result">
-                {compat.status === "completed"
-                  ? [copy.compatVersion, compat.piVersion].join(" ")
-                  : copy.compatDenied}
-              </output>
-            )}
-            {state.controlledShell === "disabled" && (
-              <small data-testid="shell-status">{copy.shellDisabled}</small>
-            )}
-            {state.mcpFixtureOffered && !session && state.mcpProfile !== "configured" && (
-              <button data-testid="connect-mcp" type="button" disabled={!idle} onClick={() => {
-                void invoke({ action: "configureMcp", workspaceId: workspace.id });
-              }}>
-                {copy.connectMcp}
-              </button>
-            )}
-            {state.mcpProfile !== "disabled" && (
-              <small data-testid="mcp-status" data-profile={state.mcpProfile}>
-                {state.mcpProfile === "configured" ? copy.mcpConfigured : copy.mcpUnavailable}
-              </small>
-            )}
-          </div>
-        )}
-      </aside>
-      <div className="workbench-main">
-      {workspaceTerminals.length > 0 && <nav className="terminal-tabs" aria-label={zh ? "终端标签" : "Terminal tabs"}>
-        <button type="button" aria-pressed={!terminal} onClick={() => selectTerminal(undefined)}>{copy.closeTerminal}</button>
-        {workspaceTerminals.map(({ connection }, index) => <button key={connection.id} type="button"
-          aria-pressed={terminal?.id === connection.id} onClick={() => selectTerminal(connection.id)}>
-          {connection.command} {index + 1}
-        </button>)}
-      </nav>}
-      <Suspense fallback={<main className="startup">{copy.waiting}</main>}>
-        {workspaceTerminals.map(({ connection }) => <CompatibilityTerminalPane key={connection.id} connection={connection}
-          visible={connection.id === terminal?.id} zh={zh} onExit={terminalExited} onClose={terminalClosed} />)}
-      </Suspense>
-      {!terminal && <main className="conversation">
-        <header className="conversation-header">
+    <div className="wb-root" data-landing={home || !workspace}>
+      <Workbench state={state} zh={zh} appearance={appearance} library={library} other={workspaceSessions}
+        busy={waiting} idle={idle} canOpenTerminal={!terminal && !terminalRunning && !waiting}
+        home={home} terminal={terminal?.id} preview={importPreview} cancelPreview={()=>setImportPreview(undefined)}
+        error={error} clearError={()=>setError("")} invoke={invoke}
+        navigate={destination=>{
+          switch(destination){
+            case "settings":setShowPiSettings(true);break;
+            case "appearance":setShowAppearance(true);break;
+            case "permissions":setShowPermissions(true);break;
+            case "commands":setPalette("");break;
+            case "tree":setShowTree(true);break;
+            case "context":setShowContext(true);break;
+            case "files":if(workspace)setFilesPane({workspaceId:workspace.id});break;
+            case "resources":setResourceWorkspace(workspace?.id);break;
+            case "mcp":setMcpWorkspace(workspace?.id);break;
+            case "automation":if(workspace)setAutomation({workspaceId:workspace.id});break;
+            case "share":if(exportKey)setSharing({key:exportKey,report:false});break;
+            case "report":if(workspace)setSharing({key:workspace.id,report:true});break;
+            case "export":setExportScope(exportKey);break;
+          }
+        }}
+        draft={draftField} pickFiles={()=>fileInput.current?.click()} dropFiles={addFiles}
+        status={
           <span
             role="status"
             data-testid="status"
@@ -547,43 +489,95 @@ function App() {
               ? copy[state.lastRun]
               : copy[state.status]}
           </span>
-          {session && !session.temporary && !activeSaved && <small data-testid="not-saved">{zh ? "尚未保存" : "Unsaved"}</small>}
-          {scope && activeSaved && <form className="session-title" key={session?.id} onSubmit={(event) => {
-            event.preventDefault();
-            const name = new FormData(event.currentTarget).get("session-name");
-            if (typeof name === "string") void invoke({ action: "nameSession", ...scope, name });
-          }}>
-            <input name="session-name" data-testid="session-name" aria-label={zh ? "会话名称" : "Session name"}
-              defaultValue={activeSaved.named ? activeSaved.label : ""} maxLength={120} disabled={!idle} />
-            <button data-testid="name-session" type="submit" disabled={!idle}>{zh ? "保存名称" : "Save name"}</button>
-          </form>}
-          <button type="button" className="quiet" onClick={() => setPalette("")}>{zh ? "命令" : "Commands"}</button>
-          {scope && <button type="button" disabled={!idle} onClick={() => { setError(""); setShowTree(true); }}>
-            {zh ? "会话树" : "Session tree"}
-          </button>}
-          {scope && <button type="button" disabled={!idle} onClick={() => setShowContext(true)}>
-            {zh ? "查看上下文" : "View context"}
-          </button>}
-          {exportKey && <button type="button" data-testid="share-open" disabled={!idle}
-            onClick={() => setSharing({ key: exportKey, report: false })}>
-            {zh ? "分享与报告" : "Share & report"}
-          </button>}
-          {exportKey && <button type="button" disabled={!idle || !session?.messages.length} onClick={() => setExportScope(exportKey)}>
-            {zh ? "会话导出" : "Export session"}
-          </button>}
-          {scope && (
-            <button
-              data-testid="reload"
+        }
+        terminalActions={workspace && <div className="wb-stack wb-term">
+            <Button
+              data-testid="compatibility"
               type="button"
-              disabled={!canRun}
+              disabledReason={!idle ? blocked : undefined}
               onClick={() => {
-                void invoke({ ...scope, action: "reloadResources" });
+                void invoke({ action: "compatibilityProbe", workspaceId: workspace.id });
               }}
             >
-              {copy.reload}
-            </button>
-          )}
-        </header>
+              {copy.compat}
+            </Button>
+            {macTerminal && (
+              <>
+                <small>{zh?"兼容模式 · 本机账户权限":"Compatibility mode · Local account permissions"}</small>
+                <Select label={copy.terminalMode} value={terminalMode} disabledReason={!canOpenTerminal ? blocked : undefined}
+                    onChange={({ currentTarget }) => setTerminalMode(currentTarget.value === "regular" ? "regular" : "fullscreen")}>
+                    <option value="fullscreen">{copy.fullscreenTerminal}</option>
+                    <option value="regular">{copy.regularTerminal}</option>
+                  </Select>
+                <Button
+                  data-testid="open-compatibility-terminal"
+                  type="button"
+                  disabledReason={!canOpenTerminal ? blocked : undefined}
+                  onClick={() => { void invoke({ action: "openCompatibilityTerminal", workspaceId: workspace.id, mode: terminalMode }); }}
+                >
+                  {copy.openTerminal}
+                </Button>
+                <Select label={zh ? "本机 Shell" : "Native Shell"} value={shell} disabledReason={!canOpenTerminal ? blocked : undefined}
+                    onChange={({ currentTarget }) => setShell(currentTarget.value === "bash" ? "bash" : "zsh")}>
+                    <option value="zsh">zsh</option>
+                    <option value="bash">bash</option>
+                  </Select>
+                <Button data-testid="open-shell-terminal" type="button" disabledReason={!canOpenTerminal ? blocked : undefined}
+                  onClick={() => { void invoke({ action: "openShellTerminal", workspaceId: workspace.id, shell }); }}>
+                  {zh ? "新建终端" : "New terminal"}
+                </Button>
+                {scope && activeSaved && !session?.temporary && <>
+                  <Button data-testid="open-terminal-snapshot" type="button" disabledReason={!idle ? blocked : undefined}
+                    onClick={() => { void invoke({ ...scope, action: "openTerminalSnapshot", source: "copy", mode: terminalMode }); }}>
+                    {zh ? "在终端打开会话快照" : "Open session snapshot in terminal"}
+                  </Button>
+                  <Button data-testid="handoff-terminal-session" type="button" disabledReason={!idle ? blocked : undefined}
+                    onClick={() => { void invoke({ ...scope, action: "openTerminalSnapshot", source: "original", mode: terminalMode }); }}>
+                    {zh ? "在终端接管原会话" : "Hand original session to terminal"}
+                  </Button>
+                </>}
+              </>
+            )}
+            {compat && (
+              <output data-testid="compatibility-result">
+                {compat.status === "completed"
+                  ? [copy.compatVersion, compat.piVersion].join(" ")
+                  : copy.compatDenied}
+              </output>
+            )}
+            {state.controlledShell === "disabled" && (
+              <small data-testid="shell-status">{copy.shellDisabled}</small>
+            )}
+            {state.mcpFixtureOffered && !session && state.mcpProfile !== "configured" && (
+              <Button data-testid="connect-mcp" type="button" disabledReason={!idle ? blocked : undefined} onClick={() => {
+                void invoke({ action: "configureMcp", workspaceId: workspace.id });
+              }}>
+                {copy.connectMcp}
+              </Button>
+            )}
+            {state.mcpProfile !== "disabled" && (
+              <small data-testid="mcp-status" data-profile={state.mcpProfile}>
+                {state.mcpProfile === "configured" ? copy.mcpConfigured : copy.mcpUnavailable}
+              </small>
+            )}
+        </div>}/>
+      <div className="workbench-main">
+        {workspace && pendingShares > 0 && <p className="share-warning" data-testid="pending-shares" role="alert">
+          {zh ? "上传结果未确认，未自动重发。请在分享与报告中核对。" : "Upload unconfirmed. No automatic retry. Review in Share & report."}
+        </p>}
+        {workspace && automation?.workspaceId === workspace.id && <Automation initial={automation.slash} key={workspace.id} workspaceId={workspace.id} zh={zh} close={closeAutomation}/>}
+      {workspaceTerminals.length > 0 && <nav className="terminal-tabs" aria-label={zh ? "终端标签" : "Terminal tabs"}>
+        <button type="button" aria-pressed={!terminal} onClick={() => selectTerminal(undefined)}>{copy.closeTerminal}</button>
+        {workspaceTerminals.map(({ connection }, index) => <button key={connection.id} type="button"
+          aria-pressed={terminal?.id === connection.id} onClick={() => selectTerminal(connection.id)}>
+          {connection.command} {index + 1}
+        </button>)}
+      </nav>}
+      <Suspense fallback={<main className="startup">{copy.waiting}</main>}>
+        {workspaceTerminals.map(({ connection }) => <CompatibilityTerminalPane key={connection.id} connection={connection}
+          visible={connection.id === terminal?.id} zh={zh} onExit={terminalExited} onClose={terminalClosed} />)}
+      </Suspense>
+      {!terminal && <main className="conversation">
         {scope && showTree && <SessionTreePane key={`${scope.sessionId}/${scope.generation}`} scope={scope} zh={zh}
           operationError={error} close={() => setShowTree(false)} invoke={invoke} />}
         {workspace && sessionImport && <SessionImportDialog preview={sessionImport} root={workspace.root} zh={zh}
@@ -616,14 +610,10 @@ function App() {
           persisted={Boolean(activeSaved && !session?.temporary)}
           canCopy={session?.messages.some(({ role, text }) => role === "assistant" && Boolean(text)) ?? false}
           close={() => setExportScope(undefined)} />}
-        <section className="messages" ref={messages} onScroll={(event) => {
+        {session && <section className="messages" ref={messages} onScroll={(event) => {
           const panel = event.currentTarget;
           setFollowTail(panel.scrollHeight - panel.scrollTop - panel.clientHeight < 48);
         }} aria-live="polite" aria-label={copy.message}>
-          {!workspace && <p className="empty">{copy.absentWorkspace}</p>}
-          {workspace && !session && (
-            <p className="empty">{state.modelConfigured ? copy.absentSession : copy.absentModel}</p>
-          )}
           <div ref={observeMessages}>
           {session?.temporary && <p className="temporary-note" data-testid="temporary-note">
             {zh ? "临时会话仅在内存中保留。工作区变更及模型服务可能留有记录。" : "This session stays in memory. File changes and model service activity can persist."}
@@ -646,18 +636,13 @@ function App() {
             if (scope) void invoke({ action: "undoFileChange", ...scope, changeId });
           }} />
           </div>
-        </section>
-        {!followTail && <button className="tail" type="button" onClick={() => setFollowTail(true)}>{zh ? "回到底部" : "Back to bottom"}</button>}
-        {importPreview && <ImportReview key={importPreview.id} preview={importPreview} zh={zh} idle={idle} invoke={invoke} close={() => setImportPreview(undefined)} />}
-        {(error || state.error) && (
-          <p role="alert" className="error">
-            {error || state.error}
-          </p>
-        )}
+        </section>}
+        {session && !followTail && <button className="tail" type="button" onClick={() => setFollowTail(true)}>{zh ? "回到底部" : "Back to bottom"}</button>}
+        {state.error && !error && <p role="alert" className="error">{state.error}</p>}
         {(state.modelNotice || state.modelDiagnostics.length > 0) && <output className="model-notice" data-testid="model-notice">
           {[state.modelNotice, ...state.modelDiagnostics].filter(Boolean).join(" ")}
         </output>}
-        <form
+        {session && <form
           className="composer"
           onSubmit={(event) => {
             void submit(event);
@@ -675,40 +660,7 @@ function App() {
               {zh ? "编辑后重发" : "Edit and resend"}
             </button>
           )}
-          <input ref={fileInput} type="file" data-testid="attachment-input" hidden multiple onChange={({ target }) => {
-            if (target.files) void addFiles(target.files);
-            target.value = "";
-          }} />
-          {attachments.length > 0 && <ul className="attachments" aria-label={zh ? "附件" : "Attachments"}>
-            {attachments.map(({ id, attachment }) => <li key={id}>
-              <details>
-                <summary>{attachment.name}</summary>
-                {attachment.kind === "image" ? (
-                  <span>{attachment.mimeType}</span>
-                ) : (
-                  <pre>{attachment.text}</pre>
-                )}
-              </details><button type="button" aria-label={`${zh ? "移除" : "Remove"} ${attachment.name}`} onClick={() => {
-                setFiles((previous) => ({ ...previous, [draftKey]: (previous[draftKey] ?? []).filter((item) => item.id !== id) }));
-              }}>×</button>
-            </li>)}
-          </ul>}
-          <textarea
-            ref={promptInput}
-            aria-label={copy.message}
-            data-testid="prompt"
-            placeholder={copy.message}
-            value={text}
-            maxLength={32768}
-            disabled={!workspace || Boolean(terminal)}
-            onChange={(event) => setText(event.target.value)}
-            onPaste={(event) => { if (event.clipboardData.files.length) { event.preventDefault(); void addFiles(event.clipboardData.files); } }}
-            onKeyDown={(event) => {
-              if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-              if (event.key === "/" && !text) { event.preventDefault(); setPalette(""); }
-              else if (event.key === "@" && !text) { event.preventDefault(); fileInput.current?.click(); }
-            }}
-          />
+          {draftField}
           <div className="composer-actions">
           <button type="button" className="quiet" disabled={!workspace} onClick={() => fileInput.current?.click()}>
             {zh ? "添加附件" : "Attach file"}
@@ -744,7 +696,7 @@ function App() {
             </button>
           )}
           </div>
-        </form>
+        </form>}
         {palette !== undefined && <dialog ref={paletteDialog} className="command-palette" aria-label={zh ? "命令面板" : "Command palette"} onCancel={(event) => {
           event.preventDefault();
           setPalette(undefined);

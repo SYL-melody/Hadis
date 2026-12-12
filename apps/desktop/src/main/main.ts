@@ -131,7 +131,11 @@ async function runApp() {
     height: 760,
     minWidth: 680,
     minHeight: 560,
-    backgroundColor: "#f5f4ef",
+    backgroundColor: nativeTheme.shouldUseDarkColors ? "#1b1e1e" : "#ffffff",
+    ...(process.platform === "darwin" ? {
+      titleBarStyle: "hidden" as const,
+      trafficLightPosition: { x: 18, y: 20 },
+    } : {}),
     webPreferences: {
       preload: join(import.meta.dirname, "../preload/preload.cjs"),
       sandbox: true,
@@ -625,7 +629,7 @@ async function runApp() {
       sessionImport = undefined;
       await requireCurrentFolder(workspaceId);
       const selected = await dialog.showOpenDialog(window, {
-        title: zh ? "导入 Pi 会话副本" : "Import a Pi session copy",
+        title: zh ? "导入会话副本" : "Import a session copy",
         properties: ["openFile"], filters: [{ name: "Pi JSONL", extensions: ["jsonl"] }],
       });
       if (selected.canceled || selected.filePaths.length !== 1) return libraryReply();
@@ -730,7 +734,7 @@ async function runApp() {
     return localChange(async () => {
       importPlan = undefined;
       const selected = await dialog.showOpenDialog(window, {
-        title: zh ? "选择 Pi 配置来源" : "Choose a Pi configuration source",
+        title: zh ? "选择配置来源" : "Choose a configuration source",
         properties: [directory ? "openDirectory" : "openFile"],
         filters: directory ? undefined : [{ name: "JSON", extensions: ["json"] }],
       });

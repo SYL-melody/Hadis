@@ -105,7 +105,7 @@ export function PiSettingsPane({ workspaceId, zh, close, receive }: {
   const fieldSections = sections.map(([cn, en, fields]) => ({ label: zh ? cn : en, fields: fields.filter(
     ([key, chinese, english]) => !query || `${key} ${chinese} ${english} ${layer?.path}`.toLowerCase().includes(query.toLowerCase()),
   ) }));
-  const settingsLabel = zh ? "Pi 设置" : "Pi settings";
+  const settingsLabel = zh ? "Hadis 设置" : "Hadis settings";
   return <dialog ref={(node) => { if (node && !node.open) node.showModal(); }} className="session-tree-dialog settings-dialog" aria-labelledby="pi-settings-title"
     data-testid="pi-settings" onCancel={(event) => { event.preventDefault(); if (!pending && !dirty) close(); }}>
     <header><h2 id="pi-settings-title">{settingsLabel}</h2>

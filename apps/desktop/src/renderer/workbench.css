@@ -1,0 +1,515 @@
+/* A 1.0. Keep legacy dialogs, message stream, terminals and editors outside .hd. */
+.wb-root {
+  --bar: 55px;
+  display: grid;
+  grid-template: var(--bar) minmax(0, 1fr) auto / auto minmax(0, 1fr);
+  height: 100dvh;
+  isolation: isolate;
+  overflow: hidden;
+  background: white;
+}
+:root[data-theme="dark"] .wb-root {
+  background: #1b1e1e;
+}
+.wb-root > .hd {
+  display: contents;
+}
+.wb-root .workbench-main {
+  grid-area: 2 / 2 / -1;
+}
+.wb-root[data-landing="true"] .workbench-main {
+  grid-row: 3;
+  max-height: 22vh;
+}
+.wb-root .workbench-main .error {
+  overflow: auto;
+  max-height: 20vh;
+}
+.wb-root .composer {
+  max-height: 52vh;
+  overflow-y: auto;
+}
+.wb-root .wb-alert {
+  position: absolute;
+  top: var(--bar);
+  left: 25%;
+  right: 5%;
+  z-index: 5;
+  max-height: 35vh;
+  overflow: auto;
+}
+.wb-drag {
+  -webkit-app-region: drag;
+  user-select: none;
+}
+.wb-drag :is(button, input, a, .hd-tip, select),
+.wb-root dialog {
+  -webkit-app-region: no-drag;
+}
+.wb-bar,
+.wb-cap {
+  background: var(--hd-bg);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: var(--bar);
+  padding: 0 17px;
+  gap: 2px;
+}
+.wb-bar {
+  grid-area: 1 / 2;
+  border-bottom: 1px solid var(--hd-border);
+  padding-inline: 14px 18px;
+}
+.wb-bar[data-inset="true"] {
+  padding-inline-start: 88px;
+}
+.wb-bar .wb-title {
+  font-size: var(--hd-body);
+  color: var(--hd-ink);
+  font-weight: 600;
+  max-width: 54%;
+}
+.wb-bar [role="status"] {
+  color: var(--hd-muted);
+  font-size: var(--hd-caption);
+}
+.wb-bar [data-phase="idle"]:not([data-result="failed"], [data-result="cancelled"]) {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.wb-spacer {
+  flex: 1;
+  min-width: 10px;
+}
+.wb-divider {
+  height: 16px;
+  width: 1px;
+  background: var(--hd-border);
+  margin: 0 6px;
+}
+.wb-cap .wb-locale,
+.wb-side .wb-locale {
+  flex: none;
+  font-size: var(--hd-caption);
+  width: 34px;
+  padding: 4px;
+}
+.wb-welcome {
+  grid-area: 1 / 1 / 3 / -1;
+  background: radial-gradient(ellipse 52% 74% at 50% 0%, var(--hd-soft), transparent 72%), var(--hd-bg);
+  display: flex;
+  flex-direction: column;
+}
+.wb-welcome .wb-cap {
+  background: transparent;
+}
+.wb-welcome-body {
+  width: min(430px, 90vw);
+  margin-inline: auto;
+  padding: clamp(30px, calc(25vh - 78px), 150px) 0 32px;
+  overflow-y: auto;
+  text-align: center;
+  scrollbar-width: thin;
+}
+.wb-welcome-body > h1,
+.wb-guide > h1 {
+  margin: 18px 0 12px;
+  letter-spacing: -0.035em;
+}
+.wb-welcome-body > p,
+.wb-guide > p {
+  color: var(--hd-quiet);
+}
+.wb-welcome-body > .wb-row,
+.wb-guide > .wb-row {
+  margin-block: 24px 12px;
+  justify-content: center;
+  gap: 12px;
+}
+.wb-welcome-body > .wb-row .hd-button,
+.wb-guide > .wb-row .hd-button {
+  min-height: 38px;
+  padding: 7px 18px;
+}
+.wb-welcome-body > .wb-row > .hd-secondary {
+  background: var(--hd-hover);
+  border-color: transparent;
+}
+.wb-welcome-body .wb-recent {
+  border-top: 1px solid var(--hd-border);
+  padding-top: var(--hd-5);
+  margin-top: 38px;
+}
+.wb-recent h3,
+.wb-history h3 {
+  text-align: left;
+  color: var(--hd-muted);
+  margin: 0 0 8px 10px;
+  font-size: var(--hd-caption);
+  font-weight: 500;
+}
+.wb-recent .hd-button,
+.wb-history .hd-button {
+  padding-inline: 10px;
+}
+.wb-recent .hd-button:not(.hd-icon) {
+  font-size: var(--hd-body);
+  min-height: 40px;
+}
+.wb-recent li small {
+  flex: none;
+  margin-inline-start: auto;
+}
+.wb-recent .hd-icon {
+  color: var(--hd-muted);
+  padding: 6px;
+}
+.wb-start {
+  grid-area: 2 / 2;
+  background: var(--hd-bg);
+  padding: 0 clamp(24px, 4.5vw, 72px);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: auto;
+}
+.wb-guide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  flex: 1 0 auto;
+  padding: 18px 0 48px;
+  text-align: center;
+}
+.wb-guide h1 {
+  margin-top: 20px;
+}
+.wb-stage {
+  width: min(100%, 820px);
+  padding: 12px 12px 9px;
+  box-shadow: var(--hd-lift);
+  border: 1px solid var(--hd-edge);
+  border-radius: 18px;
+  background: var(--hd-paper);
+  margin-top: 8px;
+}
+.wb-stage:focus-within {
+  border-color: var(--hd-accent);
+}
+.wb-stage textarea {
+  resize: none;
+  width: 100%;
+  display: block;
+  font: inherit;
+  line-height: 1.45;
+  color: inherit;
+  background: transparent;
+  padding: 2px 4px;
+  border: 0;
+  outline: 0;
+}
+.wb-stage textarea::placeholder {
+  color: var(--hd-muted);
+}
+.wb-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.wb-line .hd-button {
+  font-size: var(--hd-caption);
+}
+.wb-line .hd-primary {
+  border-radius: 50%;
+}
+.wb-caption {
+  color: var(--hd-muted);
+  text-align: center;
+  margin: 9px 0 10px;
+}
+.wb-side {
+  grid-area: 1 / 1 / -1;
+  width: clamp(229px, calc(229px * var(--hd-scale)), 289px);
+  padding: 0 13px 12px;
+  background: var(--hd-side);
+  border-inline-end: 1px solid var(--hd-border);
+  display: flex;
+  flex-direction: column;
+  user-select: none;
+}
+.wb-side .wb-cap {
+  padding: 0;
+  background: transparent;
+}
+.wb-side .wb-picker {
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 9px;
+  justify-content: flex-start;
+  box-shadow: 0 1px 2px #00000006;
+}
+.wb-picker .hd-truncate {
+  flex: 1;
+}
+.wb-new,
+.wb-side footer > div {
+  display: flex;
+  align-items: center;
+}
+.wb-new {
+  margin-top: 12px;
+}
+.wb-new > :first-child,
+.wb-side footer > div > :first-child {
+  flex: 1;
+}
+.wb-new .hd-button:not(.hd-icon) {
+  color: var(--hd-green);
+  font-weight: 600;
+  width: 100%;
+}
+.wb-new .hd-button,
+.wb-side .wb-search,
+.wb-side footer .hd-button {
+  justify-content: flex-start;
+  padding-inline: 10px;
+  gap: 10px;
+  min-height: 37px;
+}
+.wb-new .hd-icon,
+.wb-side footer .hd-icon {
+  justify-content: center;
+}
+.wb-history {
+  flex: 1;
+  overflow-y: auto;
+  margin: 12px -5px 0;
+  padding: 0 5px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.wb-history section {
+  padding: 12px 0;
+}
+.wb-history li {
+  position: relative;
+  border-radius: var(--hd-radius);
+}
+.wb-history li:hover {
+  background: var(--hd-hover);
+}
+.wb-history li:has([aria-current]) {
+  background: var(--hd-soft);
+}
+.wb-history li .hd-button:not(.hd-icon) {
+  width: 100%;
+  padding-inline-end: 35px;
+}
+.wb-history li > .hd-tip:last-child {
+  position: absolute;
+  right: 2px;
+  opacity: 0;
+}
+.wb-history li:is(:hover, :focus-within) > .hd-tip:last-child {
+  opacity: 1;
+}
+.wb-history li .hd-icon {
+  width: 28px;
+  min-height: 28px;
+  padding: 4px;
+}
+.wb-history li:is(:hover, :focus-within) :is(.hd-dot, .wb-unread, .hd-spin, .hd-error) {
+  visibility: hidden;
+}
+.wb-history li :is(.hd-dot, .wb-unread, .hd-spin, .hd-error) {
+  position: absolute;
+  right: 12px;
+}
+.wb-unread {
+  background: var(--hd-green);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.wb-empty,
+.wb-live {
+  padding: 20px 10px;
+  font-size: var(--hd-caption);
+  color: var(--hd-muted);
+}
+.wb-live {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  color: var(--hd-green);
+  background: var(--hd-soft);
+  border-radius: var(--hd-radius);
+}
+.wb-side footer {
+  border-top: 1px solid var(--hd-border);
+  padding-top: 8px;
+}
+.wb-side footer > .hd-button {
+  width: 100%;
+}
+.wb-side footer > .hd-button svg:last-child {
+  margin-inline-start: auto;
+}
+.wb-root .hd-drawer {
+  margin: 0 auto 0 0;
+  background: var(--hd-side);
+}
+.wb-root .hd-drawer > header {
+  padding-inline-start: 92px;
+}
+.wb-root .hd-drawer .hd-modal-body {
+  padding: 0;
+  min-height: 0;
+}
+.hd-drawer .wb-side {
+  height: 100%;
+  width: 100%;
+  border: 0;
+}
+.wb-row {
+  display: flex;
+  align-items: center;
+  gap: var(--hd-2);
+  flex-wrap: wrap;
+}
+.wb-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hd-3);
+}
+.wb-stack > .hd-button.hd-text {
+  justify-content: flex-start;
+}
+.wb-stack > .hd-tip > .hd-button {
+  width: 100%;
+}
+.wb-stack summary {
+  cursor: pointer;
+  padding: 6px 0;
+  color: var(--hd-green);
+}
+.wb-stack .hd-field select {
+  width: 100%;
+  text-overflow: ellipsis;
+}
+.wb-meta {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 5px 10px;
+  margin: 0;
+  color: var(--hd-muted);
+  font-size: var(--hd-small);
+}
+.wb-meta dd {
+  margin: 0;
+  color: var(--hd-ink);
+}
+@media (max-height: 665px) {
+  .wb-guide {
+    padding-bottom: 14px;
+  }
+  .wb-welcome-body {
+    padding-top: 36px;
+  }
+  .wb-welcome-body .wb-recent {
+    margin-top: 24px;
+  }
+  .wb-caption {
+    margin: 5px;
+  }
+  .wb-guide > .wb-row {
+    margin-top: 15px;
+  }
+  .wb-bar {
+    padding-inline-end: 10px;
+  }
+}
+@media (max-width: 850px) {
+  .wb-start {
+    padding-inline: 26px;
+  }
+  .wb-stage {
+    padding: 8px 12px;
+    border-radius: 15px;
+  }
+  .wb-stage textarea {
+    height: 34px;
+  }
+}
+
+.wb-side footer .hd-button.wb-locale {
+  padding: 4px 2px;
+  white-space: nowrap;
+  justify-content: center;
+  width: 38px;
+}
+.wb-new .hd-button[aria-disabled="true"] {
+  background: transparent;
+  color: var(--hd-muted);
+}
+.wb-bar .wb-toggle[aria-expanded],
+.wb-cap .wb-toggle[aria-expanded] {
+  background: transparent;
+  color: var(--hd-text);
+}
+.wb-bar .wb-toggle[aria-expanded]:hover,
+.wb-cap .wb-toggle[aria-expanded]:hover {
+  background: var(--hd-hover);
+}
+.wb-stage .attachments {
+  max-height: 15vh;
+  overflow: auto;
+  padding: 0;
+  list-style: none;
+}
+.wb-stage .attachments li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.wb-stage .attachments button {
+  background: var(--hd-wash);
+  border: 0;
+  padding: 4px 10px;
+  border-radius: var(--hd-radius);
+  cursor: pointer;
+}
+.wb-stage .attachments pre {
+  white-space: pre-wrap;
+}
+.wb-stage .wb-line .hd-primary[aria-disabled="true"] {
+  color: #fff;
+  background: var(--hd-primary);
+  opacity: 0.65;
+}
+.wb-disconnected {
+  position: absolute;
+  inset: auto 24px 30% auto;
+}
+.wb-line .wb-divider {
+  margin: 0;
+}
+.wb-history li:has(.hd-spin, .hd-error) .hd-dot {
+  visibility: hidden;
+}
+@media (max-width: 850px) {
+  .wb-line .hd-button:not(.hd-icon) {
+    padding-inline: 6px;
+  }
+}
+
+.wb-root:has(dialog[open]) .wb-drag {
+  -webkit-app-region: no-drag;
+}
