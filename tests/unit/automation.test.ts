@@ -11,6 +11,9 @@ import { createFixture } from "../support/pa11.js";
 test("P14 argv and narrow RPC validation forbid command substitution and exposed credentials", () => {
   for (const input of [
     { provider: "x" },
+    { command: "auth print-bearer-token", args: ["--provider", "a", "--min-expiry", "1d"] },
+    { command: "auth check", args: ["--provider", "a", "--provider", "other"] },
+    { command: "install", args: ["local", "-a", "-na"] },
     { argv: ["--mode=rpc"] },
     { argv: ["--api-key=exposed"] },
     { argv: ["--agent-dir"] },
@@ -30,6 +33,14 @@ test("P14 argv and narrow RPC validation forbid command substitution and exposed
     { command: "mcp add", args: ["test", "--url", "https://p.invalid", "--header", "Authorization=secret"] },
   ])
     assert.throws(() => nativeArguments(runDraft.parse(input)), JSON.stringify(input));
+  assert.ok(
+    nativeArguments(
+      runDraft.parse({
+        command: "auth print-bearer-token",
+        args: ["--provider", "abc", "--model", "xyz", "--min-expiry", "15ms"],
+      }),
+    ).secret,
+  );
   const draft = runDraft.parse({
     command: "print",
     session: "session-id",
@@ -109,6 +120,12 @@ test("P-A09 changed stdin, selected extension or app session fails the native gr
       await writeFile(join(f.workspace, "sample.txt"), String(Math.random()));
       assert.throws(() => frozen.prepare(), /changed/);
     }
+    const source = join(f.workspace, "extension");
+    await mkdir(source);
+    await writeFile(join(source, "index.ts"), "original");
+    const review = plan({ extensions: [source] });
+    await writeFile(join(source, "index.ts"), "mutated");
+    assert.throws(() => review.prepare(), /changed/);
     assert.throws(() => plan({ session: "session", locator: join(f.appData, "sessions", "private.jsonl") }), /managed/);
   } finally {
     await f.close();

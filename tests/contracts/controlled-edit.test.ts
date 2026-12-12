@@ -7,6 +7,7 @@ import { test, type TestContext } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import { WorkbenchEngine } from "../../apps/desktop/src/engine/workbench.js";
 import type { EditApproval, EditDecision } from "../../packages/contracts/approval.js";
+import type { WorkbenchPreferences } from "../../packages/contracts/workspace.js";
 import type { DesktopAction } from "../../packages/contracts/desktop.js";
 import { probeCompatibility } from "../../packages/pi-adapter/compatibility-probe.js";
 import { checkShellIsolation } from "../../packages/runner/controlled-shell.js";
@@ -24,7 +25,7 @@ const editInput = (path = "sample.txt") => ({
   edits: [{ oldText: before.trimEnd(), newText: after.trimEnd() }],
 });
 
-async function workspace(t: TestContext) {
+async function workspace(t: TestContext, settings?: WorkbenchPreferences) {
   const fixture = await createFixture();
   const provider = await startFakeProvider().catch(async (error) => {
     await fixture.close();
@@ -54,7 +55,7 @@ async function workspace(t: TestContext) {
     root: fixture.workspace,
     readFiles: true,
     discloseInstructions: false,
-  });
+  }, settings);
 
   function command(action: DesktopAction) {
     return engine.command({ ...action, v: 1, requestId: randomUUID() });
@@ -338,4 +339,18 @@ test("M0-3.7 compatibility runs the pinned Pi version command only after explici
   assert.equal(scopeChecks, 4);
   assert.deepEqual(await readdir(fixture.appData), []);
   await saveM03Evidence("contracts", "M0-3.7-compatibility", { denied, allowed, command: "Pi --version" });
+});
+
+test("F18 P-A09 Codemode only honors zero budget and still denies indirect writes", async (t) => {
+  const h = await workspace(t, { codemode: { mode: "only", inlineBudget: 0 } });
+  const probe = await h.start("codemode", { code: 'store("p14","P14_KEPT"); return ALL_TOOLS.map(t => t.name);' });
+  const first = await h.finish(probe);
+  assert.deepEqual(first.declared, ["codemode"]);
+  assert.match(first.result, /edit/);
+  const read = await h.start("codemode", { code: 'return load("p14");' });
+  assert.match((await h.finish(read)).result, /P14_KEPT/);
+  const rejected = await h.start("codemode", { code: "return await tools.edit(" + JSON.stringify(editInput()) + ");" });
+  h.engine.decideEdit(decision(await h.nextApproval(), false));
+  assert.match((await h.finish(rejected)).result, /Edit denied by the user/);
+  assert.equal(await readFile(h.file, "utf8"), before);
 });

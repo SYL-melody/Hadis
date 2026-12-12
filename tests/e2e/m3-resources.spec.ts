@@ -376,6 +376,8 @@ test("P-A06/P-A09 approved Pi extension serves structured GUI dialogs and a nati
     await file(entry, [
       'import { appendFileSync } from "node:fs";',
       'import { customLabel } from "./labels.mjs";',
+      'import { CustomEditor } from "@earendil-works/pi-coding-agent";',
+      'class MarkedEditor extends CustomEditor { render(width) { return ["P14_CUSTOM_EDITOR", ...super.render(width)]; } }',
       "export default function (pi) {",
       `  appendFileSync(${JSON.stringify(execution)}, "loaded\\n");`,
       '  pi.registerCommand("p09-dialog", { description: "P09 structured dialogs", async handler(_args, ctx) {',
@@ -392,11 +394,13 @@ test("P-A06/P-A09 approved Pi extension serves structured GUI dialogs and a nati
       '    ctx.ui.notify("P09_GUI_RESULT " + [choice, name, note].join("/"));',
       "  } });",
       '  pi.registerCommand("p09-draw", { description: "P09 custom TUI", async handler(_args, ctx) {',
+      '    ctx.ui.setEditorComponent((tui, theme, keys) => new MarkedEditor(tui, theme, keys));',
+      '    ctx.ui.setFooter(() => ({ render() { return ["P14_CUSTOM_FOOTER"]; }, invalidate(){} }));',
       '    const result = await ctx.ui.custom((_tui, _theme, _keys, done) => ({',
       "      render() { return [customLabel]; },",
       '      handleInput(data) { if (data === "q") done("P09_WIDGET_CLOSED"); },',
       "      invalidate() {},",
-      "    }));",
+      '    }), {overlay:true, overlayOptions:{width:32}});',
       "    if (result) ctx.ui.notify(result);",
       "  } });",
       "}",
@@ -456,6 +460,8 @@ test("P-A06/P-A09 approved Pi extension serves structured GUI dialogs and a nati
     await expect(display).toContainText("P09_NATIVE_CUSTOM_WIDGET");
     await page.keyboard.press("q");
     await expect(display).toContainText("P09_WIDGET_CLOSED");
+    await expect(display).toContainText("P14_CUSTOM_EDITOR");
+    await expect(display).toContainText("P14_CUSTOM_FOOTER");
     await page.keyboard.press("Control+d");
     await expect(page.getByTestId("compatibility-exit")).toHaveAttribute("data-code", "0");
     const runs = (await readFile(execution, "utf8")).trim().split("\n");
@@ -464,6 +470,58 @@ test("P-A06/P-A09 approved Pi extension serves structured GUI dialogs and a nati
     await evidence(test.info(), { controlledDiscoveryAndActivationDidNotExecute: true, deniedLaunchDidNotExecute: true,
       nativeGui: { denied: true, confirmed: true, selected: "Beta", input: "shell fixture", editor: "saved text",
         title: true, status: true, textWidget: true, editorPrefill: true },
-      nativeCustomTui: "P09_NATIVE_CUSTOM_WIDGET", nativeTuiExit: 0, compatibilityStarts: runs.length, modelRequests: 0 });
+      nativeCustomTui: "P09_NATIVE_CUSTOM_WIDGET", overlay: true, customEditor: true, customFooter: true, nativeTuiExit: 0, compatibilityStarts: runs.length, modelRequests: 0 });
+  });
+});
+
+test("P-A06 P-A09 F44 F45 F59 resource edits revoke activation and palette discovers approved commands", async () => {
+  await m1Desktop(async ({ fixture, launch }) => {
+    const path = join(fixture.workspace, ".pi", "prompts", "palette-proof.md");
+    await file(path, "ORIGINAL_P14 $1\n");
+    const { page, app } = await launch();
+    await app.evaluate(({ dialog }) => {
+      let edits = 0;
+      dialog.showMessageBox = async (...args: unknown[]) => {
+        const { message } = args.at(-1) as Electron.MessageBoxOptions;
+        const deny = /改写资源|Rewrite resource/.test(message) && ++edits === 1;
+        return { response: deny ? 1 : 0, checkboxChecked: false };
+      };
+    });
+    await page.getByTestId("new").click();
+    await expect(page.getByTestId("status")).toHaveAttribute("data-session-id", /[0-9a-f-]{36}/);
+    const original = findItem(await inventory(page), "prompts", "palette-proof");
+    const panel = await resources(page);
+    await panel.getByRole("button", { name: "Prompt Templates" }).click();
+    const preview = panel.getByRole("button", { name: "palette-proof", exact: true });
+    await preview.click();
+    const activate = panel.getByRole("button", { name: /Review and enable|审查并启用/ });
+    await activate.click();
+    await expect(activate).toHaveCount(0);
+    await panel.locator("summary").filter({ hasText: /编辑源文件|Edit source/ }).click();
+    await panel.getByRole("textbox", { name: /资源正文|Resource text/ }).fill("P14_UPDATED $1");
+    const save = panel.getByRole("button", { name: /Review and save edits|审查并保存修改/ });
+    await save.click();
+    await expect(panel).toContainText(/未写入|without writing/);
+    expect(await readFile(path,"utf8")).toBe("ORIGINAL_P14 $1\n");
+    await save.click();
+    await expect(panel).toContainText(/请重新预览|Preview and approve/);
+    expect(await readFile(path,"utf8")).toBe("P14_UPDATED $1");
+    const updated = findItem(await inventory(page), "prompts", "palette-proof");
+    expect(updated.enabled).toBe(false);
+    expect(updated.revision).not.toBe(original.revision);
+    expect((await inspect(page,{kind:"edit",id:original.id,revision:original.revision,text:"stale"})).ok).toBe(false);
+    await preview.click();
+    await activate.click();
+    await expect(activate).toHaveCount(0);
+    await closeResources(panel);
+    await page.getByRole("button",{name:/^(命令|Commands)$/}).click();
+    const palette = page.getByRole("dialog", { name: /Command palette|命令面板/ });
+    await palette.getByRole("button",{name:"/palette-proof",exact:true}).click();
+    await expect(page.getByTestId("prompt")).toHaveValue("/palette-proof ");
+    await page.getByRole("button",{name:/^(命令|Commands)$/}).click();
+    await palette.getByRole("button",{name:"/llama · Pi TUI"}).click();
+    await expect(page.getByTestId("auto-mode")).toHaveValue("tui");
+    await expect(page.getByTestId("auto-preview")).toContainText("builtin:llama.cpp");
+    await evidence(test.info(), { deniedUnchanged:true, oldRevision:original.revision, newRevision:updated.revision, staleDenied:true, palette:true });
   });
 });

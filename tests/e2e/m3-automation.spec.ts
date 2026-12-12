@@ -1,4 +1,6 @@
 import { execFile } from "node:child_process";
+import { createServer } from "node:http";
+import { once } from "node:events";
 import { existsSync } from "node:fs";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -134,6 +136,11 @@ test("P-A08 RPC-09 dialogs, notifications, live reconnect and persisted recovery
       await page.getByTestId("rpc-send").click();
     };
     await expect(get("stream")).toContainText("sessionId");
+    const discover = page.getByTestId("rpc-discover");
+    await page.locator("details").filter({ has: discover }).locator("summary").click();
+    await discover.click();
+    await page.getByRole("button", { name: /\/p14 · extension/ }).click();
+    await expect(page.getByTestId("rpc-input")).toHaveValue("/p14 ");
     await rpc("/p14");
     const prompt = get("question");
     const accept = async (text: string) => {
@@ -303,4 +310,74 @@ test("P-A08 F51 F56 F58 management CLI and separate user install, update and rei
     },
     { environment: { OPENAI_API_KEY: "P14_SECRET_AUTH" } },
   );
+});
+
+test("P-A08 F30 F59 approved /llama opens the real local router menu without loading a model", async ({
+  browserName: _browser,
+}, info) => {
+  const paths: string[] = [];
+  const server = createServer((req, res) => {
+    const path = req.url ?? "";
+    paths.push(path);
+    res.setHeader("content-type", "application/json");
+    if (path === "/models")
+      res.end(
+        JSON.stringify({
+          data: [
+            { id: "alpha-hot", status: { value: "loaded" } },
+            { id: "beta-cold", status: { value: "unloaded" } },
+          ],
+        }),
+      );
+    else if (path.startsWith("/props")) res.end(JSON.stringify({ models_autoload: true }));
+    else {
+      res.statusCode = 404;
+      res.end("{}");
+    }
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const address = server.address();
+  if (!address || typeof address === "string") throw new Error("Missing router address.");
+  try {
+    await m1Desktop(
+      async ({ launch, provider }) => {
+        const { page } = await launch();
+        await page.getByRole("button", { name: /^(命令|Commands)$/ }).click();
+        await page.getByRole("button", { name: "/llama · Pi TUI" }).click();
+        const { get, run } = controls(page);
+        await expect(get("slash")).toHaveValue("/llama");
+        await page
+          .locator("details")
+          .filter({ has: get("env") })
+          .locator("summary")
+          .click();
+        await get("env").fill("LLAMA_BASE_URL");
+        await run();
+        const screen = page.getByTestId("compatibility-screen");
+        await expect(screen).toBeVisible();
+        await page.getByTestId("insert-pi-draft").click();
+        await expect(screen).toContainText("/llama");
+        await page.keyboard.press("Enter");
+        await expect(screen).toContainText("alpha-hot");
+        await expect(screen).toContainText("beta-cold");
+        expect(paths).toContain("/models");
+        expect(paths).not.toContain("/models/load");
+        expect(provider.requests).toHaveLength(0);
+        await page.getByRole("button", { name: /Close terminal|关闭终端/ }).click();
+        await expect(screen).toHaveCount(0);
+        await evidence(info, {
+          paths,
+          approvedDraft: "/llama",
+          loaded: "alpha-hot",
+          unloaded: "beta-cold",
+          providerCalls: 0,
+        });
+      },
+      { environment: { LLAMA_BASE_URL: "http://127.0.0.1:" + address.port } },
+    );
+  } finally {
+    server.closeAllConnections();
+    server.close();
+  }
 });
