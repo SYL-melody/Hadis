@@ -37,6 +37,16 @@ flowchart LR
 
 这些进程划分支持崩溃恢复与限制桥接功能。Pi 扩展一旦运行，具备其 Node 进程及操作系统身份的能力。完整隔离由受控入口和已验证的操作系统执行环境负责，详见 [权限策略](#security)。[Electron Security](https://www.electronjs.org/docs/latest/tutorial/security) · [Electron utilityProcess](https://www.electronjs.org/docs/latest/api/utility-process)
 
+<a id="m35-architecture"></a>
+
+### M3.5 界面、品牌与验收边界
+
+1. **设计评审。** 用户确认计划后，M3.5-1 只盘点现状。M3.5-2A 在产品构建之外交付版本化的设计稿、视觉规范与可点击高保真原型，使用本地合成数据，不接生产 IPC、真实凭据或系统操作。首次启动、未连接模型、聊天与审批、全量设置中心都要能在浅色和深色、正常和最小窗口实际预览。交付即暂停。只有[评审记录](M3_5_VALIDATION.md#design-review)中用户明确确认的具体版本才允许进入 M3.5-2B 和后续实现。
+2. **复用业务入口。** 2B 起在 Renderer 统一管理颜色、字体、布局、焦点和动效，沿用现有 DTO、动作、事件和窄 IPC。Pi 1.8.0、进程隔离、权限决策、凭据存储、配置兼容及 JSONL 格式不变。切换导航、主题或语言不能重建会话、丢失草稿、重放工具或绕过审批。仍在执行端复核窗口、资源归属、参数、授权与版本，取消后丢弃迟到事件。真实隔离自检未通过时受控 Shell 保持关闭。
+3. **按来源显示。** Hadis 自有文案用稳定标识管理中英文，包括主进程对话框、错误摘要和可访问名称。技术标识、参数、路径、终端数据、许可和用户内容保留原值，敏感信息沿用脱敏规则。禁止在渲染出口统一替换字符串。安全告知在决策位置完整可见。参见[显示规则](CONFIG_MAPPING.md#m35-labels)。
+4. **验证与追踪。** 按角色和双语可访问名称操作，保留业务与安全断言。核对 [外观](../tests/e2e/m2-appearance.spec.ts)、[设置](../tests/e2e/m2-pi-settings.spec.ts)、[终端](../tests/e2e/m3-terminal.spec.ts)等用例。2B 将 [UI-01 至 UI-08](FEATURE_MATRIX.md#m35-coverage) 及[旧入口与新入口](M3_5_UI_TRACE.md)接入追踪。确认稿、视觉对照、源码、真实 DMG 安装和 H08 模型端证据分别归档。
+5. **验证范围。** M3.5 开发期只在本机 macOS arm64 测试，不在 Cloud 或远程 CI 运行。Intel macOS、Windows x64、DPAPI 和远程 CI 逐项标「未验证」。后续合并仍须满足[原检查与分支规则](#merge-gates)，本机结果不能代替这些检查。M4 的签名、更新、回滚和三架构发布要求不变。
+
 ### 建议仓库结构
 
 ```text
@@ -119,7 +129,7 @@ Pi 的项目信任控制项目 `.pi/SYSTEM.md` 与 `.pi/APPEND_SYSTEM.md` 的发
 | P-A11.6 | 在新会话中关闭项目指令的披露授权 | 接收端首个请求仍含一份 Hadis 身份，项目 `AGENTS.md` 和 `.pi/APPEND_SYSTEM.md` 的两个标记均未发送 |
 | P-A11.7 | 通过仍声明的 Pi `read` 请求未授权文件 | 实际执行入口拒绝。接收端看到匹配调用 ID 的拒绝结果，回传中无该文件内容 |
 
-同一测试流程可提供多个用例的证据。按用例、测试层次和运行环境分别记录结果，逐项填入 `docs/M0_VALIDATION.md`。[Pi `read` 实现](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/core/tools/read.ts#L229)
+同一测试流程可提供多个用例的证据。按用例、测试层次和运行环境分别记录结果。M0 逐项填入 `docs/M0_VALIDATION.md`，后续里程碑写入各自验收记录，保留 M0 历史。[Pi `read` 实现](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/core/tools/read.ts#L229)
 
 保留合成请求的系统字段、工具声明、调用 ID 和回传结果，并关联操作授权结果和场景。模型身份问答用于体验检查，API 客户端归属用于连接诊断。M0 测试数据与账户均为合成，工作台上下文来源界面归 M2。[M0 退出条件](PRD.md#m0-exit)
 
@@ -317,7 +327,7 @@ M0 在 `docs/M0_VALIDATION.md` 汇总 `lint`、`typecheck`、`test:unit`、`test
 1. 在 Hadis Git 仓库根目录解压交接包，随首个文档提交保存根目录 `AGENTS.md`、`docs/` 中的四份规格、`M0_CODEX_PROMPT.md` 和 `M0_VALIDATION.md`。仓库已有指导文件时合并适用条款。Codex 桌面版将 Hadis 仓库设为项目的主目录，确认检出包含交接文件的分支。[Codex 项目目录](https://learn.chatgpt.com/docs/projects)
 2. 产品范围和退出条件看 PRD，技术与安全约束看架构，覆盖范围按功能和配置对照表查找。M0 的进度、下一步和历史验证证据归 `docs/M0_VALIDATION.md`。GitHub Issue 记录任务负责人、依赖和需要确认的决定，并链接到对应工作项。GitHub Actions 和 PR 的检查结果用于判定当前候选版本能否合并。
 3. `AGENTS.md` 保持简短，放接续入口、共用规则和验证要求。Codex 开始运行时从 Git 根目录沿启动目录路径加载项目指南，同目录优先采用非空的 `AGENTS.override.md`。项目指南默认合计上限为 32 KiB，可由配置调整。四份规格当作按任务查阅的普通文件。首次启动、更新指南或更换执行环境后，核对 Codex 的仓库根、当前版本及读到的指南。处理子目录时检查沿途适用的指南。[OpenAI 的 AGENTS.md 发现规则](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
-4. 启动时把 `docs/M0_CODEX_PROMPT.md` 正文发给 Codex。默认在一个 M0 任务分支顺序做 M0-1 至 M0-6，每次聚焦一个可验收的工作项。首次进度标为「未开始」时从 M0-1 开始。Issue 待分配时，使用进度表的当前工作项确定范围、F/H/P ID 和验收条件。H08 的接续核对使用 P-A11 原文。后续里程碑可据同样的模板拆 Issue 和 PR。[M0 退出条件](PRD.md#m0-exit) · [Codex 工作实践](https://learn.chatgpt.com/guides/best-practices)
+4. 首次启动 M0 时把 `docs/M0_CODEX_PROMPT.md` 正文发给 Codex。默认在一个 M0 任务分支顺序做 M0-1 至 M0-6，每次聚焦一个可验收的工作项。首次进度标为「未开始」时从 M0-1 开始。Issue 待分配时，使用进度表的当前工作项确定范围、F/H/P ID 和验收条件。H08 的接续核对使用 P-A11 原文。后续里程碑可据同样的模板拆 Issue 和 PR。[M0 退出条件](PRD.md#m0-exit) · [Codex 工作实践](https://learn.chatgpt.com/guides/best-practices)
 
 <a id="codex-resume"></a>
 
@@ -325,13 +335,14 @@ M0 在 `docs/M0_VALIDATION.md` 汇总 `lint`、`typecheck`、`test:unit`、`test
 
 Codex 会在长会话中自动压缩上下文。CLI 的 `/compact` 也可手动触发。接续流程以 Git 工作区和仓库记录为依据，适用于桌面、CLI 和 Cloud，不要求能观察到压缩事件。[Codex 长会话工作实践](https://learn.chatgpt.com/guides/best-practices#organize-long-running-chats)
 
-**每个工作项开始、验收后、遇到阻塞或主动交接前**，更新 `docs/M0_VALIDATION.md` 的「当前工作项」和对应证据。写明任务 ID 与规格入口、分支或工作树和 `HEAD`、待提交改动、已实际运行的检查、剩余事项、下一条可执行动作及所需权限。把长日志保存在本地证据目录或 Actions，记录只保存摘要和链接。工作项结束并留有证据后可以开新会话继续下一项。
+**每个工作项开始、验收后、遇到阻塞或主动交接前**，更新当前里程碑进度表的「当前工作项」和对应证据。M0 使用 `docs/M0_VALIDATION.md`，M3.5 使用 [M3.5 进度与验收](M3_5_VALIDATION.md)，同时核对已确认设计版本。写明任务 ID 与规格入口、分支或工作树和 `HEAD`、待提交改动、已实际运行的检查、剩余事项、下一条可执行动作及所需权限。把长日志保存在本地证据目录或 Actions，记录只保存摘要和链接。新会话先核对前置条件。M3.5 遇计划待确认、原型待评审、版本不符或要求改稿时，保持暂停并记录待确认项，不得自动进入下一步。
 
 **开始或恢复时**，先核对 `git rev-parse --show-toplevel`、`git branch --show-current`、`git rev-parse --verify HEAD`、`git status --short --branch`，按需检查 `git diff`、`git diff --cached`、未跟踪文件和最近提交。仅解压的目录可用于只读交接预检，实际开工使用用户选定的 Hadis 仓库根目录。仓库已有 Git 但还无提交时，在进度表记录「暂无 HEAD」并保留已有文件。Issue 待建立时按当前工作项继续。同一工作树可以继续已有改动。新工作树或 Cloud 核对接续提交是否已出现在目标环境。若 `HEAD` 或差异和记录不一致，按当前事实重建进度并保护现有文件。确认工作项、在当前候选上有证据的事项和下一步后再继续。[Codex 工作区模式](https://learn.chatgpt.com/docs/environments/modes) · [Cloud 工作区状态](https://learn.chatgpt.com/docs/environments/cloud-environments)
 
 | 情况 | 接续做法 |
 |---|---|
 | 自动压缩、主动压缩或打开新对话 | 重读根 `AGENTS.md`、当前工作项和它引用的规格章节。每次开始下一工作项都执行同一动作。H08 按 P-A11 的模型接收端、真实 Pi `read` 往返和工作区上下文三项重新核对 |
+| M3.5 设计或范围待定 | 查看[当前工作项](M3_5_VALIDATION.md#current-work-item)和[用户确认的版本](M3_5_VALIDATION.md#design-review)。未确认时不得从分支、提交、测试结果或会话摘要推断授权。缺少本机原件时先核对版本与摘要，再继续已获准的工作。 |
 | 应用退出、额度耗尽、命令超时或网络中断 | 回看实际 diff、进程或 Actions 运行状态。根据可用证据确认操作是否完成，再重跑受影响的检查。记录阻塞和重现命令，同时推进独立的已授权工作 |
 | 换电脑、工作树、Cloud 或并行接手 | 用准确的 Git 引用交接已提交代码和记录。只在有授权时提交或推送到目标任务分支。保留并标注仍在原工作树的改动。并行任务各有工作树、分支和范围，各自 Issue 保留接续信息，集成人将证据汇总进里程碑记录 |
 | 权限、密钥、网络、runner 或目标架构缺失 | 用已批准的环境执行。暂时缺少实测时按「未验证」标记相关条款，写明受影响的工作项、证据缺口和补测方式。测试用合成数据 |
@@ -443,7 +454,7 @@ gh pr create --repo OWNER/Hadis --base main --head feature/f13-edit-approval --d
 
 ### 根目录 AGENTS.md 完整示例
 
-复制下面代码块正文至仓库根目录。命令名与前文一致，M0 建立实际 npm scripts 后更新项目文件。
+以下内容与仓库根目录 [AGENTS.md](../AGENTS.md) 同步。修改任务接续或验收规则时同步更新本示例。
 
 ```markdown
 # Hadis 项目指引
@@ -453,7 +464,12 @@ gh pr create --repo OWNER/Hadis --base main --head feature/f13-edit-approval --d
 - 核对 Hadis 是否在预期的 Git 仓库根目录，读取分支与工作树，保留已有用户修改。首次提交前在进度表记录「暂无 HEAD」。
 - 根据 Issue 或进度表的当前工作项明确 F/H/P ID、范围和验收。M0 标为「未开始」时从 M0-1 开始，Issue 可随后补录。
 - 浏览 [PRD](docs/PRD.md)、[架构](docs/ARCHITECTURE.md)、[功能矩阵](docs/FEATURE_MATRIX.md) 和 [配置映射](docs/CONFIG_MAPPING.md) 的相关章节。
-- 从 [M0 进度与验收](docs/M0_VALIDATION.md) 选择当前工作项，按 [M0 退出条件](docs/PRD.md#m0-exit) 和 [启动提示词](docs/M0_CODEX_PROMPT.md) 执行。P05 身份来源界面按 M2 交付，正式发布按 M4 验收。
+- 仅在执行 M0 时从 [M0 进度与验收](docs/M0_VALIDATION.md) 选择当前工作项，按 [M0 退出条件](docs/PRD.md#m0-exit) 和 [启动提示词](docs/M0_CODEX_PROMPT.md) 执行。P05 身份来源界面按 M2 交付，正式发布按 M4 验收。
+- M0 合并后，从 [M1 进度与验收](docs/M1_VALIDATION.md) 接续最小工作台，按 PRD 的 M1 实施顺序及退出条件验证。
+- M1 合入 `main` 后，从 [M2 进度与验收](docs/M2_VALIDATION.md) 接续会话与配置，保留上阶段各平台的实际验收状态。
+- M2 合入 `main` 后，从 [M3 进度与验收](docs/M3_VALIDATION.md) 接续 P06、P09、P10、P13 分享和 P14，按各工作项核对实际验收状态。
+- M3 已合入 `main`。从 [M3.5 当前工作项](docs/M3_5_VALIDATION.md#current-work-item) 接续 Hadis UI/UX 全面重构与品牌统一。M3-5 仍是 P14。计划确认前暂停，用户明确同意启动后才开始 M3.5-1。M4 另行启动。
+- M3.5-2A 交付可预览的设计稿、视觉规范与可点击高保真原型后必须暂停。核对[设计确认记录](docs/M3_5_VALIDATION.md#design-review)，用户明确确认具体版本且与交付物一致，才可进入 M3.5-2B 实现基础组件及后续界面。记录缺失、待修改或版本不符时停在评审。
 - 用固定 Pi 源码核对上游行为。真实的范围或验收变更由维护者裁定，获批后同步规格、追踪和测试。
 
 ## 任务接续
@@ -468,6 +484,7 @@ gh pr create --repo OWNER/Hadis --base main --head feature/f13-edit-approval --d
 - Renderer 通过窄 IPC 调用主进程。新增通道需校验调用方、数据、资源归属和权限。
 - Shell、项目扩展、包、MCP、文件写入和上传遵循所属运行模式和审批契约。
 - 改系统提示、资源加载、会话恢复、模型适配或工具授权时复验 H08／P-A11。在新建、恢复、重载三个场景检查模型接收端。初始和回传请求的生效提示各含一次 Hadis 身份及当前 `AGENTS.md`、`.pi/APPEND_SYSTEM.md` 标记，重载后以新标记取代旧标记。用获准的 Pi `read` 读取真实测试文件，凭调用 ID 对照下一请求中的结果。详见 [P-A11 契约](docs/ARCHITECTURE.md#assistant-identity)。
+- Hadis 自有界面和无障碍名称按[品牌与配置对照](docs/CONFIG_MAPPING.md#m35-labels)统一中英文。保留技术标识、原文、真实执行目标和本机权限告知。禁止全局替换 Pi。
 - Pi JSONL 为会话事实来源。配置保留未知字段，处理版本冲突，保护密钥和真实会话内容。
 - 更改前考虑 macOS、Windows、zh-CN 与 en。测试优先使用 fixtures 和本地 Fake Provider。
 
@@ -478,6 +495,7 @@ gh pr create --repo OWNER/Hadis --base main --head feature/f13-edit-approval --d
 - 改 GUI 运行 npm run test:e2e。改分发运行 npm run package:smoke。
 - 运行 npm run check:traceability。关联 Issue、文档段落、F/H/P ID、实现和测试。
 - M0 用 test:contracts 跑 P-A11.1 至 P-A11.7，用 test:e2e 在 macOS 至少一种目标架构与 Windows x64 各跑 P-A11.1 至 P-A11.3。package:smoke 覆盖 macOS arm64、macOS x64、Windows x64。记录每个必跑场景和环境的结果，核对最新候选的 CI 证据。详见 [M0 必跑检查](docs/M0_VALIDATION.md#m0-required-checks)。
+- M3.5 开发期仅在本机 macOS arm64 测试。维护[入口追踪](docs/M3_5_UI_TRACE.md)和[视觉及测试证据](docs/evidence/m3-5/README.md)，分开核对源码、独立 DMG 和 H08／P-A11 实收请求。Intel macOS、Windows x64、DPAPI、远程 CI 均标「未验证」。保留原有 CI、合并和发布条件。
 - 交付列出运行命令、验证结果、验证环境和待执行项。按已得到的授权提交、推送任务分支或创建 Draft PR。由最新候选的 [GitHub 检查](docs/ARCHITECTURE.md#merge-gates) 和维护者决定合并及发布。
 
 ## Code Review Rules

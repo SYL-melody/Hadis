@@ -19,14 +19,14 @@
 | `settings.json` | 用户 `<agent-dir>/settings.json` 与 `<cwd>/.pi/settings.json`。受信项目覆盖用户，同名普通对象递归合并，通常以项目数组替换。资源、`defaultTools` 与全局限定项遵循专门规则 | P08 作用域选择、显示原值与有效值。P14 提供实际的一次性启动覆盖 |
 | `models.json` | `<agent-dir>/models.json`。支持 provider、model 级自定义与覆盖。Pi 的模型设置和 session 选择有独立优先级 | P07 模型提供方、模型表、连接与高级兼容选项 |
 | `mcp.json` | 用户 `<agent-dir>/mcp.json`、已受信项目 `<cwd>/.pi/mcp.json`，项目可定义整个服务或使用仅覆盖启用及暴露的条目 | P10 服务器管理、关联有效作用域 |
-| `keybindings.json` | `<agent-dir>/keybindings.json`，每项覆盖 Pi 默认；动态扩展动作可以登记 | P12 Pi TUI 键位表，Hadis 键位独立 |
+| `keybindings.json` | `<agent-dir>/keybindings.json`，每项覆盖 Pi 默认；动态扩展动作可以登记 | P12「终端快捷键」，Hadis 键位独立 |
 | 主题、指令、资源 | 用户与项目 `.pi` 的约定目录及包来源；主题、上下文和包细则见本文件 | P05 检查上下文，P09 管理资源，P12 编辑主题 |
 | 凭据与 trust | 原生 `auth.json`、`mcp-auth.json`、`trust.json` 均在 agent 目录。模型目录缓存 `models-store.json` 由运行时维护 | P07/P10 授权和撤销，P11 信任审核，P07 刷新目录。Hadis 托管的凭据进系统安全存储 |
 | 环境和 CLI | 原生默认 `~/.pi/agent`，`PI_CODING_AGENT_DIR` 或 `--agent-dir` 可换。各变量规则见后文 | P14 运行配置，P08 只读显示生效来源。主工作台默认用 Hadis 管理的 agent profile |
 
 表内 `用户/项目` 表示两层都能表达，项目实际使用须获信任。`R` 表示空闲时重载或下次请求应用，`N` 表示新建或重启对应运行，`T` 表示 Pi TUI 与兼容运行，`V` 表示 GUI 立即更新。多种代码用于不同入口。每个有缺省值的控件支持「继承」选择，继承通过删除该层属性表达。布尔 `false`、空数组 `[]`、空字符串、`null`（支持处）与缺值保留其各自语义。动态字典用新增/删除行，`*` 表示动态键，`[]` 表示数组元素。配置文档中的时间和数值单位应显示在控件上。
 
-保存按 `scope + file + baseRevision` 进行差异合并，校验后原子替换。未知条目保留，显示「当前 Pi 未识别」并标注上下文。若 schema 对该对象封闭，AJV 按原规则报错，用户可保留原文件或在预览后修复。运行时须再做路径、provider、OAuth、命令与权限验证。所有文件支持在权限约束下用 Monaco 查看，能编辑的字段有结构化控件或带字段定位的高级 JSON 控件。外部或导入文件先扫描机密、命令型值和可执行资源，保存与启用分开。受控模式先决定信任，再批准 session 路径，源码对照中的 trust 前预读仅在兼容运行保留。[配置说明](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/docs/configuration.md) · [解析与迁移](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/core/settings-manager.ts)
+保存按 `scope + file + baseRevision` 进行差异合并，校验后原子替换。未知条目保留，显示「当前版本未识别」并在详情标明引擎版本与上下文。若 schema 对该对象封闭，AJV 按原规则报错，用户可保留原文件或在预览后修复。运行时须再做路径、provider、OAuth、命令与权限验证。所有文件支持在权限约束下用 Monaco 查看，能编辑的字段有结构化控件或带字段定位的高级 JSON 控件。外部或导入文件先扫描机密、命令型值和可执行资源，保存与启用分开。受控模式先决定信任，再批准 session 路径，源码对照中的 trust 前预读仅在兼容运行保留。[配置说明](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/docs/configuration.md) · [解析与迁移](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/src/core/settings-manager.ts)
 
 ## 2. settings.json
 
@@ -58,7 +58,7 @@
 | `followUpMode` | `all/one-at-a-time`；`one-at-a-time` | 追问队列的派发策略 / R |
 | `doubleEscapeAction` | `tree/fork/none`；`tree` | 编辑器空闲双 Esc 行为 / V、T |
 | `treeFilterMode` | `default/no-tools/user-only/labeled-only/all`；`default` | 分支树初始筛选 / V、T |
-| `defaultProjectTrust` | `ask/always/never`；`ask`，**用户** | Pi 项目信任回退下拉。受控路径仍显示 Hadis 需确认的资源与操作 / N |
+| `defaultProjectTrust` | `ask/always/never`；`ask`，**用户** | 项目信任默认策略下拉。受控路径仍显示 Hadis 需确认的资源与操作 / N |
 
 `defaultTools` 与 CLI/SDK 的 `tools` 是两套输入。Settings 允许普通名与修改项共存，先取普通名为基础集合，再按顺序应用修改项。CLI/SDK `tools` 只能是普通名或通配名单，或全为精确名修改项。Pi `/reload` 会激活配置中新加入的工具。刚删除的工具或已关闭的工具要按实际会话状态调整或重建。GUI 显示当前活跃、间接可调用、隐藏和被宿主禁止的状态。默认思考预算使用 provider 实现的回退。[设置参考](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/coding-agent/docs/settings.md) · [Pi AI 预算](https://github.com/earendil-works/pi/blob/867444aa64f64a5dd69efe74a620530fa5fd37ea/packages/ai/src/api/simple-options.ts)
 
@@ -105,9 +105,9 @@
 
 | 字段 | 类型与 Pi 默认 | GUI / 时机 |
 |---|---|---|
-| `theme` | 字符串；`system` | Pi 主题预览及浅色/深色配对，作用于原生 TUI 和可映射预览 / T |
+| `theme` | 字符串；`system` | 终端主题预览及浅色/深色配对，作用于原生 TUI 和可映射预览 / T |
 | `quietStartup` | 布尔或 `header`；`false` | 完整／仅标题／简化的启动信息 / T、N |
-| `tuiMode` | `regular/fullscreen`；`fullscreen` | Pi TUI 启动视图 / T、N |
+| `tuiMode` | `regular/fullscreen`；`fullscreen` | 终端启动布局 / T、N |
 | `fullscreenExitOutput` | `transcript/resume-hint`；`transcript` | 退出时输出内容 / T |
 | `fullscreenScrollbar` | `auto/always/hidden`；`auto` | 全屏滚动条 / T |
 | `fullscreenCopyOnSelect` | 布尔；`true` | 全屏划选复制 / T，显示宿主剪贴板策略 |
@@ -297,7 +297,33 @@ P-A11.1 至 P-A11.3 在新建、JSONL v3 恢复及修改资源后重载时，核
 
 实现时为每个 schema 叶、数组与并集替代注册 `file + pointerPattern + scope + control + renderGroup + defaultSource + activation + testId`。使用上游运行时核对约束，严格区分 schema 允许、Pi v1.8.0 运行有效、Hadis 可授权三种状态。CI 比对 pinned schema 以及公开 CLI/环境清单。检查缺列、孤立控件、枚举变化、历史迁移、作用域冲突、空值和未知值保留。每次升级至少做一次用户/项目双层生效对照、一个旧值迁移、一组敏感字段导出验收和完整 schema round-trip。设置页被禁用的操作仍提供原因、当前适用范围及恢复后路径。
 
-M0-1 将固定 schema 与上游配置差异纳入基线证据。M0-2 将 H08 的实际请求验证关联 `P-A11`。M0-6 追踪这些证据到工作项、受影响字段或资源来源、用例和候选版本。接手配置任务时按字段路径读取本文件的对应章节，在 `docs/M0_VALIDATION.md` 记录上次检查和待确认的配置行为。后续里程碑沿用工作项与验收 ID 的关联。[接续流程](ARCHITECTURE.md#codex-resume) · [GitHub 合并检查](ARCHITECTURE.md#merge-gates)
+M0-1 将固定 schema 与上游配置差异纳入基线证据。M0-2 将 H08 的实际请求验证关联 `P-A11`。M0-6 追踪这些证据到工作项、受影响字段或资源来源、用例和候选版本。接手配置任务时按字段路径读取本文件的对应章节，在对应里程碑的验收记录中关联字段、工作项、验收 ID 和待确认的配置行为，M0 记录保留在 `docs/M0_VALIDATION.md`。[接续流程](ARCHITECTURE.md#codex-resume) · [GitHub 合并检查](ARCHITECTURE.md#merge-gates)
+
+<a id="m35-labels"></a>
+
+### M3.5 品牌文案与配置入口
+
+应用自有标题使用 Hadis，普通操作优先用简短动词。以下是目标文案，不表示产品已经改名。保持键名、作用域、优先级、生效时间及保存格式。全量核对见 [UI-05 与 UI-07](FEATURE_MATRIX.md#m35-coverage) 和[配置追踪](M3_5_UI_TRACE.md#settings)。
+
+| 现有显示或语义 | 中文目标 | English | 必须保留的语义 |
+|---|---|---|---|
+| Pi 设置 | 设置（入口）／Hadis 设置（标题） | Settings / Hadis Settings | 用户／项目、来源、生效值、冲突、备份和高级编辑 |
+| 打开文件夹 | 打开工作区 | Open workspace | 目录选择、最近记录、可访问性与授权流程不变 |
+| 导入 Pi 配置 | 导入配置 | Import configuration | 选取真实来源，预览目标、危险条目和冲突，保留源文件 |
+| Pi 选择 | 已配置工具 | Configured tools | 缺省显示「使用默认值」，显式空数组单独标为「配置为空」。分别呈现会话活跃工具与强制禁用状态 |
+| Pi 主题 | 终端主题 | Terminal theme | `theme` 及原生主题文件。与 Hadis 界面主题分别保存 |
+| Pi TUI 快捷键 | 终端快捷键 | Terminal shortcuts | `keybindings.json`、冲突检测和焦点范围。与应用快捷键独立 |
+| Pi TUI 启动布局 | 终端启动布局 | Terminal startup layout | 保留 regular／fullscreen 的本次启动选择，区分持久配置 `tuiMode` 与单次启动参数 |
+| 打开 Pi 兼容终端 | 打开兼容终端 | Open compatibility terminal | 启动前展示真实命令、工作目录、独立配置和资源权限，单独确认 |
+| Pi 兼容模式 | 兼容模式 · 本机账户权限 | Compatibility mode · Local account permissions | 持续显示当前模式和权限，同时可查看实际运行目标及命令 |
+| 当前 Pi 未识别 | 当前版本未识别 | Unrecognized by this version | 技术详情说明引擎和原字段，保留未知值及校验错误 |
+| 保存此层 Pi 设置？ | 保存此层设置？ | Save settings for this scope? | 对话框保留目标层、文件位置、差异和写入影响 |
+| 引擎信息 | 内置引擎 | Built-in engine | 在技术详情查看真实来源、版本和许可。P15 由 M4 交付 |
+
+- 检查 `zh-CN` 与 `en` 的窗口、按钮、菜单、命令面板、对话框、占位符、提示、状态、错误和恢复操作、权限审批、无障碍名称与说明。Hadis 提供的错误摘要使用本地化文案，必要的脱敏原文放在技术详情。禁止在代码库或渲染时全局替换 Pi。
+- Pi SDK 和 CLI 的真实名称、`.pi`、`pi-agent`、`PI_*` 环境变量、包名、可执行文件、文件路径、JSON 键、JSONL、协议、技术版本、第三方许可与声明、原始日志、用户或扩展内容和原生终端输出保留原文。一般设置页用「配置文件」收起长路径，详情和复制仍为真实值。涉及授权时直接显示所需目标和范围，凭据继续脱敏。
+- 兼容模式的确认和持续状态须明示本机账户权限。审批直接展示操作、目录或网络目的地、执行资源、变更预览、影响和拒绝入口。技术详情不得隐藏决策所需信息，也不得将敏感值暴露给未获准的界面、剪贴板或日志。
+- 逐字段记录原配置键、旧入口、新入口、作用域、用例及结果。保留搜索旧技术键的能力。迁移界面不重命名磁盘目录、模型工具或 CLI，也不改变 H08 的身份规则、工作区指令来源或披露授权。
 
 ## 7. models.json 逐项映射 · P07
 
@@ -512,7 +538,7 @@ M0-1 将固定 schema 与上游配置差异纳入基线证据。M0-2 将 H08 的
 
 ## 8. keybindings.json 逐项映射 · P12
 
-下表全部原生动作在「Pi TUI 快捷键」中各占一行，均用按键录制、备用键列表、冲突提示及恢复默认控件。配置键是文件中的字面名称。保存接受一个键字符串或数组，`[]` 显式关闭，省略回到 Pi 平台默认。Pi 允许 `ctrl`、`shift`、`alt`、`super` 与支持的键名，键序和键符按上游校验。TUI 用 `/reload` 重读。终端捕获结果、Windows/WSL 行为和 GUI 键位通过独立测试。
+下表全部原生动作在「终端快捷键」中各占一行，均用按键录制、备用键列表、冲突提示及恢复默认控件。配置键是文件中的字面名称。保存接受一个键字符串或数组，`[]` 显式关闭，省略回到 Pi 平台默认。Pi 允许 `ctrl`、`shift`、`alt`、`super` 与支持的键名，键序和键符按上游校验。TUI 用 `/reload` 重读。终端捕获结果、Windows/WSL 行为和 GUI 键位通过独立测试。
 
 | 字段 | 控件 |
 |---|---|

@@ -6,7 +6,11 @@ Hadis 将 [Pi Coding Agent SDK](https://github.com/earendil-works/pi/releases/ta
 
 ## 当前进度
 
-本分支在 [M1 工作台](docs/M1_VALIDATION.md) 和 [M2 会话与配置](docs/M2_VALIDATION.md) 基础上继续 M3，包含终端、资源与包、MCP、分享与高级运行。工作项和平台状态以 [M3 验收记录](docs/M3_VALIDATION.md) 和 [覆盖审计](docs/M3_AUDIT.md) 为准。下表保留 M0 的历史结果。
+[M1 工作台](docs/M1_VALIDATION.md)、[M2 会话与配置](docs/M2_VALIDATION.md) 和 M3 扩展与全模式已合入主线。各平台的实际结果见 [M3 验收记录](docs/M3_VALIDATION.md) 和 [覆盖审计](docs/M3_AUDIT.md)。下表保留 M0 的历史结果。
+
+[PR #8](https://github.com/SYL-melody/Hadis/pull/8) 的 [macOS arm64 验收](https://github.com/SYL-melody/Hadis/actions/runs/48979522607) 已通过。下一里程碑为 [M3.5 — Hadis UI/UX 全面重构与品牌统一](docs/M3_5_VALIDATION.md#current-work-item)。目前停在计划确认点，尚未启动界面审计。计划获准后先盘点旧入口，再提交可点击高保真原型。只有用户明确确认具体设计版本后，才实现组件、工作台、聊天、全量设置中心及其余页面。
+
+M3.5 开发期仅在本机 macOS arm64 复验源码和独立 DMG。Intel macOS、Windows x64、DPAPI 和远程 CI 在本阶段均为「未验证」。原 M3-5 仍是 P14 高级运行与自动化。M4 公开首发和 M5 后续平台的范围及验收条件不变。
 
 在 macOS 上选择工作区后，从「高级运行」新建 Print、JSON、RPC 或 Pi TUI 运行。可配置模型、工作目录、会话、资源、工具及输入，查看命令预览，再确认启动。兼容模式使用当前系统账户，能够执行扩展和 Shell 或访问网络。请核对每次审批显示的目录和参数。RPC 可刷新命令、响应弹窗和恢复持久会话。独立用户 CLI 安装到所选目录的 `hadis-pi/pi`，内置 Pi 仍随应用更新。
 
@@ -71,4 +75,7 @@ npm start
 - [Pi 功能对照](docs/FEATURE_MATRIX.md) · [配置映射](docs/CONFIG_MAPPING.md)
 - [M0 进度与验收](docs/M0_VALIDATION.md)
 - [M1 进度与验收](docs/M1_VALIDATION.md)
+- [M2 进度与验收](docs/M2_VALIDATION.md)
+- [M3 进度与验收](docs/M3_VALIDATION.md)
+- [M3.5 计划及验收](docs/M3_5_VALIDATION.md) · [入口追踪](docs/M3_5_UI_TRACE.md) · [视觉与测试证据](docs/evidence/m3-5/README.md)
 - [仓库开发指引](AGENTS.md)

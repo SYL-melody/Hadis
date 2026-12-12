@@ -4,11 +4,13 @@ M3 从 `origin/main` 的 M2 合并提交 `f801ce884292fbd042fc638aa7d90ce5b56f58
 
 | 记录 | 当前值 |
 |---|---|
-| 里程碑状态 | 进行中。P06 已合入 `main`，P09、P10、P13、P14 已通过本机 macOS arm64 预检。跨平台验收保留待补测状态 |
-| 工作项 | [M3 统一合并验收](#m3-integration)，沿用 [M3 覆盖审计](M3_AUDIT.md) 范围，核对源码及安装态五组回归 |
-| 分支与候选 | `codex/m3-p14-automation`，源码及 DMG 候选 `87a17b5`，补测脚本截至 `88bbc72`，其后为本文及审计记录。分支从已核对的本地和远端 P13 验收提交 `a1adb20` 创建，包含 P09 `b59414e` 与 P10 `3f1a945`。开工时工作树干净 |
-| 待补测 | 统一合并按维护者指定范围验收 GitHub Actions macOS arm64。Intel macOS 与 Windows x64 本轮「未验证」。Windows 安装、桌面核心路径、P-A11 与 DPAPI，以及上阶段 P08 扩展网络和 P12 读屏补测继续保留 |
-| 下一步 | 以本分支到 `main` 的 PR 及其最新 Actions 汇总核对合并结果。合并后暂停，等待维护者另行确认 M4 |
+| 里程碑状态 | P06 已先行合入。[PR #8](https://github.com/SYL-melody/Hadis/pull/8) 以合并提交 [`c88115c`](https://github.com/SYL-melody/Hadis/commit/c88115c6f83b258b5c6d6624d64ce3b39f7503b820d92de4277f3ef94a7cc6d0) 将 P09、P10、P13、P14 合入 `main`。macOS arm64 合并验收通过，跨平台验收待补测 |
+| 合并验收 | [PR #8 首次运行](https://github.com/SYL-melody/Hadis/actions/runs/48979522607) 四项通过。源提交 `1367450`，测试合并 `d49d78e` 与最终合并文件树相同。源码 62/62、安装版 46/46，均含 M3 五组 30 项，H08 接收端 16 组通过。见[验收范围](#m3-integration)及[覆盖审计](M3_AUDIT.md) |
+| 合并前本机候选 | `codex/m3-p14-automation`，源码及 DMG 候选 `87a17b5`，补测脚本截至 `88bbc72`，其后为本文及审计记录。分支从已核对的本地和远端 P13 验收提交 `a1adb20` 创建，包含 P09 `b59414e` 与 P10 `3f1a945`。开工时工作树干净 |
+| 待补测 | Intel macOS 与 Windows x64 对 PR #8 均「未验证」。Windows 安装、桌面核心路径、P-A11 与 DPAPI，以及上阶段 P08 扩展网络和 P12 读屏补测继续保留 |
+| 下一步 | 停在 [M3.5 计划确认点](M3_5_VALIDATION.md#current-work-item)。M3-5 仍为 P14。M4 另行启动 |
+
+下表及各工作项按原候选、时间和实测平台保留。早期分支的「远程 CI 未验证」与后续 PR #8 的 arm64 结果分别记录。
 
 | 工作项 | 主要验收 | 状态 |
 |---|---|---|
