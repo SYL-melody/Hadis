@@ -20,6 +20,7 @@ import {
   Select,
   Spinner,
   Theme,
+  transferFocus,
 } from "./ui/index.js";
 import { History, SessionDetails, SessionLibrary } from "./session-library.js";
 import { ModelSettings } from "./model-settings.js";
@@ -92,7 +93,9 @@ function useSidebar() {
     if (narrow) setDrawer(!drawer);
     else {
       setCollapsed(!collapsed);
-      requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(".wb-toggle")?.focus());
+      requestAnimationFrame(() =>
+        transferFocus(() => document.querySelector<HTMLButtonElement>(".wb-toggle")?.focus()),
+      );
     }
   }
   return { visible: !narrow && !collapsed, drawer, toggle, hideDrawer: () => setDrawer(false) };

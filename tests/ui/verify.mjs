@@ -258,10 +258,17 @@ try {
     await expect(el).toBeVisible();
     const close = el.getByRole("button", { name: "关闭" });
     await expect(close).toBeFocused();
+    await page.waitForTimeout(420);
+    await expect(el.getByRole("tooltip")).toHaveCount(0);
+    await close.hover();
+    await expect(el.getByRole("tooltip")).toHaveText("关闭");
+    await page.mouse.move(5, 400);
+    await expect(el.getByRole("tooltip")).toHaveCount(0);
     await key("Shift+Tab");
     await expect(el.getByRole("button").last()).toBeFocused();
     await key("Tab");
     await expect(close).toBeFocused();
+    await expect(el.getByRole("tooltip")).toHaveText("关闭");
     await shot(label === "打开对话框" ? "dialog" : label === "打开抽屉" ? "drawer" : "confirm");
     await key("Escape");
     await expect(el).toHaveCount(0);

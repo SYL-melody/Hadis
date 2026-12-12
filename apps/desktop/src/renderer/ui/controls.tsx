@@ -1,6 +1,19 @@
-import { useId, useRef, type ComponentProps, type ReactNode, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, type ComponentProps, type ReactNode, type KeyboardEvent } from "react";
 import { Icon, type Glyph } from "./icons.js";
 import { useLabels } from "./theme.js";
+
+// Focus events from showModal, explicit focus and native focus return are synchronous.
+// Only silence these transfers. Tab, focus trapping and explicit hover still provide hints.
+let transferringFocus = false;
+export function transferFocus(action: () => void) {
+  const outer = transferringFocus;
+  transferringFocus = true;
+  try {
+    action();
+  } finally {
+    transferringFocus = outer;
+  }
+}
 
 // A non-interactive, top-layer hint. No window coordinates stored across opens.
 export function Tooltip({ text, children }: { text: string; children: ReactNode }) {
@@ -29,7 +42,7 @@ export function Tooltip({ text, children }: { text: string; children: ReactNode 
         : anchor.bottom + 6
     }px`;
   };
-  // Never open a hint while the browser is moving focus into a dialog or a menu.
+  useEffect(() => () => window.clearTimeout(pending.current), []);
   const hide = () => {
     window.clearTimeout(pending.current);
     ref.current?.hidePopover();
@@ -44,7 +57,9 @@ export function Tooltip({ text, children }: { text: string; children: ReactNode 
       className="hd-tip"
       onPointerEnter={show}
       onPointerLeave={hide}
-      onFocus={show}
+      onFocus={() => {
+        if (!transferringFocus) show();
+      }}
       onBlur={hide}
       onKeyDownCapture={(e) => {
         if (e.key === "Escape") hide();

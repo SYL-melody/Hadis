@@ -124,16 +124,17 @@
 .wb-guide > p {
   color: var(--hd-quiet);
 }
+.wb-row {
+  display: flex;
+  align-items: center;
+  gap: var(--hd-2);
+  flex-wrap: wrap;
+}
 .wb-welcome-body > .wb-row,
 .wb-guide > .wb-row {
   margin-block: 24px 12px;
   justify-content: center;
   gap: 12px;
-}
-.wb-welcome-body > .wb-row .hd-button,
-.wb-guide > .wb-row .hd-button {
-  min-height: 38px;
-  padding: 7px 18px;
 }
 .wb-welcome-body > .wb-row > .hd-secondary {
   background: var(--hd-hover);
@@ -155,10 +156,6 @@
 .wb-recent .hd-button,
 .wb-history .hd-button {
   padding-inline: 10px;
-}
-.wb-recent .hd-button:not(.hd-icon) {
-  font-size: var(--hd-body);
-  min-height: 40px;
 }
 .wb-recent li small {
   flex: none;
@@ -199,8 +196,10 @@
   background: var(--hd-paper);
   margin-top: 8px;
 }
-.wb-stage:focus-within {
-  border-color: var(--hd-accent);
+/* Draw focus on the shared frame only while the text field owns it. */
+.wb-stage:has(> textarea:focus) {
+  outline: 2px solid var(--hd-focus);
+  outline-offset: -2px;
 }
 .wb-stage textarea {
   resize: none;
@@ -212,7 +211,10 @@
   background: transparent;
   padding: 2px 4px;
   border: 0;
-  outline: 0;
+}
+.hd .wb-stage > textarea:focus {
+  outline: none;
+  box-shadow: none;
 }
 .wb-stage textarea::placeholder {
   color: var(--hd-muted);
@@ -269,11 +271,6 @@
 .wb-side footer > div > :first-child {
   flex: 1;
 }
-.wb-new .hd-button:not(.hd-icon) {
-  color: var(--hd-green);
-  font-weight: 600;
-  width: 100%;
-}
 .wb-new .hd-button,
 .wb-side .wb-search,
 .wb-side footer .hd-button {
@@ -306,10 +303,6 @@
 }
 .wb-history li:has([aria-current]) {
   background: var(--hd-soft);
-}
-.wb-history li .hd-button:not(.hd-icon) {
-  width: 100%;
-  padding-inline-end: 35px;
 }
 .wb-history li > .hd-tip:last-child {
   position: absolute;
@@ -378,12 +371,6 @@
   width: 100%;
   border: 0;
 }
-.wb-row {
-  display: flex;
-  align-items: center;
-  gap: var(--hd-2);
-  flex-wrap: wrap;
-}
 .wb-stack {
   display: flex;
   flex-direction: column;
@@ -394,6 +381,24 @@
 }
 .wb-stack > .hd-tip > .hd-button {
   width: 100%;
+}
+.wb-welcome-body > .wb-row .hd-button,
+.wb-guide > .wb-row .hd-button {
+  min-height: 38px;
+  padding: 7px 18px;
+}
+.wb-recent .hd-button:not(.hd-icon) {
+  font-size: var(--hd-body);
+  min-height: 40px;
+}
+.wb-new .hd-button:not(.hd-icon) {
+  color: var(--hd-green);
+  font-weight: 600;
+  width: 100%;
+}
+.wb-history li .hd-button:not(.hd-icon) {
+  width: 100%;
+  padding-inline-end: 35px;
 }
 .wb-stack summary {
   cursor: pointer;

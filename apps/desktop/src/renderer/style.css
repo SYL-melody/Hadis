@@ -541,4 +541,7 @@ button:not(:disabled) {
 .auto-question { padding: 10px; margin-bottom: 10px; border-left: 3px solid #17665a; background: #17665a12; }
 .auto-rpc textarea { margin-top: 6px; }
 
+.composer:has(> textarea:focus) { outline: 2px solid #237c67; outline-offset: -2px; }
+[data-theme="dark"] .composer:has(> textarea:focus) { outline-color: #88dabb; }
+.composer > textarea:focus { outline: none; box-shadow: none; }
 }

@@ -8,14 +8,14 @@
 
 | 项目 | 当前记录 |
 |---|---|
-| 当前状态 | **M3.5-3（UI-03）macOS arm64 本机自动化验收通过，等待用户安装复核**。2026-12-13 用户明确接受 M3.5-2B，授权将已确认的 A 1.0 用于真实主窗口、侧栏和工作区。UI-04 与 M4 未授权 |
+| 当前状态 | **UI-03 补修中**。2026-12-13 用户已安装并认可 A 1.0 方向，反馈默认焦点误触提示和离线输入框双环。本地与远端均从干净的 `90ddcab` 开始。用户授权本机补修验收和推送完成后，从此分支新建 `codex/m3-5-chat` 接续 UI-04，完成后暂停 |
 | 基线 | [PR #8](https://github.com/SYL-melody/Hadis/pull/8) 主线 `c88115c`。继承 [M3 验收](M3_VALIDATION.md)与[历史缺口](M3_AUDIT.md#剩余取证边界)。[计划 PR #9](https://github.com/SYL-melody/Hadis/pull/9) 暂未合并，见[检查记录](#plan-pr) |
 | 分支与 HEAD | 从本地及 origin 一致的 `codex/m3-5-design-system` 交接提交 `81de1be`（工作树干净）新建 `codex/m3-5-workbench`，完整继承 `c88115c → a535b4c → 7c6cb62 → e201e2d → 81de1be`。计划 PR #9 保持开放 |
 | 计划确认 | 2026-12-12 用户明确批准 `a535b4c`，允许通过现有检查后合并计划，以及单独提交并推送审计和 2A 设计。审计和原型均不发起 PR |
 | 设计确认 | **A 1.0 · 纸白与松绿，已确认**。见[正式确认记录](#design-review)。B 仅供历史参考 |
 | 检查与证据 | [工作台记录](evidence/m3-5/workbench/README.md)与[脱敏汇总](evidence/m3-5/workbench/acceptance.json)。产品候选 `c71392f2310578a0a77cf8311702da445d50201b1e03cb9560107c67a5a0acf6`。源码 73/73、DMG 57/57、H08 接收 16/16。双语实际迁移 48/2710，余 2662。手动检查与既有缺口单列 |
 | 提交定位 | `6d83be2` 确认与范围 → `8102755` 主窗口和工作台 → `475d619` 场景测试 → `c71392f` 附件时序与安装候选 → `d3748ec` 迁移与证据检查。交接文档提交用 `git log -1 --format=%H -- docs/M3_5_VALIDATION.md` 定位，与 `git ls-remote origin refs/heads/codex/m3-5-workbench` 对照 |
-| 下一步 | **停在 UI-03**。从上述候选的 `dmg-01/delivery/` 安装体验，对照 `visual-01/visual/index.html`。用户确认新版工作台后才能从任务分支完整历史接续 M3.5-4。不要从旧 main 开始，不开 PR、不合并、不改 PR #9 或 CI |
+| 下一步 | 复现、修复焦点，重跑两层回归与证据校验，独立推送后接续 UI-04。保持 PR #9、CI 和主线不变 |
 | 范围 | 开发期间仅本机 macOS arm64。Intel macOS、Windows x64、DPAPI、远程 CI 分别保留「未验证」。原 CI、合并和发布要求不变 |
 
 **换会话或压缩后**，先读[根目录指引](../AGENTS.md)和本表，对照 `git status -sb`、`git rev-parse HEAD`、`git log -3 --oneline` 及实际差异，保护已有改动。依次核对[产品范围](PRD.md#m35-ui)、[架构约束](ARCHITECTURE.md#m35-architecture)、[功能矩阵](FEATURE_MATRIX.md#m35-coverage)和[配置与品牌](CONFIG_MAPPING.md#m35-labels)。对照计划授权、设计版本、未完成入口与最后一条验收记录。确认缺失时停在对应确认点，不能按第一条未完成任务自动开工。已合入当前分支的计划补丁不要重复应用。

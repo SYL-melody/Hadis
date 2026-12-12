@@ -191,6 +191,111 @@ for (const lang of ["zh-CN", "en"] as const) {
     });
   });
 
+  test("UI-03 dialog hints and draft focus · " + lang, async () => {
+    test.setTimeout(90_000);
+    const samples: string[] = [];
+    const images: { name: string; sha256: string }[] = [];
+    const capture = async (page: Page, name: string) => {
+      const bytes = await page.screenshot({
+        path: test.info().outputPath(name + ".png"),
+        animations: "disabled",
+        scale: "css",
+      });
+      images.push({ name, sha256: createHash("sha256").update(bytes).digest("hex") });
+    };
+    await m1Desktop(async ({ launch, close, provider }) => {
+      for (const connected of [false, true]) {
+        const { app, page } = await launch(connected);
+        await localeFor(page, lang);
+        const el = by(page),
+          draft = el("prompt");
+        if (connected) {
+          await el("new").click();
+          await expect(el("not-saved")).toBeVisible();
+        }
+        const stage = page.locator(connected ? ".composer" : ".wb-stage");
+        const sample = zh ? "梳理这次变更，列出需要复核的部分。" : "Review the latest changes.";
+        for (const mode of ["system", "light", "dark"]) {
+          await frame(app, page, 1040, 760);
+          if (mode === "system") {
+            await page.emulateMedia({ colorScheme: "light" });
+            await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+            await page.emulateMedia({ colorScheme: "dark" });
+          } else if ((await page.locator("html").getAttribute("data-theme")) !== mode)
+            await el("quick-theme").click();
+          await expect(page.locator("html")).toHaveAttribute("data-theme", mode === "system" ? "dark" : mode);
+          if (mode !== "system") await expect(draft).toHaveValue(sample);
+          for (const [w, h] of [
+            [1040, 760],
+            [680, 560],
+          ]) {
+            await frame(app, page, w, h);
+            const key = [connected ? "online" : "offline", mode, w].join("-");
+            await draft.fill("");
+            await draft.click();
+            await expect(draft).toBeFocused();
+            await expect(draft).toHaveCSS("outline-style", "none");
+            await expect(draft).toHaveCSS("box-shadow", "none");
+            await expect(stage).toHaveCSS("outline-style", "solid");
+            await expect(stage).toHaveCSS("outline-width", "2px");
+            expect(
+              await stage.evaluate((e) => Number.parseFloat(getComputedStyle(e).borderRadius)),
+            ).toBeGreaterThan(10);
+            await page.keyboard.insertText(sample);
+            await expect(draft).toHaveCSS("outline-style", "none");
+            await expect(stage).toHaveCSS("outline-style", "solid");
+            await page.mouse.move(390, 405);
+            await capture(page, "draft-" + key);
+            await page.keyboard.press("Tab");
+            await expect(stage.locator("button:focus-visible")).toHaveCount(1);
+            await expect(stage.locator("button:focus-visible")).toHaveCSS("outline-style", "solid");
+            await expect(stage).not.toHaveCSS("outline-style", "solid");
+            const trigger = el(w === 1040 ? "settings-menu" : "sidebar-toggle");
+            for (const keyboard of [false, true]) {
+              await page.mouse.move(390, 405);
+              if (keyboard) await trigger.press("Enter");
+              else await trigger.click();
+              const dialog = page.locator("dialog.hd-modal[open]");
+              const label = zh ? "关闭" : "Close";
+              const button = dialog.getByRole("button", { name: label, exact: true });
+              const tip = dialog.getByRole("tooltip");
+              await expect(button).toBeFocused();
+              await page.waitForTimeout(420);
+              expect(await button.evaluate((b) => b.matches(":hover"))).toBe(false);
+              await expect(tip).toHaveCount(0);
+              if (!keyboard) await capture(page, "overlay-" + key);
+              await button.hover();
+              await expect(tip).toHaveText(label);
+              await page.mouse.move(5, 400);
+              await expect(tip).toHaveCount(0);
+              await page.keyboard.press("Tab");
+              await page.keyboard.press("Shift+Tab");
+              await expect(button).toBeFocused();
+              await expect(tip).toHaveText(label);
+              await closePanel(page);
+              await expect(trigger).toBeFocused();
+              await expect(draft).toHaveValue(sample);
+              samples.push(key + "-" + (keyboard ? "key" : "mouse"));
+            }
+          }
+        }
+        await frame(app, page, 1040, 760);
+        await el("settings-menu").click();
+        await page.locator("dialog.hd-modal select").selectOption("system");
+        await expect(page.locator("dialog.hd-modal select")).toHaveValue("system");
+        await closePanel(page);
+        await close();
+      }
+      expect(provider.requests).toHaveLength(0);
+      await evidence(test.info(), {
+        locale: lang,
+        layer: process.env.HADIS_TEST_INSTALLED_APP ? "installed" : "source",
+        samples,
+        images,
+      });
+    });
+  });
+
   test("UI-03 connection · " + lang, async () => {
     const obs = observations(test.info(), lang);
     await m1Desktop(async ({ launch, fixture, provider }) => {

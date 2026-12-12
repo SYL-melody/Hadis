@@ -9,7 +9,7 @@ import {
   type ToggleEvent,
   type MouseEvent,
 } from "react";
-import { Button, IconButton, Shortcut } from "./controls.js";
+import { Button, IconButton, Shortcut, transferFocus } from "./controls.js";
 import { Icon, type Glyph } from "./icons.js";
 import { useLabels } from "./theme.js";
 
@@ -34,11 +34,15 @@ function Modal({
     const node = ref.current;
     if (!node || !open) return;
     const previous = document.activeElement;
-    node.showModal();
-    node.querySelector("button")?.focus();
+    transferFocus(() => {
+      node.showModal();
+      node.querySelector("button")?.focus({ preventScroll: true });
+    });
     return () => {
-      node.close();
-      if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
+      transferFocus(() => {
+        node.close();
+        if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
+      });
     };
   }, [open]);
   const t = useLabels();
@@ -128,8 +132,10 @@ function Floating({
     trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   function close() {
-    ref.current?.hidePopover();
-    trigger.current?.focus({ preventScroll: true });
+    transferFocus(() => {
+      ref.current?.hidePopover();
+      trigger.current?.focus({ preventScroll: true });
+    });
   }
   const buttons = () =>
     Array.from(ref.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? []);
@@ -137,7 +143,7 @@ function Floating({
     const node = ref.current,
       anchor = trigger.current;
     if (!node || !anchor) return;
-    node.showPopover();
+    transferFocus(() => node.showPopover());
     const box = anchor.getBoundingClientRect();
     const x = point?.x ?? box.left,
       y = point?.y ?? box.bottom + 6;
@@ -146,11 +152,13 @@ function Floating({
       8,
       y + node.offsetHeight + 8 <= innerHeight ? y : (point?.y ?? box.top) - node.offsetHeight - 6,
     )}px`;
-    if (items)
-      buttons()
-        .at(last ? -1 : 0)
-        ?.focus();
-    else (node.querySelector<HTMLElement>("button,input,textarea,select") ?? node).focus();
+    transferFocus(() => {
+      if (items)
+        buttons()
+          .at(last ? -1 : 0)
+          ?.focus();
+      else (node.querySelector<HTMLElement>("button,input,textarea,select") ?? node).focus();
+    });
   }
   function key(e: KeyboardEvent) {
     if (e.key === "Escape") {
@@ -176,7 +184,7 @@ function Floating({
   }
   const handleContext = (e: MouseEvent) => {
     e.preventDefault();
-    trigger.current?.focus();
+    transferFocus(() => trigger.current?.focus());
     show({ x: e.clientX, y: e.clientY });
   };
   const floating = {
