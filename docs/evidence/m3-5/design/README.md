@@ -2,7 +2,7 @@
 
 2026-12-12，分支 `codex/m3-5-prototype`。从已推送的 [UI-01 审计](../audit/README.md) 提交 `7c6cb62b348f94a0bb1e515518884216f4553465915c3bbd3f687f9992ee3361` 制作。其父为计划提交 `a535b4c`。[PR #9 暂未合并](../../../M3_5_VALIDATION.md#plan-pr)。本次审阅对象为有独立内容摘要的设计文件，未把父提交标成已经包含原型的提交。
 
-**版本 A 1.0，未确认。** [两方向及试用步骤](../../../../design/m3-5/README.md) · [直接打开评审页](../../../../design/m3-5/v1.0/review.html) · [交互稿](../../../../design/m3-5/v1.0/index.html) · [B 静态稿](../../../../design/m3-5/v1.0/alternative.html)。
+**版本 A 1.0，原交付时未确认，现已[正式批准](../../../M3_5_VALIDATION.md#design-review)。** [两方向及试用步骤](../../../../design/m3-5/README.md) · [直接打开评审页](../../../../design/m3-5/v1.0/review.html) · [交互稿](../../../../design/m3-5/v1.0/index.html) · [B 静态稿](../../../../design/m3-5/v1.0/alternative.html)。
 
 ## 固定版本与复跑
 
