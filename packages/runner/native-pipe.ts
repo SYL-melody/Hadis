@@ -55,9 +55,12 @@ export function nativePipe(plan: NativePlan, id: string = randomUUID()) {
   let editorText = "";
   let sentBytes = 0;
   let stopping = false;
+  const masks = [...new Set(plan.secrets.flatMap((secret) => [secret, JSON.stringify(secret).slice(1, -1)]))]
+    .filter(Boolean)
+    .sort((a, b) => b.length - a.length);
   const redact = (s: string) => {
     let value = s;
-    for (const secret of plan.secrets) if (secret) value = value.replaceAll(secret, "[redacted]");
+    for (const secret of masks) if (secret) value = value.replaceAll(secret, "[redacted]");
     return value
       .replace(/(Bearer\s+)[^\s"\\]+/gi, "$1[redacted]")
       .replace(
@@ -191,6 +194,7 @@ export function nativePipe(plan: NativePlan, id: string = randomUUID()) {
       if (structured && stream === "stdout" && item.status !== "cancelled") frames.push(Buffer.alloc(0), true);
     });
   }
+  if (rpc) command({ type: "get_state" });
   child.once("spawn", () => {
     if (stopping) return;
     if (plan.key) {
@@ -201,8 +205,7 @@ export function nativePipe(plan: NativePlan, id: string = randomUUID()) {
       });
       pipe.end(plan.key);
     }
-    if (rpc) command({ type: "get_state" });
-    else inputPipe.end(plan.stdin);
+    if (!rpc) inputPipe.end(plan.stdin);
   });
   child.once("exit", () => signal(true));
   child.once("close", (code, sig) => {
@@ -222,7 +225,7 @@ export function nativePipe(plan: NativePlan, id: string = randomUUID()) {
   function safeText(s: string) {
     // A credential may be split across two reads. Hold a matching trailing prefix until resolved.
     if (!ended)
-      for (const key of plan.secrets) {
+      for (const key of masks) {
         for (let length = Math.min(s.length, key.length - 1); length > 0; length--) {
           if (s.endsWith(key.slice(0, length))) {
             s = s.slice(0, -length);
@@ -241,7 +244,13 @@ export function nativePipe(plan: NativePlan, id: string = randomUUID()) {
       return !ended;
     },
     view(): NativeRun {
-      const prompt = item.prompt && JSON.parse(redact(JSON.stringify(item.prompt)));
+      const prompt =
+        item.prompt &&
+        JSON.parse(
+          JSON.stringify(item.prompt, (k, v) =>
+            typeof v === "string" && k !== "id" && k !== "method" ? redact(v) : v,
+          ),
+        );
       return structuredClone({ ...item, prompt, stdout: safeText(item.stdout), stderr: safeText(item.stderr) });
     },
     reply(promptId: string, value: string | boolean | null) {
