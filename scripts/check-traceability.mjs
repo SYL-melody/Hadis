@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { checkUi } from './check-ui.mjs';
 import { readFileSync, statSync } from 'node:fs';
 import { ciJobs, pa11Evidence, pa11Layers } from './m0-checks.mjs';
 import { m3Cases, m3Groups } from './m3-checks.mjs';
@@ -357,6 +358,7 @@ try {
   checkM1();
   checkM2();
   checkM3();
+  console.log(checkUi(read, checkReference));
   console.log('Traceability verified for M0-1 through M0-6, all P-A11 cases/targets and all installation targets');
   console.log('Traceability verified for M1 P01, P02, P03, P07 and P-A01 through P-A03');
   console.log('Traceability verified for the M2 work order and local P04, P05, P08, P11, P12 and P13 scenarios');

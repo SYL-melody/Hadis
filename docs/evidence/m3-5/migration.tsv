@@ -1,0 +1,2711 @@
+编号	页面	A 1.0 目标入口	原始依据	产品迁移	证据
+UI1-0001	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
+UI1-0002	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	现状触发	未验证	-
+UI1-0003	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0004	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0005	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0006	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
+UI1-0007	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	现状触发	未验证	-
+UI1-0008	P01	工作区菜单 · 最近与导入 / Workspace · Recents & import	现状触发	未验证	-
+UI1-0009	P01	工作区菜单 · 最近与导入 / Workspace · Recents & import	静态	未验证	-
+UI1-0010	P11	设置 · 权限与记录 / Settings · Permissions & audit	静态	未验证	-
+UI1-0011	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	现状触发	未验证	-
+UI1-0012	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
+UI1-0013	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
+UI1-0014	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	现状触发	未验证	-
+UI1-0015	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
+UI1-0016	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0017	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0018	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0019	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0020	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0021	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0022	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0023	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0024	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0025	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0026	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0027	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0028	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0029	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0030	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
+UI1-0031	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
+UI1-0032	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
+UI1-0033	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
+UI1-0034	P04	会话标题 · 会话树 / Session · Tree	静态	未验证	-
+UI1-0035	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0036	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
+UI1-0037	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
+UI1-0038	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0039	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
+UI1-0040	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
+UI1-0041	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
+UI1-0042	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
+UI1-0043	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
+UI1-0044	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
+UI1-0045	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
+UI1-0046	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
+UI1-0047	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	现状触发	未验证	-
+UI1-0048	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
+UI1-0049	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
+UI1-0050	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
+UI1-0051	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
+UI1-0052	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	现状触发	未验证	-
+UI1-0053	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
+UI1-0054	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
+UI1-0055	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
+UI1-0056	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
+UI1-0057	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
+UI1-0058	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0059	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0060	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0061	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0062	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0063	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0064	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0065	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0066	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0067	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0068	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0069	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0070	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0071	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0072	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0073	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0074	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0075	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0076	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0077	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0078	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0079	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0080	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0081	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0082	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0083	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0084	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0085	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0086	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0087	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0088	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0089	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0090	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0091	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0092	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0093	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0094	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0095	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0096	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0097	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0098	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0099	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0100	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0101	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0102	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0103	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0104	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0105	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0106	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0107	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0108	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0109	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0110	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0111	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0112	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0113	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0114	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0115	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0116	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0117	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0118	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0119	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0120	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0121	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0122	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0123	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0124	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0125	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0126	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0127	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0128	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0129	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0130	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0131	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0132	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0133	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0134	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0135	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0136	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0137	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0138	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0139	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0140	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0141	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0142	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0143	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0144	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0145	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0146	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0147	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0148	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0149	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0150	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0151	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0152	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0153	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0154	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0155	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0156	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0157	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0158	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
+UI1-0159	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
+UI1-0160	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
+UI1-0161	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
+UI1-0162	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
+UI1-0163	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0164	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0165	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0166	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0167	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0168	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0169	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0170	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0171	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0172	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0173	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0174	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0175	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0176	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0177	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0178	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0179	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0180	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0181	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0182	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0183	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0184	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0185	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0186	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0187	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0188	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0189	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0190	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0191	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0192	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0193	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0194	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0195	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0196	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0197	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0198	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0199	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0200	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0201	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0202	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0203	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0204	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0205	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0206	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0207	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0208	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0209	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0210	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0211	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0212	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0213	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0214	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0215	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0216	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0217	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0218	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0219	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0220	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0221	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0222	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0223	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0224	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0225	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0226	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0227	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0228	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0229	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0230	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0231	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0232	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0233	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0234	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0235	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0236	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0237	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0238	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
+UI1-0239	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
+UI1-0240	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
+UI1-0241	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
+UI1-0242	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
+UI1-0243	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
+UI1-0244	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
+UI1-0245	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
+UI1-0246	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
+UI1-0247	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
+UI1-0248	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
+UI1-0249	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
+UI1-0250	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
+UI1-0251	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
+UI1-0252	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
+UI1-0253	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
+UI1-0254	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
+UI1-0255	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
+UI1-0256	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
+UI1-0257	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
+UI1-0258	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
+UI1-0259	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
+UI1-0260	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
+UI1-0261	P11	设置 · 权限与记录 / Settings · Permissions & audit	静态	未验证	-
+UI1-0262	P11	设置 · 权限与记录 / Settings · Permissions & audit	静态	未验证	-
+UI1-0263	P11	设置 · 权限与记录 / Settings · Permissions & audit	静态	未验证	-
+UI1-0264	P11	设置 · 权限与记录 / Settings · Permissions & audit	静态	未验证	-
+UI1-0265	P11	设置 · 权限与记录 / Settings · Permissions & audit	静态	未验证	-
+UI1-0266	P11	设置 · 权限与记录 / Settings · Permissions & audit	静态	未验证	-
+UI1-0267	P11	设置 · 权限与记录 / Settings · Permissions & audit	静态	未验证	-
+UI1-0268	P11	设置 · 权限与记录 / Settings · Permissions & audit	静态	未验证	-
+UI1-0269	P11	设置 · 权限与记录 / Settings · Permissions & audit	静态	未验证	-
+UI1-0270	P11	设置 · 权限与记录 / Settings · Permissions & audit	静态	未验证	-
+UI1-0271	P11	设置 · 权限与记录 / Settings · Permissions & audit	静态	未验证	-
+UI1-0272	P11	设置 · 权限与记录 / Settings · Permissions & audit	静态	未验证	-
+UI1-0273	P11	设置 · 权限与记录 / Settings · Permissions & audit	静态	未验证	-
+UI1-0274	P11	设置 · 权限与记录 / Settings · Permissions & audit	静态	未验证	-
+UI1-0275	P11	设置 · 权限与记录 / Settings · Permissions & audit	静态	未验证	-
+UI1-0276	P11	设置 · 权限与记录 / Settings · Permissions & audit	静态	未验证	-
+UI1-0277	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	现状触发	未验证	-
+UI1-0278	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0279	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0280	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0281	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0282	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0283	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0284	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0285	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0286	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0287	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0288	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0289	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0290	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0291	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0292	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0293	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0294	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0295	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0296	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0297	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0298	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0299	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0300	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0301	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0302	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0303	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0304	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0305	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0306	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0307	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0308	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0309	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0310	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0311	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0312	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0313	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0314	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0315	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0316	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0317	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0318	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0319	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0320	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0321	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0322	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0323	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0324	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0325	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0326	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0327	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0328	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0329	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0330	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0331	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0332	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0333	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0334	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0335	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0336	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0337	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0338	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0339	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0340	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0341	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0342	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0343	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0344	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0345	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0346	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0347	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0348	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
+UI1-0349	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
+UI1-0350	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
+UI1-0351	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
+UI1-0352	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
+UI1-0353	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
+UI1-0354	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
+UI1-0355	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
+UI1-0356	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
+UI1-0357	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
+UI1-0358	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
+UI1-0359	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
+UI1-0360	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
+UI1-0361	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
+UI1-0362	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
+UI1-0363	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
+UI1-0364	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
+UI1-0365	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
+UI1-0366	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
+UI1-0367	P04	会话标题 · 会话树 / Session · Tree	静态	未验证	-
+UI1-0368	P04	会话标题 · 会话树 / Session · Tree	静态	未验证	-
+UI1-0369	P04	会话标题 · 会话树 / Session · Tree	静态	未验证	-
+UI1-0370	P04	会话标题 · 会话树 / Session · Tree	静态	未验证	-
+UI1-0371	P04	会话标题 · 会话树 / Session · Tree	静态	未验证	-
+UI1-0372	P04	会话标题 · 会话树 / Session · Tree	静态	未验证	-
+UI1-0373	P04	会话标题 · 会话树 / Session · Tree	静态	未验证	-
+UI1-0374	P04	会话标题 · 会话树 / Session · Tree	静态	未验证	-
+UI1-0375	P04	会话标题 · 会话树 / Session · Tree	静态	未验证	-
+UI1-0376	P04	会话标题 · 会话树 / Session · Tree	静态	未验证	-
+UI1-0377	P04	会话标题 · 会话树 / Session · Tree	静态	未验证	-
+UI1-0378	P04	会话标题 · 会话树 / Session · Tree	静态	未验证	-
+UI1-0379	P04	会话标题 · 会话树 / Session · Tree	静态	未验证	-
+UI1-0380	P04	会话标题 · 会话树 / Session · Tree	静态	未验证	-
+UI1-0381	P04	会话标题 · 会话树 / Session · Tree	静态	未验证	-
+UI1-0382	P04	会话标题 · 会话树 / Session · Tree	静态	未验证	-
+UI1-0383	P04	会话标题 · 会话树 / Session · Tree	静态	未验证	-
+UI1-0384	P04	会话标题 · 会话树 / Session · Tree	静态	未验证	-
+UI1-0385	P04	会话标题 · 会话树 / Session · Tree	静态	未验证	-
+UI1-0386	P04	会话标题 · 会话树 / Session · Tree	静态	未验证	-
+UI1-0387	P04	会话标题 · 会话树 / Session · Tree	静态	未验证	-
+UI1-0388	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
+UI1-0389	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
+UI1-0390	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
+UI1-0391	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
+UI1-0392	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
+UI1-0393	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
+UI1-0394	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
+UI1-0395	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
+UI1-0396	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
+UI1-0397	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
+UI1-0398	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
+UI1-0399	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
+UI1-0400	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
+UI1-0401	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
+UI1-0402	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
+UI1-0403	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
+UI1-0404	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
+UI1-0405	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
+UI1-0406	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
+UI1-0407	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
+UI1-0408	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
+UI1-0409	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0410	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0411	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0412	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0413	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0414	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0415	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0416	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0417	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0418	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	现状触发	未验证	-
+UI1-0419	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0420	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0421	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0422	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0423	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0424	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0425	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0426	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0427	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0428	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0429	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0430	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0431	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0432	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0433	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0434	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0435	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0436	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0437	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0438	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0439	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0440	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0441	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0442	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0443	P01	工作区菜单 · 最近与导入 / Workspace · Recents & import	静态	未验证	-
+UI1-0444	P01	工作区菜单 · 最近与导入 / Workspace · Recents & import	静态	未验证	-
+UI1-0445	P01	工作区菜单 · 最近与导入 / Workspace · Recents & import	静态	未验证	-
+UI1-0446	P01	工作区菜单 · 最近与导入 / Workspace · Recents & import	静态	未验证	-
+UI1-0447	P01	工作区菜单 · 最近与导入 / Workspace · Recents & import	静态	未验证	-
+UI1-0448	P01	工作区菜单 · 最近与导入 / Workspace · Recents & import	静态	未验证	-
+UI1-0449	P01	工作区菜单 · 最近与导入 / Workspace · Recents & import	静态	未验证	-
+UI1-0450	P01	工作区菜单 · 最近与导入 / Workspace · Recents & import	静态	未验证	-
+UI1-0451	P01	工作区菜单 · 最近与导入 / Workspace · Recents & import	静态	未验证	-
+UI1-0452	P01	工作区菜单 · 最近与导入 / Workspace · Recents & import	静态	未验证	-
+UI1-0453	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0454	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0455	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0456	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0457	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0458	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0459	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0460	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0461	P01	窗口 · 系统菜单 / Window · System menu	静态	未验证	-
+UI1-0462	P01	窗口 · 系统菜单 / Window · System menu	静态	未验证	-
+UI1-0463	P01	窗口 · 系统菜单 / Window · System menu	静态	未验证	-
+UI1-0464	P01	窗口 · 系统菜单 / Window · System menu	静态	未验证	-
+UI1-0465	P01	窗口 · 系统菜单 / Window · System menu	静态	未验证	-
+UI1-0466	P01	窗口 · 系统菜单 / Window · System menu	静态	未验证	-
+UI1-0467	P01	窗口 · 系统菜单 / Window · System menu	静态	未验证	-
+UI1-0468	P01	窗口 · 系统菜单 / Window · System menu	静态	未验证	-
+UI1-0469	P01	窗口 · 系统菜单 / Window · System menu	静态	未验证	-
+UI1-0470	P01	窗口 · 系统菜单 / Window · System menu	静态	未验证	-
+UI1-0471	P01	窗口 · 系统菜单 / Window · System menu	静态	未验证	-
+UI1-0472	P01	窗口 · 系统菜单 / Window · System menu	静态	未验证	-
+UI1-0473	P01	窗口 · 系统菜单 / Window · System menu	静态	未验证	-
+UI1-0474	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0475	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0476	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	现状触发	未验证	-
+UI1-0477	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0478	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0479	P01	工作区菜单 · 最近与导入 / Workspace · Recents & import	静态	未验证	-
+UI1-0480	P01	工作区菜单 · 最近与导入 / Workspace · Recents & import	静态	未验证	-
+UI1-0481	P11	设置 · 权限与记录 / Settings · Permissions & audit	静态	未验证	-
+UI1-0482	P11	设置 · 权限与记录 / Settings · Permissions & audit	静态	未验证	-
+UI1-0483	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0484	P01	工作区菜单 · 最近与导入 / Workspace · Recents & import	静态	未验证	-
+UI1-0485	P01	工作区菜单 · 最近与导入 / Workspace · Recents & import	静态	未验证	-
+UI1-0486	P01	工作区菜单 · 最近与导入 / Workspace · Recents & import	静态	未验证	-
+UI1-0487	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
+UI1-0488	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
+UI1-0489	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
+UI1-0490	P01	工作区菜单 · 最近与导入 / Workspace · Recents & import	静态	未验证	-
+UI1-0491	P01	工作区菜单 · 最近与导入 / Workspace · Recents & import	静态	未验证	-
+UI1-0492	P01	工作区菜单 · 最近与导入 / Workspace · Recents & import	静态	未验证	-
+UI1-0493	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
+UI1-0494	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
+UI1-0495	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
+UI1-0496	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
+UI1-0497	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
+UI1-0498	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0499	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0500	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0501	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0502	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0503	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0504	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0505	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0506	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0507	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0508	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0509	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0510	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0511	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0512	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0513	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0514	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0515	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0516	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0517	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0518	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0519	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0520	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0521	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0522	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0523	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0524	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0525	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0526	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0527	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0528	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
+UI1-0529	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
+UI1-0530	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
+UI1-0531	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
+UI1-0532	P13	会话菜单 · 导出、分享与报告 / Session · Export, share & report	静态	未验证	-
+UI1-0533	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0534	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0535	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0536	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
+UI1-0537	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
+UI1-0538	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
+UI1-0539	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
+UI1-0540	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
+UI1-0541	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
+UI1-0542	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
+UI1-0543	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
+UI1-0544	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0545	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0546	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
+UI1-0547	P01	工作区菜单 · 最近与导入 / Workspace · Recents & import	静态	未验证	-
+UI1-0548	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
+UI1-0549	P03	会话侧栏 · 历史与更多 / Sessions · History & actions	静态	未验证	-
+UI1-0550	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0551	P07	设置 · 模型与连接 / Settings · Models & connections	静态	未验证	-
+UI1-0552	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
+UI1-0553	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0554	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0555	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0556	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0557	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0558	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0559	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0560	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0561	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0562	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0563	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0564	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0565	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0566	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0567	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0568	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0569	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0570	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0571	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0572	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0573	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0574	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0575	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0576	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0577	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0578	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0579	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0580	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0581	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0582	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0583	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0584	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0585	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0586	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0587	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0588	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0589	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0590	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0591	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0592	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0593	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0594	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0595	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0596	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0597	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0598	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0599	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0600	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0601	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0602	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0603	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0604	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0605	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0606	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0607	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0608	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0609	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0610	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0611	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0612	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0613	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0614	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0615	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0616	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0617	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0618	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0619	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0620	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0621	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0622	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0623	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0624	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0625	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0626	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0627	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0628	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0629	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0630	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0631	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0632	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0633	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0634	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0635	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0636	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0637	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0638	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0639	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0640	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0641	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0642	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0643	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0644	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0645	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0646	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0647	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0648	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0649	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0650	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0651	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0652	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0653	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0654	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0655	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0656	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0657	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0658	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0659	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0660	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0661	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0662	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0663	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0664	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0665	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0666	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0667	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0668	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0669	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0670	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0671	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0672	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0673	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0674	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0675	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0676	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0677	P05	工作区工具 · 文件与差异 / Workspace tools · Files & diff	静态	未验证	-
+UI1-0678	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0679	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0680	P06	工作区工具 · 终端 / Workspace tools · Terminal	静态	未验证	-
+UI1-0681	P09	工作区工具 · 资源与包 / Workspace tools · Resources	静态	未验证	-
+UI1-0682	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0683	P02	对话 · 输入区与消息菜单 / Chat · Composer & messages	静态	未验证	-
+UI1-0684	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0685	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0686	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0687	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0688	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0689	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0690	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0691	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0692	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0693	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0694	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0695	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0696	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0697	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0698	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0699	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0700	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0701	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0702	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0703	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0704	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0705	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0706	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0707	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0708	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0709	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0710	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0711	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0712	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0713	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0714	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0715	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0716	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0717	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0718	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0719	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0720	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0721	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0722	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0723	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0724	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0725	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0726	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0727	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0728	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0729	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0730	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0731	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0732	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0733	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0734	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0735	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0736	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0737	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0738	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0739	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0740	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0741	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0742	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0743	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0744	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0745	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0746	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0747	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0748	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0749	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0750	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0751	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0752	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0753	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0754	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0755	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0756	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0757	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0758	P10	工作区工具 · MCP 服务器 / Workspace tools · MCP servers	静态	未验证	-
+UI1-0759	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0760	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0761	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0762	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0763	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0764	P14	工作区工具 · 高级运行 / Workspace tools · Automation	静态	未验证	-
+UI1-0765	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0766	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0767	P12	设置 · 外观与快捷键 / Settings · Appearance & shortcuts	静态	未验证	-
+UI1-0768	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0769	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0770	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0771	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0772	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0773	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0774	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0775	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0776	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0777	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0778	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0779	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0780	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0781	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0782	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0783	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0784	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0785	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0786	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0787	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0788	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0789	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0790	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0791	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0792	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0793	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0794	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0795	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0796	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0797	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0798	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0799	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0800	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0801	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0802	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0803	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0804	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0805	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0806	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0807	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0808	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0809	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0810	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0811	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0812	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0813	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0814	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0815	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0816	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+UI1-0817	P08	设置 · 偏好与高级 / Settings · Preferences & advanced	静态	未验证	-
+CFG-0001	P08	偏好 / Preferences · 高级 $schema	静态	未验证	-
+CFG-0002	P08	偏好 / Preferences · 高级 lastChangelogVersion	静态	未验证	-
+CFG-0003	P08	偏好 / Preferences · 高级 extensionChangelogVersions	静态	未验证	-
+CFG-0004	P08	偏好 / Preferences · 高级 extensionChangelogVersions.*	静态	未验证	-
+CFG-0005	P08	偏好 / Preferences · 模型与思考 defaultProvider	静态	未验证	-
+CFG-0006	P08	偏好 / Preferences · 模型与思考 defaultModel	静态	未验证	-
+CFG-0007	P08	偏好 / Preferences · 模型与思考 defaultThinkingLevel	静态	未验证	-
+CFG-0008	P08	偏好 / Preferences · 高级 modelThinkingLevels	静态	未验证	-
+CFG-0009	P08	偏好 / Preferences · 高级 modelThinkingLevels.*	静态	未验证	-
+CFG-0010	P08	偏好 / Preferences · 网络与重试 transport	静态	未验证	-
+CFG-0011	P08	偏好 / Preferences · 网络与重试 transport	静态	未验证	-
+CFG-0012	P08	偏好 / Preferences · 网络与重试 transport	静态	未验证	-
+CFG-0013	P08	偏好 / Preferences · 网络与重试 transport	静态	未验证	-
+CFG-0014	P08	偏好 / Preferences · 网络与重试 transport	静态	未验证	-
+CFG-0015	P08	偏好 / Preferences · 资源 sessionShareDestination	静态	未验证	-
+CFG-0016	P08	偏好 / Preferences · 资源 sessionShareDestination	静态	未验证	-
+CFG-0017	P08	偏好 / Preferences · 资源 sessionShareDestination	静态	未验证	-
+CFG-0018	P08	偏好 / Preferences · 资源 sessionShareDestination	静态	未验证	-
+CFG-0019	P08	偏好 / Preferences · 会话与压缩 steeringMode	静态	未验证	-
+CFG-0020	P08	偏好 / Preferences · 会话与压缩 steeringMode	静态	未验证	-
+CFG-0021	P08	偏好 / Preferences · 会话与压缩 steeringMode	静态	未验证	-
+CFG-0022	P08	偏好 / Preferences · 会话与压缩 followUpMode	静态	未验证	-
+CFG-0023	P08	偏好 / Preferences · 会话与压缩 followUpMode	静态	未验证	-
+CFG-0024	P08	偏好 / Preferences · 会话与压缩 followUpMode	静态	未验证	-
+CFG-0025	P08	偏好 / Preferences · 显示与终端 theme	静态	未验证	-
+CFG-0026	P08	偏好 / Preferences · 会话与压缩 compaction	静态	未验证	-
+CFG-0027	P08	偏好 / Preferences · 会话与压缩 compaction.enabled	静态	未验证	-
+CFG-0028	P08	偏好 / Preferences · 会话与压缩 compaction.reserveTokens	静态	未验证	-
+CFG-0029	P08	偏好 / Preferences · 会话与压缩 compaction.keepRecentTokens	静态	未验证	-
+CFG-0030	P08	偏好 / Preferences · 会话与压缩 compaction.modelOverrides	静态	未验证	-
+CFG-0031	P08	偏好 / Preferences · 会话与压缩 compaction.modelOverrides.*	静态	未验证	-
+CFG-0032	P08	偏好 / Preferences · 会话与压缩 compaction.modelOverrides.*.reserveTokens	静态	未验证	-
+CFG-0033	P08	偏好 / Preferences · 会话与压缩 compaction.modelOverrides.*.keepRecentTokens	静态	未验证	-
+CFG-0034	P08	偏好 / Preferences · 会话与压缩 branchSummary	静态	未验证	-
+CFG-0035	P08	偏好 / Preferences · 会话与压缩 branchSummary.reserveTokens	静态	未验证	-
+CFG-0036	P08	偏好 / Preferences · 会话与压缩 branchSummary.skipPrompt	静态	未验证	-
+CFG-0037	P08	偏好 / Preferences · 网络与重试 retry	静态	未验证	-
+CFG-0038	P08	偏好 / Preferences · 网络与重试 retry.enabled	静态	未验证	-
+CFG-0039	P08	偏好 / Preferences · 网络与重试 retry.maxRetries	静态	未验证	-
+CFG-0040	P08	偏好 / Preferences · 网络与重试 retry.baseDelayMs	静态	未验证	-
+CFG-0041	P08	偏好 / Preferences · 网络与重试 retry.maxAgentDelayMs	静态	未验证	-
+CFG-0042	P08	偏好 / Preferences · 网络与重试 retry.provider	静态	未验证	-
+CFG-0043	P08	偏好 / Preferences · 网络与重试 retry.provider.timeoutMs	静态	未验证	-
+CFG-0044	P08	偏好 / Preferences · 网络与重试 retry.provider.maxRetries	静态	未验证	-
+CFG-0045	P08	偏好 / Preferences · 网络与重试 retry.provider.maxRetryDelayMs	静态	未验证	-
+CFG-0046	P08	偏好 / Preferences · 网络与重试 retry.maxDelayMs	静态	未验证	-
+CFG-0047	P08	偏好 / Preferences · 高级 hideThinkingBlock	静态	未验证	-
+CFG-0048	P08	偏好 / Preferences · 高级 externalEditor	静态	未验证	-
+CFG-0049	P08	偏好 / Preferences · 高级 shellPath	静态	未验证	-
+CFG-0050	P08	偏好 / Preferences · 高级 quietStartup	静态	未验证	-
+CFG-0051	P08	偏好 / Preferences · 高级 quietStartup	静态	未验证	-
+CFG-0052	P08	偏好 / Preferences · 高级 quietStartup	静态	未验证	-
+CFG-0053	P08	偏好 / Preferences · 高级 defaultProjectTrust	静态	未验证	-
+CFG-0054	P08	偏好 / Preferences · 高级 defaultProjectTrust	静态	未验证	-
+CFG-0055	P08	偏好 / Preferences · 高级 defaultProjectTrust	静态	未验证	-
+CFG-0056	P08	偏好 / Preferences · 高级 defaultProjectTrust	静态	未验证	-
+CFG-0057	P08	偏好 / Preferences · 高级 shellCommandPrefix	静态	未验证	-
+CFG-0058	P08	偏好 / Preferences · 高级 npmCommand	静态	未验证	-
+CFG-0059	P08	偏好 / Preferences · 高级 npmCommand[]	静态	未验证	-
+CFG-0060	P08	偏好 / Preferences · 高级 selfUpdateCommand	静态	未验证	-
+CFG-0061	P08	偏好 / Preferences · 高级 selfUpdateCommand[]	静态	未验证	-
+CFG-0062	P08	偏好 / Preferences · 高级 collapseChangelog	静态	未验证	-
+CFG-0063	P08	偏好 / Preferences · 高级 enableAnalytics	静态	未验证	-
+CFG-0064	P08	偏好 / Preferences · 高级 trackingId	静态	未验证	-
+CFG-0065	P08	偏好 / Preferences · 资源 packages	静态	未验证	-
+CFG-0066	P08	偏好 / Preferences · 资源 packages[]	静态	未验证	-
+CFG-0067	P08	偏好 / Preferences · 资源 packages[]	静态	未验证	-
+CFG-0068	P08	偏好 / Preferences · 资源 packages[]	静态	未验证	-
+CFG-0069	P08	偏好 / Preferences · 资源 packages[].source	静态	未验证	-
+CFG-0070	P08	偏好 / Preferences · 资源 packages[].autoload	静态	未验证	-
+CFG-0071	P08	偏好 / Preferences · 资源 packages[].extensions	静态	未验证	-
+CFG-0072	P08	偏好 / Preferences · 资源 packages[].extensions[]	静态	未验证	-
+CFG-0073	P08	偏好 / Preferences · 资源 packages[].skills	静态	未验证	-
+CFG-0074	P08	偏好 / Preferences · 资源 packages[].skills[]	静态	未验证	-
+CFG-0075	P08	偏好 / Preferences · 资源 packages[].prompts	静态	未验证	-
+CFG-0076	P08	偏好 / Preferences · 资源 packages[].prompts[]	静态	未验证	-
+CFG-0077	P08	偏好 / Preferences · 资源 packages[].themes	静态	未验证	-
+CFG-0078	P08	偏好 / Preferences · 资源 packages[].themes[]	静态	未验证	-
+CFG-0079	P08	偏好 / Preferences · 资源 extensions	静态	未验证	-
+CFG-0080	P08	偏好 / Preferences · 资源 extensions[]	静态	未验证	-
+CFG-0081	P08	偏好 / Preferences · 高级 deviceId	静态	未验证	-
+CFG-0082	P08	偏好 / Preferences · 资源 skills	静态	未验证	-
+CFG-0083	P08	偏好 / Preferences · 资源 skills	静态	未验证	-
+CFG-0084	P08	偏好 / Preferences · 资源 skills[]	静态	未验证	-
+CFG-0085	P08	偏好 / Preferences · 资源 skills	静态	未验证	-
+CFG-0086	P08	偏好 / Preferences · 资源 skills.enableSkillCommands	静态	未验证	-
+CFG-0087	P08	偏好 / Preferences · 资源 skills.customDirectories	静态	未验证	-
+CFG-0088	P08	偏好 / Preferences · 资源 skills.customDirectories[]	静态	未验证	-
+CFG-0089	P08	偏好 / Preferences · 资源 prompts	静态	未验证	-
+CFG-0090	P08	偏好 / Preferences · 资源 prompts[]	静态	未验证	-
+CFG-0091	P08	偏好 / Preferences · 资源 themes	静态	未验证	-
+CFG-0092	P08	偏好 / Preferences · 资源 themes[]	静态	未验证	-
+CFG-0093	P08	偏好 / Preferences · 高级 enableSkillCommands	静态	未验证	-
+CFG-0094	P08	偏好 / Preferences · 显示与终端 terminal	静态	未验证	-
+CFG-0095	P08	偏好 / Preferences · 显示与终端 terminal.showImages	静态	未验证	-
+CFG-0096	P08	偏好 / Preferences · 显示与终端 terminal.imageWidthCells	静态	未验证	-
+CFG-0097	P08	偏好 / Preferences · 显示与终端 terminal.clearOnShrink	静态	未验证	-
+CFG-0098	P08	偏好 / Preferences · 显示与终端 terminal.showTerminalProgress	静态	未验证	-
+CFG-0099	P08	偏好 / Preferences · 显示与终端 terminal.hyperlinks	静态	未验证	-
+CFG-0100	P08	偏好 / Preferences · 显示与终端 terminal.hyperlinks	静态	未验证	-
+CFG-0101	P08	偏好 / Preferences · 显示与终端 terminal.hyperlinks	静态	未验证	-
+CFG-0102	P08	偏好 / Preferences · 显示与终端 terminal.images	静态	未验证	-
+CFG-0103	P08	偏好 / Preferences · 显示与终端 terminal.images	静态	未验证	-
+CFG-0104	P08	偏好 / Preferences · 显示与终端 terminal.images	静态	未验证	-
+CFG-0105	P08	偏好 / Preferences · 显示与终端 terminal.images	静态	未验证	-
+CFG-0106	P08	偏好 / Preferences · 显示与终端 terminal.images	静态	未验证	-
+CFG-0107	P08	偏好 / Preferences · 显示与终端 terminal.trueColor	静态	未验证	-
+CFG-0108	P08	偏好 / Preferences · 显示与终端 terminal.trueColor	静态	未验证	-
+CFG-0109	P08	偏好 / Preferences · 显示与终端 terminal.trueColor	静态	未验证	-
+CFG-0110	P08	偏好 / Preferences · 高级 images	静态	未验证	-
+CFG-0111	P08	偏好 / Preferences · 高级 images.autoResize	静态	未验证	-
+CFG-0112	P08	偏好 / Preferences · 高级 images.blockImages	静态	未验证	-
+CFG-0113	P08	偏好 / Preferences · 模型与思考 enabledModels	静态	未验证	-
+CFG-0114	P08	偏好 / Preferences · 模型与思考 enabledModels[]	静态	未验证	-
+CFG-0115	P08	偏好 / Preferences · 工具与 Shell defaultTools	静态	未验证	-
+CFG-0116	P08	偏好 / Preferences · 工具与 Shell defaultTools[]	静态	未验证	-
+CFG-0117	P08	偏好 / Preferences · 高级 doubleEscapeAction	静态	未验证	-
+CFG-0118	P08	偏好 / Preferences · 高级 doubleEscapeAction	静态	未验证	-
+CFG-0119	P08	偏好 / Preferences · 高级 doubleEscapeAction	静态	未验证	-
+CFG-0120	P08	偏好 / Preferences · 高级 doubleEscapeAction	静态	未验证	-
+CFG-0121	P08	偏好 / Preferences · 高级 treeFilterMode	静态	未验证	-
+CFG-0122	P08	偏好 / Preferences · 高级 treeFilterMode	静态	未验证	-
+CFG-0123	P08	偏好 / Preferences · 高级 treeFilterMode	静态	未验证	-
+CFG-0124	P08	偏好 / Preferences · 高级 treeFilterMode	静态	未验证	-
+CFG-0125	P08	偏好 / Preferences · 高级 treeFilterMode	静态	未验证	-
+CFG-0126	P08	偏好 / Preferences · 高级 treeFilterMode	静态	未验证	-
+CFG-0127	P08	偏好 / Preferences · 高级 thinkingBudgets	静态	未验证	-
+CFG-0128	P08	偏好 / Preferences · 高级 thinkingBudgets.minimal	静态	未验证	-
+CFG-0129	P08	偏好 / Preferences · 高级 thinkingBudgets.low	静态	未验证	-
+CFG-0130	P08	偏好 / Preferences · 高级 thinkingBudgets.medium	静态	未验证	-
+CFG-0131	P08	偏好 / Preferences · 高级 thinkingBudgets.high	静态	未验证	-
+CFG-0132	P08	偏好 / Preferences · 高级 editorPaddingX	静态	未验证	-
+CFG-0133	P08	偏好 / Preferences · 高级 outputPad	静态	未验证	-
+CFG-0134	P08	偏好 / Preferences · 高级 outputPad	静态	未验证	-
+CFG-0135	P08	偏好 / Preferences · 高级 outputPad	静态	未验证	-
+CFG-0136	P08	偏好 / Preferences · 高级 autocompleteMaxVisible	静态	未验证	-
+CFG-0137	P08	偏好 / Preferences · 高级 showHardwareCursor	静态	未验证	-
+CFG-0138	P08	偏好 / Preferences · 高级 markdown	静态	未验证	-
+CFG-0139	P08	偏好 / Preferences · 高级 markdown.codeBlockIndent	静态	未验证	-
+CFG-0140	P08	偏好 / Preferences · 高级 markdown.mermaid	静态	未验证	-
+CFG-0141	P08	偏好 / Preferences · 高级 markdown.mermaid	静态	未验证	-
+CFG-0142	P08	偏好 / Preferences · 高级 markdown.mermaid	静态	未验证	-
+CFG-0143	P08	偏好 / Preferences · 高级 markdown.mermaid	静态	未验证	-
+CFG-0144	P08	偏好 / Preferences · 高级 warnings	静态	未验证	-
+CFG-0145	P08	偏好 / Preferences · 高级 warnings.anthropicExtraUsage	静态	未验证	-
+CFG-0146	P08	偏好 / Preferences · 高级 notices	静态	未验证	-
+CFG-0147	P08	偏好 / Preferences · 高级 notices.cacheMisses	静态	未验证	-
+CFG-0148	P08	偏好 / Preferences · 高级 notices.cacheWarming	静态	未验证	-
+CFG-0149	P08	偏好 / Preferences · 高级 notices.compactionCosts	静态	未验证	-
+CFG-0150	P08	偏好 / Preferences · 高级 notices.reasoningDrops	静态	未验证	-
+CFG-0151	P08	偏好 / Preferences · 工具与 Shell codemode	静态	未验证	-
+CFG-0152	P08	偏好 / Preferences · 工具与 Shell codemode.mode	静态	未验证	-
+CFG-0153	P08	偏好 / Preferences · 工具与 Shell codemode.mode	静态	未验证	-
+CFG-0154	P08	偏好 / Preferences · 工具与 Shell codemode.mode	静态	未验证	-
+CFG-0155	P08	偏好 / Preferences · 工具与 Shell codemode.inlineBudget	静态	未验证	-
+CFG-0156	P08	偏好 / Preferences · 会话与压缩 sessionDir	静态	未验证	-
+CFG-0157	P08	偏好 / Preferences · 网络与重试 httpProxy	静态	未验证	-
+CFG-0158	P08	偏好 / Preferences · 高级 httpIdleTimeoutMs	静态	未验证	-
+CFG-0159	P08	偏好 / Preferences · 高级 httpIdleTimeoutMs	静态	未验证	-
+CFG-0160	P08	偏好 / Preferences · 高级 httpIdleTimeoutMs	静态	未验证	-
+CFG-0161	P08	偏好 / Preferences · 网络与重试 cacheWarming	静态	未验证	-
+CFG-0162	P08	偏好 / Preferences · 网络与重试 cacheWarming	静态	未验证	-
+CFG-0163	P08	偏好 / Preferences · 网络与重试 cacheWarming	静态	未验证	-
+CFG-0164	P08	偏好 / Preferences · 网络与重试 cacheWarming	静态	未验证	-
+CFG-0165	P08	偏好 / Preferences · 高级 websocketConnectTimeoutMs	静态	未验证	-
+CFG-0166	P08	偏好 / Preferences · 高级 websocketConnectTimeoutMs	静态	未验证	-
+CFG-0167	P08	偏好 / Preferences · 高级 websocketConnectTimeoutMs	静态	未验证	-
+CFG-0168	P08	偏好 / Preferences · 显示与终端 tuiMode	静态	未验证	-
+CFG-0169	P08	偏好 / Preferences · 显示与终端 tuiMode	静态	未验证	-
+CFG-0170	P08	偏好 / Preferences · 显示与终端 tuiMode	静态	未验证	-
+CFG-0171	P08	偏好 / Preferences · 高级 fullscreenExitOutput	静态	未验证	-
+CFG-0172	P08	偏好 / Preferences · 高级 fullscreenExitOutput	静态	未验证	-
+CFG-0173	P08	偏好 / Preferences · 高级 fullscreenExitOutput	静态	未验证	-
+CFG-0174	P08	偏好 / Preferences · 高级 fullscreenScrollbar	静态	未验证	-
+CFG-0175	P08	偏好 / Preferences · 高级 fullscreenScrollbar	静态	未验证	-
+CFG-0176	P08	偏好 / Preferences · 高级 fullscreenScrollbar	静态	未验证	-
+CFG-0177	P08	偏好 / Preferences · 高级 fullscreenScrollbar	静态	未验证	-
+CFG-0178	P08	偏好 / Preferences · 高级 fullscreenCopyOnSelect	静态	未验证	-
+CFG-0179	P08	偏好 / Preferences · 高级 fullscreenWheelScrollLines	静态	未验证	-
+CFG-0180	P08	偏好 / Preferences · 高级 fullscreenWheelScrollLines	静态	未验证	-
+CFG-0181	P08	偏好 / Preferences · 高级 fullscreenWheelScrollLines	静态	未验证	-
+CFG-0182	P08	偏好 / Preferences · 高级 queueMode	静态	未验证	-
+CFG-0183	P08	偏好 / Preferences · 高级 queueMode	静态	未验证	-
+CFG-0184	P08	偏好 / Preferences · 高级 queueMode	静态	未验证	-
+CFG-0185	P08	偏好 / Preferences · 高级 websockets	静态	未验证	-
+CFG-0186	P08	偏好 / Preferences · 高级 showCacheMissNotices	静态	未验证	-
+CFG-0187	P08	偏好 / Preferences · 高级 *	静态	未验证	-
+CFG-0188	P10	MCP 服务器 / Servers · $schema	静态	未验证	-
+CFG-0189	P10	MCP 服务器 / Servers · mcpServers	静态	未验证	-
+CFG-0190	P10	MCP 服务器 / Servers · mcpServers.*	静态	未验证	-
+CFG-0191	P10	MCP 服务器 / Servers · mcpServers.*	静态	未验证	-
+CFG-0192	P10	MCP 服务器 / Servers · mcpServers.*.type	静态	未验证	-
+CFG-0193	P10	MCP 服务器 / Servers · mcpServers.*.command	静态	未验证	-
+CFG-0194	P10	MCP 服务器 / Servers · mcpServers.*.args	静态	未验证	-
+CFG-0195	P10	MCP 服务器 / Servers · mcpServers.*.args[]	静态	未验证	-
+CFG-0196	P10	MCP 服务器 / Servers · mcpServers.*.env	静态	未验证	-
+CFG-0197	P10	MCP 服务器 / Servers · mcpServers.*.env.*	静态	未验证	-
+CFG-0198	P10	MCP 服务器 / Servers · mcpServers.*.cwd	静态	未验证	-
+CFG-0199	P10	MCP 服务器 / Servers · mcpServers.*.description	静态	未验证	-
+CFG-0200	P10	MCP 服务器 / Servers · mcpServers.*.enabled	静态	未验证	-
+CFG-0201	P10	MCP 服务器 / Servers · mcpServers.*.timeout	静态	未验证	-
+CFG-0202	P10	MCP 服务器 / Servers · mcpServers.*.protocol	静态	未验证	-
+CFG-0203	P10	MCP 服务器 / Servers · mcpServers.*.protocol	静态	未验证	-
+CFG-0204	P10	MCP 服务器 / Servers · mcpServers.*.protocol	静态	未验证	-
+CFG-0205	P10	MCP 服务器 / Servers · mcpServers.*.exposure	静态	未验证	-
+CFG-0206	P10	MCP 服务器 / Servers · mcpServers.*.exposure	静态	未验证	-
+CFG-0207	P10	MCP 服务器 / Servers · mcpServers.*.exposure	静态	未验证	-
+CFG-0208	P10	MCP 服务器 / Servers · mcpServers.*.exposure	静态	未验证	-
+CFG-0209	P10	MCP 服务器 / Servers · mcpServers.*.exposure	静态	未验证	-
+CFG-0210	P10	MCP 服务器 / Servers · mcpServers.*.exposure	静态	未验证	-
+CFG-0211	P10	MCP 服务器 / Servers · mcpServers.*.toolExposure	静态	未验证	-
+CFG-0212	P10	MCP 服务器 / Servers · mcpServers.*.toolExposure.*	静态	未验证	-
+CFG-0213	P10	MCP 服务器 / Servers · mcpServers.*.toolExposure.*	静态	未验证	-
+CFG-0214	P10	MCP 服务器 / Servers · mcpServers.*.toolExposure.*	静态	未验证	-
+CFG-0215	P10	MCP 服务器 / Servers · mcpServers.*.toolExposure.*	静态	未验证	-
+CFG-0216	P10	MCP 服务器 / Servers · mcpServers.*.toolExposure.*	静态	未验证	-
+CFG-0217	P10	MCP 服务器 / Servers · mcpServers.*.toolExposure.*	静态	未验证	-
+CFG-0218	P10	MCP 服务器 / Servers · mcpServers.*	静态	未验证	-
+CFG-0219	P10	MCP 服务器 / Servers · mcpServers.*.type	静态	未验证	-
+CFG-0220	P10	MCP 服务器 / Servers · mcpServers.*.type	静态	未验证	-
+CFG-0221	P10	MCP 服务器 / Servers · mcpServers.*.type	静态	未验证	-
+CFG-0222	P10	MCP 服务器 / Servers · mcpServers.*.url	静态	未验证	-
+CFG-0223	P10	MCP 服务器 / Servers · mcpServers.*.headers	静态	未验证	-
+CFG-0224	P10	MCP 服务器 / Servers · mcpServers.*.headers.*	静态	未验证	-
+CFG-0225	P10	MCP 服务器 / Servers · mcpServers.*.oauth	静态	未验证	-
+CFG-0226	P10	MCP 服务器 / Servers · mcpServers.*.oauth.clientId	静态	未验证	-
+CFG-0227	P10	MCP 服务器 / Servers · mcpServers.*.oauth.clientSecret	静态	未验证	-
+CFG-0228	P10	MCP 服务器 / Servers · mcpServers.*.oauth.callbackPort	静态	未验证	-
+CFG-0229	P10	MCP 服务器 / Servers · mcpServers.*.oauth.callbackUrl	静态	未验证	-
+CFG-0230	P10	MCP 服务器 / Servers · mcpServers.*.oauth.scope	静态	未验证	-
+CFG-0231	P10	MCP 服务器 / Servers · mcpServers.*.oauth.clientName	静态	未验证	-
+CFG-0232	P10	MCP 服务器 / Servers · mcpServers.*.oauth.clientRegistration	静态	未验证	-
+CFG-0233	P10	MCP 服务器 / Servers · mcpServers.*.oauth.clientRegistration	静态	未验证	-
+CFG-0234	P10	MCP 服务器 / Servers · mcpServers.*.oauth.clientRegistration	静态	未验证	-
+CFG-0235	P10	MCP 服务器 / Servers · mcpServers.*.oauth.clientRegistration	静态	未验证	-
+CFG-0236	P10	MCP 服务器 / Servers · mcpServers.*.oauth.authServerMetadataUrl	静态	未验证	-
+CFG-0237	P10	MCP 服务器 / Servers · mcpServers.*.auth	静态	未验证	-
+CFG-0238	P10	MCP 服务器 / Servers · mcpServers.*.auth.provider	静态	未验证	-
+CFG-0239	P10	MCP 服务器 / Servers · mcpServers.*.description	静态	未验证	-
+CFG-0240	P10	MCP 服务器 / Servers · mcpServers.*.enabled	静态	未验证	-
+CFG-0241	P10	MCP 服务器 / Servers · mcpServers.*.timeout	静态	未验证	-
+CFG-0242	P10	MCP 服务器 / Servers · mcpServers.*.protocol	静态	未验证	-
+CFG-0243	P10	MCP 服务器 / Servers · mcpServers.*.protocol	静态	未验证	-
+CFG-0244	P10	MCP 服务器 / Servers · mcpServers.*.protocol	静态	未验证	-
+CFG-0245	P10	MCP 服务器 / Servers · mcpServers.*.exposure	静态	未验证	-
+CFG-0246	P10	MCP 服务器 / Servers · mcpServers.*.exposure	静态	未验证	-
+CFG-0247	P10	MCP 服务器 / Servers · mcpServers.*.exposure	静态	未验证	-
+CFG-0248	P10	MCP 服务器 / Servers · mcpServers.*.exposure	静态	未验证	-
+CFG-0249	P10	MCP 服务器 / Servers · mcpServers.*.exposure	静态	未验证	-
+CFG-0250	P10	MCP 服务器 / Servers · mcpServers.*.exposure	静态	未验证	-
+CFG-0251	P10	MCP 服务器 / Servers · mcpServers.*.toolExposure	静态	未验证	-
+CFG-0252	P10	MCP 服务器 / Servers · mcpServers.*.toolExposure.*	静态	未验证	-
+CFG-0253	P10	MCP 服务器 / Servers · mcpServers.*.toolExposure.*	静态	未验证	-
+CFG-0254	P10	MCP 服务器 / Servers · mcpServers.*.toolExposure.*	静态	未验证	-
+CFG-0255	P10	MCP 服务器 / Servers · mcpServers.*.toolExposure.*	静态	未验证	-
+CFG-0256	P10	MCP 服务器 / Servers · mcpServers.*.toolExposure.*	静态	未验证	-
+CFG-0257	P10	MCP 服务器 / Servers · mcpServers.*.toolExposure.*	静态	未验证	-
+CFG-0258	P10	MCP 服务器 / Servers · mcpServers.*	静态	未验证	-
+CFG-0259	P10	MCP 服务器 / Servers · mcpServers.*.enabled	静态	未验证	-
+CFG-0260	P10	MCP 服务器 / Servers · mcpServers.*.exposure	静态	未验证	-
+CFG-0261	P10	MCP 服务器 / Servers · mcpServers.*.exposure	静态	未验证	-
+CFG-0262	P10	MCP 服务器 / Servers · mcpServers.*.exposure	静态	未验证	-
+CFG-0263	P10	MCP 服务器 / Servers · mcpServers.*.exposure	静态	未验证	-
+CFG-0264	P10	MCP 服务器 / Servers · mcpServers.*.exposure	静态	未验证	-
+CFG-0265	P10	MCP 服务器 / Servers · mcpServers.*.exposure	静态	未验证	-
+CFG-0266	P10	MCP 服务器 / Servers · mcpServers.*.toolExposure	静态	未验证	-
+CFG-0267	P10	MCP 服务器 / Servers · mcpServers.*.toolExposure.*	静态	未验证	-
+CFG-0268	P10	MCP 服务器 / Servers · mcpServers.*.toolExposure.*	静态	未验证	-
+CFG-0269	P10	MCP 服务器 / Servers · mcpServers.*.toolExposure.*	静态	未验证	-
+CFG-0270	P10	MCP 服务器 / Servers · mcpServers.*.toolExposure.*	静态	未验证	-
+CFG-0271	P10	MCP 服务器 / Servers · mcpServers.*.toolExposure.*	静态	未验证	-
+CFG-0272	P10	MCP 服务器 / Servers · mcpServers.*.toolExposure.*	静态	未验证	-
+CFG-0273	P10	MCP 服务器 / Servers · autoEnableCodemode	静态	未验证	-
+CFG-0274	P07	模型与连接 / Models · $schema	静态	未验证	-
+CFG-0275	P07	模型与连接 / Models · providers	静态	未验证	-
+CFG-0276	P07	模型与连接 / Models · providers.*	静态	未验证	-
+CFG-0277	P07	模型与连接 / Models · providers.*.name	静态	未验证	-
+CFG-0278	P07	模型与连接 / Models · providers.*.baseUrl	静态	未验证	-
+CFG-0279	P07	模型与连接 / Models · providers.*.apiKey	静态	未验证	-
+CFG-0280	P07	模型与连接 / Models · providers.*.api	静态	未验证	-
+CFG-0281	P07	模型与连接 / Models · providers.*.oauth	静态	未验证	-
+CFG-0282	P07	模型与连接 / Models · providers.*.headers	静态	未验证	-
+CFG-0283	P07	模型与连接 / Models · providers.*.headers.*	静态	未验证	-
+CFG-0284	P07	模型与连接 / Models · providers.*.compat	静态	未验证	-
+CFG-0285	P07	模型与连接 / Models · providers.*.compat.supportsStore	静态	未验证	-
+CFG-0286	P07	模型与连接 / Models · providers.*.compat.supportsDeveloperRole	静态	未验证	-
+CFG-0287	P07	模型与连接 / Models · providers.*.compat.supportsReasoningEffort	静态	未验证	-
+CFG-0288	P07	模型与连接 / Models · providers.*.compat.supportsUsageInStreaming	静态	未验证	-
+CFG-0289	P07	模型与连接 / Models · providers.*.compat.supportsFinishReason	静态	未验证	-
+CFG-0290	P07	模型与连接 / Models · providers.*.compat.maxTokensField	静态	未验证	-
+CFG-0291	P07	模型与连接 / Models · providers.*.compat.maxTokensField	静态	未验证	-
+CFG-0292	P07	模型与连接 / Models · providers.*.compat.maxTokensField	静态	未验证	-
+CFG-0293	P07	模型与连接 / Models · providers.*.compat.requiresToolResultName	静态	未验证	-
+CFG-0294	P07	模型与连接 / Models · providers.*.compat.requiresAssistantAfterToolResult	静态	未验证	-
+CFG-0295	P07	模型与连接 / Models · providers.*.compat.requiresNonNullAssistantContent	静态	未验证	-
+CFG-0296	P07	模型与连接 / Models · providers.*.compat.requiresToolsWithToolHistory	静态	未验证	-
+CFG-0297	P07	模型与连接 / Models · providers.*.compat.requiresThinkingAsText	静态	未验证	-
+CFG-0298	P07	模型与连接 / Models · providers.*.compat.requiresReasoningContentOnAssistantMessages	静态	未验证	-
+CFG-0299	P07	模型与连接 / Models · providers.*.compat.thinkingFormat	静态	未验证	-
+CFG-0300	P07	模型与连接 / Models · providers.*.compat.thinkingFormat	静态	未验证	-
+CFG-0301	P07	模型与连接 / Models · providers.*.compat.thinkingFormat	静态	未验证	-
+CFG-0302	P07	模型与连接 / Models · providers.*.compat.thinkingFormat	静态	未验证	-
+CFG-0303	P07	模型与连接 / Models · providers.*.compat.thinkingFormat	静态	未验证	-
+CFG-0304	P07	模型与连接 / Models · providers.*.compat.thinkingFormat	静态	未验证	-
+CFG-0305	P07	模型与连接 / Models · providers.*.compat.thinkingFormat	静态	未验证	-
+CFG-0306	P07	模型与连接 / Models · providers.*.compat.thinkingFormat	静态	未验证	-
+CFG-0307	P07	模型与连接 / Models · providers.*.compat.thinkingFormat	静态	未验证	-
+CFG-0308	P07	模型与连接 / Models · providers.*.compat.thinkingFormat	静态	未验证	-
+CFG-0309	P07	模型与连接 / Models · providers.*.compat.thinkingFormat	静态	未验证	-
+CFG-0310	P07	模型与连接 / Models · providers.*.compat.thinkingFormat	静态	未验证	-
+CFG-0311	P07	模型与连接 / Models · providers.*.compat.chatTemplateKwargs	静态	未验证	-
+CFG-0312	P07	模型与连接 / Models · providers.*.compat.chatTemplateKwargs.*	静态	未验证	-
+CFG-0313	P07	模型与连接 / Models · providers.*.compat.chatTemplateKwargs.*	静态	未验证	-
+CFG-0314	P07	模型与连接 / Models · providers.*.compat.chatTemplateKwargs.*	静态	未验证	-
+CFG-0315	P07	模型与连接 / Models · providers.*.compat.chatTemplateKwargs.*	静态	未验证	-
+CFG-0316	P07	模型与连接 / Models · providers.*.compat.chatTemplateKwargs.*	静态	未验证	-
+CFG-0317	P07	模型与连接 / Models · providers.*.compat.chatTemplateKwargs.*	静态	未验证	-
+CFG-0318	P07	模型与连接 / Models · providers.*.compat.chatTemplateKwargs.*.$var	静态	未验证	-
+CFG-0319	P07	模型与连接 / Models · providers.*.compat.chatTemplateKwargs.*.$var	静态	未验证	-
+CFG-0320	P07	模型与连接 / Models · providers.*.compat.chatTemplateKwargs.*.$var	静态	未验证	-
+CFG-0321	P07	模型与连接 / Models · providers.*.compat.chatTemplateKwargs.*.$var	静态	未验证	-
+CFG-0322	P07	模型与连接 / Models · providers.*.compat.chatTemplateKwargs.*.omitWhenOff	静态	未验证	-
+CFG-0323	P07	模型与连接 / Models · providers.*.compat.chatTemplateArgs	静态	未验证	-
+CFG-0324	P07	模型与连接 / Models · providers.*.compat.chatTemplateArgs.*	静态	未验证	-
+CFG-0325	P07	模型与连接 / Models · providers.*.compat.chatTemplateArgs.*	静态	未验证	-
+CFG-0326	P07	模型与连接 / Models · providers.*.compat.chatTemplateArgs.*	静态	未验证	-
+CFG-0327	P07	模型与连接 / Models · providers.*.compat.chatTemplateArgs.*	静态	未验证	-
+CFG-0328	P07	模型与连接 / Models · providers.*.compat.chatTemplateArgs.*	静态	未验证	-
+CFG-0329	P07	模型与连接 / Models · providers.*.compat.chatTemplateArgs.*	静态	未验证	-
+CFG-0330	P07	模型与连接 / Models · providers.*.compat.chatTemplateArgs.*.$var	静态	未验证	-
+CFG-0331	P07	模型与连接 / Models · providers.*.compat.chatTemplateArgs.*.$var	静态	未验证	-
+CFG-0332	P07	模型与连接 / Models · providers.*.compat.chatTemplateArgs.*.$var	静态	未验证	-
+CFG-0333	P07	模型与连接 / Models · providers.*.compat.chatTemplateArgs.*.$var	静态	未验证	-
+CFG-0334	P07	模型与连接 / Models · providers.*.compat.chatTemplateArgs.*.omitWhenOff	静态	未验证	-
+CFG-0335	P07	模型与连接 / Models · providers.*.compat.openRouterRouting	静态	未验证	-
+CFG-0336	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.allow_fallbacks	静态	未验证	-
+CFG-0337	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.require_parameters	静态	未验证	-
+CFG-0338	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.data_collection	静态	未验证	-
+CFG-0339	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.data_collection	静态	未验证	-
+CFG-0340	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.data_collection	静态	未验证	-
+CFG-0341	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.zdr	静态	未验证	-
+CFG-0342	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.enforce_distillable_text	静态	未验证	-
+CFG-0343	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.order	静态	未验证	-
+CFG-0344	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.order[]	静态	未验证	-
+CFG-0345	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.only	静态	未验证	-
+CFG-0346	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.only[]	静态	未验证	-
+CFG-0347	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.ignore	静态	未验证	-
+CFG-0348	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.ignore[]	静态	未验证	-
+CFG-0349	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.quantizations	静态	未验证	-
+CFG-0350	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.quantizations[]	静态	未验证	-
+CFG-0351	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.sort	静态	未验证	-
+CFG-0352	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.sort	静态	未验证	-
+CFG-0353	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.sort	静态	未验证	-
+CFG-0354	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.sort.by	静态	未验证	-
+CFG-0355	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.sort.partition	静态	未验证	-
+CFG-0356	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.sort.partition	静态	未验证	-
+CFG-0357	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.sort.partition	静态	未验证	-
+CFG-0358	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.max_price	静态	未验证	-
+CFG-0359	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.max_price.prompt	静态	未验证	-
+CFG-0360	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.max_price.prompt	静态	未验证	-
+CFG-0361	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.max_price.prompt	静态	未验证	-
+CFG-0362	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.max_price.completion	静态	未验证	-
+CFG-0363	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.max_price.completion	静态	未验证	-
+CFG-0364	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.max_price.completion	静态	未验证	-
+CFG-0365	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.max_price.image	静态	未验证	-
+CFG-0366	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.max_price.image	静态	未验证	-
+CFG-0367	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.max_price.image	静态	未验证	-
+CFG-0368	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.max_price.audio	静态	未验证	-
+CFG-0369	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.max_price.audio	静态	未验证	-
+CFG-0370	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.max_price.audio	静态	未验证	-
+CFG-0371	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.max_price.request	静态	未验证	-
+CFG-0372	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.max_price.request	静态	未验证	-
+CFG-0373	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.max_price.request	静态	未验证	-
+CFG-0374	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.preferred_min_throughput	静态	未验证	-
+CFG-0375	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.preferred_min_throughput	静态	未验证	-
+CFG-0376	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.preferred_min_throughput	静态	未验证	-
+CFG-0377	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.preferred_min_throughput.p50	静态	未验证	-
+CFG-0378	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.preferred_min_throughput.p75	静态	未验证	-
+CFG-0379	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.preferred_min_throughput.p90	静态	未验证	-
+CFG-0380	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.preferred_min_throughput.p99	静态	未验证	-
+CFG-0381	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.preferred_max_latency	静态	未验证	-
+CFG-0382	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.preferred_max_latency	静态	未验证	-
+CFG-0383	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.preferred_max_latency	静态	未验证	-
+CFG-0384	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.preferred_max_latency.p50	静态	未验证	-
+CFG-0385	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.preferred_max_latency.p75	静态	未验证	-
+CFG-0386	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.preferred_max_latency.p90	静态	未验证	-
+CFG-0387	P07	模型与连接 / Models · providers.*.compat.openRouterRouting.preferred_max_latency.p99	静态	未验证	-
+CFG-0388	P07	模型与连接 / Models · providers.*.compat.vercelGatewayRouting	静态	未验证	-
+CFG-0389	P07	模型与连接 / Models · providers.*.compat.vercelGatewayRouting.only	静态	未验证	-
+CFG-0390	P07	模型与连接 / Models · providers.*.compat.vercelGatewayRouting.only[]	静态	未验证	-
+CFG-0391	P07	模型与连接 / Models · providers.*.compat.vercelGatewayRouting.order	静态	未验证	-
+CFG-0392	P07	模型与连接 / Models · providers.*.compat.vercelGatewayRouting.order[]	静态	未验证	-
+CFG-0393	P07	模型与连接 / Models · providers.*.compat.zaiToolStream	静态	未验证	-
+CFG-0394	P07	模型与连接 / Models · providers.*.compat.thinkingTokenBudgetField	静态	未验证	-
+CFG-0395	P07	模型与连接 / Models · providers.*.compat.thinkingTokenBudgetField	静态	未验证	-
+CFG-0396	P07	模型与连接 / Models · providers.*.compat.thinkingTokenBudgetField	静态	未验证	-
+CFG-0397	P07	模型与连接 / Models · providers.*.compat.thinkingTokenBudgetField	静态	未验证	-
+CFG-0398	P07	模型与连接 / Models · providers.*.compat.supportsThinkingTokenBudget	静态	未验证	-
+CFG-0399	P07	模型与连接 / Models · providers.*.compat.supportsOpenAIGrammarTools	静态	未验证	-
+CFG-0400	P07	模型与连接 / Models · providers.*.compat.supportsMidConvoSystemMessages	静态	未验证	-
+CFG-0401	P07	模型与连接 / Models · providers.*.compat.supportsMidConvoToolAdditions	静态	未验证	-
+CFG-0402	P07	模型与连接 / Models · providers.*.compat.supportsStrictMode	静态	未验证	-
+CFG-0403	P07	模型与连接 / Models · providers.*.compat.cacheControlFormat	静态	未验证	-
+CFG-0404	P07	模型与连接 / Models · providers.*.compat.sendSessionAffinityHeaders	静态	未验证	-
+CFG-0405	P07	模型与连接 / Models · providers.*.compat.sessionAffinityFormat	静态	未验证	-
+CFG-0406	P07	模型与连接 / Models · providers.*.compat.sessionAffinityFormat	静态	未验证	-
+CFG-0407	P07	模型与连接 / Models · providers.*.compat.sessionAffinityFormat	静态	未验证	-
+CFG-0408	P07	模型与连接 / Models · providers.*.compat.sessionAffinityFormat	静态	未验证	-
+CFG-0409	P07	模型与连接 / Models · providers.*.compat.promptCacheKeyMode	静态	未验证	-
+CFG-0410	P07	模型与连接 / Models · providers.*.compat.promptCacheKeyMode	静态	未验证	-
+CFG-0411	P07	模型与连接 / Models · providers.*.compat.promptCacheKeyMode	静态	未验证	-
+CFG-0412	P07	模型与连接 / Models · providers.*.compat.promptCacheKeyMode	静态	未验证	-
+CFG-0413	P07	模型与连接 / Models · providers.*.compat.supportsLongCacheRetention	静态	未验证	-
+CFG-0414	P07	模型与连接 / Models · providers.*.compat.vllmPriority	静态	未验证	-
+CFG-0415	P07	模型与连接 / Models · providers.*.compat.supportsAdditionalTools	静态	未验证	-
+CFG-0416	P07	模型与连接 / Models · providers.*.compat.supportsToolSearch	静态	未验证	-
+CFG-0417	P07	模型与连接 / Models · providers.*.compat.supportsExplicitPromptCacheMode	静态	未验证	-
+CFG-0418	P07	模型与连接 / Models · providers.*.compat.supportsMidConvoEffort	静态	未验证	-
+CFG-0419	P07	模型与连接 / Models · providers.*.compat.supportsMaxOutputTokens	静态	未验证	-
+CFG-0420	P07	模型与连接 / Models · providers.*.compat.supportsEagerToolInputStreaming	静态	未验证	-
+CFG-0421	P07	模型与连接 / Models · providers.*.compat.supportsCacheControlOnTools	静态	未验证	-
+CFG-0422	P07	模型与连接 / Models · providers.*.compat.supportsTemperature	静态	未验证	-
+CFG-0423	P07	模型与连接 / Models · providers.*.compat.forceAdaptiveThinking	静态	未验证	-
+CFG-0424	P07	模型与连接 / Models · providers.*.compat.allowEmptySignature	静态	未验证	-
+CFG-0425	P07	模型与连接 / Models · providers.*.compat.supportsStrictTools	静态	未验证	-
+CFG-0426	P07	模型与连接 / Models · providers.*.compat.supportsMidConvoToolChanges	静态	未验证	-
+CFG-0427	P07	模型与连接 / Models · providers.*.compat.supportsMessageThreads	静态	未验证	-
+CFG-0428	P07	模型与连接 / Models · providers.*.compat.allowedFallbackModels	静态	未验证	-
+CFG-0429	P07	模型与连接 / Models · providers.*.compat.allowedFallbackModels[]	静态	未验证	-
+CFG-0430	P07	模型与连接 / Models · providers.*.compat.allowedFallbackModels[].provider	静态	未验证	-
+CFG-0431	P07	模型与连接 / Models · providers.*.compat.allowedFallbackModels[].model	静态	未验证	-
+CFG-0432	P07	模型与连接 / Models · providers.*.compat.allowedFallbackModels[].cost	静态	未验证	-
+CFG-0433	P07	模型与连接 / Models · providers.*.compat.allowedFallbackModels[].cost.input	静态	未验证	-
+CFG-0434	P07	模型与连接 / Models · providers.*.compat.allowedFallbackModels[].cost.output	静态	未验证	-
+CFG-0435	P07	模型与连接 / Models · providers.*.compat.allowedFallbackModels[].cost.cacheRead	静态	未验证	-
+CFG-0436	P07	模型与连接 / Models · providers.*.compat.allowedFallbackModels[].cost.cacheWrite	静态	未验证	-
+CFG-0437	P07	模型与连接 / Models · providers.*.compat.allowedFallbackModels[].cost.imageOutput	静态	未验证	-
+CFG-0438	P07	模型与连接 / Models · providers.*.compat.allowedFallbackModels[].cost.tiers	静态	未验证	-
+CFG-0439	P07	模型与连接 / Models · providers.*.compat.allowedFallbackModels[].cost.tiers[]	静态	未验证	-
+CFG-0440	P07	模型与连接 / Models · providers.*.compat.allowedFallbackModels[].cost.tiers[].inputTokensAbove	静态	未验证	-
+CFG-0441	P07	模型与连接 / Models · providers.*.compat.allowedFallbackModels[].cost.tiers[].input	静态	未验证	-
+CFG-0442	P07	模型与连接 / Models · providers.*.compat.allowedFallbackModels[].cost.tiers[].output	静态	未验证	-
+CFG-0443	P07	模型与连接 / Models · providers.*.compat.allowedFallbackModels[].cost.tiers[].cacheRead	静态	未验证	-
+CFG-0444	P07	模型与连接 / Models · providers.*.compat.allowedFallbackModels[].cost.tiers[].cacheWrite	静态	未验证	-
+CFG-0445	P07	模型与连接 / Models · providers.*.compat.supportsReasoningReplay	静态	未验证	-
+CFG-0446	P07	模型与连接 / Models · providers.*.compat.imageInput	静态	未验证	-
+CFG-0447	P07	模型与连接 / Models · providers.*.compat.imageInput	静态	未验证	-
+CFG-0448	P07	模型与连接 / Models · providers.*.compat.imageInput	静态	未验证	-
+CFG-0449	P07	模型与连接 / Models · providers.*.compat.imageInput	静态	未验证	-
+CFG-0450	P07	模型与连接 / Models · providers.*.compat.sendImageOptInHeader	静态	未验证	-
+CFG-0451	P07	模型与连接 / Models · providers.*.compat.*	静态	未验证	-
+CFG-0452	P07	模型与连接 / Models · providers.*.authHeader	静态	未验证	-
+CFG-0453	P07	模型与连接 / Models · providers.*.models	静态	未验证	-
+CFG-0454	P07	模型与连接 / Models · providers.*.models[]	静态	未验证	-
+CFG-0455	P07	模型与连接 / Models · providers.*.models[].id	静态	未验证	-
+CFG-0456	P07	模型与连接 / Models · providers.*.models[].name	静态	未验证	-
+CFG-0457	P07	模型与连接 / Models · providers.*.models[].api	静态	未验证	-
+CFG-0458	P07	模型与连接 / Models · providers.*.models[].baseUrl	静态	未验证	-
+CFG-0459	P07	模型与连接 / Models · providers.*.models[].reasoning	静态	未验证	-
+CFG-0460	P07	模型与连接 / Models · providers.*.models[].thinkingLevelMap	静态	未验证	-
+CFG-0461	P07	模型与连接 / Models · providers.*.models[].thinkingLevelMap.off	静态	未验证	-
+CFG-0462	P07	模型与连接 / Models · providers.*.models[].thinkingLevelMap.off	静态	未验证	-
+CFG-0463	P07	模型与连接 / Models · providers.*.models[].thinkingLevelMap.off	静态	未验证	-
+CFG-0464	P07	模型与连接 / Models · providers.*.models[].thinkingLevelMap.minimal	静态	未验证	-
+CFG-0465	P07	模型与连接 / Models · providers.*.models[].thinkingLevelMap.minimal	静态	未验证	-
+CFG-0466	P07	模型与连接 / Models · providers.*.models[].thinkingLevelMap.minimal	静态	未验证	-
+CFG-0467	P07	模型与连接 / Models · providers.*.models[].thinkingLevelMap.low	静态	未验证	-
+CFG-0468	P07	模型与连接 / Models · providers.*.models[].thinkingLevelMap.low	静态	未验证	-
+CFG-0469	P07	模型与连接 / Models · providers.*.models[].thinkingLevelMap.low	静态	未验证	-
+CFG-0470	P07	模型与连接 / Models · providers.*.models[].thinkingLevelMap.medium	静态	未验证	-
+CFG-0471	P07	模型与连接 / Models · providers.*.models[].thinkingLevelMap.medium	静态	未验证	-
+CFG-0472	P07	模型与连接 / Models · providers.*.models[].thinkingLevelMap.medium	静态	未验证	-
+CFG-0473	P07	模型与连接 / Models · providers.*.models[].thinkingLevelMap.high	静态	未验证	-
+CFG-0474	P07	模型与连接 / Models · providers.*.models[].thinkingLevelMap.high	静态	未验证	-
+CFG-0475	P07	模型与连接 / Models · providers.*.models[].thinkingLevelMap.high	静态	未验证	-
+CFG-0476	P07	模型与连接 / Models · providers.*.models[].thinkingLevelMap.xhigh	静态	未验证	-
+CFG-0477	P07	模型与连接 / Models · providers.*.models[].thinkingLevelMap.xhigh	静态	未验证	-
+CFG-0478	P07	模型与连接 / Models · providers.*.models[].thinkingLevelMap.xhigh	静态	未验证	-
+CFG-0479	P07	模型与连接 / Models · providers.*.models[].thinkingLevelMap.max	静态	未验证	-
+CFG-0480	P07	模型与连接 / Models · providers.*.models[].thinkingLevelMap.max	静态	未验证	-
+CFG-0481	P07	模型与连接 / Models · providers.*.models[].thinkingLevelMap.max	静态	未验证	-
+CFG-0482	P07	模型与连接 / Models · providers.*.models[].input	静态	未验证	-
+CFG-0483	P07	模型与连接 / Models · providers.*.models[].input[]	静态	未验证	-
+CFG-0484	P07	模型与连接 / Models · providers.*.models[].inputLimits	静态	未验证	-
+CFG-0485	P07	模型与连接 / Models · providers.*.models[].inputLimits.maxRequestBytes	静态	未验证	-
+CFG-0486	P07	模型与连接 / Models · providers.*.models[].inputLimits.images	静态	未验证	-
+CFG-0487	P07	模型与连接 / Models · providers.*.models[].inputLimits.images.resize	静态	未验证	-
+CFG-0488	P07	模型与连接 / Models · providers.*.models[].inputLimits.images.resize.maxWidth	静态	未验证	-
+CFG-0489	P07	模型与连接 / Models · providers.*.models[].inputLimits.images.resize.maxHeight	静态	未验证	-
+CFG-0490	P07	模型与连接 / Models · providers.*.models[].inputLimits.images.resize.maxBytes	静态	未验证	-
+CFG-0491	P07	模型与连接 / Models · providers.*.models[].inputLimits.images.resize.jpegQuality	静态	未验证	-
+CFG-0492	P07	模型与连接 / Models · providers.*.models[].inputLimits.images.maxPerMessage	静态	未验证	-
+CFG-0493	P07	模型与连接 / Models · providers.*.models[].inputLimits.images.maxPerRequest	静态	未验证	-
+CFG-0494	P07	模型与连接 / Models · providers.*.models[].cost	静态	未验证	-
+CFG-0495	P07	模型与连接 / Models · providers.*.models[].cost.input	静态	未验证	-
+CFG-0496	P07	模型与连接 / Models · providers.*.models[].cost.output	静态	未验证	-
+CFG-0497	P07	模型与连接 / Models · providers.*.models[].cost.cacheRead	静态	未验证	-
+CFG-0498	P07	模型与连接 / Models · providers.*.models[].cost.cacheWrite	静态	未验证	-
+CFG-0499	P07	模型与连接 / Models · providers.*.models[].cost.imageOutput	静态	未验证	-
+CFG-0500	P07	模型与连接 / Models · providers.*.models[].cost.tiers	静态	未验证	-
+CFG-0501	P07	模型与连接 / Models · providers.*.models[].cost.tiers[]	静态	未验证	-
+CFG-0502	P07	模型与连接 / Models · providers.*.models[].cost.tiers[].inputTokensAbove	静态	未验证	-
+CFG-0503	P07	模型与连接 / Models · providers.*.models[].cost.tiers[].input	静态	未验证	-
+CFG-0504	P07	模型与连接 / Models · providers.*.models[].cost.tiers[].output	静态	未验证	-
+CFG-0505	P07	模型与连接 / Models · providers.*.models[].cost.tiers[].cacheRead	静态	未验证	-
+CFG-0506	P07	模型与连接 / Models · providers.*.models[].cost.tiers[].cacheWrite	静态	未验证	-
+CFG-0507	P07	模型与连接 / Models · providers.*.models[].promptCache	静态	未验证	-
+CFG-0508	P07	模型与连接 / Models · providers.*.models[].promptCache.short	静态	未验证	-
+CFG-0509	P07	模型与连接 / Models · providers.*.models[].promptCache.long	静态	未验证	-
+CFG-0510	P07	模型与连接 / Models · providers.*.models[].contextWindow	静态	未验证	-
+CFG-0511	P07	模型与连接 / Models · providers.*.models[].maxTokens	静态	未验证	-
+CFG-0512	P07	模型与连接 / Models · providers.*.models[].samplingParams	静态	未验证	-
+CFG-0513	P07	模型与连接 / Models · providers.*.models[].samplingParams.*	静态	未验证	-
+CFG-0514	P07	模型与连接 / Models · providers.*.models[].samplingParamsByThinkingLevel	静态	未验证	-
+CFG-0515	P07	模型与连接 / Models · providers.*.models[].samplingParamsByThinkingLevel.off	静态	未验证	-
+CFG-0516	P07	模型与连接 / Models · providers.*.models[].samplingParamsByThinkingLevel.off.*	静态	未验证	-
+CFG-0517	P07	模型与连接 / Models · providers.*.models[].samplingParamsByThinkingLevel.minimal	静态	未验证	-
+CFG-0518	P07	模型与连接 / Models · providers.*.models[].samplingParamsByThinkingLevel.minimal.*	静态	未验证	-
+CFG-0519	P07	模型与连接 / Models · providers.*.models[].samplingParamsByThinkingLevel.low	静态	未验证	-
+CFG-0520	P07	模型与连接 / Models · providers.*.models[].samplingParamsByThinkingLevel.low.*	静态	未验证	-
+CFG-0521	P07	模型与连接 / Models · providers.*.models[].samplingParamsByThinkingLevel.medium	静态	未验证	-
+CFG-0522	P07	模型与连接 / Models · providers.*.models[].samplingParamsByThinkingLevel.medium.*	静态	未验证	-
+CFG-0523	P07	模型与连接 / Models · providers.*.models[].samplingParamsByThinkingLevel.high	静态	未验证	-
+CFG-0524	P07	模型与连接 / Models · providers.*.models[].samplingParamsByThinkingLevel.high.*	静态	未验证	-
+CFG-0525	P07	模型与连接 / Models · providers.*.models[].samplingParamsByThinkingLevel.xhigh	静态	未验证	-
+CFG-0526	P07	模型与连接 / Models · providers.*.models[].samplingParamsByThinkingLevel.xhigh.*	静态	未验证	-
+CFG-0527	P07	模型与连接 / Models · providers.*.models[].samplingParamsByThinkingLevel.max	静态	未验证	-
+CFG-0528	P07	模型与连接 / Models · providers.*.models[].samplingParamsByThinkingLevel.max.*	静态	未验证	-
+CFG-0529	P07	模型与连接 / Models · providers.*.models[].headers	静态	未验证	-
+CFG-0530	P07	模型与连接 / Models · providers.*.models[].headers.*	静态	未验证	-
+CFG-0531	P07	模型与连接 / Models · providers.*.models[].compat	静态	未验证	-
+CFG-0532	P07	模型与连接 / Models · providers.*.models[].compat.supportsStore	静态	未验证	-
+CFG-0533	P07	模型与连接 / Models · providers.*.models[].compat.supportsDeveloperRole	静态	未验证	-
+CFG-0534	P07	模型与连接 / Models · providers.*.models[].compat.supportsReasoningEffort	静态	未验证	-
+CFG-0535	P07	模型与连接 / Models · providers.*.models[].compat.supportsUsageInStreaming	静态	未验证	-
+CFG-0536	P07	模型与连接 / Models · providers.*.models[].compat.supportsFinishReason	静态	未验证	-
+CFG-0537	P07	模型与连接 / Models · providers.*.models[].compat.maxTokensField	静态	未验证	-
+CFG-0538	P07	模型与连接 / Models · providers.*.models[].compat.maxTokensField	静态	未验证	-
+CFG-0539	P07	模型与连接 / Models · providers.*.models[].compat.maxTokensField	静态	未验证	-
+CFG-0540	P07	模型与连接 / Models · providers.*.models[].compat.requiresToolResultName	静态	未验证	-
+CFG-0541	P07	模型与连接 / Models · providers.*.models[].compat.requiresAssistantAfterToolResult	静态	未验证	-
+CFG-0542	P07	模型与连接 / Models · providers.*.models[].compat.requiresNonNullAssistantContent	静态	未验证	-
+CFG-0543	P07	模型与连接 / Models · providers.*.models[].compat.requiresToolsWithToolHistory	静态	未验证	-
+CFG-0544	P07	模型与连接 / Models · providers.*.models[].compat.requiresThinkingAsText	静态	未验证	-
+CFG-0545	P07	模型与连接 / Models · providers.*.models[].compat.requiresReasoningContentOnAssistantMessages	静态	未验证	-
+CFG-0546	P07	模型与连接 / Models · providers.*.models[].compat.thinkingFormat	静态	未验证	-
+CFG-0547	P07	模型与连接 / Models · providers.*.models[].compat.thinkingFormat	静态	未验证	-
+CFG-0548	P07	模型与连接 / Models · providers.*.models[].compat.thinkingFormat	静态	未验证	-
+CFG-0549	P07	模型与连接 / Models · providers.*.models[].compat.thinkingFormat	静态	未验证	-
+CFG-0550	P07	模型与连接 / Models · providers.*.models[].compat.thinkingFormat	静态	未验证	-
+CFG-0551	P07	模型与连接 / Models · providers.*.models[].compat.thinkingFormat	静态	未验证	-
+CFG-0552	P07	模型与连接 / Models · providers.*.models[].compat.thinkingFormat	静态	未验证	-
+CFG-0553	P07	模型与连接 / Models · providers.*.models[].compat.thinkingFormat	静态	未验证	-
+CFG-0554	P07	模型与连接 / Models · providers.*.models[].compat.thinkingFormat	静态	未验证	-
+CFG-0555	P07	模型与连接 / Models · providers.*.models[].compat.thinkingFormat	静态	未验证	-
+CFG-0556	P07	模型与连接 / Models · providers.*.models[].compat.thinkingFormat	静态	未验证	-
+CFG-0557	P07	模型与连接 / Models · providers.*.models[].compat.thinkingFormat	静态	未验证	-
+CFG-0558	P07	模型与连接 / Models · providers.*.models[].compat.chatTemplateKwargs	静态	未验证	-
+CFG-0559	P07	模型与连接 / Models · providers.*.models[].compat.chatTemplateKwargs.*	静态	未验证	-
+CFG-0560	P07	模型与连接 / Models · providers.*.models[].compat.chatTemplateKwargs.*	静态	未验证	-
+CFG-0561	P07	模型与连接 / Models · providers.*.models[].compat.chatTemplateKwargs.*	静态	未验证	-
+CFG-0562	P07	模型与连接 / Models · providers.*.models[].compat.chatTemplateKwargs.*	静态	未验证	-
+CFG-0563	P07	模型与连接 / Models · providers.*.models[].compat.chatTemplateKwargs.*	静态	未验证	-
+CFG-0564	P07	模型与连接 / Models · providers.*.models[].compat.chatTemplateKwargs.*	静态	未验证	-
+CFG-0565	P07	模型与连接 / Models · providers.*.models[].compat.chatTemplateKwargs.*.$var	静态	未验证	-
+CFG-0566	P07	模型与连接 / Models · providers.*.models[].compat.chatTemplateKwargs.*.$var	静态	未验证	-
+CFG-0567	P07	模型与连接 / Models · providers.*.models[].compat.chatTemplateKwargs.*.$var	静态	未验证	-
+CFG-0568	P07	模型与连接 / Models · providers.*.models[].compat.chatTemplateKwargs.*.$var	静态	未验证	-
+CFG-0569	P07	模型与连接 / Models · providers.*.models[].compat.chatTemplateKwargs.*.omitWhenOff	静态	未验证	-
+CFG-0570	P07	模型与连接 / Models · providers.*.models[].compat.chatTemplateArgs	静态	未验证	-
+CFG-0571	P07	模型与连接 / Models · providers.*.models[].compat.chatTemplateArgs.*	静态	未验证	-
+CFG-0572	P07	模型与连接 / Models · providers.*.models[].compat.chatTemplateArgs.*	静态	未验证	-
+CFG-0573	P07	模型与连接 / Models · providers.*.models[].compat.chatTemplateArgs.*	静态	未验证	-
+CFG-0574	P07	模型与连接 / Models · providers.*.models[].compat.chatTemplateArgs.*	静态	未验证	-
+CFG-0575	P07	模型与连接 / Models · providers.*.models[].compat.chatTemplateArgs.*	静态	未验证	-
+CFG-0576	P07	模型与连接 / Models · providers.*.models[].compat.chatTemplateArgs.*	静态	未验证	-
+CFG-0577	P07	模型与连接 / Models · providers.*.models[].compat.chatTemplateArgs.*.$var	静态	未验证	-
+CFG-0578	P07	模型与连接 / Models · providers.*.models[].compat.chatTemplateArgs.*.$var	静态	未验证	-
+CFG-0579	P07	模型与连接 / Models · providers.*.models[].compat.chatTemplateArgs.*.$var	静态	未验证	-
+CFG-0580	P07	模型与连接 / Models · providers.*.models[].compat.chatTemplateArgs.*.$var	静态	未验证	-
+CFG-0581	P07	模型与连接 / Models · providers.*.models[].compat.chatTemplateArgs.*.omitWhenOff	静态	未验证	-
+CFG-0582	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting	静态	未验证	-
+CFG-0583	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.allow_fallbacks	静态	未验证	-
+CFG-0584	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.require_parameters	静态	未验证	-
+CFG-0585	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.data_collection	静态	未验证	-
+CFG-0586	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.data_collection	静态	未验证	-
+CFG-0587	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.data_collection	静态	未验证	-
+CFG-0588	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.zdr	静态	未验证	-
+CFG-0589	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.enforce_distillable_text	静态	未验证	-
+CFG-0590	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.order	静态	未验证	-
+CFG-0591	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.order[]	静态	未验证	-
+CFG-0592	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.only	静态	未验证	-
+CFG-0593	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.only[]	静态	未验证	-
+CFG-0594	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.ignore	静态	未验证	-
+CFG-0595	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.ignore[]	静态	未验证	-
+CFG-0596	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.quantizations	静态	未验证	-
+CFG-0597	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.quantizations[]	静态	未验证	-
+CFG-0598	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.sort	静态	未验证	-
+CFG-0599	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.sort	静态	未验证	-
+CFG-0600	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.sort	静态	未验证	-
+CFG-0601	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.sort.by	静态	未验证	-
+CFG-0602	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.sort.partition	静态	未验证	-
+CFG-0603	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.sort.partition	静态	未验证	-
+CFG-0604	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.sort.partition	静态	未验证	-
+CFG-0605	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.max_price	静态	未验证	-
+CFG-0606	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.max_price.prompt	静态	未验证	-
+CFG-0607	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.max_price.prompt	静态	未验证	-
+CFG-0608	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.max_price.prompt	静态	未验证	-
+CFG-0609	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.max_price.completion	静态	未验证	-
+CFG-0610	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.max_price.completion	静态	未验证	-
+CFG-0611	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.max_price.completion	静态	未验证	-
+CFG-0612	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.max_price.image	静态	未验证	-
+CFG-0613	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.max_price.image	静态	未验证	-
+CFG-0614	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.max_price.image	静态	未验证	-
+CFG-0615	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.max_price.audio	静态	未验证	-
+CFG-0616	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.max_price.audio	静态	未验证	-
+CFG-0617	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.max_price.audio	静态	未验证	-
+CFG-0618	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.max_price.request	静态	未验证	-
+CFG-0619	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.max_price.request	静态	未验证	-
+CFG-0620	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.max_price.request	静态	未验证	-
+CFG-0621	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.preferred_min_throughput	静态	未验证	-
+CFG-0622	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.preferred_min_throughput	静态	未验证	-
+CFG-0623	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.preferred_min_throughput	静态	未验证	-
+CFG-0624	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.preferred_min_throughput.p50	静态	未验证	-
+CFG-0625	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.preferred_min_throughput.p75	静态	未验证	-
+CFG-0626	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.preferred_min_throughput.p90	静态	未验证	-
+CFG-0627	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.preferred_min_throughput.p99	静态	未验证	-
+CFG-0628	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.preferred_max_latency	静态	未验证	-
+CFG-0629	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.preferred_max_latency	静态	未验证	-
+CFG-0630	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.preferred_max_latency	静态	未验证	-
+CFG-0631	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.preferred_max_latency.p50	静态	未验证	-
+CFG-0632	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.preferred_max_latency.p75	静态	未验证	-
+CFG-0633	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.preferred_max_latency.p90	静态	未验证	-
+CFG-0634	P07	模型与连接 / Models · providers.*.models[].compat.openRouterRouting.preferred_max_latency.p99	静态	未验证	-
+CFG-0635	P07	模型与连接 / Models · providers.*.models[].compat.vercelGatewayRouting	静态	未验证	-
+CFG-0636	P07	模型与连接 / Models · providers.*.models[].compat.vercelGatewayRouting.only	静态	未验证	-
+CFG-0637	P07	模型与连接 / Models · providers.*.models[].compat.vercelGatewayRouting.only[]	静态	未验证	-
+CFG-0638	P07	模型与连接 / Models · providers.*.models[].compat.vercelGatewayRouting.order	静态	未验证	-
+CFG-0639	P07	模型与连接 / Models · providers.*.models[].compat.vercelGatewayRouting.order[]	静态	未验证	-
+CFG-0640	P07	模型与连接 / Models · providers.*.models[].compat.zaiToolStream	静态	未验证	-
+CFG-0641	P07	模型与连接 / Models · providers.*.models[].compat.thinkingTokenBudgetField	静态	未验证	-
+CFG-0642	P07	模型与连接 / Models · providers.*.models[].compat.thinkingTokenBudgetField	静态	未验证	-
+CFG-0643	P07	模型与连接 / Models · providers.*.models[].compat.thinkingTokenBudgetField	静态	未验证	-
+CFG-0644	P07	模型与连接 / Models · providers.*.models[].compat.thinkingTokenBudgetField	静态	未验证	-
+CFG-0645	P07	模型与连接 / Models · providers.*.models[].compat.supportsThinkingTokenBudget	静态	未验证	-
+CFG-0646	P07	模型与连接 / Models · providers.*.models[].compat.supportsOpenAIGrammarTools	静态	未验证	-
+CFG-0647	P07	模型与连接 / Models · providers.*.models[].compat.supportsMidConvoSystemMessages	静态	未验证	-
+CFG-0648	P07	模型与连接 / Models · providers.*.models[].compat.supportsMidConvoToolAdditions	静态	未验证	-
+CFG-0649	P07	模型与连接 / Models · providers.*.models[].compat.supportsStrictMode	静态	未验证	-
+CFG-0650	P07	模型与连接 / Models · providers.*.models[].compat.cacheControlFormat	静态	未验证	-
+CFG-0651	P07	模型与连接 / Models · providers.*.models[].compat.sendSessionAffinityHeaders	静态	未验证	-
+CFG-0652	P07	模型与连接 / Models · providers.*.models[].compat.sessionAffinityFormat	静态	未验证	-
+CFG-0653	P07	模型与连接 / Models · providers.*.models[].compat.sessionAffinityFormat	静态	未验证	-
+CFG-0654	P07	模型与连接 / Models · providers.*.models[].compat.sessionAffinityFormat	静态	未验证	-
+CFG-0655	P07	模型与连接 / Models · providers.*.models[].compat.sessionAffinityFormat	静态	未验证	-
+CFG-0656	P07	模型与连接 / Models · providers.*.models[].compat.promptCacheKeyMode	静态	未验证	-
+CFG-0657	P07	模型与连接 / Models · providers.*.models[].compat.promptCacheKeyMode	静态	未验证	-
+CFG-0658	P07	模型与连接 / Models · providers.*.models[].compat.promptCacheKeyMode	静态	未验证	-
+CFG-0659	P07	模型与连接 / Models · providers.*.models[].compat.promptCacheKeyMode	静态	未验证	-
+CFG-0660	P07	模型与连接 / Models · providers.*.models[].compat.supportsLongCacheRetention	静态	未验证	-
+CFG-0661	P07	模型与连接 / Models · providers.*.models[].compat.vllmPriority	静态	未验证	-
+CFG-0662	P07	模型与连接 / Models · providers.*.models[].compat.supportsAdditionalTools	静态	未验证	-
+CFG-0663	P07	模型与连接 / Models · providers.*.models[].compat.supportsToolSearch	静态	未验证	-
+CFG-0664	P07	模型与连接 / Models · providers.*.models[].compat.supportsExplicitPromptCacheMode	静态	未验证	-
+CFG-0665	P07	模型与连接 / Models · providers.*.models[].compat.supportsMidConvoEffort	静态	未验证	-
+CFG-0666	P07	模型与连接 / Models · providers.*.models[].compat.supportsMaxOutputTokens	静态	未验证	-
+CFG-0667	P07	模型与连接 / Models · providers.*.models[].compat.supportsEagerToolInputStreaming	静态	未验证	-
+CFG-0668	P07	模型与连接 / Models · providers.*.models[].compat.supportsCacheControlOnTools	静态	未验证	-
+CFG-0669	P07	模型与连接 / Models · providers.*.models[].compat.supportsTemperature	静态	未验证	-
+CFG-0670	P07	模型与连接 / Models · providers.*.models[].compat.forceAdaptiveThinking	静态	未验证	-
+CFG-0671	P07	模型与连接 / Models · providers.*.models[].compat.allowEmptySignature	静态	未验证	-
+CFG-0672	P07	模型与连接 / Models · providers.*.models[].compat.supportsStrictTools	静态	未验证	-
+CFG-0673	P07	模型与连接 / Models · providers.*.models[].compat.supportsMidConvoToolChanges	静态	未验证	-
+CFG-0674	P07	模型与连接 / Models · providers.*.models[].compat.supportsMessageThreads	静态	未验证	-
+CFG-0675	P07	模型与连接 / Models · providers.*.models[].compat.allowedFallbackModels	静态	未验证	-
+CFG-0676	P07	模型与连接 / Models · providers.*.models[].compat.allowedFallbackModels[]	静态	未验证	-
+CFG-0677	P07	模型与连接 / Models · providers.*.models[].compat.allowedFallbackModels[].provider	静态	未验证	-
+CFG-0678	P07	模型与连接 / Models · providers.*.models[].compat.allowedFallbackModels[].model	静态	未验证	-
+CFG-0679	P07	模型与连接 / Models · providers.*.models[].compat.allowedFallbackModels[].cost	静态	未验证	-
+CFG-0680	P07	模型与连接 / Models · providers.*.models[].compat.allowedFallbackModels[].cost.input	静态	未验证	-
+CFG-0681	P07	模型与连接 / Models · providers.*.models[].compat.allowedFallbackModels[].cost.output	静态	未验证	-
+CFG-0682	P07	模型与连接 / Models · providers.*.models[].compat.allowedFallbackModels[].cost.cacheRead	静态	未验证	-
+CFG-0683	P07	模型与连接 / Models · providers.*.models[].compat.allowedFallbackModels[].cost.cacheWrite	静态	未验证	-
+CFG-0684	P07	模型与连接 / Models · providers.*.models[].compat.allowedFallbackModels[].cost.imageOutput	静态	未验证	-
+CFG-0685	P07	模型与连接 / Models · providers.*.models[].compat.allowedFallbackModels[].cost.tiers	静态	未验证	-
+CFG-0686	P07	模型与连接 / Models · providers.*.models[].compat.allowedFallbackModels[].cost.tiers[]	静态	未验证	-
+CFG-0687	P07	模型与连接 / Models · providers.*.models[].compat.allowedFallbackModels[].cost.tiers[].inputTokensAbove	静态	未验证	-
+CFG-0688	P07	模型与连接 / Models · providers.*.models[].compat.allowedFallbackModels[].cost.tiers[].input	静态	未验证	-
+CFG-0689	P07	模型与连接 / Models · providers.*.models[].compat.allowedFallbackModels[].cost.tiers[].output	静态	未验证	-
+CFG-0690	P07	模型与连接 / Models · providers.*.models[].compat.allowedFallbackModels[].cost.tiers[].cacheRead	静态	未验证	-
+CFG-0691	P07	模型与连接 / Models · providers.*.models[].compat.allowedFallbackModels[].cost.tiers[].cacheWrite	静态	未验证	-
+CFG-0692	P07	模型与连接 / Models · providers.*.models[].compat.supportsReasoningReplay	静态	未验证	-
+CFG-0693	P07	模型与连接 / Models · providers.*.models[].compat.imageInput	静态	未验证	-
+CFG-0694	P07	模型与连接 / Models · providers.*.models[].compat.imageInput	静态	未验证	-
+CFG-0695	P07	模型与连接 / Models · providers.*.models[].compat.imageInput	静态	未验证	-
+CFG-0696	P07	模型与连接 / Models · providers.*.models[].compat.imageInput	静态	未验证	-
+CFG-0697	P07	模型与连接 / Models · providers.*.models[].compat.sendImageOptInHeader	静态	未验证	-
+CFG-0698	P07	模型与连接 / Models · providers.*.models[].compat.*	静态	未验证	-
+CFG-0699	P07	模型与连接 / Models · providers.*.modelOverrides	静态	未验证	-
+CFG-0700	P07	模型与连接 / Models · providers.*.modelOverrides.*	静态	未验证	-
+CFG-0701	P07	模型与连接 / Models · providers.*.modelOverrides.*.name	静态	未验证	-
+CFG-0702	P07	模型与连接 / Models · providers.*.modelOverrides.*.reasoning	静态	未验证	-
+CFG-0703	P07	模型与连接 / Models · providers.*.modelOverrides.*.thinkingLevelMap	静态	未验证	-
+CFG-0704	P07	模型与连接 / Models · providers.*.modelOverrides.*.thinkingLevelMap.off	静态	未验证	-
+CFG-0705	P07	模型与连接 / Models · providers.*.modelOverrides.*.thinkingLevelMap.off	静态	未验证	-
+CFG-0706	P07	模型与连接 / Models · providers.*.modelOverrides.*.thinkingLevelMap.off	静态	未验证	-
+CFG-0707	P07	模型与连接 / Models · providers.*.modelOverrides.*.thinkingLevelMap.minimal	静态	未验证	-
+CFG-0708	P07	模型与连接 / Models · providers.*.modelOverrides.*.thinkingLevelMap.minimal	静态	未验证	-
+CFG-0709	P07	模型与连接 / Models · providers.*.modelOverrides.*.thinkingLevelMap.minimal	静态	未验证	-
+CFG-0710	P07	模型与连接 / Models · providers.*.modelOverrides.*.thinkingLevelMap.low	静态	未验证	-
+CFG-0711	P07	模型与连接 / Models · providers.*.modelOverrides.*.thinkingLevelMap.low	静态	未验证	-
+CFG-0712	P07	模型与连接 / Models · providers.*.modelOverrides.*.thinkingLevelMap.low	静态	未验证	-
+CFG-0713	P07	模型与连接 / Models · providers.*.modelOverrides.*.thinkingLevelMap.medium	静态	未验证	-
+CFG-0714	P07	模型与连接 / Models · providers.*.modelOverrides.*.thinkingLevelMap.medium	静态	未验证	-
+CFG-0715	P07	模型与连接 / Models · providers.*.modelOverrides.*.thinkingLevelMap.medium	静态	未验证	-
+CFG-0716	P07	模型与连接 / Models · providers.*.modelOverrides.*.thinkingLevelMap.high	静态	未验证	-
+CFG-0717	P07	模型与连接 / Models · providers.*.modelOverrides.*.thinkingLevelMap.high	静态	未验证	-
+CFG-0718	P07	模型与连接 / Models · providers.*.modelOverrides.*.thinkingLevelMap.high	静态	未验证	-
+CFG-0719	P07	模型与连接 / Models · providers.*.modelOverrides.*.thinkingLevelMap.xhigh	静态	未验证	-
+CFG-0720	P07	模型与连接 / Models · providers.*.modelOverrides.*.thinkingLevelMap.xhigh	静态	未验证	-
+CFG-0721	P07	模型与连接 / Models · providers.*.modelOverrides.*.thinkingLevelMap.xhigh	静态	未验证	-
+CFG-0722	P07	模型与连接 / Models · providers.*.modelOverrides.*.thinkingLevelMap.max	静态	未验证	-
+CFG-0723	P07	模型与连接 / Models · providers.*.modelOverrides.*.thinkingLevelMap.max	静态	未验证	-
+CFG-0724	P07	模型与连接 / Models · providers.*.modelOverrides.*.thinkingLevelMap.max	静态	未验证	-
+CFG-0725	P07	模型与连接 / Models · providers.*.modelOverrides.*.input	静态	未验证	-
+CFG-0726	P07	模型与连接 / Models · providers.*.modelOverrides.*.input[]	静态	未验证	-
+CFG-0727	P07	模型与连接 / Models · providers.*.modelOverrides.*.inputLimits	静态	未验证	-
+CFG-0728	P07	模型与连接 / Models · providers.*.modelOverrides.*.inputLimits.maxRequestBytes	静态	未验证	-
+CFG-0729	P07	模型与连接 / Models · providers.*.modelOverrides.*.inputLimits.images	静态	未验证	-
+CFG-0730	P07	模型与连接 / Models · providers.*.modelOverrides.*.inputLimits.images.resize	静态	未验证	-
+CFG-0731	P07	模型与连接 / Models · providers.*.modelOverrides.*.inputLimits.images.resize.maxWidth	静态	未验证	-
+CFG-0732	P07	模型与连接 / Models · providers.*.modelOverrides.*.inputLimits.images.resize.maxHeight	静态	未验证	-
+CFG-0733	P07	模型与连接 / Models · providers.*.modelOverrides.*.inputLimits.images.resize.maxBytes	静态	未验证	-
+CFG-0734	P07	模型与连接 / Models · providers.*.modelOverrides.*.inputLimits.images.resize.jpegQuality	静态	未验证	-
+CFG-0735	P07	模型与连接 / Models · providers.*.modelOverrides.*.inputLimits.images.maxPerMessage	静态	未验证	-
+CFG-0736	P07	模型与连接 / Models · providers.*.modelOverrides.*.inputLimits.images.maxPerRequest	静态	未验证	-
+CFG-0737	P07	模型与连接 / Models · providers.*.modelOverrides.*.cost	静态	未验证	-
+CFG-0738	P07	模型与连接 / Models · providers.*.modelOverrides.*.cost.input	静态	未验证	-
+CFG-0739	P07	模型与连接 / Models · providers.*.modelOverrides.*.cost.output	静态	未验证	-
+CFG-0740	P07	模型与连接 / Models · providers.*.modelOverrides.*.cost.cacheRead	静态	未验证	-
+CFG-0741	P07	模型与连接 / Models · providers.*.modelOverrides.*.cost.cacheWrite	静态	未验证	-
+CFG-0742	P07	模型与连接 / Models · providers.*.modelOverrides.*.cost.imageOutput	静态	未验证	-
+CFG-0743	P07	模型与连接 / Models · providers.*.modelOverrides.*.cost.tiers	静态	未验证	-
+CFG-0744	P07	模型与连接 / Models · providers.*.modelOverrides.*.cost.tiers[]	静态	未验证	-
+CFG-0745	P07	模型与连接 / Models · providers.*.modelOverrides.*.cost.tiers[].inputTokensAbove	静态	未验证	-
+CFG-0746	P07	模型与连接 / Models · providers.*.modelOverrides.*.cost.tiers[].input	静态	未验证	-
+CFG-0747	P07	模型与连接 / Models · providers.*.modelOverrides.*.cost.tiers[].output	静态	未验证	-
+CFG-0748	P07	模型与连接 / Models · providers.*.modelOverrides.*.cost.tiers[].cacheRead	静态	未验证	-
+CFG-0749	P07	模型与连接 / Models · providers.*.modelOverrides.*.cost.tiers[].cacheWrite	静态	未验证	-
+CFG-0750	P07	模型与连接 / Models · providers.*.modelOverrides.*.promptCache	静态	未验证	-
+CFG-0751	P07	模型与连接 / Models · providers.*.modelOverrides.*.promptCache.short	静态	未验证	-
+CFG-0752	P07	模型与连接 / Models · providers.*.modelOverrides.*.promptCache.long	静态	未验证	-
+CFG-0753	P07	模型与连接 / Models · providers.*.modelOverrides.*.contextWindow	静态	未验证	-
+CFG-0754	P07	模型与连接 / Models · providers.*.modelOverrides.*.maxTokens	静态	未验证	-
+CFG-0755	P07	模型与连接 / Models · providers.*.modelOverrides.*.samplingParams	静态	未验证	-
+CFG-0756	P07	模型与连接 / Models · providers.*.modelOverrides.*.samplingParams.*	静态	未验证	-
+CFG-0757	P07	模型与连接 / Models · providers.*.modelOverrides.*.samplingParamsByThinkingLevel	静态	未验证	-
+CFG-0758	P07	模型与连接 / Models · providers.*.modelOverrides.*.samplingParamsByThinkingLevel.off	静态	未验证	-
+CFG-0759	P07	模型与连接 / Models · providers.*.modelOverrides.*.samplingParamsByThinkingLevel.off.*	静态	未验证	-
+CFG-0760	P07	模型与连接 / Models · providers.*.modelOverrides.*.samplingParamsByThinkingLevel.minimal	静态	未验证	-
+CFG-0761	P07	模型与连接 / Models · providers.*.modelOverrides.*.samplingParamsByThinkingLevel.minimal.*	静态	未验证	-
+CFG-0762	P07	模型与连接 / Models · providers.*.modelOverrides.*.samplingParamsByThinkingLevel.low	静态	未验证	-
+CFG-0763	P07	模型与连接 / Models · providers.*.modelOverrides.*.samplingParamsByThinkingLevel.low.*	静态	未验证	-
+CFG-0764	P07	模型与连接 / Models · providers.*.modelOverrides.*.samplingParamsByThinkingLevel.medium	静态	未验证	-
+CFG-0765	P07	模型与连接 / Models · providers.*.modelOverrides.*.samplingParamsByThinkingLevel.medium.*	静态	未验证	-
+CFG-0766	P07	模型与连接 / Models · providers.*.modelOverrides.*.samplingParamsByThinkingLevel.high	静态	未验证	-
+CFG-0767	P07	模型与连接 / Models · providers.*.modelOverrides.*.samplingParamsByThinkingLevel.high.*	静态	未验证	-
+CFG-0768	P07	模型与连接 / Models · providers.*.modelOverrides.*.samplingParamsByThinkingLevel.xhigh	静态	未验证	-
+CFG-0769	P07	模型与连接 / Models · providers.*.modelOverrides.*.samplingParamsByThinkingLevel.xhigh.*	静态	未验证	-
+CFG-0770	P07	模型与连接 / Models · providers.*.modelOverrides.*.samplingParamsByThinkingLevel.max	静态	未验证	-
+CFG-0771	P07	模型与连接 / Models · providers.*.modelOverrides.*.samplingParamsByThinkingLevel.max.*	静态	未验证	-
+CFG-0772	P07	模型与连接 / Models · providers.*.modelOverrides.*.headers	静态	未验证	-
+CFG-0773	P07	模型与连接 / Models · providers.*.modelOverrides.*.headers.*	静态	未验证	-
+CFG-0774	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat	静态	未验证	-
+CFG-0775	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.supportsStore	静态	未验证	-
+CFG-0776	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.supportsDeveloperRole	静态	未验证	-
+CFG-0777	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.supportsReasoningEffort	静态	未验证	-
+CFG-0778	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.supportsUsageInStreaming	静态	未验证	-
+CFG-0779	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.supportsFinishReason	静态	未验证	-
+CFG-0780	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.maxTokensField	静态	未验证	-
+CFG-0781	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.maxTokensField	静态	未验证	-
+CFG-0782	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.maxTokensField	静态	未验证	-
+CFG-0783	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.requiresToolResultName	静态	未验证	-
+CFG-0784	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.requiresAssistantAfterToolResult	静态	未验证	-
+CFG-0785	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.requiresNonNullAssistantContent	静态	未验证	-
+CFG-0786	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.requiresToolsWithToolHistory	静态	未验证	-
+CFG-0787	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.requiresThinkingAsText	静态	未验证	-
+CFG-0788	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.requiresReasoningContentOnAssistantMessages	静态	未验证	-
+CFG-0789	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.thinkingFormat	静态	未验证	-
+CFG-0790	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.thinkingFormat	静态	未验证	-
+CFG-0791	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.thinkingFormat	静态	未验证	-
+CFG-0792	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.thinkingFormat	静态	未验证	-
+CFG-0793	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.thinkingFormat	静态	未验证	-
+CFG-0794	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.thinkingFormat	静态	未验证	-
+CFG-0795	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.thinkingFormat	静态	未验证	-
+CFG-0796	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.thinkingFormat	静态	未验证	-
+CFG-0797	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.thinkingFormat	静态	未验证	-
+CFG-0798	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.thinkingFormat	静态	未验证	-
+CFG-0799	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.thinkingFormat	静态	未验证	-
+CFG-0800	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.thinkingFormat	静态	未验证	-
+CFG-0801	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.chatTemplateKwargs	静态	未验证	-
+CFG-0802	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.chatTemplateKwargs.*	静态	未验证	-
+CFG-0803	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.chatTemplateKwargs.*	静态	未验证	-
+CFG-0804	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.chatTemplateKwargs.*	静态	未验证	-
+CFG-0805	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.chatTemplateKwargs.*	静态	未验证	-
+CFG-0806	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.chatTemplateKwargs.*	静态	未验证	-
+CFG-0807	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.chatTemplateKwargs.*	静态	未验证	-
+CFG-0808	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.chatTemplateKwargs.*.$var	静态	未验证	-
+CFG-0809	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.chatTemplateKwargs.*.$var	静态	未验证	-
+CFG-0810	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.chatTemplateKwargs.*.$var	静态	未验证	-
+CFG-0811	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.chatTemplateKwargs.*.$var	静态	未验证	-
+CFG-0812	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.chatTemplateKwargs.*.omitWhenOff	静态	未验证	-
+CFG-0813	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.chatTemplateArgs	静态	未验证	-
+CFG-0814	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.chatTemplateArgs.*	静态	未验证	-
+CFG-0815	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.chatTemplateArgs.*	静态	未验证	-
+CFG-0816	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.chatTemplateArgs.*	静态	未验证	-
+CFG-0817	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.chatTemplateArgs.*	静态	未验证	-
+CFG-0818	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.chatTemplateArgs.*	静态	未验证	-
+CFG-0819	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.chatTemplateArgs.*	静态	未验证	-
+CFG-0820	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.chatTemplateArgs.*.$var	静态	未验证	-
+CFG-0821	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.chatTemplateArgs.*.$var	静态	未验证	-
+CFG-0822	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.chatTemplateArgs.*.$var	静态	未验证	-
+CFG-0823	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.chatTemplateArgs.*.$var	静态	未验证	-
+CFG-0824	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.chatTemplateArgs.*.omitWhenOff	静态	未验证	-
+CFG-0825	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting	静态	未验证	-
+CFG-0826	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.allow_fallbacks	静态	未验证	-
+CFG-0827	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.require_parameters	静态	未验证	-
+CFG-0828	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.data_collection	静态	未验证	-
+CFG-0829	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.data_collection	静态	未验证	-
+CFG-0830	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.data_collection	静态	未验证	-
+CFG-0831	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.zdr	静态	未验证	-
+CFG-0832	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.enforce_distillable_text	静态	未验证	-
+CFG-0833	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.order	静态	未验证	-
+CFG-0834	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.order[]	静态	未验证	-
+CFG-0835	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.only	静态	未验证	-
+CFG-0836	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.only[]	静态	未验证	-
+CFG-0837	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.ignore	静态	未验证	-
+CFG-0838	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.ignore[]	静态	未验证	-
+CFG-0839	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.quantizations	静态	未验证	-
+CFG-0840	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.quantizations[]	静态	未验证	-
+CFG-0841	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.sort	静态	未验证	-
+CFG-0842	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.sort	静态	未验证	-
+CFG-0843	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.sort	静态	未验证	-
+CFG-0844	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.sort.by	静态	未验证	-
+CFG-0845	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.sort.partition	静态	未验证	-
+CFG-0846	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.sort.partition	静态	未验证	-
+CFG-0847	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.sort.partition	静态	未验证	-
+CFG-0848	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.max_price	静态	未验证	-
+CFG-0849	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.max_price.prompt	静态	未验证	-
+CFG-0850	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.max_price.prompt	静态	未验证	-
+CFG-0851	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.max_price.prompt	静态	未验证	-
+CFG-0852	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.max_price.completion	静态	未验证	-
+CFG-0853	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.max_price.completion	静态	未验证	-
+CFG-0854	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.max_price.completion	静态	未验证	-
+CFG-0855	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.max_price.image	静态	未验证	-
+CFG-0856	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.max_price.image	静态	未验证	-
+CFG-0857	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.max_price.image	静态	未验证	-
+CFG-0858	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.max_price.audio	静态	未验证	-
+CFG-0859	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.max_price.audio	静态	未验证	-
+CFG-0860	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.max_price.audio	静态	未验证	-
+CFG-0861	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.max_price.request	静态	未验证	-
+CFG-0862	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.max_price.request	静态	未验证	-
+CFG-0863	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.max_price.request	静态	未验证	-
+CFG-0864	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.preferred_min_throughput	静态	未验证	-
+CFG-0865	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.preferred_min_throughput	静态	未验证	-
+CFG-0866	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.preferred_min_throughput	静态	未验证	-
+CFG-0867	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.preferred_min_throughput.p50	静态	未验证	-
+CFG-0868	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.preferred_min_throughput.p75	静态	未验证	-
+CFG-0869	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.preferred_min_throughput.p90	静态	未验证	-
+CFG-0870	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.preferred_min_throughput.p99	静态	未验证	-
+CFG-0871	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.preferred_max_latency	静态	未验证	-
+CFG-0872	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.preferred_max_latency	静态	未验证	-
+CFG-0873	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.preferred_max_latency	静态	未验证	-
+CFG-0874	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.preferred_max_latency.p50	静态	未验证	-
+CFG-0875	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.preferred_max_latency.p75	静态	未验证	-
+CFG-0876	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.preferred_max_latency.p90	静态	未验证	-
+CFG-0877	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.openRouterRouting.preferred_max_latency.p99	静态	未验证	-
+CFG-0878	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.vercelGatewayRouting	静态	未验证	-
+CFG-0879	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.vercelGatewayRouting.only	静态	未验证	-
+CFG-0880	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.vercelGatewayRouting.only[]	静态	未验证	-
+CFG-0881	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.vercelGatewayRouting.order	静态	未验证	-
+CFG-0882	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.vercelGatewayRouting.order[]	静态	未验证	-
+CFG-0883	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.zaiToolStream	静态	未验证	-
+CFG-0884	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.thinkingTokenBudgetField	静态	未验证	-
+CFG-0885	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.thinkingTokenBudgetField	静态	未验证	-
+CFG-0886	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.thinkingTokenBudgetField	静态	未验证	-
+CFG-0887	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.thinkingTokenBudgetField	静态	未验证	-
+CFG-0888	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.supportsThinkingTokenBudget	静态	未验证	-
+CFG-0889	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.supportsOpenAIGrammarTools	静态	未验证	-
+CFG-0890	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.supportsMidConvoSystemMessages	静态	未验证	-
+CFG-0891	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.supportsMidConvoToolAdditions	静态	未验证	-
+CFG-0892	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.supportsStrictMode	静态	未验证	-
+CFG-0893	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.cacheControlFormat	静态	未验证	-
+CFG-0894	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.sendSessionAffinityHeaders	静态	未验证	-
+CFG-0895	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.sessionAffinityFormat	静态	未验证	-
+CFG-0896	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.sessionAffinityFormat	静态	未验证	-
+CFG-0897	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.sessionAffinityFormat	静态	未验证	-
+CFG-0898	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.sessionAffinityFormat	静态	未验证	-
+CFG-0899	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.promptCacheKeyMode	静态	未验证	-
+CFG-0900	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.promptCacheKeyMode	静态	未验证	-
+CFG-0901	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.promptCacheKeyMode	静态	未验证	-
+CFG-0902	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.promptCacheKeyMode	静态	未验证	-
+CFG-0903	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.supportsLongCacheRetention	静态	未验证	-
+CFG-0904	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.vllmPriority	静态	未验证	-
+CFG-0905	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.supportsAdditionalTools	静态	未验证	-
+CFG-0906	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.supportsToolSearch	静态	未验证	-
+CFG-0907	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.supportsExplicitPromptCacheMode	静态	未验证	-
+CFG-0908	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.supportsMidConvoEffort	静态	未验证	-
+CFG-0909	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.supportsMaxOutputTokens	静态	未验证	-
+CFG-0910	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.supportsEagerToolInputStreaming	静态	未验证	-
+CFG-0911	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.supportsCacheControlOnTools	静态	未验证	-
+CFG-0912	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.supportsTemperature	静态	未验证	-
+CFG-0913	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.forceAdaptiveThinking	静态	未验证	-
+CFG-0914	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.allowEmptySignature	静态	未验证	-
+CFG-0915	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.supportsStrictTools	静态	未验证	-
+CFG-0916	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.supportsMidConvoToolChanges	静态	未验证	-
+CFG-0917	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.supportsMessageThreads	静态	未验证	-
+CFG-0918	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.allowedFallbackModels	静态	未验证	-
+CFG-0919	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.allowedFallbackModels[]	静态	未验证	-
+CFG-0920	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.allowedFallbackModels[].provider	静态	未验证	-
+CFG-0921	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.allowedFallbackModels[].model	静态	未验证	-
+CFG-0922	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.allowedFallbackModels[].cost	静态	未验证	-
+CFG-0923	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.allowedFallbackModels[].cost.input	静态	未验证	-
+CFG-0924	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.allowedFallbackModels[].cost.output	静态	未验证	-
+CFG-0925	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.allowedFallbackModels[].cost.cacheRead	静态	未验证	-
+CFG-0926	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.allowedFallbackModels[].cost.cacheWrite	静态	未验证	-
+CFG-0927	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.allowedFallbackModels[].cost.imageOutput	静态	未验证	-
+CFG-0928	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.allowedFallbackModels[].cost.tiers	静态	未验证	-
+CFG-0929	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.allowedFallbackModels[].cost.tiers[]	静态	未验证	-
+CFG-0930	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.allowedFallbackModels[].cost.tiers[].inputTokensAbove	静态	未验证	-
+CFG-0931	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.allowedFallbackModels[].cost.tiers[].input	静态	未验证	-
+CFG-0932	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.allowedFallbackModels[].cost.tiers[].output	静态	未验证	-
+CFG-0933	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.allowedFallbackModels[].cost.tiers[].cacheRead	静态	未验证	-
+CFG-0934	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.allowedFallbackModels[].cost.tiers[].cacheWrite	静态	未验证	-
+CFG-0935	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.supportsReasoningReplay	静态	未验证	-
+CFG-0936	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.imageInput	静态	未验证	-
+CFG-0937	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.imageInput	静态	未验证	-
+CFG-0938	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.imageInput	静态	未验证	-
+CFG-0939	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.imageInput	静态	未验证	-
+CFG-0940	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.sendImageOptInHeader	静态	未验证	-
+CFG-0941	P07	模型与连接 / Models · providers.*.modelOverrides.*.compat.*	静态	未验证	-
+CFG-0942	P12	终端快捷键 / Terminal shortcuts · $schema	静态	未验证	-
+CFG-0943	P12	终端快捷键 / Terminal shortcuts · tui.editor.cursorUp	静态	未验证	-
+CFG-0944	P12	终端快捷键 / Terminal shortcuts · tui.editor.cursorUp	静态	未验证	-
+CFG-0945	P12	终端快捷键 / Terminal shortcuts · tui.editor.cursorUp	静态	未验证	-
+CFG-0946	P12	终端快捷键 / Terminal shortcuts · tui.editor.cursorUp[]	静态	未验证	-
+CFG-0947	P12	终端快捷键 / Terminal shortcuts · tui.editor.cursorDown	静态	未验证	-
+CFG-0948	P12	终端快捷键 / Terminal shortcuts · tui.editor.cursorDown	静态	未验证	-
+CFG-0949	P12	终端快捷键 / Terminal shortcuts · tui.editor.cursorDown	静态	未验证	-
+CFG-0950	P12	终端快捷键 / Terminal shortcuts · tui.editor.cursorDown[]	静态	未验证	-
+CFG-0951	P12	终端快捷键 / Terminal shortcuts · tui.editor.historyPrevious	静态	未验证	-
+CFG-0952	P12	终端快捷键 / Terminal shortcuts · tui.editor.historyPrevious	静态	未验证	-
+CFG-0953	P12	终端快捷键 / Terminal shortcuts · tui.editor.historyPrevious	静态	未验证	-
+CFG-0954	P12	终端快捷键 / Terminal shortcuts · tui.editor.historyPrevious[]	静态	未验证	-
+CFG-0955	P12	终端快捷键 / Terminal shortcuts · tui.editor.historyNext	静态	未验证	-
+CFG-0956	P12	终端快捷键 / Terminal shortcuts · tui.editor.historyNext	静态	未验证	-
+CFG-0957	P12	终端快捷键 / Terminal shortcuts · tui.editor.historyNext	静态	未验证	-
+CFG-0958	P12	终端快捷键 / Terminal shortcuts · tui.editor.historyNext[]	静态	未验证	-
+CFG-0959	P12	终端快捷键 / Terminal shortcuts · tui.editor.cursorLeft	静态	未验证	-
+CFG-0960	P12	终端快捷键 / Terminal shortcuts · tui.editor.cursorLeft	静态	未验证	-
+CFG-0961	P12	终端快捷键 / Terminal shortcuts · tui.editor.cursorLeft	静态	未验证	-
+CFG-0962	P12	终端快捷键 / Terminal shortcuts · tui.editor.cursorLeft[]	静态	未验证	-
+CFG-0963	P12	终端快捷键 / Terminal shortcuts · tui.editor.cursorRight	静态	未验证	-
+CFG-0964	P12	终端快捷键 / Terminal shortcuts · tui.editor.cursorRight	静态	未验证	-
+CFG-0965	P12	终端快捷键 / Terminal shortcuts · tui.editor.cursorRight	静态	未验证	-
+CFG-0966	P12	终端快捷键 / Terminal shortcuts · tui.editor.cursorRight[]	静态	未验证	-
+CFG-0967	P12	终端快捷键 / Terminal shortcuts · tui.editor.cursorWordLeft	静态	未验证	-
+CFG-0968	P12	终端快捷键 / Terminal shortcuts · tui.editor.cursorWordLeft	静态	未验证	-
+CFG-0969	P12	终端快捷键 / Terminal shortcuts · tui.editor.cursorWordLeft	静态	未验证	-
+CFG-0970	P12	终端快捷键 / Terminal shortcuts · tui.editor.cursorWordLeft[]	静态	未验证	-
+CFG-0971	P12	终端快捷键 / Terminal shortcuts · tui.editor.cursorWordRight	静态	未验证	-
+CFG-0972	P12	终端快捷键 / Terminal shortcuts · tui.editor.cursorWordRight	静态	未验证	-
+CFG-0973	P12	终端快捷键 / Terminal shortcuts · tui.editor.cursorWordRight	静态	未验证	-
+CFG-0974	P12	终端快捷键 / Terminal shortcuts · tui.editor.cursorWordRight[]	静态	未验证	-
+CFG-0975	P12	终端快捷键 / Terminal shortcuts · tui.editor.cursorLineStart	静态	未验证	-
+CFG-0976	P12	终端快捷键 / Terminal shortcuts · tui.editor.cursorLineStart	静态	未验证	-
+CFG-0977	P12	终端快捷键 / Terminal shortcuts · tui.editor.cursorLineStart	静态	未验证	-
+CFG-0978	P12	终端快捷键 / Terminal shortcuts · tui.editor.cursorLineStart[]	静态	未验证	-
+CFG-0979	P12	终端快捷键 / Terminal shortcuts · tui.editor.cursorLineEnd	静态	未验证	-
+CFG-0980	P12	终端快捷键 / Terminal shortcuts · tui.editor.cursorLineEnd	静态	未验证	-
+CFG-0981	P12	终端快捷键 / Terminal shortcuts · tui.editor.cursorLineEnd	静态	未验证	-
+CFG-0982	P12	终端快捷键 / Terminal shortcuts · tui.editor.cursorLineEnd[]	静态	未验证	-
+CFG-0983	P12	终端快捷键 / Terminal shortcuts · tui.editor.jumpForward	静态	未验证	-
+CFG-0984	P12	终端快捷键 / Terminal shortcuts · tui.editor.jumpForward	静态	未验证	-
+CFG-0985	P12	终端快捷键 / Terminal shortcuts · tui.editor.jumpForward	静态	未验证	-
+CFG-0986	P12	终端快捷键 / Terminal shortcuts · tui.editor.jumpForward[]	静态	未验证	-
+CFG-0987	P12	终端快捷键 / Terminal shortcuts · tui.editor.jumpBackward	静态	未验证	-
+CFG-0988	P12	终端快捷键 / Terminal shortcuts · tui.editor.jumpBackward	静态	未验证	-
+CFG-0989	P12	终端快捷键 / Terminal shortcuts · tui.editor.jumpBackward	静态	未验证	-
+CFG-0990	P12	终端快捷键 / Terminal shortcuts · tui.editor.jumpBackward[]	静态	未验证	-
+CFG-0991	P12	终端快捷键 / Terminal shortcuts · tui.editor.pageUp	静态	未验证	-
+CFG-0992	P12	终端快捷键 / Terminal shortcuts · tui.editor.pageUp	静态	未验证	-
+CFG-0993	P12	终端快捷键 / Terminal shortcuts · tui.editor.pageUp	静态	未验证	-
+CFG-0994	P12	终端快捷键 / Terminal shortcuts · tui.editor.pageUp[]	静态	未验证	-
+CFG-0995	P12	终端快捷键 / Terminal shortcuts · tui.editor.pageDown	静态	未验证	-
+CFG-0996	P12	终端快捷键 / Terminal shortcuts · tui.editor.pageDown	静态	未验证	-
+CFG-0997	P12	终端快捷键 / Terminal shortcuts · tui.editor.pageDown	静态	未验证	-
+CFG-0998	P12	终端快捷键 / Terminal shortcuts · tui.editor.pageDown[]	静态	未验证	-
+CFG-0999	P12	终端快捷键 / Terminal shortcuts · tui.editor.deleteCharBackward	静态	未验证	-
+CFG-1000	P12	终端快捷键 / Terminal shortcuts · tui.editor.deleteCharBackward	静态	未验证	-
+CFG-1001	P12	终端快捷键 / Terminal shortcuts · tui.editor.deleteCharBackward	静态	未验证	-
+CFG-1002	P12	终端快捷键 / Terminal shortcuts · tui.editor.deleteCharBackward[]	静态	未验证	-
+CFG-1003	P12	终端快捷键 / Terminal shortcuts · tui.editor.deleteCharForward	静态	未验证	-
+CFG-1004	P12	终端快捷键 / Terminal shortcuts · tui.editor.deleteCharForward	静态	未验证	-
+CFG-1005	P12	终端快捷键 / Terminal shortcuts · tui.editor.deleteCharForward	静态	未验证	-
+CFG-1006	P12	终端快捷键 / Terminal shortcuts · tui.editor.deleteCharForward[]	静态	未验证	-
+CFG-1007	P12	终端快捷键 / Terminal shortcuts · tui.editor.deleteWordBackward	静态	未验证	-
+CFG-1008	P12	终端快捷键 / Terminal shortcuts · tui.editor.deleteWordBackward	静态	未验证	-
+CFG-1009	P12	终端快捷键 / Terminal shortcuts · tui.editor.deleteWordBackward	静态	未验证	-
+CFG-1010	P12	终端快捷键 / Terminal shortcuts · tui.editor.deleteWordBackward[]	静态	未验证	-
+CFG-1011	P12	终端快捷键 / Terminal shortcuts · tui.editor.deleteWordForward	静态	未验证	-
+CFG-1012	P12	终端快捷键 / Terminal shortcuts · tui.editor.deleteWordForward	静态	未验证	-
+CFG-1013	P12	终端快捷键 / Terminal shortcuts · tui.editor.deleteWordForward	静态	未验证	-
+CFG-1014	P12	终端快捷键 / Terminal shortcuts · tui.editor.deleteWordForward[]	静态	未验证	-
+CFG-1015	P12	终端快捷键 / Terminal shortcuts · tui.editor.deleteToLineStart	静态	未验证	-
+CFG-1016	P12	终端快捷键 / Terminal shortcuts · tui.editor.deleteToLineStart	静态	未验证	-
+CFG-1017	P12	终端快捷键 / Terminal shortcuts · tui.editor.deleteToLineStart	静态	未验证	-
+CFG-1018	P12	终端快捷键 / Terminal shortcuts · tui.editor.deleteToLineStart[]	静态	未验证	-
+CFG-1019	P12	终端快捷键 / Terminal shortcuts · tui.editor.deleteToLineEnd	静态	未验证	-
+CFG-1020	P12	终端快捷键 / Terminal shortcuts · tui.editor.deleteToLineEnd	静态	未验证	-
+CFG-1021	P12	终端快捷键 / Terminal shortcuts · tui.editor.deleteToLineEnd	静态	未验证	-
+CFG-1022	P12	终端快捷键 / Terminal shortcuts · tui.editor.deleteToLineEnd[]	静态	未验证	-
+CFG-1023	P12	终端快捷键 / Terminal shortcuts · tui.editor.yank	静态	未验证	-
+CFG-1024	P12	终端快捷键 / Terminal shortcuts · tui.editor.yank	静态	未验证	-
+CFG-1025	P12	终端快捷键 / Terminal shortcuts · tui.editor.yank	静态	未验证	-
+CFG-1026	P12	终端快捷键 / Terminal shortcuts · tui.editor.yank[]	静态	未验证	-
+CFG-1027	P12	终端快捷键 / Terminal shortcuts · tui.editor.yankPop	静态	未验证	-
+CFG-1028	P12	终端快捷键 / Terminal shortcuts · tui.editor.yankPop	静态	未验证	-
+CFG-1029	P12	终端快捷键 / Terminal shortcuts · tui.editor.yankPop	静态	未验证	-
+CFG-1030	P12	终端快捷键 / Terminal shortcuts · tui.editor.yankPop[]	静态	未验证	-
+CFG-1031	P12	终端快捷键 / Terminal shortcuts · tui.editor.undo	静态	未验证	-
+CFG-1032	P12	终端快捷键 / Terminal shortcuts · tui.editor.undo	静态	未验证	-
+CFG-1033	P12	终端快捷键 / Terminal shortcuts · tui.editor.undo	静态	未验证	-
+CFG-1034	P12	终端快捷键 / Terminal shortcuts · tui.editor.undo[]	静态	未验证	-
+CFG-1035	P12	终端快捷键 / Terminal shortcuts · tui.input.newLine	静态	未验证	-
+CFG-1036	P12	终端快捷键 / Terminal shortcuts · tui.input.newLine	静态	未验证	-
+CFG-1037	P12	终端快捷键 / Terminal shortcuts · tui.input.newLine	静态	未验证	-
+CFG-1038	P12	终端快捷键 / Terminal shortcuts · tui.input.newLine[]	静态	未验证	-
+CFG-1039	P12	终端快捷键 / Terminal shortcuts · tui.input.submit	静态	未验证	-
+CFG-1040	P12	终端快捷键 / Terminal shortcuts · tui.input.submit	静态	未验证	-
+CFG-1041	P12	终端快捷键 / Terminal shortcuts · tui.input.submit	静态	未验证	-
+CFG-1042	P12	终端快捷键 / Terminal shortcuts · tui.input.submit[]	静态	未验证	-
+CFG-1043	P12	终端快捷键 / Terminal shortcuts · tui.input.tab	静态	未验证	-
+CFG-1044	P12	终端快捷键 / Terminal shortcuts · tui.input.tab	静态	未验证	-
+CFG-1045	P12	终端快捷键 / Terminal shortcuts · tui.input.tab	静态	未验证	-
+CFG-1046	P12	终端快捷键 / Terminal shortcuts · tui.input.tab[]	静态	未验证	-
+CFG-1047	P12	终端快捷键 / Terminal shortcuts · tui.input.copy	静态	未验证	-
+CFG-1048	P12	终端快捷键 / Terminal shortcuts · tui.input.copy	静态	未验证	-
+CFG-1049	P12	终端快捷键 / Terminal shortcuts · tui.input.copy	静态	未验证	-
+CFG-1050	P12	终端快捷键 / Terminal shortcuts · tui.input.copy[]	静态	未验证	-
+CFG-1051	P12	终端快捷键 / Terminal shortcuts · tui.select.up	静态	未验证	-
+CFG-1052	P12	终端快捷键 / Terminal shortcuts · tui.select.up	静态	未验证	-
+CFG-1053	P12	终端快捷键 / Terminal shortcuts · tui.select.up	静态	未验证	-
+CFG-1054	P12	终端快捷键 / Terminal shortcuts · tui.select.up[]	静态	未验证	-
+CFG-1055	P12	终端快捷键 / Terminal shortcuts · tui.select.down	静态	未验证	-
+CFG-1056	P12	终端快捷键 / Terminal shortcuts · tui.select.down	静态	未验证	-
+CFG-1057	P12	终端快捷键 / Terminal shortcuts · tui.select.down	静态	未验证	-
+CFG-1058	P12	终端快捷键 / Terminal shortcuts · tui.select.down[]	静态	未验证	-
+CFG-1059	P12	终端快捷键 / Terminal shortcuts · tui.select.pageUp	静态	未验证	-
+CFG-1060	P12	终端快捷键 / Terminal shortcuts · tui.select.pageUp	静态	未验证	-
+CFG-1061	P12	终端快捷键 / Terminal shortcuts · tui.select.pageUp	静态	未验证	-
+CFG-1062	P12	终端快捷键 / Terminal shortcuts · tui.select.pageUp[]	静态	未验证	-
+CFG-1063	P12	终端快捷键 / Terminal shortcuts · tui.select.pageDown	静态	未验证	-
+CFG-1064	P12	终端快捷键 / Terminal shortcuts · tui.select.pageDown	静态	未验证	-
+CFG-1065	P12	终端快捷键 / Terminal shortcuts · tui.select.pageDown	静态	未验证	-
+CFG-1066	P12	终端快捷键 / Terminal shortcuts · tui.select.pageDown[]	静态	未验证	-
+CFG-1067	P12	终端快捷键 / Terminal shortcuts · tui.select.confirm	静态	未验证	-
+CFG-1068	P12	终端快捷键 / Terminal shortcuts · tui.select.confirm	静态	未验证	-
+CFG-1069	P12	终端快捷键 / Terminal shortcuts · tui.select.confirm	静态	未验证	-
+CFG-1070	P12	终端快捷键 / Terminal shortcuts · tui.select.confirm[]	静态	未验证	-
+CFG-1071	P12	终端快捷键 / Terminal shortcuts · tui.select.cancel	静态	未验证	-
+CFG-1072	P12	终端快捷键 / Terminal shortcuts · tui.select.cancel	静态	未验证	-
+CFG-1073	P12	终端快捷键 / Terminal shortcuts · tui.select.cancel	静态	未验证	-
+CFG-1074	P12	终端快捷键 / Terminal shortcuts · tui.select.cancel[]	静态	未验证	-
+CFG-1075	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.pageUp	静态	未验证	-
+CFG-1076	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.pageUp	静态	未验证	-
+CFG-1077	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.pageUp	静态	未验证	-
+CFG-1078	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.pageUp[]	静态	未验证	-
+CFG-1079	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.pageDown	静态	未验证	-
+CFG-1080	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.pageDown	静态	未验证	-
+CFG-1081	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.pageDown	静态	未验证	-
+CFG-1082	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.pageDown[]	静态	未验证	-
+CFG-1083	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.halfPageUp	静态	未验证	-
+CFG-1084	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.halfPageUp	静态	未验证	-
+CFG-1085	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.halfPageUp	静态	未验证	-
+CFG-1086	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.halfPageUp[]	静态	未验证	-
+CFG-1087	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.halfPageDown	静态	未验证	-
+CFG-1088	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.halfPageDown	静态	未验证	-
+CFG-1089	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.halfPageDown	静态	未验证	-
+CFG-1090	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.halfPageDown[]	静态	未验证	-
+CFG-1091	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.lineUp	静态	未验证	-
+CFG-1092	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.lineUp	静态	未验证	-
+CFG-1093	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.lineUp	静态	未验证	-
+CFG-1094	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.lineUp[]	静态	未验证	-
+CFG-1095	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.lineDown	静态	未验证	-
+CFG-1096	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.lineDown	静态	未验证	-
+CFG-1097	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.lineDown	静态	未验证	-
+CFG-1098	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.lineDown[]	静态	未验证	-
+CFG-1099	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.previousPrompt	静态	未验证	-
+CFG-1100	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.previousPrompt	静态	未验证	-
+CFG-1101	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.previousPrompt	静态	未验证	-
+CFG-1102	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.previousPrompt[]	静态	未验证	-
+CFG-1103	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.nextPrompt	静态	未验证	-
+CFG-1104	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.nextPrompt	静态	未验证	-
+CFG-1105	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.nextPrompt	静态	未验证	-
+CFG-1106	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.nextPrompt[]	静态	未验证	-
+CFG-1107	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.search	静态	未验证	-
+CFG-1108	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.search	静态	未验证	-
+CFG-1109	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.search	静态	未验证	-
+CFG-1110	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.search[]	静态	未验证	-
+CFG-1111	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.searchNext	静态	未验证	-
+CFG-1112	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.searchNext	静态	未验证	-
+CFG-1113	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.searchNext	静态	未验证	-
+CFG-1114	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.searchNext[]	静态	未验证	-
+CFG-1115	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.searchPrevious	静态	未验证	-
+CFG-1116	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.searchPrevious	静态	未验证	-
+CFG-1117	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.searchPrevious	静态	未验证	-
+CFG-1118	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.searchPrevious[]	静态	未验证	-
+CFG-1119	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.searchClose	静态	未验证	-
+CFG-1120	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.searchClose	静态	未验证	-
+CFG-1121	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.searchClose	静态	未验证	-
+CFG-1122	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.searchClose[]	静态	未验证	-
+CFG-1123	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.top	静态	未验证	-
+CFG-1124	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.top	静态	未验证	-
+CFG-1125	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.top	静态	未验证	-
+CFG-1126	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.top[]	静态	未验证	-
+CFG-1127	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.bottom	静态	未验证	-
+CFG-1128	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.bottom	静态	未验证	-
+CFG-1129	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.bottom	静态	未验证	-
+CFG-1130	P12	终端快捷键 / Terminal shortcuts · tui.altScreen.bottom[]	静态	未验证	-
+CFG-1131	P12	终端快捷键 / Terminal shortcuts · app.interrupt	静态	未验证	-
+CFG-1132	P12	终端快捷键 / Terminal shortcuts · app.interrupt	静态	未验证	-
+CFG-1133	P12	终端快捷键 / Terminal shortcuts · app.interrupt	静态	未验证	-
+CFG-1134	P12	终端快捷键 / Terminal shortcuts · app.interrupt[]	静态	未验证	-
+CFG-1135	P12	终端快捷键 / Terminal shortcuts · app.clear	静态	未验证	-
+CFG-1136	P12	终端快捷键 / Terminal shortcuts · app.clear	静态	未验证	-
+CFG-1137	P12	终端快捷键 / Terminal shortcuts · app.clear	静态	未验证	-
+CFG-1138	P12	终端快捷键 / Terminal shortcuts · app.clear[]	静态	未验证	-
+CFG-1139	P12	终端快捷键 / Terminal shortcuts · app.exit	静态	未验证	-
+CFG-1140	P12	终端快捷键 / Terminal shortcuts · app.exit	静态	未验证	-
+CFG-1141	P12	终端快捷键 / Terminal shortcuts · app.exit	静态	未验证	-
+CFG-1142	P12	终端快捷键 / Terminal shortcuts · app.exit[]	静态	未验证	-
+CFG-1143	P12	终端快捷键 / Terminal shortcuts · app.suspend	静态	未验证	-
+CFG-1144	P12	终端快捷键 / Terminal shortcuts · app.suspend	静态	未验证	-
+CFG-1145	P12	终端快捷键 / Terminal shortcuts · app.suspend	静态	未验证	-
+CFG-1146	P12	终端快捷键 / Terminal shortcuts · app.suspend[]	静态	未验证	-
+CFG-1147	P12	终端快捷键 / Terminal shortcuts · app.thinking.cycle	静态	未验证	-
+CFG-1148	P12	终端快捷键 / Terminal shortcuts · app.thinking.cycle	静态	未验证	-
+CFG-1149	P12	终端快捷键 / Terminal shortcuts · app.thinking.cycle	静态	未验证	-
+CFG-1150	P12	终端快捷键 / Terminal shortcuts · app.thinking.cycle[]	静态	未验证	-
+CFG-1151	P12	终端快捷键 / Terminal shortcuts · app.thinking.save	静态	未验证	-
+CFG-1152	P12	终端快捷键 / Terminal shortcuts · app.thinking.save	静态	未验证	-
+CFG-1153	P12	终端快捷键 / Terminal shortcuts · app.thinking.save	静态	未验证	-
+CFG-1154	P12	终端快捷键 / Terminal shortcuts · app.thinking.save[]	静态	未验证	-
+CFG-1155	P12	终端快捷键 / Terminal shortcuts · app.model.cycleForward	静态	未验证	-
+CFG-1156	P12	终端快捷键 / Terminal shortcuts · app.model.cycleForward	静态	未验证	-
+CFG-1157	P12	终端快捷键 / Terminal shortcuts · app.model.cycleForward	静态	未验证	-
+CFG-1158	P12	终端快捷键 / Terminal shortcuts · app.model.cycleForward[]	静态	未验证	-
+CFG-1159	P12	终端快捷键 / Terminal shortcuts · app.model.cycleBackward	静态	未验证	-
+CFG-1160	P12	终端快捷键 / Terminal shortcuts · app.model.cycleBackward	静态	未验证	-
+CFG-1161	P12	终端快捷键 / Terminal shortcuts · app.model.cycleBackward	静态	未验证	-
+CFG-1162	P12	终端快捷键 / Terminal shortcuts · app.model.cycleBackward[]	静态	未验证	-
+CFG-1163	P12	终端快捷键 / Terminal shortcuts · app.model.select	静态	未验证	-
+CFG-1164	P12	终端快捷键 / Terminal shortcuts · app.model.select	静态	未验证	-
+CFG-1165	P12	终端快捷键 / Terminal shortcuts · app.model.select	静态	未验证	-
+CFG-1166	P12	终端快捷键 / Terminal shortcuts · app.model.select[]	静态	未验证	-
+CFG-1167	P12	终端快捷键 / Terminal shortcuts · app.tools.expand	静态	未验证	-
+CFG-1168	P12	终端快捷键 / Terminal shortcuts · app.tools.expand	静态	未验证	-
+CFG-1169	P12	终端快捷键 / Terminal shortcuts · app.tools.expand	静态	未验证	-
+CFG-1170	P12	终端快捷键 / Terminal shortcuts · app.tools.expand[]	静态	未验证	-
+CFG-1171	P12	终端快捷键 / Terminal shortcuts · app.thinking.toggle	静态	未验证	-
+CFG-1172	P12	终端快捷键 / Terminal shortcuts · app.thinking.toggle	静态	未验证	-
+CFG-1173	P12	终端快捷键 / Terminal shortcuts · app.thinking.toggle	静态	未验证	-
+CFG-1174	P12	终端快捷键 / Terminal shortcuts · app.thinking.toggle[]	静态	未验证	-
+CFG-1175	P12	终端快捷键 / Terminal shortcuts · app.session.toggleNamedFilter	静态	未验证	-
+CFG-1176	P12	终端快捷键 / Terminal shortcuts · app.session.toggleNamedFilter	静态	未验证	-
+CFG-1177	P12	终端快捷键 / Terminal shortcuts · app.session.toggleNamedFilter	静态	未验证	-
+CFG-1178	P12	终端快捷键 / Terminal shortcuts · app.session.toggleNamedFilter[]	静态	未验证	-
+CFG-1179	P12	终端快捷键 / Terminal shortcuts · app.editor.external	静态	未验证	-
+CFG-1180	P12	终端快捷键 / Terminal shortcuts · app.editor.external	静态	未验证	-
+CFG-1181	P12	终端快捷键 / Terminal shortcuts · app.editor.external	静态	未验证	-
+CFG-1182	P12	终端快捷键 / Terminal shortcuts · app.editor.external[]	静态	未验证	-
+CFG-1183	P12	终端快捷键 / Terminal shortcuts · app.message.copy	静态	未验证	-
+CFG-1184	P12	终端快捷键 / Terminal shortcuts · app.message.copy	静态	未验证	-
+CFG-1185	P12	终端快捷键 / Terminal shortcuts · app.message.copy	静态	未验证	-
+CFG-1186	P12	终端快捷键 / Terminal shortcuts · app.message.copy[]	静态	未验证	-
+CFG-1187	P12	终端快捷键 / Terminal shortcuts · app.message.followUp	静态	未验证	-
+CFG-1188	P12	终端快捷键 / Terminal shortcuts · app.message.followUp	静态	未验证	-
+CFG-1189	P12	终端快捷键 / Terminal shortcuts · app.message.followUp	静态	未验证	-
+CFG-1190	P12	终端快捷键 / Terminal shortcuts · app.message.followUp[]	静态	未验证	-
+CFG-1191	P12	终端快捷键 / Terminal shortcuts · app.message.dequeue	静态	未验证	-
+CFG-1192	P12	终端快捷键 / Terminal shortcuts · app.message.dequeue	静态	未验证	-
+CFG-1193	P12	终端快捷键 / Terminal shortcuts · app.message.dequeue	静态	未验证	-
+CFG-1194	P12	终端快捷键 / Terminal shortcuts · app.message.dequeue[]	静态	未验证	-
+CFG-1195	P12	终端快捷键 / Terminal shortcuts · app.clipboard.pasteImage	静态	未验证	-
+CFG-1196	P12	终端快捷键 / Terminal shortcuts · app.clipboard.pasteImage	静态	未验证	-
+CFG-1197	P12	终端快捷键 / Terminal shortcuts · app.clipboard.pasteImage	静态	未验证	-
+CFG-1198	P12	终端快捷键 / Terminal shortcuts · app.clipboard.pasteImage[]	静态	未验证	-
+CFG-1199	P12	终端快捷键 / Terminal shortcuts · app.session.new	静态	未验证	-
+CFG-1200	P12	终端快捷键 / Terminal shortcuts · app.session.new	静态	未验证	-
+CFG-1201	P12	终端快捷键 / Terminal shortcuts · app.session.new	静态	未验证	-
+CFG-1202	P12	终端快捷键 / Terminal shortcuts · app.session.new[]	静态	未验证	-
+CFG-1203	P12	终端快捷键 / Terminal shortcuts · app.session.tree	静态	未验证	-
+CFG-1204	P12	终端快捷键 / Terminal shortcuts · app.session.tree	静态	未验证	-
+CFG-1205	P12	终端快捷键 / Terminal shortcuts · app.session.tree	静态	未验证	-
+CFG-1206	P12	终端快捷键 / Terminal shortcuts · app.session.tree[]	静态	未验证	-
+CFG-1207	P12	终端快捷键 / Terminal shortcuts · app.session.fork	静态	未验证	-
+CFG-1208	P12	终端快捷键 / Terminal shortcuts · app.session.fork	静态	未验证	-
+CFG-1209	P12	终端快捷键 / Terminal shortcuts · app.session.fork	静态	未验证	-
+CFG-1210	P12	终端快捷键 / Terminal shortcuts · app.session.fork[]	静态	未验证	-
+CFG-1211	P12	终端快捷键 / Terminal shortcuts · app.session.resume	静态	未验证	-
+CFG-1212	P12	终端快捷键 / Terminal shortcuts · app.session.resume	静态	未验证	-
+CFG-1213	P12	终端快捷键 / Terminal shortcuts · app.session.resume	静态	未验证	-
+CFG-1214	P12	终端快捷键 / Terminal shortcuts · app.session.resume[]	静态	未验证	-
+CFG-1215	P12	终端快捷键 / Terminal shortcuts · app.tree.foldOrUp	静态	未验证	-
+CFG-1216	P12	终端快捷键 / Terminal shortcuts · app.tree.foldOrUp	静态	未验证	-
+CFG-1217	P12	终端快捷键 / Terminal shortcuts · app.tree.foldOrUp	静态	未验证	-
+CFG-1218	P12	终端快捷键 / Terminal shortcuts · app.tree.foldOrUp[]	静态	未验证	-
+CFG-1219	P12	终端快捷键 / Terminal shortcuts · app.tree.unfoldOrDown	静态	未验证	-
+CFG-1220	P12	终端快捷键 / Terminal shortcuts · app.tree.unfoldOrDown	静态	未验证	-
+CFG-1221	P12	终端快捷键 / Terminal shortcuts · app.tree.unfoldOrDown	静态	未验证	-
+CFG-1222	P12	终端快捷键 / Terminal shortcuts · app.tree.unfoldOrDown[]	静态	未验证	-
+CFG-1223	P12	终端快捷键 / Terminal shortcuts · app.tree.editLabel	静态	未验证	-
+CFG-1224	P12	终端快捷键 / Terminal shortcuts · app.tree.editLabel	静态	未验证	-
+CFG-1225	P12	终端快捷键 / Terminal shortcuts · app.tree.editLabel	静态	未验证	-
+CFG-1226	P12	终端快捷键 / Terminal shortcuts · app.tree.editLabel[]	静态	未验证	-
+CFG-1227	P12	终端快捷键 / Terminal shortcuts · app.tree.toggleLabelTimestamp	静态	未验证	-
+CFG-1228	P12	终端快捷键 / Terminal shortcuts · app.tree.toggleLabelTimestamp	静态	未验证	-
+CFG-1229	P12	终端快捷键 / Terminal shortcuts · app.tree.toggleLabelTimestamp	静态	未验证	-
+CFG-1230	P12	终端快捷键 / Terminal shortcuts · app.tree.toggleLabelTimestamp[]	静态	未验证	-
+CFG-1231	P12	终端快捷键 / Terminal shortcuts · app.session.togglePath	静态	未验证	-
+CFG-1232	P12	终端快捷键 / Terminal shortcuts · app.session.togglePath	静态	未验证	-
+CFG-1233	P12	终端快捷键 / Terminal shortcuts · app.session.togglePath	静态	未验证	-
+CFG-1234	P12	终端快捷键 / Terminal shortcuts · app.session.togglePath[]	静态	未验证	-
+CFG-1235	P12	终端快捷键 / Terminal shortcuts · app.session.toggleSort	静态	未验证	-
+CFG-1236	P12	终端快捷键 / Terminal shortcuts · app.session.toggleSort	静态	未验证	-
+CFG-1237	P12	终端快捷键 / Terminal shortcuts · app.session.toggleSort	静态	未验证	-
+CFG-1238	P12	终端快捷键 / Terminal shortcuts · app.session.toggleSort[]	静态	未验证	-
+CFG-1239	P12	终端快捷键 / Terminal shortcuts · app.session.rename	静态	未验证	-
+CFG-1240	P12	终端快捷键 / Terminal shortcuts · app.session.rename	静态	未验证	-
+CFG-1241	P12	终端快捷键 / Terminal shortcuts · app.session.rename	静态	未验证	-
+CFG-1242	P12	终端快捷键 / Terminal shortcuts · app.session.rename[]	静态	未验证	-
+CFG-1243	P12	终端快捷键 / Terminal shortcuts · app.session.delete	静态	未验证	-
+CFG-1244	P12	终端快捷键 / Terminal shortcuts · app.session.delete	静态	未验证	-
+CFG-1245	P12	终端快捷键 / Terminal shortcuts · app.session.delete	静态	未验证	-
+CFG-1246	P12	终端快捷键 / Terminal shortcuts · app.session.delete[]	静态	未验证	-
+CFG-1247	P12	终端快捷键 / Terminal shortcuts · app.session.deleteNoninvasive	静态	未验证	-
+CFG-1248	P12	终端快捷键 / Terminal shortcuts · app.session.deleteNoninvasive	静态	未验证	-
+CFG-1249	P12	终端快捷键 / Terminal shortcuts · app.session.deleteNoninvasive	静态	未验证	-
+CFG-1250	P12	终端快捷键 / Terminal shortcuts · app.session.deleteNoninvasive[]	静态	未验证	-
+CFG-1251	P12	终端快捷键 / Terminal shortcuts · app.models.save	静态	未验证	-
+CFG-1252	P12	终端快捷键 / Terminal shortcuts · app.models.save	静态	未验证	-
+CFG-1253	P12	终端快捷键 / Terminal shortcuts · app.models.save	静态	未验证	-
+CFG-1254	P12	终端快捷键 / Terminal shortcuts · app.models.save[]	静态	未验证	-
+CFG-1255	P12	终端快捷键 / Terminal shortcuts · app.models.enableAll	静态	未验证	-
+CFG-1256	P12	终端快捷键 / Terminal shortcuts · app.models.enableAll	静态	未验证	-
+CFG-1257	P12	终端快捷键 / Terminal shortcuts · app.models.enableAll	静态	未验证	-
+CFG-1258	P12	终端快捷键 / Terminal shortcuts · app.models.enableAll[]	静态	未验证	-
+CFG-1259	P12	终端快捷键 / Terminal shortcuts · app.models.clearAll	静态	未验证	-
+CFG-1260	P12	终端快捷键 / Terminal shortcuts · app.models.clearAll	静态	未验证	-
+CFG-1261	P12	终端快捷键 / Terminal shortcuts · app.models.clearAll	静态	未验证	-
+CFG-1262	P12	终端快捷键 / Terminal shortcuts · app.models.clearAll[]	静态	未验证	-
+CFG-1263	P12	终端快捷键 / Terminal shortcuts · app.models.toggleProvider	静态	未验证	-
+CFG-1264	P12	终端快捷键 / Terminal shortcuts · app.models.toggleProvider	静态	未验证	-
+CFG-1265	P12	终端快捷键 / Terminal shortcuts · app.models.toggleProvider	静态	未验证	-
+CFG-1266	P12	终端快捷键 / Terminal shortcuts · app.models.toggleProvider[]	静态	未验证	-
+CFG-1267	P12	终端快捷键 / Terminal shortcuts · app.models.reorderUp	静态	未验证	-
+CFG-1268	P12	终端快捷键 / Terminal shortcuts · app.models.reorderUp	静态	未验证	-
+CFG-1269	P12	终端快捷键 / Terminal shortcuts · app.models.reorderUp	静态	未验证	-
+CFG-1270	P12	终端快捷键 / Terminal shortcuts · app.models.reorderUp[]	静态	未验证	-
+CFG-1271	P12	终端快捷键 / Terminal shortcuts · app.models.reorderDown	静态	未验证	-
+CFG-1272	P12	终端快捷键 / Terminal shortcuts · app.models.reorderDown	静态	未验证	-
+CFG-1273	P12	终端快捷键 / Terminal shortcuts · app.models.reorderDown	静态	未验证	-
+CFG-1274	P12	终端快捷键 / Terminal shortcuts · app.models.reorderDown[]	静态	未验证	-
+CFG-1275	P12	终端快捷键 / Terminal shortcuts · app.tree.filter.default	静态	未验证	-
+CFG-1276	P12	终端快捷键 / Terminal shortcuts · app.tree.filter.default	静态	未验证	-
+CFG-1277	P12	终端快捷键 / Terminal shortcuts · app.tree.filter.default	静态	未验证	-
+CFG-1278	P12	终端快捷键 / Terminal shortcuts · app.tree.filter.default[]	静态	未验证	-
+CFG-1279	P12	终端快捷键 / Terminal shortcuts · app.tree.filter.noTools	静态	未验证	-
+CFG-1280	P12	终端快捷键 / Terminal shortcuts · app.tree.filter.noTools	静态	未验证	-
+CFG-1281	P12	终端快捷键 / Terminal shortcuts · app.tree.filter.noTools	静态	未验证	-
+CFG-1282	P12	终端快捷键 / Terminal shortcuts · app.tree.filter.noTools[]	静态	未验证	-
+CFG-1283	P12	终端快捷键 / Terminal shortcuts · app.tree.filter.userOnly	静态	未验证	-
+CFG-1284	P12	终端快捷键 / Terminal shortcuts · app.tree.filter.userOnly	静态	未验证	-
+CFG-1285	P12	终端快捷键 / Terminal shortcuts · app.tree.filter.userOnly	静态	未验证	-
+CFG-1286	P12	终端快捷键 / Terminal shortcuts · app.tree.filter.userOnly[]	静态	未验证	-
+CFG-1287	P12	终端快捷键 / Terminal shortcuts · app.tree.filter.labeledOnly	静态	未验证	-
+CFG-1288	P12	终端快捷键 / Terminal shortcuts · app.tree.filter.labeledOnly	静态	未验证	-
+CFG-1289	P12	终端快捷键 / Terminal shortcuts · app.tree.filter.labeledOnly	静态	未验证	-
+CFG-1290	P12	终端快捷键 / Terminal shortcuts · app.tree.filter.labeledOnly[]	静态	未验证	-
+CFG-1291	P12	终端快捷键 / Terminal shortcuts · app.tree.filter.all	静态	未验证	-
+CFG-1292	P12	终端快捷键 / Terminal shortcuts · app.tree.filter.all	静态	未验证	-
+CFG-1293	P12	终端快捷键 / Terminal shortcuts · app.tree.filter.all	静态	未验证	-
+CFG-1294	P12	终端快捷键 / Terminal shortcuts · app.tree.filter.all[]	静态	未验证	-
+CFG-1295	P12	终端快捷键 / Terminal shortcuts · app.tree.filter.cycleForward	静态	未验证	-
+CFG-1296	P12	终端快捷键 / Terminal shortcuts · app.tree.filter.cycleForward	静态	未验证	-
+CFG-1297	P12	终端快捷键 / Terminal shortcuts · app.tree.filter.cycleForward	静态	未验证	-
+CFG-1298	P12	终端快捷键 / Terminal shortcuts · app.tree.filter.cycleForward[]	静态	未验证	-
+CFG-1299	P12	终端快捷键 / Terminal shortcuts · app.tree.filter.cycleBackward	静态	未验证	-
+CFG-1300	P12	终端快捷键 / Terminal shortcuts · app.tree.filter.cycleBackward	静态	未验证	-
+CFG-1301	P12	终端快捷键 / Terminal shortcuts · app.tree.filter.cycleBackward	静态	未验证	-
+CFG-1302	P12	终端快捷键 / Terminal shortcuts · app.tree.filter.cycleBackward[]	静态	未验证	-
+CFG-1303	P12	终端快捷键 / Terminal shortcuts · *	静态	未验证	-
+CFG-1304	P12	终端快捷键 / Terminal shortcuts · *	静态	未验证	-
+CFG-1305	P12	终端快捷键 / Terminal shortcuts · *	静态	未验证	-
+CFG-1306	P12	终端快捷键 / Terminal shortcuts · *[]	静态	未验证	-
+CFG-1307	P12	终端主题 / Terminal theme · $schema	静态	未验证	-
+CFG-1308	P12	终端主题 / Terminal theme · name	静态	未验证	-
+CFG-1309	P12	终端主题 / Terminal theme · appearance	静态	未验证	-
+CFG-1310	P12	终端主题 / Terminal theme · appearance	静态	未验证	-
+CFG-1311	P12	终端主题 / Terminal theme · appearance	静态	未验证	-
+CFG-1312	P12	终端主题 / Terminal theme · vars	静态	未验证	-
+CFG-1313	P12	终端主题 / Terminal theme · vars.*	静态	未验证	-
+CFG-1314	P12	终端主题 / Terminal theme · vars.*	静态	未验证	-
+CFG-1315	P12	终端主题 / Terminal theme · vars.*	静态	未验证	-
+CFG-1316	P12	终端主题 / Terminal theme · colors	静态	未验证	-
+CFG-1317	P12	终端主题 / Terminal theme · colors.accent	静态	未验证	-
+CFG-1318	P12	终端主题 / Terminal theme · colors.accent	静态	未验证	-
+CFG-1319	P12	终端主题 / Terminal theme · colors.accent	静态	未验证	-
+CFG-1320	P12	终端主题 / Terminal theme · colors.border	静态	未验证	-
+CFG-1321	P12	终端主题 / Terminal theme · colors.border	静态	未验证	-
+CFG-1322	P12	终端主题 / Terminal theme · colors.border	静态	未验证	-
+CFG-1323	P12	终端主题 / Terminal theme · colors.borderAccent	静态	未验证	-
+CFG-1324	P12	终端主题 / Terminal theme · colors.borderAccent	静态	未验证	-
+CFG-1325	P12	终端主题 / Terminal theme · colors.borderAccent	静态	未验证	-
+CFG-1326	P12	终端主题 / Terminal theme · colors.borderMuted	静态	未验证	-
+CFG-1327	P12	终端主题 / Terminal theme · colors.borderMuted	静态	未验证	-
+CFG-1328	P12	终端主题 / Terminal theme · colors.borderMuted	静态	未验证	-
+CFG-1329	P12	终端主题 / Terminal theme · colors.success	静态	未验证	-
+CFG-1330	P12	终端主题 / Terminal theme · colors.success	静态	未验证	-
+CFG-1331	P12	终端主题 / Terminal theme · colors.success	静态	未验证	-
+CFG-1332	P12	终端主题 / Terminal theme · colors.error	静态	未验证	-
+CFG-1333	P12	终端主题 / Terminal theme · colors.error	静态	未验证	-
+CFG-1334	P12	终端主题 / Terminal theme · colors.error	静态	未验证	-
+CFG-1335	P12	终端主题 / Terminal theme · colors.warning	静态	未验证	-
+CFG-1336	P12	终端主题 / Terminal theme · colors.warning	静态	未验证	-
+CFG-1337	P12	终端主题 / Terminal theme · colors.warning	静态	未验证	-
+CFG-1338	P12	终端主题 / Terminal theme · colors.muted	静态	未验证	-
+CFG-1339	P12	终端主题 / Terminal theme · colors.muted	静态	未验证	-
+CFG-1340	P12	终端主题 / Terminal theme · colors.muted	静态	未验证	-
+CFG-1341	P12	终端主题 / Terminal theme · colors.dim	静态	未验证	-
+CFG-1342	P12	终端主题 / Terminal theme · colors.dim	静态	未验证	-
+CFG-1343	P12	终端主题 / Terminal theme · colors.dim	静态	未验证	-
+CFG-1344	P12	终端主题 / Terminal theme · colors.text	静态	未验证	-
+CFG-1345	P12	终端主题 / Terminal theme · colors.text	静态	未验证	-
+CFG-1346	P12	终端主题 / Terminal theme · colors.text	静态	未验证	-
+CFG-1347	P12	终端主题 / Terminal theme · colors.thinkingText	静态	未验证	-
+CFG-1348	P12	终端主题 / Terminal theme · colors.thinkingText	静态	未验证	-
+CFG-1349	P12	终端主题 / Terminal theme · colors.thinkingText	静态	未验证	-
+CFG-1350	P12	终端主题 / Terminal theme · colors.scrollbarTrack	静态	未验证	-
+CFG-1351	P12	终端主题 / Terminal theme · colors.scrollbarTrack	静态	未验证	-
+CFG-1352	P12	终端主题 / Terminal theme · colors.scrollbarTrack	静态	未验证	-
+CFG-1353	P12	终端主题 / Terminal theme · colors.scrollbarThumb	静态	未验证	-
+CFG-1354	P12	终端主题 / Terminal theme · colors.scrollbarThumb	静态	未验证	-
+CFG-1355	P12	终端主题 / Terminal theme · colors.scrollbarThumb	静态	未验证	-
+CFG-1356	P12	终端主题 / Terminal theme · colors.selectedBg	静态	未验证	-
+CFG-1357	P12	终端主题 / Terminal theme · colors.selectedBg	静态	未验证	-
+CFG-1358	P12	终端主题 / Terminal theme · colors.selectedBg	静态	未验证	-
+CFG-1359	P12	终端主题 / Terminal theme · colors.searchMatchBg	静态	未验证	-
+CFG-1360	P12	终端主题 / Terminal theme · colors.searchMatchBg	静态	未验证	-
+CFG-1361	P12	终端主题 / Terminal theme · colors.searchMatchBg	静态	未验证	-
+CFG-1362	P12	终端主题 / Terminal theme · colors.searchMatchText	静态	未验证	-
+CFG-1363	P12	终端主题 / Terminal theme · colors.searchMatchText	静态	未验证	-
+CFG-1364	P12	终端主题 / Terminal theme · colors.searchMatchText	静态	未验证	-
+CFG-1365	P12	终端主题 / Terminal theme · colors.userMessageBg	静态	未验证	-
+CFG-1366	P12	终端主题 / Terminal theme · colors.userMessageBg	静态	未验证	-
+CFG-1367	P12	终端主题 / Terminal theme · colors.userMessageBg	静态	未验证	-
+CFG-1368	P12	终端主题 / Terminal theme · colors.userMessageText	静态	未验证	-
+CFG-1369	P12	终端主题 / Terminal theme · colors.userMessageText	静态	未验证	-
+CFG-1370	P12	终端主题 / Terminal theme · colors.userMessageText	静态	未验证	-
+CFG-1371	P12	终端主题 / Terminal theme · colors.customMessageBg	静态	未验证	-
+CFG-1372	P12	终端主题 / Terminal theme · colors.customMessageBg	静态	未验证	-
+CFG-1373	P12	终端主题 / Terminal theme · colors.customMessageBg	静态	未验证	-
+CFG-1374	P12	终端主题 / Terminal theme · colors.customMessageText	静态	未验证	-
+CFG-1375	P12	终端主题 / Terminal theme · colors.customMessageText	静态	未验证	-
+CFG-1376	P12	终端主题 / Terminal theme · colors.customMessageText	静态	未验证	-
+CFG-1377	P12	终端主题 / Terminal theme · colors.customMessageLabel	静态	未验证	-
+CFG-1378	P12	终端主题 / Terminal theme · colors.customMessageLabel	静态	未验证	-
+CFG-1379	P12	终端主题 / Terminal theme · colors.customMessageLabel	静态	未验证	-
+CFG-1380	P12	终端主题 / Terminal theme · colors.toolPendingBg	静态	未验证	-
+CFG-1381	P12	终端主题 / Terminal theme · colors.toolPendingBg	静态	未验证	-
+CFG-1382	P12	终端主题 / Terminal theme · colors.toolPendingBg	静态	未验证	-
+CFG-1383	P12	终端主题 / Terminal theme · colors.toolSuccessBg	静态	未验证	-
+CFG-1384	P12	终端主题 / Terminal theme · colors.toolSuccessBg	静态	未验证	-
+CFG-1385	P12	终端主题 / Terminal theme · colors.toolSuccessBg	静态	未验证	-
+CFG-1386	P12	终端主题 / Terminal theme · colors.toolErrorBg	静态	未验证	-
+CFG-1387	P12	终端主题 / Terminal theme · colors.toolErrorBg	静态	未验证	-
+CFG-1388	P12	终端主题 / Terminal theme · colors.toolErrorBg	静态	未验证	-
+CFG-1389	P12	终端主题 / Terminal theme · colors.toolTitle	静态	未验证	-
+CFG-1390	P12	终端主题 / Terminal theme · colors.toolTitle	静态	未验证	-
+CFG-1391	P12	终端主题 / Terminal theme · colors.toolTitle	静态	未验证	-
+CFG-1392	P12	终端主题 / Terminal theme · colors.toolOutput	静态	未验证	-
+CFG-1393	P12	终端主题 / Terminal theme · colors.toolOutput	静态	未验证	-
+CFG-1394	P12	终端主题 / Terminal theme · colors.toolOutput	静态	未验证	-
+CFG-1395	P12	终端主题 / Terminal theme · colors.mdHeading	静态	未验证	-
+CFG-1396	P12	终端主题 / Terminal theme · colors.mdHeading	静态	未验证	-
+CFG-1397	P12	终端主题 / Terminal theme · colors.mdHeading	静态	未验证	-
+CFG-1398	P12	终端主题 / Terminal theme · colors.mdLink	静态	未验证	-
+CFG-1399	P12	终端主题 / Terminal theme · colors.mdLink	静态	未验证	-
+CFG-1400	P12	终端主题 / Terminal theme · colors.mdLink	静态	未验证	-
+CFG-1401	P12	终端主题 / Terminal theme · colors.mdLinkUrl	静态	未验证	-
+CFG-1402	P12	终端主题 / Terminal theme · colors.mdLinkUrl	静态	未验证	-
+CFG-1403	P12	终端主题 / Terminal theme · colors.mdLinkUrl	静态	未验证	-
+CFG-1404	P12	终端主题 / Terminal theme · colors.mdCode	静态	未验证	-
+CFG-1405	P12	终端主题 / Terminal theme · colors.mdCode	静态	未验证	-
+CFG-1406	P12	终端主题 / Terminal theme · colors.mdCode	静态	未验证	-
+CFG-1407	P12	终端主题 / Terminal theme · colors.mdCodeBlock	静态	未验证	-
+CFG-1408	P12	终端主题 / Terminal theme · colors.mdCodeBlock	静态	未验证	-
+CFG-1409	P12	终端主题 / Terminal theme · colors.mdCodeBlock	静态	未验证	-
+CFG-1410	P12	终端主题 / Terminal theme · colors.mdCodeBlockBorder	静态	未验证	-
+CFG-1411	P12	终端主题 / Terminal theme · colors.mdCodeBlockBorder	静态	未验证	-
+CFG-1412	P12	终端主题 / Terminal theme · colors.mdCodeBlockBorder	静态	未验证	-
+CFG-1413	P12	终端主题 / Terminal theme · colors.mdQuote	静态	未验证	-
+CFG-1414	P12	终端主题 / Terminal theme · colors.mdQuote	静态	未验证	-
+CFG-1415	P12	终端主题 / Terminal theme · colors.mdQuote	静态	未验证	-
+CFG-1416	P12	终端主题 / Terminal theme · colors.mdQuoteBorder	静态	未验证	-
+CFG-1417	P12	终端主题 / Terminal theme · colors.mdQuoteBorder	静态	未验证	-
+CFG-1418	P12	终端主题 / Terminal theme · colors.mdQuoteBorder	静态	未验证	-
+CFG-1419	P12	终端主题 / Terminal theme · colors.mdHr	静态	未验证	-
+CFG-1420	P12	终端主题 / Terminal theme · colors.mdHr	静态	未验证	-
+CFG-1421	P12	终端主题 / Terminal theme · colors.mdHr	静态	未验证	-
+CFG-1422	P12	终端主题 / Terminal theme · colors.mdListBullet	静态	未验证	-
+CFG-1423	P12	终端主题 / Terminal theme · colors.mdListBullet	静态	未验证	-
+CFG-1424	P12	终端主题 / Terminal theme · colors.mdListBullet	静态	未验证	-
+CFG-1425	P12	终端主题 / Terminal theme · colors.toolDiffAdded	静态	未验证	-
+CFG-1426	P12	终端主题 / Terminal theme · colors.toolDiffAdded	静态	未验证	-
+CFG-1427	P12	终端主题 / Terminal theme · colors.toolDiffAdded	静态	未验证	-
+CFG-1428	P12	终端主题 / Terminal theme · colors.toolDiffRemoved	静态	未验证	-
+CFG-1429	P12	终端主题 / Terminal theme · colors.toolDiffRemoved	静态	未验证	-
+CFG-1430	P12	终端主题 / Terminal theme · colors.toolDiffRemoved	静态	未验证	-
+CFG-1431	P12	终端主题 / Terminal theme · colors.toolDiffContext	静态	未验证	-
+CFG-1432	P12	终端主题 / Terminal theme · colors.toolDiffContext	静态	未验证	-
+CFG-1433	P12	终端主题 / Terminal theme · colors.toolDiffContext	静态	未验证	-
+CFG-1434	P12	终端主题 / Terminal theme · colors.syntaxComment	静态	未验证	-
+CFG-1435	P12	终端主题 / Terminal theme · colors.syntaxComment	静态	未验证	-
+CFG-1436	P12	终端主题 / Terminal theme · colors.syntaxComment	静态	未验证	-
+CFG-1437	P12	终端主题 / Terminal theme · colors.syntaxKeyword	静态	未验证	-
+CFG-1438	P12	终端主题 / Terminal theme · colors.syntaxKeyword	静态	未验证	-
+CFG-1439	P12	终端主题 / Terminal theme · colors.syntaxKeyword	静态	未验证	-
+CFG-1440	P12	终端主题 / Terminal theme · colors.syntaxFunction	静态	未验证	-
+CFG-1441	P12	终端主题 / Terminal theme · colors.syntaxFunction	静态	未验证	-
+CFG-1442	P12	终端主题 / Terminal theme · colors.syntaxFunction	静态	未验证	-
+CFG-1443	P12	终端主题 / Terminal theme · colors.syntaxVariable	静态	未验证	-
+CFG-1444	P12	终端主题 / Terminal theme · colors.syntaxVariable	静态	未验证	-
+CFG-1445	P12	终端主题 / Terminal theme · colors.syntaxVariable	静态	未验证	-
+CFG-1446	P12	终端主题 / Terminal theme · colors.syntaxString	静态	未验证	-
+CFG-1447	P12	终端主题 / Terminal theme · colors.syntaxString	静态	未验证	-
+CFG-1448	P12	终端主题 / Terminal theme · colors.syntaxString	静态	未验证	-
+CFG-1449	P12	终端主题 / Terminal theme · colors.syntaxNumber	静态	未验证	-
+CFG-1450	P12	终端主题 / Terminal theme · colors.syntaxNumber	静态	未验证	-
+CFG-1451	P12	终端主题 / Terminal theme · colors.syntaxNumber	静态	未验证	-
+CFG-1452	P12	终端主题 / Terminal theme · colors.syntaxType	静态	未验证	-
+CFG-1453	P12	终端主题 / Terminal theme · colors.syntaxType	静态	未验证	-
+CFG-1454	P12	终端主题 / Terminal theme · colors.syntaxType	静态	未验证	-
+CFG-1455	P12	终端主题 / Terminal theme · colors.syntaxOperator	静态	未验证	-
+CFG-1456	P12	终端主题 / Terminal theme · colors.syntaxOperator	静态	未验证	-
+CFG-1457	P12	终端主题 / Terminal theme · colors.syntaxOperator	静态	未验证	-
+CFG-1458	P12	终端主题 / Terminal theme · colors.syntaxPunctuation	静态	未验证	-
+CFG-1459	P12	终端主题 / Terminal theme · colors.syntaxPunctuation	静态	未验证	-
+CFG-1460	P12	终端主题 / Terminal theme · colors.syntaxPunctuation	静态	未验证	-
+CFG-1461	P12	终端主题 / Terminal theme · colors.thinkingOff	静态	未验证	-
+CFG-1462	P12	终端主题 / Terminal theme · colors.thinkingOff	静态	未验证	-
+CFG-1463	P12	终端主题 / Terminal theme · colors.thinkingOff	静态	未验证	-
+CFG-1464	P12	终端主题 / Terminal theme · colors.thinkingMinimal	静态	未验证	-
+CFG-1465	P12	终端主题 / Terminal theme · colors.thinkingMinimal	静态	未验证	-
+CFG-1466	P12	终端主题 / Terminal theme · colors.thinkingMinimal	静态	未验证	-
+CFG-1467	P12	终端主题 / Terminal theme · colors.thinkingLow	静态	未验证	-
+CFG-1468	P12	终端主题 / Terminal theme · colors.thinkingLow	静态	未验证	-
+CFG-1469	P12	终端主题 / Terminal theme · colors.thinkingLow	静态	未验证	-
+CFG-1470	P12	终端主题 / Terminal theme · colors.thinkingMedium	静态	未验证	-
+CFG-1471	P12	终端主题 / Terminal theme · colors.thinkingMedium	静态	未验证	-
+CFG-1472	P12	终端主题 / Terminal theme · colors.thinkingMedium	静态	未验证	-
+CFG-1473	P12	终端主题 / Terminal theme · colors.thinkingHigh	静态	未验证	-
+CFG-1474	P12	终端主题 / Terminal theme · colors.thinkingHigh	静态	未验证	-
+CFG-1475	P12	终端主题 / Terminal theme · colors.thinkingHigh	静态	未验证	-
+CFG-1476	P12	终端主题 / Terminal theme · colors.thinkingXhigh	静态	未验证	-
+CFG-1477	P12	终端主题 / Terminal theme · colors.thinkingXhigh	静态	未验证	-
+CFG-1478	P12	终端主题 / Terminal theme · colors.thinkingXhigh	静态	未验证	-
+CFG-1479	P12	终端主题 / Terminal theme · colors.thinkingMax	静态	未验证	-
+CFG-1480	P12	终端主题 / Terminal theme · colors.thinkingMax	静态	未验证	-
+CFG-1481	P12	终端主题 / Terminal theme · colors.thinkingMax	静态	未验证	-
+CFG-1482	P12	终端主题 / Terminal theme · colors.bashMode	静态	未验证	-
+CFG-1483	P12	终端主题 / Terminal theme · colors.bashMode	静态	未验证	-
+CFG-1484	P12	终端主题 / Terminal theme · colors.bashMode	静态	未验证	-
+CFG-1485	P12	终端主题 / Terminal theme · export	静态	未验证	-
+CFG-1486	P12	终端主题 / Terminal theme · export.pageBg	静态	未验证	-
+CFG-1487	P12	终端主题 / Terminal theme · export.pageBg	静态	未验证	-
+CFG-1488	P12	终端主题 / Terminal theme · export.pageBg	静态	未验证	-
+CFG-1489	P12	终端主题 / Terminal theme · export.cardBg	静态	未验证	-
+CFG-1490	P12	终端主题 / Terminal theme · export.cardBg	静态	未验证	-
+CFG-1491	P12	终端主题 / Terminal theme · export.cardBg	静态	未验证	-
+CFG-1492	P12	终端主题 / Terminal theme · export.infoBg	静态	未验证	-
+CFG-1493	P12	终端主题 / Terminal theme · export.infoBg	静态	未验证	-
+CFG-1494	P12	终端主题 / Terminal theme · export.infoBg	静态	未验证	-
+CFG-1495	P01	来源与导入 / Sources · 归属原页面	静态	未验证	-
+CFG-1496	P01	来源与导入 / Sources · 归属原页面	静态	未验证	-
+CFG-1497	P01	来源与导入 / Sources · 归属原页面	静态	未验证	-
+CFG-1498	P01	来源与导入 / Sources · 归属原页面	静态	未验证	-
+CFG-1499	P01	来源与导入 / Sources · 归属原页面	静态	未验证	-
+CFG-1500	P01	来源与导入 / Sources · 归属原页面	静态	未验证	-
+CFG-1501	P01	来源与导入 / Sources · 归属原页面	静态	未验证	-
+CFG-1502	P07	来源与导入 / Sources · 归属原页面	静态	未验证	-
+CFG-1503	P10	来源与导入 / Sources · 归属原页面	静态	未验证	-
+CFG-1504	P11	来源与导入 / Sources · 归属原页面	静态	未验证	-
+CFG-1505	P07	来源与导入 / Sources · 归属原页面	静态	未验证	-
+CFG-1506	P05	来源与导入 / Sources · 归属原页面	静态	未验证	-
+CFG-1507	P05	来源与导入 / Sources · 归属原页面	静态	未验证	-
+CFG-1508	P05	来源与导入 / Sources · 归属原页面	静态	未验证	-
+CFG-1509	P09	来源与导入 / Sources · 归属原页面	静态	未验证	-
+CFG-1510	P09	来源与导入 / Sources · 归属原页面	静态	未验证	-
+CFG-1511	P09	来源与导入 / Sources · 归属原页面	静态	未验证	-
+CFG-1512	P09	来源与导入 / Sources · 归属原页面	静态	未验证	-
+CFG-1513	P09	来源与导入 / Sources · 归属原页面	静态	未验证	-
+CFG-1514	P09	来源与导入 / Sources · 归属原页面	静态	未验证	-
+CFG-1515	P12	来源与导入 / Sources · 归属原页面	静态	未验证	-
+CFG-1516	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1517	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1518	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1519	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1520	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1521	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1522	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1523	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1524	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1525	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1526	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1527	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1528	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1529	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1530	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1531	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1532	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1533	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1534	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1535	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1536	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1537	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1538	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1539	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1540	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1541	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1542	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1543	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1544	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1545	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1546	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1547	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1548	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1549	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1550	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1551	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1552	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1553	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1554	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1555	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1556	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1557	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1558	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1559	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1560	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1561	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1562	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1563	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1564	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1565	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1566	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1567	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1568	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1569	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1570	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1571	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1572	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1573	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1574	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1575	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1576	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1577	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1578	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1579	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1580	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1581	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1582	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1583	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1584	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1585	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1586	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1587	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1588	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1589	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1590	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1591	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1592	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1593	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1594	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1595	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1596	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1597	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1598	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1599	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1600	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1601	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1602	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1603	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1604	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1605	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1606	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1607	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1608	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1609	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1610	P14	高级运行 / Automation · 运行预览及环境引用	静态	未验证	-
+CFG-1611	P12	外观与快捷键 / Appearance	静态	未验证	-
+CFG-1612	P12	外观与快捷键 / Appearance	静态	未验证	-
+CFG-1613	P12	外观与快捷键 / Appearance	静态	未验证	-
+CFG-1614	P12	外观与快捷键 / Appearance	静态	未验证	-
+CFG-1615	P12	外观与快捷键 / Appearance	静态	未验证	-
+CFG-1616	P11	权限与隐私 / Privacy	静态	未验证	-
+CFG-1617	P11	权限与隐私 / Privacy	静态	未验证	-
+CFG-1618	P11	权限与隐私 / Privacy	静态	未验证	-
+CFG-1619	P11	权限与隐私 / Privacy	静态	未验证	-
+CFG-1620	P11	权限与隐私 / Privacy	静态	未验证	-
+CFG-1621	P11	权限与隐私 / Privacy	静态	未验证	-
+CFG-1622	P15	M4 · 更新 / Updates	静态	未验证	-
+CFG-1623	P07	连接详情 / Credentials	静态	未验证	-
+CFG-1624	P07	模型与连接 / Models	静态	未验证	-
+CFG-1625	P07	模型与连接 / Models	静态	未验证	-
+CFG-1626	P07	模型与连接 / Models	静态	未验证	-
+CFG-1627	P12	终端快捷键 / Terminal shortcuts	静态	未验证	-
+BR-001	P02	版本探测 / Version probe	静态	未验证	-
+BR-002	P02	打开兼容终端 / Open compatibility terminal	静态	未验证	-
+BR-003	P02	终端启动布局 / Terminal startup layout	静态	未验证	-
+BR-004	P02	版本探测 / Version probe	静态	未验证	-
+BR-005	P02	打开兼容终端 / Open compatibility terminal	静态	未验证	-
+BR-006	P02	终端启动布局 / Terminal startup layout	静态	未验证	-
+BR-007	P08	设置 / Settings	静态	未验证	-
+BR-008	P08	设置 / Settings	静态	未验证	-
+BR-009	P14	兼容终端 / Compatibility terminal	静态	未验证	-
+BR-010	P12	终端主题 / Terminal theme	静态	未验证	-
+BR-011	P12	终端主题 / Terminal theme	静态	未验证	-
+BR-012	P12	预览使用初始色板，终端跟随系统 / Initial palette shown. The terminal follows your system.	静态	未验证	-
+BR-013	P12	预览使用初始色板，终端跟随系统 / Initial palette shown. The terminal follows your system.	静态	未验证	-
+BR-014	P12	技术原文 / Original · pi-theme-vars	静态	未验证	-
+BR-015	P12	技术原文 / Original · pi-theme-vars	静态	未验证	-
+BR-016	P12	下次开启兼容终端时生效，仅作用于终端 / Applies only to the next terminal session	静态	未验证	-
+BR-017	P12	下次开启兼容终端时生效，仅作用于终端 / Applies only to the next terminal session	静态	未验证	-
+BR-018	P12	查看终端快捷键冲突 / Show terminal shortcut conflicts	静态	未验证	-
+BR-019	P12	查看终端快捷键冲突 / Show terminal shortcut conflicts	静态	未验证	-
+BR-020	P12	查找终端操作 / Filter terminal actions	静态	未验证	-
+BR-021	P12	查找终端操作 / Filter terminal actions	静态	未验证	-
+BR-022	P12	终端主题 / Terminal theme	静态	未验证	-
+BR-023	P12	终端主题 / Terminal theme	静态	未验证	-
+BR-024	P12	终端快捷键 / Terminal shortcuts	静态	未验证	-
+BR-025	P12	终端快捷键 / Terminal shortcuts	静态	未验证	-
+BR-026	P14	与运行进程断开连接 / Disconnected from runner	静态	未验证	-
+BR-027	P14	技术原文 / Original · PI_CODING_AGENT_DIR	静态	未验证	-
+BR-028	P14	兼容模式 · 本机账户权限 / Compatibility mode · Local account permissions	静态	未验证	-
+BR-029	P14	兼容模式 · 本机账户权限 / Compatibility mode · Local account permissions	静态	未验证	-
+BR-030	P14	独立配置可能明文保存凭据 / Separate profile may store credentials in plain text	静态	未验证	-
+BR-031	P14	独立配置可能明文保存凭据 / Separate profile may store credentials in plain text	静态	未验证	-
+BR-032	P14	兼容终端 / Compatibility terminal	静态	未验证	-
+BR-033	P14	技术原文 / Original · pi	静态	未验证	-
+BR-034	P14	检查草稿后在终端按回车 / Review in terminal and press Enter	静态	未验证	-
+BR-035	P14	技术原文 / Original · 使用原生分享或私有报告流程，接收范围由 Pi 决定。	静态	未验证	-
+BR-036	P14	技术原文 / Original · Native sharing or private reporting uses Pi’s own audience and approval flow.	静态	未验证	-
+BR-037	P14	技术原文 / Original · PI_OFFLINE	静态	未验证	-
+BR-038	P14	技术原文 / Original · AI_AGENT=pi · PI_CODING_AGENT=true	静态	未验证	-
+BR-039	P14	技术原文 / Original · 可按名称引用 PI_PACKAGE_DIR 等变量。OSC7577_TOKEN 不传递。PI_SELF_UPDATE_COMMAND 仅供独立用户 CLI 使用。	静态	未验证	-
+BR-040	P14	技术原文 / Original · Reference variables such as PI_PACKAGE_DIR by name. OSC7577_TOKEN is withheld. PI_SELF_UPDATE_COMMAN	静态	未验证	-
+BR-041	P14	技术原文 / Original · PI_CODEMODE_MAX_WORKERS	静态	未验证	-
+BR-042	P14	技术原文 / Original · PI_TUI_ESC_TIMEOUT	静态	未验证	-
+BR-043	P14	技术原文 / Original · 选择安装目录的上级文件夹。仅更新 hadis-pi，内置 Pi 仍跟随应用。默认从本机安装 1.8.0。	静态	未验证	-
+BR-044	P14	技术原文 / Original · Select a parent folder. Updates only hadis-pi. Defaults to the bundled 1.8.0 release.	静态	未验证	-
+BR-045	P14	在兼容终端运行 / Run in compatibility terminal	静态	未验证	-
+BR-046	P06	兼容模式 · 本机账户权限 / Compatibility mode · Local account permissions	静态	未验证	-
+BR-047	P06	兼容模式 · 本机账户权限 / Compatibility mode · Local account permissions	静态	未验证	-
+BR-048	P06	命令草稿 / Command draft	静态	未验证	-
+BR-049	P06	技术原文 / Original · insert-pi-draft	静态	未验证	-
+BR-050	P06	检查终端中的命令后按回车 / Review the command in the terminal before pressing Enter	静态	未验证	-
+BR-051	P06	检查终端中的命令后按回车 / Review the command in the terminal before pressing Enter	静态	未验证	-
+BR-052	P08	终端主题 / Terminal theme	静态	未验证	-
+BR-053	P08	终端主题 / Terminal theme	静态	未验证	-
+BR-054	P08	Hadis 设置 / Hadis Settings	静态	未验证	-
+BR-055	P08	Hadis 设置 / Hadis Settings	静态	未验证	-
+BR-056	P08	技术原文 / Original · pi-settings-title	静态	未验证	-
+BR-057	P08	技术原文 / Original · pi-settings	静态	未验证	-
+BR-058	P08	技术原文 / Original · pi-settings-title	静态	未验证	-
+BR-059	P08	已配置工具 / Configured tools	静态	未验证	-
+BR-060	P08	已配置工具 / Configured tools	静态	未验证	-
+BR-061	P08	项目或分层合并 / Project or merged layers	静态	未验证	-
+BR-062	P08	项目或分层合并 / Project or merged layers	静态	未验证	-
+BR-063	P08	已保存到配置文件 / Saved to configuration file	静态	未验证	-
+BR-064	P08	已保存到配置文件 / Saved to configuration file	静态	未验证	-
+BR-065	P09	兼容模式 · 本机账户权限 / Compatibility mode · Local account permissions	静态	未验证	-
+BR-066	P09	兼容模式 · 本机账户权限 / Compatibility mode · Local account permissions	静态	未验证	-
+BR-067	P09	在工作台打开扩展 / Open extension in workbench	静态	未验证	-
+BR-068	P09	在工作台打开扩展 / Open extension in workbench	静态	未验证	-
+BR-069	P09	在兼容终端打开 / Open in compatibility terminal	静态	未验证	-
+BR-070	P09	在兼容终端打开 / Open in compatibility terminal	静态	未验证	-
+BR-071	P09	兼容扩展 / Compatibility extension	静态	未验证	-
+BR-072	P09	兼容扩展 / Compatibility extension	静态	未验证	-
+BR-073	P13	技术原文 / Original · 仅活动分支，可由同版 Pi 打开。	静态	未验证	-
+BR-074	P13	技术原文 / Original · The active branch can be opened in the same Pi version.	静态	未验证	-
+BR-075	P13	技术原文 / Original · All saved branches are preserved. Pi restores the last saved entry.	静态	未验证	-
+BR-076	P04	JSONL 版本与条目 / JSONL version and entries	静态	未验证	-
+BR-077	P04	JSONL 版本与条目 / JSONL version and entries	静态	未验证	-
+BR-078	P13	在兼容终端使用 / Use in compatibility terminal	静态	未验证	-
+BR-079	P13	在兼容终端使用 / Use in compatibility terminal	静态	未验证	-
+BR-080	P01	导入配置 / Import configuration	静态	未验证	-
+BR-081	P01	导入配置 / Import configuration	静态	未验证	-
+BR-082	P01	选择配置目录 / Choose configuration directory	静态	未验证	-
+BR-083	P01	选择配置目录 / Choose configuration directory	静态	未验证	-
+BR-084	P01	预览配置 / Review configuration	静态	未验证	-
+BR-085	P01	预览配置 / Review configuration	静态	未验证	-
+BR-086	P14	在独立终端显示机密凭据？ / Reveal credentials in a separate terminal?	静态	未验证	-
+BR-087	P14	在独立终端显示机密凭据？ / Reveal credentials in a separate terminal?	静态	未验证	-
+BR-088	P14	仅允许本次兼容操作？ / Allow this compatibility operation once?	静态	未验证	-
+BR-089	P14	仅允许本次兼容操作？ / Allow this compatibility operation once?	静态	未验证	-
+BR-090	P14	技术原文 / Original · 本机账户，可执行 Shell、扩展、安装脚本并联网。Pi 可能读取项目指令，独立原生配置可能写入明文凭据。	静态	未验证	-
+BR-091	P14	技术原文 / Original · Local account access to Shell, extensions, install scripts and network. Pi can read project instruct	静态	未验证	-
+BR-092	P14	技术原文 / Original · Pi RPC ·	静态	未验证	-
+BR-093	P14	请先停止正在运行的进程 / Stop the active process first	静态	未验证	-
+BR-094	P14	技术原文 / Original · PI_CODING_AGENT_DIR	静态	未验证	-
+BR-095	P14	技术原文 / Original · PI_CODING_AGENT_DIR	静态	未验证	-
+BR-096	P14	技术原文 / Original · 选择独立 hadis-pi 的上级目录	静态	未验证	-
+BR-097	P14	技术原文 / Original · Choose the parent directory for hadis-pi	静态	未验证	-
+BR-098	P14	技术原文 / Original · npm · https://registry.npmjs.org/ · @earendil-works/pi-coding-agent@latest	静态	未验证	-
+BR-099	P14	技术原文 / Original · Pi 1.8.0 · offline	静态	未验证	-
+BR-100	P14	技术原文 / Original · pi update --extensions ·	静态	未验证	-
+BR-101	P14	技术原文 / Original · · Pi	静态	未验证	-
+BR-102	P14	技术原文 / Original · PI_CODING_AGENT_DIR=	静态	未验证	-
+BR-103	P14	技术原文 / Original · PI_PACKAGE_DIR=	静态	未验证	-
+BR-104	P14	技术原文 / Original · PI_OFFLINE ·	静态	未验证	-
+BR-105	P14	技术原文 / Original · Pi 原生分享可能包含会话分支、系统提示和工具定义，原生报告发给 Pi 开发者。	静态	未验证	-
+BR-106	P14	技术原文 / Original · Native Pi sharing can disclose branches, system prompts and tools. Native reports go to Pi developer	静态	未验证	-
+BR-107	P14	技术原文 / Original · pi	静态	未验证	-
+BR-108	P14	技术原文 / Original · 原生项目发现及显式资源遵循 Pi 参数。	静态	未验证	-
+BR-109	P14	技术原文 / Original · Pi resolves project resources and explicit paths natively.	静态	未验证	-
+BR-110	P14	兼容终端 / Compatibility terminal	静态	未验证	-
+BR-111	P01	技术原文 / Original · pi-agent	静态	未验证	-
+BR-112	P01	技术原文 / Original · pi-agent	静态	未验证	-
+BR-113	P12	终端主题 JSON / Terminal theme JSON	静态	未验证	-
+BR-114	P12	请选择可读的终端主题 JSON 文件 / Choose a readable terminal theme JSON file	静态	未验证	-
+BR-115	P12	技术原文 / Original · hadis-pi-theme.json	静态	未验证	-
+BR-116	P12	技术原文 / Original · .pi/SYSTEM.md	静态	未验证	-
+BR-117	P12	技术原文 / Original · .pi/APPEND_SYSTEM.md	静态	未验证	-
+BR-118	P01	允许文件浏览器与 read 工具读取此工作区？ / Allow the file browser and read tool to read this workspace?	静态	未验证	-
+BR-119	P01	允许文件浏览器与 read 工具读取此工作区？ / Allow the file browser and read tool to read this workspace?	静态	未验证	-
+BR-120	P08	保存此层设置？ / Save settings for this scope?	静态	未验证	-
+BR-121	P08	保存此层设置？ / Save settings for this scope?	静态	未验证	-
+BR-122	P03	导入会话副本 / Import session copy	静态	未验证	-
+BR-123	P03	导入会话副本 / Import session copy	静态	未验证	-
+BR-124	P03	技术原文 / Original · Pi JSONL	静态	未验证	-
+BR-125	P01	选择配置来源 / Choose configuration source	静态	未验证	-
+BR-126	P01	选择配置来源 / Choose configuration source	静态	未验证	-
+BR-127	P01	配置来源已变更，请重新预览 / Configuration changed. Review again	静态	未验证	-
+BR-128	P06	以兼容模式探测版本？ / Check version in compatibility mode?	静态	未验证	-
+BR-129	P06	以兼容模式探测版本？ / Check version in compatibility mode?	静态	未验证	-
+BR-130	P06	技术原文 / Original · 此次运行使用本机账户权限，命令为 Pi --version。	静态	未验证	-
+BR-131	P06	技术原文 / Original · This invocation runs with your local account permissions. The command is Pi --version.	静态	未验证	-
+BR-132	P06	此工作区无法使用兼容终端 / Compatibility terminal unavailable in this workspace	静态	未验证	-
+BR-133	P06	技术原文 / Original · Pi 原生 /share 独立于 Hadis 授权。Radius 向组织分享活动分支、系统提示与工具定义。Gist 可包含所有已加载分支的 HTML，持链接者可读。/bug 面向 Pi 开发者。	静态	未验证	-
+BR-134	P06	技术原文 / Original · Native /share uses Pi's own consent flow. Radius shares the branch, system prompt and tool schemas w	静态	未验证	-
+BR-135	P06	终端会话 / Terminal session	静态	未验证	-
+BR-136	P06	终端会话 / Terminal session	静态	未验证	-
+BR-137	P06	兼容终端 / Compatibility terminal	静态	未验证	-
+BR-138	P06	终端启动布局 / Terminal startup layout	静态	未验证	-
+BR-139	P06	终端启动布局 / Terminal startup layout	静态	未验证	-
+BR-140	P06	打开兼容终端？ / Open compatibility terminal?	静态	未验证	-
+BR-141	P06	打开兼容终端？ / Open compatibility terminal?	静态	未验证	-
+BR-142	P06	技术原文 / Original · Pi 以本机账户权限运行，可访问此目录及账户可访问的文件并执行本机命令。此次使用独立的临时 Pi 配置。	静态	未验证	-
+BR-143	P06	技术原文 / Original · Pi runs with your local account permissions. It can access files available to that account and run l	静态	未验证	-
+BR-144	P06	兼容终端 / Compatibility terminal	静态	未验证	-
+BR-145	P06	!! 结果留在终端会话，不进入下一次请求 / !! keeps results in the terminal session and out of the next request	静态	未验证	-
+BR-146	P06	!! 结果留在终端会话，不进入下一次请求 / !! keeps results in the terminal session and out of the next request	静态	未验证	-
+BR-147	P06	继续当前分支副本 / Continue a copy of the active branch	静态	未验证	-
+BR-148	P06	继续当前分支副本 / Continue a copy of the active branch	静态	未验证	-
+BR-149	P06	打开临时会话 / Open a temporary session	静态	未验证	-
+BR-150	P06	打开临时会话 / Open a temporary session	静态	未验证	-
+BR-151	P06	首条消息后保存新会话 / Save new session after first message	静态	未验证	-
+BR-152	P06	首条消息后保存新会话 / Save new session after first message	静态	未验证	-
+BR-153	P06	技术原文 / Original · 受控 Shell 关闭。已审核命令在使用本机账户权限的 Pi 终端中执行。此标签的 Shell 命令沿用上方的配置前缀。	静态	未验证	-
+BR-154	P06	技术原文 / Original · Controlled Shell is disabled. Run the reviewed command in Pi with local account permissions. Shell c	静态	未验证	-
+BR-155	P06	在兼容模式审核 Shell 命令？ / Review Shell command in compatibility mode?	静态	未验证	-
+BR-156	P06	在兼容模式审核 Shell 命令？ / Review Shell command in compatibility mode?	静态	未验证	-
+BR-157	P06	原生输出命令需要独立快照 / Native output commands require a separate snapshot	静态	未验证	-
+BR-158	P06	技术原文 / Original · 可选择向 Pi 私下上传报告，或将 ZIP 写入工作区。接收方	静态	未验证	-
+BR-159	P06	技术原文 / Original · Optional private report upload to Pi or ZIP in workspace. Recipient	静态	未验证	-
+BR-160	P06	兼容终端 / Compatibility terminal	静态	未验证	-
+BR-161	P06	先备份并交接写权限，退出后归还 / Back up first and return the write lease on exit	静态	未验证	-
+BR-162	P06	先备份并交接写权限，退出后归还 / Back up first and return the write lease on exit	静态	未验证	-
+BR-163	P06	技术原文 / Original · Pi 和模型使用此会话记录。Pi 以本机账户权限运行。	静态	未验证	-
+BR-164	P06	技术原文 / Original · The conversation is available to Pi and the selected model. Pi runs with your local account permissi	静态	未验证	-
+BR-165	P06	在兼容终端打开快照副本？ / Open a snapshot copy in the compatibility terminal?	静态	未验证	-
+BR-166	P06	在兼容终端打开快照副本？ / Open a snapshot copy in the compatibility terminal?	静态	未验证	-
+BR-167	P06	交接原会话写入租约？ / Transfer the original session write lease?	静态	未验证	-
+BR-168	P06	交接原会话写入租约？ / Transfer the original session write lease?	静态	未验证	-
+BR-169	P06	兼容终端 / Compatibility terminal	静态	未验证	-
+BR-170	P14	请先停止高级运行 / Stop the active run first	静态	未验证	-
+BR-171	P06	技术原文 / Original · .pi/settings.json	静态	未验证	-
+BR-172	P06	请重载已保存的设置 / Reload saved settings	静态	未验证	-
+BR-173	P01	配置无效 / Invalid configuration	静态	未验证	-
+BR-174	P01	请重新预览设置 / Review settings again	静态	未验证	-
+BR-175	P01	来源已改变，请重新预览 / Source changed. Review again	静态	未验证	-
+BR-176	P08	技术原文 / Original · .pi/settings.json	静态	未验证	-
+BR-177	P09	独立进程以本机账户权限访问文件、网络和子进程 / Separate process has local file, network and subprocess access	静态	未验证	-
+BR-178	P09	独立进程以本机账户权限访问文件、网络和子进程 / Separate process has local file, network and subprocess access	静态	未验证	-
+BR-179	P09	暂存版本没有可审查资源 / No reviewable resources in staging	静态	未验证	-
+BR-180	P09	使用此终端主题？ / Use this terminal theme?	静态	未验证	-
+BR-181	P09	使用此终端主题？ / Use this terminal theme?	静态	未验证	-
+BR-182	P09	以兼容模式启动原生扩展？ / Launch native extension in compatibility mode?	静态	未验证	-
+BR-183	P09	以兼容模式启动原生扩展？ / Launch native extension in compatibility mode?	静态	未验证	-
+BR-184	P13	技术原文 / Original · Pi JSONL	静态	未验证	-
+BR-185	P01	技术原文 / Original · .pi/SYSTEM.md	静态	未验证	-
+BR-186	P01	技术原文 / Original · .pi/APPEND_SYSTEM.md	静态	未验证	-
+BR-187	P01	技术原文 / Original · .pi/settings.json	静态	未验证	-
+BR-188	P01	技术原文 / Original · .pi/mcp.json	静态	未验证	-
+BR-189	P01	技术原文 / Original · .pi/extensions	静态	未验证	-
+BR-190	P01	技术原文 / Original · .pi/prompts	静态	未验证	-
+BR-191	P01	技术原文 / Original · .pi/skills	静态	未验证	-
+BR-192	P01	技术原文 / Original · .pi/themes	静态	未验证	-
+BR-193	P06	仅 macOS 支持兼容终端 / Compatibility terminal requires macOS	静态	未验证	-
+BR-194	P14	扩展启动超时 / Extension startup timed out	静态	未验证	-
+BR-195	P14	扩展连接已关闭 / Extension disconnected	静态	未验证	-
+BR-196	P14	无法启动扩展进程 / Extension process failed to start	静态	未验证	-
+BR-197	P14	技术原文 / Original · Pi did not list the extension commands.	静态	未验证	-
+BR-198	P14	技术原文 / Original · Pi rejected the extension command.	静态	未验证	-
+BR-199	P14	扩展连接已停止 / Extension connection stopped	静态	未验证	-
+BR-200	P14	运行管道不可用 / Runner pipes unavailable	静态	未验证	-
+BR-201	P14	无法通知进程组 / Cannot signal process group	静态	未验证	-
+BR-202	P14	等待输入写入完毕 / Wait for input to drain	静态	未验证	-
+BR-203	P14	技术原文 / Original · Pi closed stdin.	静态	未验证	-
+BR-204	P14	技术原文 / Original · Pi did not start.	静态	未验证	-
+BR-205	P14	请等待上次请求完成 / Wait for the pending response	静态	未验证	-
+BR-206	P14	协议帧超过上限 / Protocol frame too large	静态	未验证	-
+BR-207	P14	协议帧不完整 / Incomplete protocol frame	静态	未验证	-
+BR-208	P14	技术原文 / Original · @earendil-works/pi-coding-agent	静态	未验证	-
+BR-209	P14	技术原文 / Original · #!/bin/sh # Hadis managed Pi user CLI v1	静态	未验证	-
+BR-210	P14	技术原文 / Original · hadis-pi	静态	未验证	-
+BR-211	P14	技术原文 / Original · pi	静态	未验证	-
+BR-212	P14	内置依赖不完整 / Missing bundled dependencies	静态	未验证	-
+BR-213	P14	无效的运行时版本 / Invalid runtime version	静态	未验证	-
+BR-214	P12	技术原文 / Original · @earendil-works/pi-coding-agent	静态	未验证	-
+BR-215	P12	请为终端中断保留可用按键 / Reserve a terminal interrupt shortcut	静态	未验证	-
+BR-216	P14	技术原文 / Original · @earendil-works/pi-coding-agent	静态	未验证	-
+BR-217	P14	无法确认兼容版本 / Cannot verify compatibility version	静态	未验证	-
+BR-218	P10	规范化后服务重名 / Normalized server names conflict	静态	未验证	-
+BR-219	P10	技术原文 / Original · pi-agent	静态	未验证	-
+BR-220	P10	技术原文 / Original · .pi	静态	未验证	-
+BR-221	P10	技术原文 / Original · https://pi.dev/oauth	静态	未验证	-
+BR-222	P10	技术原文 / Original · pi	静态	未验证	-
+BR-223	P14	技术原文 / Original · .pi	静态	未验证	-
+BR-224	P14	技术原文 / Original · .pi	静态	未验证	-
+BR-225	P14	技术原文 / Original · @earendil-works/pi-coding-agent	静态	未验证	-
+BR-226	P14	技术原文 / Original · @earendil-works/pi-coding-agent	静态	未验证	-
+BR-227	P14	技术原文 / Original · pi-agent	静态	未验证	-
+BR-228	P14	技术原文 / Original · .pi	静态	未验证	-
+BR-229	P14	技术原文 / Original · pi-agent	静态	未验证	-
+BR-230	P14	协议帧超过上限 / Protocol frame too large	静态	未验证	-
+BR-231	P14	技术原文 / Original · · invalid Pi JSONL	静态	未验证	-
+BR-232	P13	HTML 导出未生成快照 / HTML export produced no snapshot	静态	未验证	-
+BR-233	P13	技术原文 / Original · @earendil-works/pi-coding-agent	静态	未验证	-
+BR-234	P13	技术原文 / Original · @earendil-works/pi-coding-agent	静态	未验证	-
+BR-235	P13	活动分支导出失败 / Active branch export failed	静态	未验证	-
+BR-236	P13	技术原文 / Original · pi.share	静态	未验证	-
+BR-237	P13	缺少分享元数据 / Missing sharing metadata	静态	未验证	-
+BR-238	P13	无法写入已审核的 HTML / Unable to write reviewed HTML	静态	未验证	-
+BR-239	P02	请选择归属正确的 JSONL v3 会话 / Select an owned JSONL v3 session	静态	未验证	-
+BR-240	P02	消息缺少内容 / Missing message content	静态	未验证	-
+BR-241	P02	本轮结束时缺少 agent_settled / Turn ended without agent_settled	静态	未验证	-
+BR-242	P02	技术原文 / Original · pi-agent	静态	未验证	-
+BR-243	P08	配置格式未知 / Unknown configuration schema	静态	未验证	-
+BR-244	P08	配置值无效 / Invalid configuration value	静态	未验证	-
+BR-245	P13	技术原文 / Original · Pi session	静态	未验证	-
+BR-246	P13	技术原文 / Original · https://pi.dev/session/	静态	未验证	-
+BR-247	P13	检查 PI_SHARE_VIEWER_URL / Check PI_SHARE_VIEWER_URL	静态	未验证	-
+BR-248	P13	报告网关无效 / Invalid report gateway	静态	未验证	-
+BR-249	P13	技术原文 / Original · @earendil-works/pi-coding-agent	静态	未验证	-
+BR-250	P06	交接前请复核原会话 / Review original session before transfer	静态	未验证	-
+BR-251	P14	技术原文 / Original · You are the assistant in the Hadis desktop app. When asked your assistant or app name, identify your	静态	未验证	-
+BR-252	P14	技术原文 / Original · .pi/SYSTEM.md	静态	未验证	-
+BR-253	P14	技术原文 / Original · .pi/APPEND_SYSTEM.md	静态	未验证	-
+BR-254	P14	技术原文 / Original · .pi	静态	未验证	-
+BR-255	P14	技术原文 / Original · PI_CODEMODE_MAX_WORKERS	静态	未验证	-
+BR-256	P14	技术原文 / Original · PI_TUI_ESC_TIMEOUT	静态	未验证	-
+BR-257	P14	命令参数无效 / Invalid command arguments	静态	未验证	-
+BR-258	P14	技术原文 / Original · pi	静态	未验证	-
+BR-259	P14	技术原文 / Original · PI_OFFLINE	静态	未验证	-
+BR-260	P14	参数包含保留分隔符 / Reserved option delimiter	静态	未验证	-
+BR-261	P14	技术原文 / Original · PI_OFFLINE=1	静态	未验证	-
+BR-262	P14	技术原文 / Original · PI_CODING_AGENT_DIR	静态	未验证	-
+BR-263	P14	技术原文 / Original · PI_CODING_AGENT_DIR	静态	未验证	-
+BR-264	P14	技术原文 / Original · PI_CODING_AGENT_DIR="$PI_CODING_AGENT_DIR"	静态	未验证	-
+BR-265	P14	技术原文 / Original · PI_CODING_AGENT_DIR=	静态	未验证	-
+BR-266	P14	技术原文 / Original · pi	静态	未验证	-

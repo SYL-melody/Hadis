@@ -1,0 +1,244 @@
+{
+  "design": "A 1.0",
+  "items": [
+    {
+      "id": "UI-01",
+      "scope": "P01–P14、F01–F59、H01–H08",
+      "evidence": "docs/evidence/m3-5/audit/SHA256SUMS",
+      "method": "docs/evidence/m3-5/audit/README.md",
+      "status": "已盘点"
+    },
+    {
+      "id": "UI-02",
+      "scope": "P01、P02、P07、P08、P11、P12、H02、H03、H05、H07",
+      "evidence": "docs/evidence/m3-5/components/component-01.json",
+      "method": "tests/ui/verify.mjs",
+      "status": "组件实测"
+    },
+    {
+      "id": "UI-03",
+      "scope": "P01、P03、P07、H01、H02、P-A01、P-A04、P-A05、P-A09、P-A10",
+      "evidence": "docs/evidence/m3-5/README.md#run",
+      "method": "docs/M3_5_VALIDATION.md#work-items",
+      "status": "未验证"
+    },
+    {
+      "id": "UI-04",
+      "scope": "P02、P05、P11、H02、H04、H08、P-A01–P-A03、P-A09、P-A11",
+      "evidence": "docs/evidence/m3-5/README.md#run",
+      "method": "docs/M3_5_VALIDATION.md#work-items",
+      "status": "未验证"
+    },
+    {
+      "id": "UI-05",
+      "scope": "P01、P07–P12、H02、H03、H05、P-A01、P-A03、P-A04、P-A06、P-A07、P-A09",
+      "evidence": "docs/evidence/m3-5/README.md#run",
+      "method": "docs/M3_5_VALIDATION.md#work-items",
+      "status": "未验证"
+    },
+    {
+      "id": "UI-06",
+      "scope": "P04–P07、P09–P11、P13、P14、H02、H04、H06、H08、P-A01、P-A03–P-A06、P-A08–P-A11",
+      "evidence": "docs/evidence/m3-5/README.md#run",
+      "method": "docs/M3_5_VALIDATION.md#work-items",
+      "status": "未验证"
+    },
+    {
+      "id": "UI-07",
+      "scope": "P01–P14、H02、H05、H08、P-A07、P-A09、P-A11",
+      "evidence": "docs/evidence/m3-5/README.md#run",
+      "method": "docs/CONFIG_MAPPING.md#m35-labels",
+      "status": "未验证"
+    },
+    {
+      "id": "UI-08",
+      "scope": "P01–P14、H01–H08、P-A01–P-A11 本机适用部分",
+      "evidence": "docs/evidence/m3-5/README.md#run",
+      "method": "tests/package/macos-smoke.test.ts",
+      "status": "未验证"
+    }
+  ],
+  "pages": [
+    {
+      "id": "P01",
+      "work": [
+        "UI-03",
+        "UI-05"
+      ],
+      "cases": [
+        "P-A01",
+        "P-A04",
+        "P-A09"
+      ],
+      "source": "apps/desktop/src/renderer/workspace-library.tsx",
+      "test": "tests/e2e/m1-workspace.spec.ts"
+    },
+    {
+      "id": "P02",
+      "work": [
+        "UI-04"
+      ],
+      "cases": [
+        "P-A01",
+        "P-A02",
+        "P-A03",
+        "P-A11"
+      ],
+      "source": "apps/desktop/src/renderer/chat-controls.tsx",
+      "test": "tests/e2e/m1-chat.spec.ts"
+    },
+    {
+      "id": "P03",
+      "work": [
+        "UI-03"
+      ],
+      "cases": [
+        "P-A01",
+        "P-A05",
+        "P-A10"
+      ],
+      "source": "apps/desktop/src/renderer/session-library.tsx",
+      "test": "tests/e2e/m1-history.spec.ts"
+    },
+    {
+      "id": "P04",
+      "work": [
+        "UI-06"
+      ],
+      "cases": [
+        "P-A05",
+        "P-A11"
+      ],
+      "source": "apps/desktop/src/renderer/session-tree.tsx",
+      "test": "tests/e2e/m2-session-tree.spec.ts"
+    },
+    {
+      "id": "P05",
+      "work": [
+        "UI-04",
+        "UI-06"
+      ],
+      "cases": [
+        "P-A03",
+        "P-A09",
+        "P-A11"
+      ],
+      "source": "apps/desktop/src/renderer/workspace-files.tsx",
+      "test": "tests/e2e/m2-workspace-files.spec.ts"
+    },
+    {
+      "id": "P06",
+      "work": [
+        "UI-06"
+      ],
+      "cases": [
+        "P-A08",
+        "P-A09"
+      ],
+      "source": "apps/desktop/src/renderer/compatibility-terminal.tsx",
+      "test": "tests/e2e/m3-terminal.spec.ts"
+    },
+    {
+      "id": "P07",
+      "work": [
+        "UI-03",
+        "UI-05",
+        "UI-06"
+      ],
+      "cases": [
+        "P-A01",
+        "P-A04",
+        "P-A09"
+      ],
+      "source": "apps/desktop/src/renderer/model-settings.tsx",
+      "test": "tests/e2e/m1-models.spec.ts"
+    },
+    {
+      "id": "P08",
+      "work": [
+        "UI-05"
+      ],
+      "cases": [
+        "P-A04"
+      ],
+      "source": "apps/desktop/src/renderer/pi-settings.tsx",
+      "test": "tests/e2e/m2-pi-settings.spec.ts"
+    },
+    {
+      "id": "P09",
+      "work": [
+        "UI-05",
+        "UI-06"
+      ],
+      "cases": [
+        "P-A06",
+        "P-A09"
+      ],
+      "source": "apps/desktop/src/renderer/resources.tsx",
+      "test": "tests/e2e/m3-resources.spec.ts"
+    },
+    {
+      "id": "P10",
+      "work": [
+        "UI-05",
+        "UI-06"
+      ],
+      "cases": [
+        "P-A06",
+        "P-A09"
+      ],
+      "source": "apps/desktop/src/renderer/mcp-servers.tsx",
+      "test": "tests/e2e/m3-mcp.spec.ts"
+    },
+    {
+      "id": "P11",
+      "work": [
+        "UI-04",
+        "UI-05",
+        "UI-06"
+      ],
+      "cases": [
+        "P-A03",
+        "P-A09"
+      ],
+      "source": "apps/desktop/src/renderer/permissions.tsx",
+      "test": "tests/e2e/m2-permissions.spec.ts"
+    },
+    {
+      "id": "P12",
+      "work": [
+        "UI-05"
+      ],
+      "cases": [
+        "P-A04",
+        "P-A07"
+      ],
+      "source": "apps/desktop/src/renderer/appearance.tsx",
+      "test": "tests/e2e/m2-appearance.spec.ts"
+    },
+    {
+      "id": "P13",
+      "work": [
+        "UI-06"
+      ],
+      "cases": [
+        "P-A09",
+        "P-A10"
+      ],
+      "source": "apps/desktop/src/renderer/sharing.tsx",
+      "test": "tests/e2e/m3-sharing.spec.ts"
+    },
+    {
+      "id": "P14",
+      "work": [
+        "UI-06"
+      ],
+      "cases": [
+        "P-A08",
+        "P-A09"
+      ],
+      "source": "apps/desktop/src/renderer/automation.tsx",
+      "test": "tests/e2e/m3-automation.spec.ts"
+    }
+  ]
+}

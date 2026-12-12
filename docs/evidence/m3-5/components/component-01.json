@@ -1,0 +1,282 @@
+{
+  "head": "c676b25ac68a4c60df98dc48bd0fd0219d6dc526163446dd531a158fcef6b829",
+  "dirty": false,
+  "os": "15.6",
+  "arch": "arm64",
+  "preview": "9f6adcaa5fa90cebeaaab4b11bc34c45e2860f3a226d04065df15cdbc15d86ec",
+  "checks": [
+    "工具与审批 / light · six sections, two sizes, palette, geometry and fit",
+    "工具与审批 / dark · six sections, two sizes, palette, geometry and fit",
+    "Tools & approvals / light · six sections, two sizes, palette, geometry and fit",
+    "Tools & approvals / dark · six sections, two sizes, palette, geometry and fit",
+    "tool details, deny, double activation, expiry, failure, retained input and long local scroll",
+    "accessible reason, tooltip, pressed state, recovery, textarea growth, synthetic IME and keyboard choices",
+    "dropdown, context menu, popover, modal containment, safe default, Escape and focus restoration",
+    "tabs, lists, recovery, system palette, explicit reduced motion, 150% English at minimum width",
+    "2x device scale emulation and compact navigation"
+  ],
+  "compare": [
+    {
+      "id": "zh-CN-light-1040",
+      "approved": {
+        "surface": "rgb(255, 255, 255)",
+        "border": "rgb(213, 218, 213)",
+        "radius": "13px",
+        "rows": 5,
+        "button": "rgb(22, 94, 77)",
+        "buttonHeight": 34,
+        "height": 240.53125
+      },
+      "actual": {
+        "surface": "rgb(255, 255, 255)",
+        "border": "rgb(213, 218, 213)",
+        "radius": "13px",
+        "rows": 5,
+        "button": "rgb(22, 94, 77)",
+        "buttonHeight": 34,
+        "height": 240.6875
+      },
+      "images": [
+        "e99882e175497deacf36252bc58c1e3d0c4933be210f70338f247022e4654bdc",
+        "61dbdc8cad0903f1fa3a4c2941f0060b24b810f30205d187707b101317c5cc62"
+      ]
+    },
+    {
+      "id": "zh-CN-light-680",
+      "approved": {
+        "surface": "rgb(255, 255, 255)",
+        "border": "rgb(213, 218, 213)",
+        "radius": "13px",
+        "rows": 5,
+        "button": "rgb(22, 94, 77)",
+        "buttonHeight": 34,
+        "height": 197.984375
+      },
+      "actual": {
+        "surface": "rgb(255, 255, 255)",
+        "border": "rgb(213, 218, 213)",
+        "radius": "13px",
+        "rows": 5,
+        "button": "rgb(22, 94, 77)",
+        "buttonHeight": 34,
+        "height": 198.140625
+      },
+      "images": [
+        "f0da0763da706e9e67239e5bc7365d12a00343173a8b06b71aa2ba1c5664d27f",
+        "37f346dec42858ae4cade235db85da60343a56bdccdc14a579f44eef27af577c"
+      ]
+    },
+    {
+      "id": "zh-CN-dark-1040",
+      "approved": {
+        "surface": "rgb(35, 40, 39)",
+        "border": "rgb(65, 74, 70)",
+        "radius": "13px",
+        "rows": 5,
+        "button": "rgb(34, 109, 87)",
+        "buttonHeight": 34,
+        "height": 240.53125
+      },
+      "actual": {
+        "surface": "rgb(35, 40, 39)",
+        "border": "rgb(65, 74, 70)",
+        "radius": "13px",
+        "rows": 5,
+        "button": "rgb(34, 109, 87)",
+        "buttonHeight": 34,
+        "height": 240.6875
+      },
+      "images": [
+        "d73c7cd5ad16803c0537e7a0413c0de16d85a57e86838c3f58b1216355f46499",
+        "379317c887226a1110b610355000b606af2732949e7860950d204fa256af1428"
+      ]
+    },
+    {
+      "id": "zh-CN-dark-680",
+      "approved": {
+        "surface": "rgb(35, 40, 39)",
+        "border": "rgb(65, 74, 70)",
+        "radius": "13px",
+        "rows": 5,
+        "button": "rgb(34, 109, 87)",
+        "buttonHeight": 34,
+        "height": 197.984375
+      },
+      "actual": {
+        "surface": "rgb(35, 40, 39)",
+        "border": "rgb(65, 74, 70)",
+        "radius": "13px",
+        "rows": 5,
+        "button": "rgb(34, 109, 87)",
+        "buttonHeight": 34,
+        "height": 198.140625
+      },
+      "images": [
+        "66c60a3843599f766d1cfe480707f68b58729aebbc47461dbed872e9ba92371b",
+        "636850345d7c1cd89f28722d8eefc3fdb6ce10a2a31a0bf85d056e5b63d89c82"
+      ]
+    },
+    {
+      "id": "en-light-1040",
+      "approved": {
+        "surface": "rgb(255, 255, 255)",
+        "border": "rgb(213, 218, 213)",
+        "radius": "13px",
+        "rows": 5,
+        "button": "rgb(22, 94, 77)",
+        "buttonHeight": 34,
+        "height": 240.53125
+      },
+      "actual": {
+        "surface": "rgb(255, 255, 255)",
+        "border": "rgb(213, 218, 213)",
+        "radius": "13px",
+        "rows": 5,
+        "button": "rgb(22, 94, 77)",
+        "buttonHeight": 34,
+        "height": 240.6875
+      },
+      "images": [
+        "9485291d55480cfec1d410ce17b84484d8297df4de06ef86682189f251d1d8e3",
+        "e8123ba75ec3b750601d07eeeb904d79af1d9ae84b5d07a246994636a783f194"
+      ]
+    },
+    {
+      "id": "en-light-680",
+      "approved": {
+        "surface": "rgb(255, 255, 255)",
+        "border": "rgb(213, 218, 213)",
+        "radius": "13px",
+        "rows": 5,
+        "button": "rgb(22, 94, 77)",
+        "buttonHeight": 34,
+        "height": 197.984375
+      },
+      "actual": {
+        "surface": "rgb(255, 255, 255)",
+        "border": "rgb(213, 218, 213)",
+        "radius": "13px",
+        "rows": 5,
+        "button": "rgb(22, 94, 77)",
+        "buttonHeight": 34,
+        "height": 198.140625
+      },
+      "images": [
+        "c32327ae29c61f5cac72147f5bb4a02cd45e9506ab2d8869a0942b3cef5556ff",
+        "daf12b57f7894f7f01481516c81d195589e9ca34c9960bc88c67eaaeffe4ed56"
+      ]
+    },
+    {
+      "id": "en-dark-1040",
+      "approved": {
+        "surface": "rgb(35, 40, 39)",
+        "border": "rgb(65, 74, 70)",
+        "radius": "13px",
+        "rows": 5,
+        "button": "rgb(34, 109, 87)",
+        "buttonHeight": 34,
+        "height": 240.53125
+      },
+      "actual": {
+        "surface": "rgb(35, 40, 39)",
+        "border": "rgb(65, 74, 70)",
+        "radius": "13px",
+        "rows": 5,
+        "button": "rgb(34, 109, 87)",
+        "buttonHeight": 34,
+        "height": 240.6875
+      },
+      "images": [
+        "2e82e68002ce92556e81e7728debabb421b7563c8a3f3756edf18405dc456e32",
+        "8ab9bb61b6e1c06c440e966a392985b312d43aeb20c31cf6d98134e11108ecfa"
+      ]
+    },
+    {
+      "id": "en-dark-680",
+      "approved": {
+        "surface": "rgb(35, 40, 39)",
+        "border": "rgb(65, 74, 70)",
+        "radius": "13px",
+        "rows": 5,
+        "button": "rgb(34, 109, 87)",
+        "buttonHeight": 34,
+        "height": 197.984375
+      },
+      "actual": {
+        "surface": "rgb(35, 40, 39)",
+        "border": "rgb(65, 74, 70)",
+        "radius": "13px",
+        "rows": 5,
+        "button": "rgb(34, 109, 87)",
+        "buttonHeight": 34,
+        "height": 198.140625
+      },
+      "images": [
+        "dd25dac2c316fbedc575e48a623fe10b2c0dbc2e3541bad7b87f1c325e8704b1",
+        "a87880e2ad5e131667d3513014663cbec6f5c4ba6d9a1bd68128bf1a932d3de8"
+      ]
+    }
+  ],
+  "screens": {
+    "review-zh-CN-light-1040": "00e0ccf551e9a1a1383eb0a3e49d610c0d82f0f94701a4c103c588b9b7ba6a22",
+    "review-zh-CN-light-680": "7e3e1515a4c41918736d387a8d98330f93dc422e403ceda079583b7a43639803",
+    "controls-zh-CN-light-1040": "0b254be2d7f3f7c1e6787f33a5b29898ae1c44c3f01fdfd19d6f0e53bfbe86a3",
+    "controls-zh-CN-light-680": "b0a0485e420f4fd3ef623f4a54bd043d1a6c34eaccbcec9cda3ba5b6c1af38cc",
+    "overlays-zh-CN-light-1040": "65d35440ec3fbbca6cba1e8a3a0a6f6e0965867e674926cf8882d069b294ecce",
+    "overlays-zh-CN-light-680": "724428178044d3f19811c17d9a68aa82f7b80485c5fe21e06a449a100b48c296",
+    "settings-zh-CN-light-1040": "c766d8e91d0b4ef43319e063699ceb7a8cd9552b083ef7272a5d63bf46a476c5",
+    "settings-zh-CN-light-680": "715dce1c84d060607be74e8de82196979db53fef77675daf4135f4ea130cfa0e",
+    "feedback-zh-CN-light-1040": "8989001290c8678aa0358e94cab2ad3fe2f80b06f970187a7d455b00cbc409e7",
+    "feedback-zh-CN-light-680": "4351d4eeba8cedb018720ba9ab49c7e07291bc376945a6cd43406249e4dbb293",
+    "tokens-zh-CN-light-1040": "6e3c5db2f1e5debb9a1b6c03ba06d24257e7051632510360b1c865e5960e288f",
+    "tokens-zh-CN-light-680": "c84e726356d6491b10a8be90305b0d236a42142ba54e8e387af5ad35688ed6f8",
+    "review-zh-CN-dark-1040": "56eb73863779088d14acc52a059f15b1c8f03f1c6250b71afb600232472660dd",
+    "review-zh-CN-dark-680": "30eee607ae29fd1dc23ba8c7965138393fca9940c2da90eb19671365d81efd49",
+    "controls-zh-CN-dark-1040": "a10f67a7d8406d899614cb0a0ffb008ffdc075981bfc222d0efd7550abe647a8",
+    "controls-zh-CN-dark-680": "b05f06fe8867c4ef0eeb8dc96c0dd1aad09692f57c7114779db058d236239166",
+    "overlays-zh-CN-dark-1040": "5ea6ef79034968cd798a9d3532509599b759d9951016ee3abd957c37b8f69b99",
+    "overlays-zh-CN-dark-680": "8f5cc9738a78cd68469331e5d1e92db0f441c227a93e21106998ed7db0bd384a",
+    "settings-zh-CN-dark-1040": "670e76c7cb74682ea5e6a7f8099ebf7f58eed4344bfac2684511c91f8ef13aee",
+    "settings-zh-CN-dark-680": "6dd41bf83997b8e3d505d2f8bb271e715d0485383b4fe5bbd4a3fa4aca2efd73",
+    "feedback-zh-CN-dark-1040": "2c94772e070991213e8cc691e42feb21ad4ce93fb316bf97a1791c7981fac425",
+    "feedback-zh-CN-dark-680": "9ca9af929e7ed2ebb54b8224d9c033f9ed9871995cf3e704fd509d3dd4b3f21f",
+    "tokens-zh-CN-dark-1040": "59a09fb77472f32aedf27fab7015e033de810ba1bf2437d606d04749f83e2bb5",
+    "tokens-zh-CN-dark-680": "3b7dc175e19c11b694c66bd47ff120093137eb1be636f636010fe571c30225f1",
+    "review-en-light-1040": "b2ac929ebcdff23fea4b8b43352ef8df7bf0109423bde56cba8e433297267480",
+    "review-en-light-680": "0e20f58ce889959d74b2d0cc6967e627026752d73f386f8be8f947f9a5a9decc",
+    "controls-en-light-1040": "1d93719355497cc51e3917a77b6726f8ee65d90810073cdbe36ec722f31af8b7",
+    "controls-en-light-680": "99758b44fc2c203a1126114da3c61164ec64482763284796ca23c38e90fbea8c",
+    "overlays-en-light-1040": "e359802c85ef7b958b0b36dc6d89b808d57c160c892ff5a510eecc58558adaf9",
+    "overlays-en-light-680": "3e18ef628455d47a2be48cbdac42afcaa5c2aaba6d0c7ed25193c0209ec16f58",
+    "settings-en-light-1040": "3ed5d71344444c7fc5a203870dfc84073c5f9a219f2f4e2035187cb13ec24168",
+    "settings-en-light-680": "077e5f88d3fa685b2d911945245f63480aa46354bc37dabf6b34938c62c4a2ec",
+    "feedback-en-light-1040": "2932d8882aa9895373087e266acf9133a5c96b574ddfcfb579492a9be0a32574",
+    "feedback-en-light-680": "9624b7e04b2ec71ef89bae4bfd347d61cbf2b3154810e2f5ef4624ab6023130f",
+    "tokens-en-light-1040": "8e9e929624c426378049ffcd5503d0ca580c3cc0ef60d5e5cc12ca169830b47b",
+    "tokens-en-light-680": "1b37dcfd7a17ce99283220f26a01ba01089626d81e66bdf8bb29d65a7adca211",
+    "review-en-dark-1040": "1154c70bad28e4209d5f7002151f9e464c69df2f6eaf1dfc3f5afc57635b6a2b",
+    "review-en-dark-680": "98c061319b8bea4875cd7d3afe000876bef948baf493c9a279a354f15d21a9c9",
+    "controls-en-dark-1040": "ff03b8afffbf8db0cf13cd01283213c4eb11a5f202fbf1c1b91068308503f2c0",
+    "controls-en-dark-680": "0254ee0bef2d973cd7abf74dacba1c26126ec898f05f74a9a3a30cfb2d2e6044",
+    "overlays-en-dark-1040": "dc5885bff5b1d0a84b853541b0f74564194505146027c4c19582ed2fd737f9c4",
+    "overlays-en-dark-680": "ff1f3b91535016127f367469bfc2f3d978e8087727adf7c51c5c3fad2e880089",
+    "settings-en-dark-1040": "87c23464cf3db01b4e709e86726d7cbca633e9d92285b8fa7d5112f02b6e1cb5",
+    "settings-en-dark-680": "a649345d21390be079fcc67967d05918a36c4991230f58481d00a09a1a2a9ca2",
+    "feedback-en-dark-1040": "05624d691f8ebe63046c026a31deb88ad19f8cc13015c258e362302aadd1edc8",
+    "feedback-en-dark-680": "f7db6ce7497cf567381e31aef77e265cf2c4f4f1784d1f802040d70e3d9a008e",
+    "tokens-en-dark-1040": "af12787eb75f97a17d99f4bf19c823ca63bac2fc9886331babf4a6e17361bd84",
+    "tokens-en-dark-680": "b6507f9580009d1967f68680eff2a48151b9bdff834694c497cd5e0f5b9ba39c",
+    "denied": "d13f9c7b9e16341c0bd50520d078d3ae3db70a26c00aca9629fd8db764a7f3f5",
+    "expired": "50a5952f71fc56c9ca196181a099b1eb0068474c0b4662592fad71bdeaea01cc",
+    "failure": "e5dabab3fe21f7edae30a39cdf26144431968abb026ce44853efa4b67d1ec38c",
+    "long": "e6852fecd13c7cec738166a89c692b06b99eb21a8f17be227940f3e25375dc5b",
+    "context": "5bbee73523b350fb35bc888d13f85b84f41ecc95b35bc95f8156da67be23b825",
+    "dialog": "9ce3a0c980f4edd8a410e7a0e9ff7ea35c1f33bc7e085c0fc8aa61fcc0a8dd8b",
+    "confirm": "f96bd995d95f05c5519980d7dd21123fd5b5af536e8102571f56562ef41fd8e0",
+    "drawer": "cc7645d3dccddf4309868d53b84a5ee865b24c293b17c2feffa11ad42638bba4",
+    "retina-2x": "7e58ae97286b25d695627bc4750b423ef017e2f2c8d903031b9a857db5d13238"
+  },
+  "errors": [],
+  "result": "passed",
+  "browser": "158.0.8127.109"
+}
