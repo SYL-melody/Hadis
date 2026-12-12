@@ -5,11 +5,11 @@ export function isAgent(command: RunCommand) {
 }
 
 export const nativeUsage: Partial<Record<RunCommand, string>> = {
-  "auth login": "provider [--api-key] [--no-browser]",
+  "auth login": "provider [--api-key | --no-browser]",
   "auth logout": "provider",
-  "auth check": "--provider NAME | --model ID [--json] [--credentials] [--no-refresh]",
-  "auth print-api-key": "--provider NAME | --model ID",
-  "auth print-bearer-token": "--provider NAME | --model ID [--min-expiry 30m]",
+  "auth check": "--provider NAME [--model ID] | --model ID [--json] [--credentials] [--no-refresh]",
+  "auth print-api-key": "--provider NAME [--model ID] | --model ID",
+  "auth print-bearer-token": "--provider NAME [--model ID] | --model ID [--min-expiry 30m]",
   "mcp add":
     "server [-l] --url URL | -- command [args…]  ·  --env --cwd --header --bearer-token-env-var --oauth-client-id --oauth-client-secret --oauth-callback-port --oauth-client-name --oauth-client-registration --exposure --description",
   "mcp remove": "server [-l]",
@@ -17,8 +17,8 @@ export const nativeUsage: Partial<Record<RunCommand, string>> = {
   "mcp login": "server [-l] [--timeout 300]",
   "mcp logout": "server [-l]",
   install: "source [-l] [--approve | --no-approve]",
-  remove: "source [-l]",
-  uninstall: "source [-l]",
+  remove: "source [-l] [--approve | --no-approve]",
+  uninstall: "source [-l] [--approve | --no-approve]",
   config: "[-l]",
   list: "[--approve | --no-approve]",
   "update source": "source",
@@ -47,22 +47,24 @@ function management(d: RunDraft) {
   }
   if (c === "auth login" || c === "auth logout") {
     if (
+      (a.includes("--api-key") && a.includes("--no-browser")) ||
       required(a[0]) ||
       (c === "auth logout" ? a.length !== 1 : a.slice(1).some((v) => !["--api-key", "--no-browser"].includes(v)))
     )
       fail();
   } else if (c.startsWith("auth ")) {
-    let target = false;
+    const targets = new Set<string>();
     for (let i = 0; i < a.length; i++) {
       const f = a[i];
       if (f === "--provider" || f === "--model") {
-        target = true;
+        if (targets.has(f)) fail();
+        targets.add(f);
         if (required(a[++i])) fail();
       } else if (c === "auth print-bearer-token" && f === "--min-expiry") {
-        if (!/^\d+(s|m|h|d)$/.test(a[++i])) fail();
+        if (!/^\d+(ms|s|m|h)$/i.test(a[++i])) fail();
       } else if (c !== "auth check" || !["--json", "--credentials", "--no-refresh"].includes(f)) fail();
     }
-    if (!target) fail();
+    if (!targets.size) fail();
   } else if (c.startsWith("mcp ")) {
     if (c === "mcp list") {
       if (a.some((v) => v !== "--json")) fail();
@@ -101,13 +103,18 @@ function management(d: RunDraft) {
         if (f === "--oauth-client-secret" && !/^\$\{[A-Z_][A-Z0-9_]*\}$/.test(a[i])) fail();
         if (["--env", "--header"].includes(f) && !/^[\w-]+=(?:Bearer )?\$\{[A-Z_][A-Z0-9_]*\}$/.test(a[i])) fail();
       }
-      if (c === "mcp add" && a.includes("--url") === a.includes("--")) fail();
+      if (
+        c === "mcp add" &&
+        a.slice(0, a.includes("--") ? a.indexOf("--") : a.length).includes("--url") === a.includes("--")
+      )
+        fail();
     }
   } else {
     const source = ["install", "remove", "uninstall", "update source", "update --extension"].includes(c);
     if (source && required(a[0])) fail();
     if (c === "update source" && ["pi", "self"].includes(a[0])) throw new Error("Use the separate user CLI installer.");
     const allowed = ["--approve", "--no-approve", "-a", "-na"];
+    if (a.some((v) => v === "--approve" || v === "-a") && a.some((v) => v === "--no-approve" || v === "-na")) fail();
     if (["install", "remove", "uninstall", "config"].includes(c)) allowed.push("-l", "--local");
     if (a.slice(Number(source)).some((v) => !allowed.includes(v))) fail();
   }
@@ -116,12 +123,14 @@ function management(d: RunDraft) {
 
 export function nativeArguments(d: RunDraft, fallback?: string) {
   const c = d.command;
+  if (new Set(d.env).size !== d.env.length || d.env.includes("PI_OFFLINE"))
+    throw new Error("Use unique environment names and the offline toggle.");
   if (d.args.includes("--agent-dir") || d.env.some((v) => Object.hasOwn(d.overrides, v)))
     throw new Error("Conflicting profile or environment settings.");
   if (suspicious(d.stdin)) throw new Error("Remove sensitive stdin before preview.");
   if (
     d.env.some((v) =>
-      /^(NODE|ELECTRON|DYLD|LD_|BASH_ENV|ENV$|SHELL$|HOME$|PATH$|HADIS_|PI_SELF_UPDATE_COMMAND|PI_PACKAGE_DIR|PI_CODING_AGENT$|AI_AGENT$|OSC7577_TOKEN|PI_(SESSION_ID|SESSION_FILE|MODEL|PROVIDER|REASONING_LEVEL)$)/.test(
+      /^(NODE|ELECTRON|DYLD|LD_|BASH_ENV|ENV$|SHELL$|HOME$|PATH$|HADIS_|PI_SELF_UPDATE_COMMAND|PI_CODING_AGENT$|AI_AGENT$|OSC7577_TOKEN|PI_(SESSION_ID|SESSION_FILE|MODEL|PROVIDER|REASONING_LEVEL)$)/.test(
         v,
       ),
     )
@@ -144,7 +153,10 @@ export function nativeArguments(d: RunDraft, fallback?: string) {
       )
         throw new Error("Use tool names or exact +/- modifiers separately.");
     }
-    if (d.session === "session-id" && !/^[a-zA-Z0-9](?:[a-zA-Z0-9._-]*[a-zA-Z0-9])?$/.test(d.locator))
+    if (d.newSessionId && !["fork", "no-session", "new"].includes(d.session))
+      throw new Error("A new session ID cannot accompany an existing session.");
+    const fixedId = d.session === "session-id" ? d.locator : d.newSessionId;
+    if ((fixedId || d.session === "session-id") && !/^[a-zA-Z0-9](?:[a-zA-Z0-9._-]*[a-zA-Z0-9])?$/.test(fixedId))
       throw new Error("Invalid session ID.");
     if (c === "print") args.push("--print", "--mode", "text");
     if (c === "json" || c === "rpc") args.push("--mode", c);
@@ -164,6 +176,7 @@ export function nativeArguments(d: RunDraft, fallback?: string) {
         args.push(d.locator);
       }
     }
+    add("session-id", d.newSessionId);
     add("session-dir", d.sessionDir);
     add("name", d.name);
     add("provider", d.provider);

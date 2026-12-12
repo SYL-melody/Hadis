@@ -141,7 +141,7 @@ export async function workspaceResourceLoader(
           message.role === "system" ? { ...message, content: "" } : message) }));
       } },
       ...(enableCodemode || managed
-        ? [{ name: "codemode", builtin: true, factory: createCodemodeExtension({ mode: "on", models: false }) }]
+        ? [{ name: "codemode", builtin: true, factory: createCodemodeExtension({ models: false }) }]
         : []),
       ...(managed ? [{ name: "tool-search", builtin: true, factory: createToolSearchExtension() }] : []),
       ...(mcp ? [{ name: "mcp", builtin: true, factory: mcp.extension() }] : []),

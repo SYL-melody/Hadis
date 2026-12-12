@@ -157,6 +157,32 @@ function RpcControls({ run, request, tr }: { run: NativeRun; request: Request; t
           {tr("中止回合", "Abort turn")}
         </button>
       </div>
+      <details>
+        <summary>{tr("可用命令和来源", "Commands and sources")}</summary>
+        <button
+          type="button"
+          data-testid="rpc-discover"
+          onClick={() => void request({ kind: "rpc", id: run.id, command: { type: "get_commands" } })}
+        >
+          {tr("刷新命令", "Refresh commands")}
+        </button>
+        {run.commands?.length === 0 && <small>{tr("没有动态命令", "No dynamic commands")}</small>}
+        {run.commands?.map((entry) => (
+          <button
+            key={JSON.stringify([entry.source, entry.name, entry.path])}
+            type="button"
+            title={entry.path}
+            onClick={() => {
+              setKind("prompt");
+              setInput("/" + entry.name + " ");
+              setFile(undefined);
+              setBehavior("");
+            }}
+          >
+            /{entry.name} · {entry.source} {entry.description}
+          </button>
+        ))}
+      </details>
       {(message || examples[kind]) && (
         <textarea
           data-testid="rpc-input"
@@ -184,10 +210,30 @@ function RpcControls({ run, request, tr }: { run: NativeRun; request: Request; t
   );
 }
 
-export function Automation({ workspaceId, zh, close }: { workspaceId: string; zh: boolean; close: () => void }) {
+function terminalOptions(d: RunDraft, value: RunDraft["terminalCommand"]) {
+  const builtin = value === "/llama" ? "builtin:llama.cpp" : value === "/mcp" ? "builtin:mcp" : "";
+  return {
+    terminalCommand: value,
+    ...(builtin ? { extensions: [...new Set([...d.extensions, builtin])] } : {}),
+    ...(value === "/mcp" ? { blocked: d.blocked.filter((v) => v !== "mcp") } : {}),
+  };
+}
+export function Automation({
+  workspaceId,
+  zh,
+  close,
+  initial,
+}: {
+  workspaceId: string;
+  zh: boolean;
+  close: () => void;
+  initial?: RunDraft["terminalCommand"];
+}) {
   const tr: Tr = (a, b) => (zh ? a : b);
   const ref = useRef<HTMLDialogElement>(null);
-  const [draft, setDraft] = useState(() => runDraft.parse({}));
+  const [draft, setDraft] = useState(() =>
+    runDraft.parse(initial ? { command: "tui", ...terminalOptions(runDraft.parse({}), initial) } : {}),
+  );
   const [view, setView] = useState<AutomationView>();
   const [busy, setBusy] = useState(false);
   const gate = useRef(false);
@@ -461,13 +507,7 @@ export function Automation({ workspaceId, zh, close }: { workspaceId: string; zh
                       value={d.terminalCommand}
                       onChange={(e) => {
                         const value = e.target.value as RunDraft["terminalCommand"];
-                        const builtin =
-                          value === "/llama" ? "builtin:llama.cpp" : value === "/mcp" ? "builtin:mcp" : "";
-                        patch({
-                          terminalCommand: value,
-                          ...(builtin ? { extensions: [...new Set([...d.extensions, builtin])] } : {}),
-                          ...(value === "/mcp" ? { blocked: d.blocked.filter((v) => v !== "mcp") } : {}),
-                        });
+                        patch(terminalOptions(d, value));
                       }}
                     >
                       <option value="">—</option>
@@ -541,6 +581,8 @@ export function Automation({ workspaceId, zh, close }: { workspaceId: string; zh
                 ])}
                 {["session", "session-id", "fork"].includes(d.session) &&
                   field("locator", tr("文件或 ID", "File or ID"), "file")}
+                {(["fork", "no-session"].includes(d.session) || d.newSessionId) &&
+                  field("newSessionId", "--session-id")}
                 {field("sessionDir", "--session-dir", "dir")}
                 {field("name", "--name")}
               </details>
@@ -605,6 +647,12 @@ export function Automation({ workspaceId, zh, close }: { workspaceId: string; zh
               )}
             </small>
             <p>AI_AGENT=pi · PI_CODING_AGENT=true</p>
+            <small>
+              {tr(
+                "可按名称引用 PI_PACKAGE_DIR 等变量。OSC7577_TOKEN 不传递。PI_SELF_UPDATE_COMMAND 仅供独立用户 CLI 使用。",
+                "Reference variables such as PI_PACKAGE_DIR by name. OSC7577_TOKEN is withheld. PI_SELF_UPDATE_COMMAND applies only to the separate user CLI.",
+              )}
+            </small>
             {Object.entries(processOptions).map(([k, choices]) => (
               <label key={k}>
                 {k}
@@ -704,6 +752,7 @@ export function Automation({ workspaceId, zh, close }: { workspaceId: string; zh
                       command: "rpc",
                       terminalCommand: "",
                       session: "session",
+                      newSessionId: "",
                       locator: run.sessionFile,
                       messages: [],
                       stdin: "",

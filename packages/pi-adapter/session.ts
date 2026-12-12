@@ -226,6 +226,7 @@ export class PiWorkspace {
     const selectedTools = (preferences.configuredTools ?? allowedTools).filter((tool) => allowedTools.includes(tool));
     const settingsManager = SettingsManager.inMemory(
       {
+        codemode: preferences.codemode,
         cacheWarming: preferences.cacheWarming ?? "off",
         compaction: { enabled: false, ...preferences.compaction },
         branchSummary: preferences.branchSummary,

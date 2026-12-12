@@ -24,7 +24,7 @@ import type { AppliedFileChange } from "../../../../packages/policy/workspace-ed
 type SessionScope = Pick<Extract<DesktopRequest, { action: "send" }>, "workspaceId" | "sessionId" | "generation">;
 
 function runtimeSettingsKey(settings: WorkbenchPreferences) {
-  return JSON.stringify([settings.configuredTools ?? null, settings.disableAllTools ?? false, settings.compaction ?? null,
+  return JSON.stringify([settings.codemode ?? null, settings.configuredTools ?? null, settings.disableAllTools ?? false, settings.compaction ?? null,
     settings.branchSummary ?? null, settings.retry ?? null, settings.cacheWarming ?? "off", settings.transport ?? "auto"]);
 }
 

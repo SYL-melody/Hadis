@@ -19,6 +19,7 @@ export const packageFilters = z.strictObject({
 export const resourceAction = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("list") }),
   z.strictObject({ kind: z.literal("preview"), ...item }),
+  z.strictObject({ kind: z.literal("edit"), ...item, revision: resourceDigest, text: z.string().max(8192) }),
   z.strictObject({ kind: z.literal("reveal"), ...item }),
   z.strictObject({ kind: z.literal("toggle"), ...item, revision: resourceDigest, enabled: z.boolean() }),
   z.strictObject({ kind: z.literal("applyTheme"), ...item, revision: resourceDigest }),

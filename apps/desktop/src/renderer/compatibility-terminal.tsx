@@ -47,7 +47,7 @@ export function CompatibilityTerminalPane({ connection, visible, zh, onExit, onC
       if (terminal.buffer.active.baseY >= scrollback) setTruncated(true);
       if ((connection.shellDraft || connection.nativeDraft) && terminal.modes.bracketedPasteMode) setDraftReady(true);
     });
-    const osc = [8, 52].map((id) => terminal.parser.registerOscHandler(id, () => true));
+    const osc = [8, 9, 52, 7501, 7577].map((id) => terminal.parser.registerOscHandler(id, () => true));
     const onCopy = (event: ClipboardEvent) => {
       if (!terminal.hasSelection()) return;
       event.preventDefault();
@@ -111,8 +111,8 @@ export function CompatibilityTerminalPane({ connection, visible, zh, onExit, onC
         {truncated && <span>{zh ? "部分输出已截断" : "Some output was truncated"}</span>}
         <details className="terminal-capabilities">
           <summary>{zh ? "终端能力" : "Terminal capabilities"}</summary>
-          <small>{zh ? "滚轮、滚动条、复制和 ANSI 真彩色可用。图片协议不可用。"
-            : "Wheel, scrollbar, copy and ANSI true color are available. Image protocols are unavailable."}</small>
+          <small>{zh ? "滚轮、滚动条、复制和 ANSI 真彩色可用。图片协议不可用。已屏蔽 OSC 8、9、52、7501、7577。"
+            : "Wheel, scrollbar, copy and ANSI true color are available. Image protocols are unavailable. OSC 8, 9, 52, 7501 and 7577 are blocked."}</small>
         </details>
         {(connection.shellDraft || connection.nativeDraft) && <div className="action-row">
           <span>{connection.nativeDraft ? `Pi · ${connection.nativeDraft}` : connection.shellDraft?.excludeFromContext

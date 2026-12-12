@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, realpath, rm, writeFile } from "node:fs/promises";
-import { basename, dirname, join } from "node:path";
+import { basename, dirname, join, relative } from "node:path";
 import { type BrowserWindow, dialog, shell } from "electron";
 import type { DesktopReply, WorkspaceGrant } from "../../../../packages/contracts/desktop.js";
 import type { PermissionEvent, PermissionResult } from "../../../../packages/contracts/permissions.js";
@@ -8,6 +8,7 @@ import type { PackageOrigin, PackagePreview, ResourceAction, ResourcePanel, Reso
 import { commitResourceState, discoverResources, packageIdentity, packagePattern, packagesInScope, readResourceState, type ResourceCandidate,
   resourceOwner, type SavedPackage, snapshotRoot } from "../../../../packages/pi-adapter/resource-catalog.js";
 import type { PiCliHost } from "../../../../packages/pi-adapter/cli-runtime.js";
+import { prepareWorkspaceEdit } from "../../../../packages/policy/workspace-edit.js";
 import { privateDirectory } from "../../../../packages/policy/private-files.js";
 import { privateResourceName, resourceHash, resourceTree } from "../../../../packages/policy/resource-files.js";
 import { openExtensionRpc } from "../../../../packages/runner/extension-rpc.js";
@@ -234,6 +235,27 @@ export function resourceCommands(options: {
     const { view } = selected;
     if (op.kind === "preview") return panel({ preview: { ...view, permissions: permissions(view.kind),
       text: selected.content.toString("utf8").slice(0, 32_768) } });
+    if (op.kind === "edit") {
+      requireProject(view.scope);
+      if (view.packageId || !selected.reviewable || !["prompts", "skills"].includes(view.kind))
+        throw new Error("Only editable local skills and templates are supported.");
+      const plan = prepareWorkspaceEdit(selected.root, relative(selected.root, selected.path), "file.write");
+      if (!plan.exists || !plan.original().equals(selected.content)) throw new Error("Refresh the changed resource.");
+      const signal = AbortSignal.any([options.signal, AbortSignal.timeout(90_000)]);
+      await plan.commit(op.text, view.id, {
+        signal,
+        assertCurrent: () => signal.throwIfAborted(),
+        async approve(proposal) {
+          const detail = [selected.path, proposal.beforeSha256, proposal.before, "→", proposal.afterSha256, proposal.after].join("\n");
+          if (!await review("file.write", choose("改写资源并停用旧修订？", "Rewrite resource and deactivate the old revision?"), detail))
+            throw new Error(choose("已取消，未写入。", "Cancelled without writing."));
+          await item(view.id, view.revision);
+        },
+      }, signal);
+      delete state.approved[view.id];
+      delete state.toggles[view.id];
+      return changed(choose("已保存。请重新预览并批准新修订。", "Saved. Preview and approve the new revision."));
+    }
     if (op.kind === "reveal") {
       if (await realpath(selected.path) !== selected.path) throw new Error("The selected resource path changed.");
       shell.showItemInFolder(selected.path);

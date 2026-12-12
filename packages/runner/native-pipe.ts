@@ -138,6 +138,14 @@ export function nativePipe(plan: NativePlan, id: string = randomUUID()) {
   }
   const frames = new Frames((line) => {
     const event = parseFrame(line, pending, rpc);
+    if (event.commands)
+      item.commands = event.commands.map((entry) => ({
+        name: redact(entry.name),
+        source: entry.source,
+        description: entry.description && redact(entry.description),
+        path: entry.path && redact(entry.path),
+      }));
+    if (event.replaced) item.commands = undefined;
     if (event.session) item.sessionFile = event.session.sessionFile;
     if (event.replaced && !stopping) command({ type: "get_state" });
     if (!event.dialog || stopping) return;
@@ -191,7 +199,13 @@ export function nativePipe(plan: NativePlan, id: string = randomUUID()) {
     streams[stream].on("data", (bytes: Buffer) => collect(stream, decoder.decode(bytes, { stream: true })));
     streams[stream].on("end", () => {
       collect(stream, decoder.decode());
-      if (structured && stream === "stdout" && item.status !== "cancelled") frames.push(Buffer.alloc(0), true);
+      if (structured && stream === "stdout" && item.status !== "cancelled") {
+        try {
+          frames.push(Buffer.alloc(0), true);
+        } catch {
+          issue("Incomplete Pi protocol frame.");
+        }
+      }
     });
   }
   if (rpc) command({ type: "get_state" });

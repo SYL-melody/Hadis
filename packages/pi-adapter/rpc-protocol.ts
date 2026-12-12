@@ -81,6 +81,20 @@ const response = z.object({
   data: z.unknown().optional(),
   error: z.string().optional(),
 });
+const commands = z.object({
+  commands: z.array(
+    z.object({
+      name: z
+        .string()
+        .min(1)
+        .max(256)
+        .regex(/^[^\s\p{Cc}]+$/u),
+      source: z.enum(["prompt", "extension", "skill"]),
+      description: z.string().optional(),
+      sourceInfo: z.object({ path: z.string().optional() }).optional(),
+    }),
+  ),
+});
 const session = z.object({ sessionFile: z.string().max(4096).optional() });
 export function parseFrame(line: string, pending: Map<string, string>, rpc: boolean) {
   const obj = JSON.parse(line);
@@ -88,6 +102,19 @@ export function parseFrame(line: string, pending: Map<string, string>, rpc: bool
     const reply = response.parse(obj);
     if (pending.get(reply.id) !== reply.command) throw new Error("Unmatched response");
     pending.delete(reply.id);
+    if (reply.command === "get_commands" && reply.success) {
+      return {
+        commands: commands
+          .parse(reply.data)
+          .commands.slice(0, 512)
+          .map(({ name, description, source, sourceInfo }) => ({
+            name,
+            source,
+            description: description?.slice(0, 512),
+            path: sourceInfo?.path?.slice(0, 1024),
+          })),
+      };
+    }
     if (reply.command === "get_state" && reply.success) return { session: session.parse(reply.data) };
     return { replaced: reply.success && ["new_session", "switch_session", "clone", "fork"].includes(reply.command) };
   }

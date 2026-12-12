@@ -173,6 +173,7 @@ export const runDraft = z
     sessionDir: arg.default(""),
     session: z.enum(["new", "no-session", "continue", "resume", "session", "session-id", "fork"]).default("new"),
     locator: arg.default(""),
+    newSessionId: arg.default(""),
     name: arg.default(""),
     model: arg.default(""),
     provider: arg.default(""),
@@ -252,6 +253,7 @@ export interface NativeRun {
   prompt?: ExtensionPrompt;
   sessionFile?: string;
   notifications: string[];
+  commands?: { name: string; description?: string; source: "prompt" | "extension" | "skill"; path?: string }[];
   sequence: number;
 }
 export interface AutomationView {

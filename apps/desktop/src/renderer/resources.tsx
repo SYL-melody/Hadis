@@ -174,6 +174,20 @@ export function ResourcesPane({ workspaceId, zh, reload, close, receiveReply, op
           </>}
         </div>
         {preview.text && <pre className="resource-preview">{preview.text}</pre>}
+        {current.reviewable && !current.packageId && ["skills", "prompts"].includes(current.kind)
+          && preview.text !== undefined && new TextEncoder().encode(preview.text).length <= 8192
+          && preview.revision === current.revision &&
+          <details key={preview.id + preview.revision}>
+            <summary>{zh ? "编辑源文件" : "Edit source"}</summary>
+            <form onSubmit={(event) => {
+              event.preventDefault();
+              const text = String(new FormData(event.currentTarget).get("text"));
+              void action({ kind: "edit", id: current.id, revision: preview.revision, text });
+            }}>
+              <textarea name="text" aria-label={zh ? "资源正文" : "Resource text"} rows={9} maxLength={8192} defaultValue={preview.text} />
+              <button type="submit" disabled={busy}>{zh ? "审查并保存修改" : "Review and save edits"}</button>
+            </form>
+          </details>}
       </section>}
     </div>}
     {!activeExtension && tab === "packages" && <>

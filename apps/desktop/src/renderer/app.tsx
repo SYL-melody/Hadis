@@ -19,6 +19,7 @@ import { PiSettingsPane } from "./pi-settings.js";
 import { PermissionsPane } from "./permissions.js";
 import { McpServers } from "./mcp-servers.js";
 import { ResourcesPane } from "./resources.js";
+import { terminalCommands } from "../../../../packages/contracts/automation.js";
 import { Automation } from "./automation.js";
 import { SharingDialog } from "./sharing.js";
 import { SessionExportDialog } from "./session-export.js";
@@ -105,7 +106,7 @@ const workbenchCopy = (zh: boolean) => zh
       absentModel: "No model is connected. You can draft a message now.",
     };
 function App() {
-  const [automation,setAutomation]=useState<string>();
+  const [automation, setAutomation] = useState<{ workspaceId: string; slash?: typeof terminalCommands[number] }>();
   const closeAutomation=useCallback(()=>setAutomation(undefined),[]);
   const [state, setState] = useState<DesktopState>();
   const [appearance, setAppearance] = useState<AppearanceProfile>();
@@ -123,7 +124,7 @@ function App() {
   const [showPermissions, setShowPermissions] = useState(false);
   const [mcpWorkspace,setMcpWorkspace] = useState<string>();
   const [resourceWorkspace, setResourceWorkspace] = useState<string>();
-  const [resourceCommand, setResourceCommand] = useState<{ workspaceId: string; text: string }>();
+  const [resourceCommands, setResourceCommands] = useState<{ key: string; text: string; source: string }[]>([]);
   const [pendingShares, setPendingShares] = useState(0);
   const [sharing, setSharing] = useState<{ key: string; report: boolean }>();
   const [exportScope, setExportScope] = useState<string>();
@@ -227,6 +228,17 @@ function App() {
 
   const paletteOpen = palette !== undefined;
   useEffect(() => { if (paletteOpen) paletteDialog.current?.showModal(); }, [paletteOpen]);
+  const paletteWorkspace = state?.workspace?.id;
+  useEffect(() => {
+    if (!paletteOpen || !paletteWorkspace) return;
+    let active = true;
+    void window.hadis.invoke({ action: "resources", workspaceId: paletteWorkspace, operation: { kind: "list" } }).then((reply) => {
+      if (!active || !reply.ok || !reply.resourcePanel) return;
+      setResourceCommands(reply.resourcePanel.items.flatMap((item) =>
+        item.enabled && !item.shadowedBy && item.command ? [{ key: item.id, text: item.command, source: item.origin }] : []));
+    }).catch(() => { if (active) setResourceCommands([]); });
+    return () => { active = false; setResourceCommands([]); };
+  }, [paletteOpen, paletteWorkspace]);
 
   const temporaryKey = state?.session?.temporary ? state.session.id : undefined;
   const draftKey = temporaryKey ?? state?.workspace?.id ?? "";
@@ -361,8 +373,8 @@ function App() {
         {workspace && <button type="button" data-testid="mcp-servers" disabled={Boolean(terminal) || terminalRunning || waiting}
           onClick={() => setMcpWorkspace(workspace.id)}>{zh ? "MCP 服务器" : "MCP servers"}</button>}
         {workspace && macTerminal && <button type="button" data-testid="automation" disabled={!idle}
-          onClick={()=>setAutomation(workspace.id)}>{zh?"高级运行":"Advanced runs"}</button>}
-        {workspace && automation===workspace.id&&<Automation key={workspace.id} workspaceId={workspace.id} zh={zh} close={closeAutomation}/>}
+          onClick={() => setAutomation({ workspaceId: workspace.id })}>{zh?"高级运行":"Advanced runs"}</button>}
+        {workspace && automation?.workspaceId === workspace.id && <Automation initial={automation.slash} key={workspace.id} workspaceId={workspace.id} zh={zh} close={closeAutomation}/>}
         {workspace && !scope && <button type="button" data-testid="report-open" disabled={!idle}
           onClick={() => setSharing({ key: workspace.id, report: true })}>{zh ? "准备问题报告" : "Prepare issue report"}</button>}
         {workspace && pendingShares > 0 && <p className="share-warning" data-testid="pending-shares" role="alert">
@@ -589,7 +601,6 @@ function App() {
           reload={state.resourceReload} close={() => setResourceWorkspace(undefined)} receiveReply={receiveSettings}
           openCommand={(command) => {
             setResourceWorkspace(undefined);
-            setResourceCommand({ workspaceId: workspace.id, text: command });
             setPalette(command);
           }} />}
         {showPiSettings && <PiSettingsPane key={workspace?.id ?? "user"} workspaceId={workspace?.id} zh={zh}
@@ -743,12 +754,17 @@ function App() {
           {commands.filter(({ label }) => label.toLowerCase().includes(palette.toLowerCase())).map(({ label, action }) => (
             <button type="button" key={label} onClick={() => { setPalette(undefined); void invoke(action); }}>{label}</button>
           ))}
-          {resourceCommand && resourceCommand.workspaceId === workspace?.id && resourceCommand.text.includes(palette) &&
-            <button type="button" onClick={() => {
-              setText(`${resourceCommand.text} `);
+          {resourceCommands.filter(({ text }) => text.toLowerCase().includes(palette.toLowerCase())).map((entry) =>
+            <button key={entry.key} type="button" title={entry.source} aria-label={entry.text} onClick={() => {
+              setText(entry.text + " ");
               setPalette(undefined);
               requestAnimationFrame(() => promptInput.current?.focus());
-            }}>{resourceCommand.text}</button>}
+            }}>{entry.text} <small>{entry.source}</small></button>)}
+          {workspace && macTerminal && terminalCommands.filter((v) => v.includes(palette.toLowerCase())).map((slash) =>
+            <button type="button" key={slash} disabled={!idle} onClick={() => {
+              setPalette(undefined);
+              setAutomation({ workspaceId: workspace.id, slash });
+            }}>{slash} · Pi TUI</button>)}
         </dialog>}
       </main>}
       </div>

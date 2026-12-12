@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { existsSync, lstatSync, realpathSync, statSync } from "node:fs";
+import { existsSync, lstatSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import type { RunDraft } from "../contracts/automation.js";
 import { localModelEndpoint, localModelId, localModelKey, localProviderId } from "../contracts/local-model.js";
@@ -9,6 +9,24 @@ import { isWithin } from "../policy/workspace-read.js";
 import type { NativePlan } from "../runner/native-pipe.js";
 import { piCliRuntime, type PiCliHost } from "./cli-runtime.js";
 
+// Directory mtimes alone cannot detect an in-place edit to a selected extension or skill.
+function resourceFiles(roots: string[]) {
+  const seen = new Set<string>();
+  function visit(path: string, depth: number) {
+    if (seen.has(path)) return;
+    if (seen.size >= 5000 || depth > 24) throw new Error("Resource scope too large. Choose individual files.");
+    seen.add(path);
+    if (!existsSync(path)) return;
+    const stat = lstatSync(path);
+    if (stat.isSymbolicLink()) throw new Error("Choose resource files without symbolic links.");
+    if (stat.isDirectory())
+      for (const name of readdirSync(path).sort()) {
+        if (name !== ".git") visit(join(path, name), depth + 1);
+      }
+  }
+  for (const path of roots) visit(path, 0);
+  return [...seen];
+}
 export function targetRevision(paths: string[]) {
   const hash = createHash("sha256");
   for (const path of paths) {
@@ -84,6 +102,7 @@ export function launchPlan(
     cwd,
     agent,
     sessionDir,
+    ...(env.PI_PACKAGE_DIR ? [resolve(cwd, env.PI_PACKAGE_DIR)] : []),
     ...explicit
       .filter(
         (v) => v && v.length < 4096 && !v.startsWith("builtin:") && !v.startsWith("npm:") && !v.startsWith("git:"),
@@ -112,9 +131,20 @@ export function launchPlan(
       if (p === dirname(p)) break;
     }
   }
-  const revision = targetRevision(targets);
+  const sources = [...draft.extensions, ...draft.skills, ...draft.prompts, ...draft.themes]
+    .filter((v) => !/^(?:builtin|npm|git|https?):/.test(v))
+    .map((v) => resolve(cwd, v));
+  if (["print", "rpc", "json", "tui", "help", "list-models"].includes(draft.command)) {
+    for (const base of [agent, ...(draft.trust === "no-approve" ? [] : [join(cwd, ".pi")])]) {
+      for (const key of ["extensions", "skills", "prompts", "themes"] as const) {
+        if (!draft.blocked.includes(key === "prompts" ? "prompt-templates" : key)) sources.push(join(base, key));
+      }
+    }
+  }
+  const stamp = () => targetRevision([...targets, ...resourceFiles(sources)]);
+  const revision = stamp();
   const check = () => {
-    if (targetRevision(targets) !== revision) throw new Error("A reviewed target changed. Review the launch again.");
+    if (stamp() !== revision) throw new Error("A reviewed target changed. Review the launch again.");
   };
   function prepare(): NativePlan {
     check();
@@ -145,5 +175,17 @@ export function launchPlan(
     }
     return { ...runtime, cwd, args, env, command: draft.command, stdin, secrets, key };
   }
-  return { cwd, agent, terminal, secret, args, sessionDir, prepare, check, revision };
+  return {
+    cwd,
+    agent,
+    packageDir: env.PI_PACKAGE_DIR,
+    terminal,
+    secret,
+    args,
+    sessionDir,
+    prepare,
+    check,
+    stamp,
+    revision,
+  };
 }

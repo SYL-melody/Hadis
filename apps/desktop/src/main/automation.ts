@@ -170,7 +170,7 @@ export function automationCommands(host: Host) {
             (d.env.includes("PI_CODING_AGENT_DIR") ? process.env.PI_CODING_AGENT_DIR : undefined) ||
             profile,
           resolve(workspace.root, d.cwd),
-          d.agentDir ? undefined : view.model,
+          d.agentDir || d.env.includes("PI_CODING_AGENT_DIR") ? undefined : view.model,
         );
         await approve(
           tr("复制到系统剪贴板，包括所列输入", "Copy this sample including its input to the clipboard") + "\n" + sample,
@@ -251,6 +251,7 @@ export function automationCommands(host: Host) {
         plan.cwd,
         "PI_CODING_AGENT_DIR=" + plan.agent,
         "sessions · " + plan.sessionDir,
+        plan.packageDir ? "PI_PACKAGE_DIR=" + plan.packageDir : "",
         "env · " + draft.env.join(", "),
         JSON.stringify(draft.overrides),
         "PI_OFFLINE · " + draft.offline,
@@ -280,11 +281,7 @@ export function automationCommands(host: Host) {
       begin();
       try {
         if (plan.terminal) {
-          const ttyRevision = targetRevision([
-            plan.cwd,
-            plan.agent,
-            ...draft.extensions.map((v) => resolve(plan.cwd, v)),
-          ]);
+          const ttyRevision = plan.stamp();
           await host.terminals.open({
             workspaceId,
             directory: plan.cwd,
@@ -302,11 +299,7 @@ export function automationCommands(host: Host) {
                   },
                   assertCurrent() {
                     assertCurrent();
-                    if (
-                      targetRevision([plan.cwd, plan.agent, ...draft.extensions.map((v) => resolve(plan.cwd, v))]) !==
-                      ttyRevision
-                    )
-                      throw new Error("Terminal target changed.");
+                    if (plan.stamp() !== ttyRevision) throw new Error("Terminal target changed.");
                   },
                 },
                 { file: prepared.node, args: [prepared.cli, ...prepared.args], env: prepared.env, interrupt: "\x03" },
